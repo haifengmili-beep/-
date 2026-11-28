@@ -366,6 +366,7 @@ function armPose(t, o) {
   if (o.ears) { p = [-0.25, -3.3 + 0.04 * Math.sin(t * 9), -0.25, 3.3 - 0.04 * Math.sin(t * 9)]; }
   if (o.fists) { p = [-0.3, -0.35 + 0.05 * Math.sin(t * 20), -0.3, 0.35 - 0.05 * Math.sin(t * 20)]; }
   if (o.hug) { p = [-1.25, 0.35, -1.25, -0.35]; }
+  if (o.pat) { p[2] = -1.25 + 0.12 * Math.sin(t * 7); p[3] = -0.15; }
   if (o.armL) { p[0] = o.armL[0]; p[1] = o.armL[1]; }
   if (o.armR) { p[2] = o.armR[0]; p[3] = o.armR[1]; }
   return p;
@@ -426,7 +427,8 @@ export function makePerson() {
     update(t, o = {}) {
       root.visible = true;
       root.position.y = 0.02 * Math.sin(t * 2.4) + (o.hop ? 0.25 * Math.abs(Math.sin(t * 5)) : 0);
-      root.scale.set(0.97, 0.97 * (1 + 0.008 * Math.sin(t * 2.4)), 0.97);
+      const sc = o.scale || 0.97;   // 小时候的我: scale ≈ 0.58
+      root.scale.set(sc, sc * (1 + 0.008 * Math.sin(t * 2.4)), sc);
       animRig(r, t, o, face, GIRL_STYLE, 0);
       phones.visible = !!o.headphones; phone.visible = !!o.phone; bag.visible = !!o.bag;
       bowG.rotation.y = 0.15 * Math.sin(t * 3);

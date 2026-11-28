@@ -6,7 +6,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DURS = [("title", 3.0), ("eat", 3.4), ("cold", 3.2), ("when", 3.2), ("phone", 3.2), ("flood", 3.8),
-        ("silence", 3.2), ("why", 4.8), ("turn", 5.2), ("end", 3.8)]
+        ("silence", 4.4), ("past", 6.2), ("why", 4.4), ("turn", 5.6), ("end", 5.0)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -49,7 +49,7 @@ def main(path):
         if step % 2 == 0 or tense:
             add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t + beat * 0.5, 0.04)
         t += beat; step += 1
-    for name in ["eat", "cold", "when", "phone", "flood", "why", "turn"]:   # 切场景 叮
+    for name in ["eat", "cold", "when", "phone", "flood", "past", "why", "turn"]:   # 切场景 叮
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
     add(note(mtof(72), 0.8, "sin"), STARTS["silence"], 0.08)              # 安静段: 低低的一声
     # 每次妈妈开口: 小小的 "啵" 气泡声
@@ -59,11 +59,18 @@ def main(path):
         k = tt(0.1); add(np.sin(2 * np.pi * (420 + 40 * i + 1200 * k) * k) * np.exp(-k * 30), STARTS["flood"] + 0.15 + i * 0.18, 0.22)
     k = tt(0.35); add(np.sin(2 * np.pi * 70 * k) * np.exp(-k * 9) + 0.3 * rng.standard_normal(len(k)) * np.exp(-k * 25), snap, 0.6)  # 吼: 闷响
     k = tt(0.1); add(np.sin(2 * np.pi * 900 * k) * np.exp(-k * 40), STARTS["when"] + 2.4, 0.3)   # 关门
-    for j in range(7):   # 钟表滴答
+    for j in range(9):   # 钟表滴答
         tk = STARTS["flood"] + 3.0 + j * 0.5
         k = tt(0.03); add(np.sin(2 * np.pi * (2400 if j % 2 else 1900) * k) * np.exp(-k * 160), tk, 0.18)
     # 解释段: 温柔和弦; 反转段: 八音盒旋律; 结尾和弦
     soft = [(57, 64, 69, 72), (53, 60, 65, 69), (55, 62, 67, 71), (52, 59, 64, 67)]
+    # 回忆段: 慢慢的八音盒 (摇篮曲感) + 暖和弦, 每个“为什么”一声小铃
+    past = STARTS["past"]
+    lull = [79, 76, 77, 79, 72, 74, 76, 72, 77, 76, 74, 72, 71, 72, 74, 76, 79, 72]
+    for i, m in enumerate(lull): add(note(mtof(m), 1.4, "bell", 2.5), past + 0.15 + i * 0.33, 0.08)
+    for kk, ch in enumerate([(48, 55, 64), (45, 52, 60), (41, 48, 57, 65), (43, 50, 55, 59), (48, 55, 60, 64)]):
+        for jj, m in enumerate(ch): add(note(mtof(m), 2.4, "sin", 1.0), past + kk * 1.25 + jj * 0.1, 0.06)
+    for i in range(4): add(note(mtof(88), 0.5, "bell", 5), past + 0.3 + i * 1.0, 0.06)
     calm = STARTS["why"]
     for kk, ch in enumerate(soft):
         for jj, m in enumerate(ch): add(note(mtof(m), 2.6, "sin", 1.2), calm + kk * 1.2 + jj * 0.1, 0.07)

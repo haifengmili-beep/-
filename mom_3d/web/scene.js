@@ -24,13 +24,15 @@ const SCENES = [
   [3.2, 'phone', 8, 20, '第4天：“别老看手机，眼睛会坏”\n我：嗯嗯嗯（没抬头）', 'Day 4: "Stop staring at your phone." — "Mm-hm." (didn\'t look up)',
     { q: '别老看手机', a: '嗯嗯嗯', p0: 40, p1: 15 }],
   [3.8, 'flood', 20, 99, '第7天：问题多到装不下\n我终于没忍住', 'Day 7: The questions pile up… and I finally snap.',
-    { q: '冷不冷？累不累？…', a: '妈，你好烦啊！', p0: 15, p1: 0 }],
-  [3.2, 'silence', 99, 99, '屋子突然安静了\n妈妈没有再问', 'The room goes quiet. Mom stops asking.',
-    { q: '……', a: '……', p0: 0, p1: 0, pill: '安静了', pillCol: '#8a7a96' }],
-  [4.8, 'why', 0, 0, '为什么偏偏对妈妈最没耐心？\n因为我们知道：她不会走', 'Why is Mom the one we\'re least patient with? Because we know she won\'t leave.', null],
-  [5.2, 'turn', 0, 1, '第8天：我主动问了她一句\n她高兴得说了一整晚', 'Day 8: I asked her a question first. She talked happily all night.',
-    { title: '我主动问', q: '今天吃的什么？', a: '她笑了', p0: 0, p1: 100, pill: '+1 句关心', pillCol: '#2ea47c' }],
-  [3.8, 'end', 0, 0, '', '', null],
+    { q: '冷不冷？累不累？…', a: '妈，你好烦啊！', p0: 15, p1: 0, cap: 99 }],
+  [4.4, 'silence', 99, 99, '屋子突然安静了\n她只在桌上留了一碗饭', 'The room goes quiet. She just leaves a bowl of food on the table.',
+    { q: '……', a: '……', p0: 0, p1: 0, pill: '安静了', pillCol: '#8a7a96', cap: 99 }],
+  [6.2, 'past', 0, 10000, '很多年前，我问了她一万个为什么\n她一个一个，全都回答了', 'Years ago, I asked her ten thousand "whys". She answered every single one.',
+    { title: '我问妈妈的问题', sub: 'MY QUESTIONS', l1: '我: 为什么？为什么？', l2: '妈: 一个一个回答', bar: '妈妈的耐心', p0: 100, p1: 100, pill: '她从没嫌我烦', pillCol: '#2ea47c', cap: 10000 }],
+  [4.4, 'why', 0, 0, '为什么偏偏对妈妈最没耐心？\n因为我们知道：她不会走', 'Why is Mom the one we\'re least patient with? Because we know she won\'t leave.', null],
+  [5.6, 'turn', 0, 1, '第8天：我主动问了她一句\n她高兴得说了一整晚', 'Day 8: I asked her a question first. She talked happily all night.',
+    { title: '我主动问', sub: 'I ASKED FIRST', q: '今天吃的什么？', a: '她笑了', bar: '妈妈的开心', p0: 0, p1: 100, pill: '+1 句关心', pillCol: '#2ea47c' }],
+  [5.0, 'end', 0, 0, '', '', null],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
@@ -148,6 +150,11 @@ function doSteam(t, srcs) {
     s.scale.setScalar(0.12 + u * 0.25); s.material.opacity = 0.55 * Math.sin(Math.PI * u);
   });
 }
+// 妈妈留在桌上的一碗饭 (盖着盘子) + 便利贴
+const leftBowl = new THREE.Group(); leftBowl.position.set(0.45, 1.33, -0.95); scene.add(leftBowl);
+{ const b = mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.17, 24), std('#ffffff')); b.position.y = 0.085; leftBowl.add(b);
+  const lid = mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 24), std('#7fb6ec')); lid.position.y = 0.19; leftBowl.add(lid);
+  const st = box(0.16, 0.16, 0.01, '#ffe680', 0.005); st.position.set(0.05, 0.2, 0.08); st.rotation.x = -1.2; leftBowl.add(st); }
 const stage = mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
 const cat = makeCat(); scene.add(cat.root);
@@ -188,6 +195,14 @@ function bubble(s, x, y, tx, ty, size, bg, fg, age, fade = 1, avoidHud = true) {
   txt(s, bx, 3, size, fg);
   ctx.restore();
 }
+function note(a, b, x, y, age) {   // 黄色便利贴, 手写感
+  if (age < 0) return;
+  const k = back(age / 0.4); ctx.save(); ctx.translate(x, y + 5 * Math.sin(age * 2.5)); ctx.rotate(-0.05); ctx.scale(k, k);
+  ctx.fillStyle = 'rgba(66,38,63,0.2)'; ctx.fillRect(-250, -82, 510, 180);
+  ctx.fillStyle = '#ffe680'; ctx.fillRect(-260, -95, 510, 180);
+  ctx.fillStyle = 'rgba(255,150,180,0.7)'; ctx.fillRect(-60, -110, 120, 30);
+  txt(a, -5, -25, 44, '#6b4134'); txt(b, 150, 45, 38, '#6b4134'); ctx.restore();
+}
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 const headOf = p => proj(p.headG, [0, 1.15, 0]);
@@ -206,16 +221,16 @@ function drawHUD(sc, lt, dur) {
   const v = Math.round(lerp(n0, n1, k)), pat = Math.round(lerp(hud.p0, hud.p1, k));
   const x = 34, y = 250;
   txt(hud.title || '妈妈的问题', x, y, 46, '#fff', INK, 8, 'left');
-  txt(hud.title ? 'I ASKED FIRST' : "MOM'S QUESTIONS", x, y + 36, 20, '#fff', INK, 4, 'left');
+  txt(hud.sub || "MOM'S QUESTIONS", x, y + 36, 20, '#fff', INK, 4, 'left');
   const ns = 96 * (0.7 + 0.3 * back(lt / 0.4));
-  const vs = v >= 99 ? '99+' : String(v);
+  const vs = hud.cap && v >= hud.cap ? `${hud.cap}+` : String(v);
   txt(vs, x, y + 110, ns, '#fff', INK, 10, 'left');
   ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(vs).width;
   txt('句', x + w + 10, y + 128, 44, '#fff', INK, 8, 'left');
-  [`妈: ${hud.q}`, `我: ${hud.a}`].forEach((l, i) => txt(l, x, y + 186 + i * 42, 32, '#fff', INK, 7, 'left'));
+  [hud.l1 || `妈: ${hud.q}`, hud.l2 || `我: ${hud.a}`].forEach((l, i) => txt(l, x, y + 186 + i * 42, 32, '#fff', INK, 7, 'left'));
   // 耐心条
   const by = y + 266;
-  txt(hud.title ? '妈妈的开心' : '我的耐心', x, by, 28, '#fff', INK, 6, 'left');
+  txt(hud.bar || '我的耐心', x, by, 28, '#fff', INK, 6, 'left');
   ctx.fillStyle = 'rgba(66,38,63,0.55)'; ctx.beginPath(); ctx.roundRect(x, by + 22, 240, 26, 13); ctx.fill();
   const col = hud.title ? MINT : pat > 60 ? '#5cc98a' : pat > 30 ? '#f6c453' : '#ef4f5f';
   if (pat > 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x + 3, by + 25, Math.max(20, 234 * pat / 100), 20, 10); ctx.fill(); }
@@ -262,6 +277,7 @@ function setup(name, lt, dur, gt) {
   hearts.forEach(h => h.visible = false);
   cat.root.position.set(0, 0, 0); cat.root.rotation.set(0, 0, 0); cat.root.scale.setScalar(1);
   girl.root.rotation.set(0, 0, 0); mom.root.rotation.set(0, 0, 0);
+  leftBowl.visible = false; sun.color.set('#fff0e0');
   hemi.intensity = 1.5; hemi.color.set('#fff2f6'); sun.intensity = 2.3; lampLight.intensity = 0; glassMat.color.set('#ffffff');
   lampShade.material.emissiveIntensity = 0.2;
   setSky('#79b6f0', '#cfe6fb');
@@ -347,15 +363,30 @@ function setup(name, lt, dur, gt) {
       const dim = smooth(lt / 0.8);
       hemi.intensity = lerp(1.5, 0.85, dim); sun.intensity = lerp(2.3, 1.0, dim); hemi.color.set('#e6e0f5');
       setSky('#8f9dc6', '#c4cbe3'); glassMat.color.set('#c9cfe8');
-      const turnAway = smooth((lt - 1.6) / 1.2);
-      momAt(lerp(-0.9, -1.2, turnAway), -0.4, lerp(0.5, -0.3, turnAway));
+      const placed = lt > 1.9, go = smooth((lt - 2.1) / 1.8);
+      momAt(lerp(-0.75, -2.6, go), lerp(-0.4, -0.9, go), placed ? lerp(0.5, -Math.PI / 2, smooth((lt - 1.9) / 0.4)) : 0.5);
       girlAt(1.0, -0.3, -0.45);
-      mom.update(lt, { expr: 'sad', pitch: 0.25, lookY: 0.9, look: 0, headYaw: 0, talk: lt > 0.7 && lt < 1.5 });
-      girl.update(lt, { expr: 'guilty', pitch: 0.2, lookY: 0.6, look: -0.6, headYaw: -0.3 });
+      mom.update(lt, { expr: 'sad', pitch: 0.25, lookY: 0.9, look: 0, headYaw: 0, talk: lt > 0.7 && lt < 1.5, reach: !placed, bowl: !placed, walk: go > 0 && go < 1 ? 0.6 : 0 });
+      girl.update(lt, { expr: 'guilty', pitch: 0.25, lookY: 0.8, look: -0.7, headYaw: -0.45 });
+      leftBowl.visible = placed;
+      L(() => { if (!placed) return; const [x, y] = proj(leftBowl, [0, 0.3, 0]); note('饭在锅里，记得热一下', '—— 妈', x - 150, y - 200, lt - 2.2); });
       cat.root.position.set(0.05, 0, 0.7); cat.root.scale.setScalar(0.5); cat.root.rotation.y = 0;
       cat.update(gt, { yaw: 0.6 * Math.sin(lt * 2.2), look: Math.sin(lt * 2.2), ears: 0.6, mouth: 'flat' });
-      say(mom, '……好，妈不问了。', lt - 0.6, { dx: 40, bg: '#ececf2', fg: '#6a5a76', size: 46 });
-      camPos = [-0.3, 2.4, 9.5]; camTgt = [-0.1, 2.0, -0.4];
+      say(mom, '……好，妈不问了。', lt - 0.6, { dx: 40, bg: '#ececf2', fg: '#6a5a76', size: 46, fade: clamp((2.4 - lt) / 0.3) });
+      camPos = [-0.1, 2.5, 9.5]; camTgt = [0.1, 1.9, -0.6];
+      break;
+    }
+    case 'past': {     // 很多年前: 小时候的我追着妈妈问为什么, 妈妈摸着我的头一个一个回答
+      hemi.color.set('#ffe2b8'); hemi.intensity = 1.6; sun.color.set('#ffc98a'); lampLight.intensity = 4; lampShade.material.emissiveIntensity = 0.6;
+      setSky('#ffa877', '#ffe3b5'); glassMat.color.set('#ffd2a0');
+      momAt(-0.55, -0.3, 0.75); girlAt(0.45, 0.15, -0.75);
+      const qs = ['妈妈，天为什么是蓝的？', '星星会掉下来吗？', '小鱼会睡觉吗？', '你会一直陪着我吗？'];
+      girl.update(lt, { scale: 0.58, hop: lt < 3.3, expr: lt > 4.6 ? 'happy' : 'smile', talk: (lt - 0.3) % 1.0 < 0.5 && lt < 4.2, wave: lt < 3.3 && lt % 2 < 1, headYaw: 0.25, pitch: -0.3, lookY: -0.6, look: -0.4 });
+      mom.update(lt, { expr: lt > 4.3 ? 'happy' : 'smile', pat: lt > 1.0, pitch: 0.45, lookY: 0.9, look: 0.3, talk: lt > 4.3 && lt < 5.2, headYaw: 0.15 });
+      qs.forEach((q, i) => say(girl, q, lt - 0.3 - i * 1.0, { dx: 120, dy: -40 - i * 4, size: 42, bg: '#fff8e6', fade: i < 3 ? clamp((1.25 + i * 1.0 - lt) / 0.2) : clamp((4.3 - lt) / 0.25) }));
+      say(mom, '会呀，妈妈一直在。', lt - 4.3, { dx: -20, dy: -30, bg: '#ffe0ea' });
+      L(() => pill('很多年前', 760, 170, 46, 'rgba(120,70,40,0.75)', '#fff6e0', lt - 0.1));
+      camPos = [0.2, 2.2, 10.5]; camTgt = [0, 1.6, -0.3];
       break;
     }
     case 'why': {
@@ -364,7 +395,7 @@ function setup(name, lt, dur, gt) {
       girlAt(0, 0, 0.3 * Math.sin(lt * 0.7)); girl.root.position.y = 0;
       girl.update(lt, { expr: lt < 2.6 ? 'guilty' : 'sad', lookY: -0.6, look: Math.sin(lt * 1.1), headYaw: 0.3 * Math.sin(lt * 1.2), tilt: 0.12 });
       girl.root.position.y += drop(lt) * 0.6;
-      ['越亲近，越容易不耐烦', '因为知道：她不会走', '她的问题，其实是在找话题', '她也是第一次当妈妈']
+      ['越亲近，越容易不耐烦', '因为知道：她不会走', '她的问题，其实是在找话题', '我们长大的速度，就是她变老的速度']
         .forEach((s, i) => L(() => pill(s, 540, 300 + i * 112, 40, '#ffffff', INK, lt - 0.3 - i * 0.75)));
       camPos = [0, 2.6, 15.5]; camTgt = [0, 2.4, 0];
       break;
@@ -373,12 +404,14 @@ function setup(name, lt, dur, gt) {
       lampLight.intensity = 6; lampShade.material.emissiveIntensity = 0.7; hemi.color.set('#ffe6d6');
       momAt(-0.85, -0.45, 0.5);
       const w = smooth(clamp(lt / 1.4));
-      girlAt(lerp(2.6, 0.75, w), lerp(0.2, -0.3, w), lerp(-Math.PI / 2, -0.55, smooth((lt - 1.1) / 0.5)));
-      const happy = lt > 2.5;
-      girl.update(lt, { walk: lt < 1.4 ? 1 : 0, expr: lt > 1.4 ? (happy ? 'happy' : 'smile') : 'guilty', talk: lt > 1.5 && lt < 2.4, reach: lt > 1.5, headYaw: -0.3 });
-      mom.update(lt, lt < 2.2 ? { expr: 'sad', pitch: 0.2, lookY: 0.8, look: 0 } : lt < 2.6 ? { expr: 'shock', headYaw: 0.35 } : { expr: 'happy', talk: lt > 2.7, reach: true, bowl: true, headYaw: 0.3 });
-      say(girl, '妈，今天吃的什么呀？', lt - 1.5, { dx: -20, bg: '#e6f7f3' });
-      say(mom, '我做了你爱吃的排骨！', lt - 2.75, { dx: -30, dy: -120, bg: '#fff1c4' });
+      const hg = smooth((lt - 4.0) / 0.6);
+      girlAt(lerp(lerp(2.6, 0.75, w), 0.2, hg), lerp(0.2, -0.3, w), lerp(lerp(-Math.PI / 2, -0.55, smooth((lt - 1.1) / 0.5)), -1.1, hg));
+      mom.root.rotation.y = lerp(0.5, 1.0, hg);
+      const happy = lt > 2.5, hug = lt > 4.2;
+      girl.update(lt, { walk: lt < 1.4 || (lt > 4.0 && lt < 4.5) ? 1 : 0, expr: lt > 1.4 ? (happy ? 'happy' : 'smile') : 'guilty', talk: lt > 1.5 && lt < 2.4, reach: lt > 1.5 && !hug, hug, headYaw: hug ? 0.5 : -0.3, tilt: hug ? 0.2 : 0 });
+      mom.update(lt, lt < 2.2 ? { expr: 'sad', pitch: 0.2, lookY: 0.8, look: 0 } : lt < 2.6 ? { expr: 'shock', headYaw: 0.35 } : hug ? { expr: 'happy', hug: true, headYaw: -0.3, tilt: -0.15 } : { expr: 'happy', talk: lt > 2.7, reach: true, bowl: true, headYaw: 0.3 });
+      say(girl, '妈，今天吃的什么呀？', lt - 1.5, { dx: -20, bg: '#e6f7f3', fade: clamp((4.0 - lt) / 0.3) });
+      say(mom, '我做了你爱吃的排骨！', lt - 2.75, { dx: -30, dy: -120, bg: '#fff1c4', fade: clamp((4.0 - lt) / 0.3) });
       if (lt > 2.6) {
         hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 2.6) * 0.45 + i / 16) % 1; h.position.set(-0.1 + Math.sin(i * 2.1) * 1.7 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3.4, 0.2 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
       }
@@ -398,7 +431,7 @@ function setup(name, lt, dur, gt) {
       cat.root.position.set(0, 0, 0.95); cat.root.scale.setScalar(0.45);
       cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 16) % 1; h.position.set(Math.sin(i * 2.3) * 2.0, 0.6 + u * 4.2, -0.6 + Math.cos(i) * 0.4); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 1.6, 12]; camTgt = [0, 2.6, 0];
+      camPos = [0, 1.2, 13]; camTgt = [0, 3.3, 0];
       break;
     }
   }
@@ -425,6 +458,11 @@ window.renderAt = (gt) => {
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
+  if (name === 'past') {   // 旧照片: 暖黄滤色 + 柔边
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,214,160,0.55)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    const g = ctx.createRadialGradient(540, 900, 500, 540, 900, 1150); g.addColorStop(0, 'rgba(255,240,215,0)'); g.addColorStop(1, 'rgba(255,240,215,0.85)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.5);
@@ -434,15 +472,16 @@ window.renderAt = (gt) => {
     txt('会发生什么？', 540, 790, 76, '#fff', INK, 12);
   }
   if (name === 'end') {
-    const a = smooth(lt / 0.8);
-    ctx.globalAlpha = a;
-    txt('她问的从来不是问题', 540, 430, 70, '#ffffff', '#c23f74', 12);
-    txt('是想你', 540, 545, 96, '#ffffff', '#c23f74', 14);
-    ctx.globalAlpha = clamp((lt - 0.7) / 0.4);
-    txt('今天，给妈妈打个电话吧', 540, 680, 56, INK, '#ffffff', 10);
+    ctx.globalAlpha = smooth(lt / 0.6);
+    txt('小时候，你问她十万个为什么', 540, 380, 60, '#ffffff', '#c23f74', 11);
+    ctx.globalAlpha = smooth((lt - 0.9) / 0.6);
+    txt('现在，她只问你一句', 540, 480, 60, '#ffffff', '#c23f74', 11);
+    if (lt > 1.8) txt('“吃了吗？”', 540, 610, 112 * back((lt - 1.8) / 0.4), '#ffffff', '#c23f74', 16);
+    ctx.globalAlpha = clamp((lt - 2.6) / 0.4);
+    txt('今天，给妈妈打个电话吧', 540, 750, 54, INK, '#ffffff', 10);
     const hk = 1 + 0.12 * Math.sin(lt * 6);
-    ctx.drawImage(heartTex.userData.canvas, 540 - 45 * hk, 740 - 45 * hk + 30, 90 * hk, 90 * hk);
-    ctx.globalAlpha = clamp((lt - 1.2) / 0.4);
+    ctx.drawImage(heartTex.userData.canvas, 540 - 42 * hk, 845 - 42 * hk, 84 * hk, 84 * hk);
+    ctx.globalAlpha = clamp((lt - 3.0) / 0.4);
     txt('你妈最常问你哪一句？', 540, 1700, 54, '#a2285e', '#ffffff', 10);
     txt('评论区告诉我 ↓', 540, 1790, 50, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
