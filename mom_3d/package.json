@@ -1,0 +1,6 @@
+{
+  "name": "mom-3d",
+  "private": true,
+  "description": "假如妈妈每天多问你一句 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}

@@ -5,6 +5,10 @@
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
+非猫主题（亲情/生活类温情短片）参考 `mom_3d/`《假如妈妈每天多问你一句》：女生当主角 + `lib.js` 的 `makeMom`
+（盘发、眼镜、珊瑚色毛衣、奶白围裙），人物有表情（smile/annoyed/roll/shout/sad/guilty/happy/shock）和姿势
+（wave/reach/hold/point/phone/ears/fists…），说话用头顶气泡 `say()`，猫只做小彩蛋。
+
 ## 3D 风格与制作流程
 - three.js（`web/scene.js` 场景 + `web/lib.js` 角色）在无头 Chromium 里逐帧渲染（`render.js`，
   `window.renderAt(t)` 决定性出一帧），再用 ffmpeg 合成；`build.sh` 一键：配乐 → 4 进程并行渲染 → 编码。
