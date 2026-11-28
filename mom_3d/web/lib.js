@@ -388,13 +388,31 @@ function animRig(r, t, o, face, style, phase) {
 // ------------------------------------------------------------------ 女生(我): 棕色长发 + 齐刘海 + 粉色蝴蝶结 + 青绿连衣裙
 export function makePerson() {
   const root = new THREE.Group();
-  const dress = std('#3fb0a0'), dressDk = std('#2f9384'), skin = std(SKIN), hair = std('#6b4134'), hairHi = std('#85533f');
-  const white = std('#ffffff'), bow = std('#ff7aa6');
-  const r = rig(root, { legCol: skin, shoeCol: '#f27aa0', sleeveCol: dress, skin });
-  const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
-  const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
-  const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.9; root.add(torso);
-  for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 2.18, 0.23); c.rotation.z = -sx * 0.35; root.add(c); }
+  // 粉色波点连衣裙: 两层荷叶裙摆 + 白色蕾丝花边 + 小圆领 + 胸前蝴蝶结 + 腰间缎带, 白袜子 + 玛丽珍鞋
+  const dots = (bg, dot, rep) => { const t = canvasTex(128, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = dot;
+    for (const [x, y] of [[32, 32], [96, 96], [96, 32], [32, 96]].slice(0, 2)) { g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return std('#ffffff', { map: t }); };
+  const dress = dots('#ff7fae', '#ffffff', [3, 2]), dressTop = dots('#ff7fae', '#ffffff', [2, 2]), ruffle = std('#ffb3d0'), dressDk = std('#f0558f');
+  const skin = std(SKIN), hair = std('#6b4134'), hairHi = std('#85533f');
+  const white = std('#ffffff'), bow = std('#ff4f8b'), lace = std('#fffaf5');
+  const r = rig(root, { legCol: skin, shoeCol: '#ff4f8b', sleeveCol: dressTop, skin });
+  r.legs.forEach(l => { const sock = box(0.23, 0.26, 0.25, white, 0.06); sock.position.y = -0.62; l.add(sock);
+    const strap = box(0.27, 0.04, 0.12, std('#ff4f8b'), 0.01); strap.position.set(0, -0.69, 0.1); l.add(strap); });
+  r.arms.forEach(a => { const cuff = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.07, 12), lace); cuff.position.y = -0.24; a.add(cuff); });
+  const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.66, 0.5, 16, 1), dress); skirt.position.y = 1.3; root.add(skirt);
+  const tier = mesh(new THREE.CylinderGeometry(0.64, 0.8, 0.32, 16, 1), ruffle); tier.position.y = 0.92; root.add(tier);
+  const hem = mesh(new THREE.TorusGeometry(0.8, 0.035, 6, 32), lace); hem.rotation.x = Math.PI / 2; hem.position.y = 0.76; root.add(hem);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; const sc = mesh(new THREE.SphereGeometry(0.06, 8, 6), lace); sc.scale.y = 0.7; sc.position.set(0.81 * Math.sin(a), 0.73, 0.81 * Math.cos(a)); root.add(sc); }
+  const trim = mesh(new THREE.TorusGeometry(0.655, 0.025, 6, 32), lace); trim.rotation.x = Math.PI / 2; trim.position.y = 1.06; root.add(trim);
+  const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 16, 1), dressDk); belt.position.y = 1.56; root.add(belt);
+  const waistBow = new THREE.Group(); waistBow.position.set(0.22, 1.56, 0.4); root.add(waistBow);
+  for (const sx of [-1, 1]) { const w = mesh(new THREE.ConeGeometry(0.08, 0.16, 4), dressDk); w.rotation.z = sx * Math.PI / 2; w.position.x = sx * 0.07; waistBow.add(w); }
+  for (const sx of [-1, 1]) { const tl = box(0.05, 0.22, 0.03, dressDk, 0.01); tl.position.set(sx * 0.04, -0.12, 0); tl.rotation.z = sx * 0.25; waistBow.add(tl); }
+  const torso = box(0.78, 0.62, 0.46, dressTop, 0.12); torso.position.y = 1.9; root.add(torso);
+  for (const sx of [-1, 1]) { const c = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16, 1, false, 0, Math.PI), lace); c.rotation.set(Math.PI / 2, 0, sx > 0 ? Math.PI : 0); c.position.set(sx * 0.12, 2.18, 0.235); root.add(c); }
+  const chestBow = new THREE.Group(); chestBow.position.set(0, 2.08, 0.26); root.add(chestBow);
+  for (const sx of [-1, 1]) { const w = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), bow); w.rotation.z = sx * Math.PI / 2; w.position.x = sx * 0.06; chestBow.add(w); }
+  chestBow.add(box(0.05, 0.05, 0.05, bow, 0.015));
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.25; root.add(neck);
   const headG = r.headG;
   const top = box(0.94, 0.26, 0.86, hair, 0.1); top.position.y = 0.86; headG.add(top);
@@ -404,8 +422,8 @@ export function makePerson() {
   const longHair = box(0.94, 1.35, 0.24, hair, 0.08); longHair.position.set(0, 0.22, -0.38); headG.add(longHair);
   const tip = box(0.8, 0.2, 0.22, hairHi, 0.08); tip.position.set(0, -0.48, -0.38); headG.add(tip);
   const bowG = new THREE.Group(); bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; headG.add(bowG);
-  for (const sx of [-1, 1]) { const w = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w.rotation.z = sx * Math.PI / 2; w.position.x = sx * 0.1; bowG.add(w); }
-  bowG.add(box(0.08, 0.08, 0.08, bow, 0.02));
+  for (const sx of [-1, 1]) { const w = mesh(new THREE.ConeGeometry(0.16, 0.3, 4), bow); w.rotation.z = sx * Math.PI / 2; w.position.x = sx * 0.14; bowG.add(w); }
+  bowG.add(box(0.1, 0.1, 0.1, white, 0.03));
   // 耳机
   const phones = new THREE.Group(); headG.add(phones);
   const cup = std('#ffffff'), band = std('#ff8fb4');

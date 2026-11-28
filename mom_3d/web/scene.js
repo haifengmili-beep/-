@@ -119,7 +119,7 @@ let glassMat, door, curtains = [], lampShade;
     g.fillStyle = '#fff8ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#bfe3ff'; g.fillRect(14, 14, w - 28, h - 28);
     g.fillStyle = '#9ed59a'; g.fillRect(14, 140, w - 28, 46);
     const fig = (x, s, c, hc) => { g.fillStyle = c; g.fillRect(x - 18 * s, 150 - 70 * s, 36 * s, 60 * s); g.fillStyle = '#f7d3bd'; g.fillRect(x - 15 * s, 150 - 104 * s, 30 * s, 30 * s); g.fillStyle = hc; g.fillRect(x - 17 * s, 150 - 110 * s, 34 * s, 10 * s); };
-    fig(96, 1.15, '#ef8a74', '#4a2f28'); fig(156, 0.8, '#3fb0a0', '#6b4134');
+    fig(96, 1.15, '#ef8a74', '#4a2f28'); fig(156, 0.8, '#ff7fae', '#6b4134');
     g.drawImage(heartTex.userData.canvas, 108, 20, 44, 44);
   });
   const ph = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.78), new THREE.MeshStandardMaterial({ map: photo })); ph.position.set(-0.65, 3.55, -3.37); room.add(ph);
@@ -336,7 +336,7 @@ function setup(name, lt, dur, gt) {
         [2.3, () => ({ ...CU(mom, 4.4, 0.45), ap: 0.003, hand: 0.5 })],
       ]);
       say(mom, '吃饭了吗？', lt - 0.3, { dx: 40, fade: clamp((2.3 - lt) / 0.05) });
-      say(girl, '吃了吃了', lt - 1.4, { dx: -60, bg: '#e6f7f3', fade: clamp((2.3 - lt) / 0.05) });
+      say(girl, '吃了吃了', lt - 1.4, { dx: -60, bg: '#ffe6f0', fade: clamp((2.3 - lt) / 0.05) });
       if (lt < 2.3) L(() => { const [x, y] = proj(girl.root, [0.3, 2.0, 0.7]); pop('头都不抬', x - 40, y + 150, 44, LAV, lt - 1.8); });
       break;
     }
@@ -351,7 +351,7 @@ function setup(name, lt, dur, gt) {
         [1.4, () => ({ ...CU(girl, 5.4, 1.0), ap: 0.003 })],
       ]);
       say(mom, '降温了！穿秋裤没？', lt - 0.2, { dx: 30, fade: clamp((1.4 - lt) / 0.05) });
-      say(girl, '妈，我不冷！', lt - 1.5, { dx: 0, bg: '#e6f7f3' });
+      say(girl, '妈，我不冷！', lt - 1.5, { dx: 0, bg: '#ffe6f0' });
       break;
     }
     case 'when': {    // 远景框中框: 门口的我 / 追过来的妈妈 → 我头也不回 → 妈妈的背影, 门“砰”地关上
@@ -368,7 +368,7 @@ function setup(name, lt, dur, gt) {
         [2.3, () => ({ ...OTS(mom, girl, 1, 3.6, 0.2), tgt: V(-2.2, 1.8, -3.0), focus: V(-2.3, 1.6, -3.2), ap: 0.0025, hand: 0.4 })],
       ]);
       say(mom, '几点回来？要不要接你？', lt - 0.2, { dx: -60, fade: clamp((1.3 - lt) / 0.05) });
-      if (!gone) say(girl, '知道了知道了！', lt - 1.4, { dx: 60, bg: '#e6f7f3' });
+      if (!gone) say(girl, '知道了知道了！', lt - 1.4, { dx: 60, bg: '#ffe6f0' });
       L(() => { if (lt > 2.7) pop('砰', 380, 760, 110, CORAL, lt - 2.7); });
       break;
     }
@@ -480,7 +480,7 @@ function setup(name, lt, dur, gt) {
         [4.1, () => { const c = V(-0.35, 2.3, -0.35), a = lerp(0.55, -0.35, smooth((lt - 4.1) / 1.5)), R = 8.5;
           return { pos: V(c.x + R * Math.sin(a), 2.9, c.z + R * Math.cos(a)), tgt: c, focus: c, ap: 0 }; }],
       ]);
-      say(girl, '妈，今天吃的什么呀？', lt - 1.7, { dx: 0, bg: '#e6f7f3', fade: clamp((2.7 - lt) / 0.05) });
+      say(girl, '妈，今天吃的什么呀？', lt - 1.7, { dx: 0, bg: '#ffe6f0', fade: clamp((2.7 - lt) / 0.05) });
       say(mom, '我做了你爱吃的排骨！', lt - 3.25, { dx: 0, bg: '#fff1c4', fade: clamp((4.1 - lt) / 0.1) });
       if (lt > 3.1) {
         hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 3.1) * 0.45 + i / 16) % 1; h.position.set(-0.35 + Math.sin(i * 2.1) * 1.6 + 0.2 * Math.sin(lt * 2 + i), 1.3 + u * 3.2, -0.2 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });

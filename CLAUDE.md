@@ -6,7 +6,7 @@
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
 非猫主题（亲情/生活类温情短片）参考 `mom_3d/`《假如妈妈每天多问你一句》：女生当主角 + `lib.js` 的 `makeMom`
-（盘发、眼镜、珊瑚色毛衣、奶白围裙），人物有表情（smile/annoyed/roll/shout/sad/guilty/happy/shock）和姿势
+（盘发、眼镜、珊瑚色毛衣、奶白围裙），这一期女生改穿粉色波点连衣裙（两层荷叶裙摆 + 白蕾丝花边 + 小圆领 + 胸前/腰间蝴蝶结 + 白袜子玛丽珍鞋），人物有表情（smile/annoyed/roll/shout/sad/guilty/happy/shock）和姿势
 （wave/reach/hold/point/phone/ears/fists…），说话用头顶气泡 `say()`，猫只做小彩蛋。
 
 ## 3D 风格与制作流程
