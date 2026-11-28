@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, mesh, box, heartTex, makeSparkles,
          makeCat, makePerson, makeMom } from './lib.js';
 
@@ -51,6 +52,7 @@ const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 900);
 const scene = new THREE.Scene();
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 5, aperture: 0.003, maxblur: 0.012 }); composer.addPass(bokeh);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.18, 0.5, 1.0));
 composer.addPass(new OutputPass());
 const out = document.getElementById('out'); const ctx = out.getContext('2d');
@@ -188,7 +190,7 @@ function bubble(s, x, y, tx, ty, size, bg, fg, age, fade = 1, avoidHud = true) {
   const bx = clamp(x, left + w / 2, W - 40 - w / 2) - x;
   ctx.fillStyle = 'rgba(66,38,63,0.18)'; ctx.beginPath(); ctx.roundRect(bx - w / 2 + 6, -h / 2 + 8, w, h, h / 2); ctx.fill();
   ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 5;
-  const ax = clamp((tx - x) / k, bx - w / 2 + 40, bx + w / 2 - 40), ay = (ty - y) / k;
+  const ax = clamp((tx - x) / k, bx - w / 2 + 40, bx + w / 2 - 40), ay = clamp((ty - y) / k, h / 2 + 24, h / 2 + 46);
   ctx.beginPath(); ctx.roundRect(bx - w / 2, -h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(ax - 22, h / 2 - 4); ctx.lineTo(lerp(ax, ax + (ax > bx ? 30 : -30), 0.5), Math.min(ay, h / 2 + 46)); ctx.lineTo(ax + 22, h / 2 - 4); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(ax - 22, h / 2 - 2); ctx.lineTo(lerp(ax, ax + (ax > bx ? 30 : -30), 0.5), Math.min(ay, h / 2 + 46)); ctx.lineTo(ax + 22, h / 2 - 2); ctx.stroke();
@@ -209,7 +211,7 @@ const headOf = p => proj(p.headG, [0, 1.15, 0]);
 function say(who, s, age, opt = {}) {   // 在角色头顶出气泡
   L(() => {
     const [hx, hy] = headOf(who);
-    const x = hx + (opt.dx || 0), y = hy - 90 + (opt.dy || 0);
+    const x = hx + (opt.dx || 0), y = clamp(hy - 90 + (opt.dy || 0), 190, 1300);
     bubble(s, x, y, hx, hy, opt.size || 50, opt.bg || '#ffffff', opt.fg || INK, age, opt.fade ?? 1);
   });
 }
@@ -253,7 +255,7 @@ function drawCaption(sc, lt) {
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
-  const start = STARTS[IDX.flood] + 0.4, end = STARTS[IDX.silence] - 0.05;
+  const start = STARTS[IDX.flood] + 0.4, end = STARTS[IDX.flood] + 3.15;
   if (gt < start || gt > end) return;
   const dens = clamp((gt - start) / 1.6), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
@@ -267,12 +269,39 @@ function drawDanmaku(gt) {
 }
 
 // ------------------------------------------------------------------ 每段场景
+// ------------------------------------------------------------------ 镜头语言工具
+// 每段由若干“镜头”组成 (段内硬切, 段间白闪). 镜头: { pos, tgt, pos1?, tgt1? (推/移), fov, fov1?, roll (荷兰角),
+//   focus (对焦点, 景深), ap (光圈, 0=不虚化), hand (手持晃动强度), ease }
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function faceP(ch) { ch.root.updateMatrixWorld(true); return ch.headG.localToWorld(V(0, 0.42, 0.3)); }
+const fwdOf = (ch, yaw = 0) => { const a = ch.root.rotation.y + yaw; return V(Math.sin(a), 0, Math.cos(a)); };
+// 近景/特写: 从角色正面偏 yaw 角拍; 竖屏里把脸放在上三分线
+function CU(ch, dist, yaw = 0.3, lift = 0.05) {
+  const f = faceP(ch);
+  return { pos: f.clone().addScaledVector(fwdOf(ch, yaw), dist).add(V(0, lift, 0)), tgt: f.clone().add(V(0, -0.085 * dist, 0)), focus: f };
+}
+// 过肩: 机位在 a 的肩后, 看向 b
+function OTS(a, b, side = 1, back = 2.4, lift = 0.95) {
+  const fa = faceP(a), fb = faceP(b), d = fa.clone().sub(fb).setY(0).normalize(), perp = V(d.z, 0, -d.x);
+  return { pos: fa.clone().addScaledVector(d, back).addScaledVector(perp, side * 0.8).add(V(0, lift, 0)), tgt: fb.clone().add(V(0, -0.45, 0)), focus: fb, fov: 32 };
+}
+const faceTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);   // 让角色转向某点
+let LT = 0, DUR = 1;
+function shots(list) {
+  let k = list.length - 1; while (k > 0 && LT < list[k][0]) k--;
+  const t0 = list[k][0], t1 = k + 1 < list.length ? list[k + 1][0] : DUR;
+  const s = { fov: 30, roll: 0, ap: 0, hand: 1, ...list[k][1]() };
+  s.u = clamp((LT - t0) / (t1 - t0)); s.st = LT - t0; s.first = k === 0;
+  return s;
+}
+
 let labels = [];
 const L = fn => labels.push(fn);
 const drop = lt => (1 - bounce(lt / 0.7)) * 5;
 const BOWL_STEAM = [[-0.45, 1.5, -1.3], [0.45, 1.5, -1.3], [0, 1.5, -1.5]];
 
 function setup(name, lt, dur, gt) {
+  LT = lt; DUR = dur;
   room.visible = true; stage.visible = false; cat.root.visible = false; girl.root.visible = false; mom.root.visible = false;
   hearts.forEach(h => h.visible = false);
   cat.root.position.set(0, 0, 0); cat.root.rotation.set(0, 0, 0); cat.root.scale.setScalar(1);
@@ -284,112 +313,147 @@ function setup(name, lt, dur, gt) {
   door.rotation.y = 0;
   curtains.forEach((c, i) => { c.rotation.z = 0.05 * Math.sin(gt * 1.3 + i * 2); c.rotation.x = 0.04 + 0.03 * Math.sin(gt * 1.7 + i); });
   doSteam(gt, BOWL_STEAM);
-  let camPos = [0, 2.6, 12], camTgt = [0, 1.9, -0.5];
   const momAt = (x, z, ry) => { mom.root.position.set(x, 0, z); mom.root.rotation.y = ry; };
   const girlAt = (x, z, ry) => { girl.root.position.set(x, 0, z); girl.root.rotation.y = ry; };
+  let S;
   switch (name) {
-    case 'title': {
+    case 'title': {   // 建立镜头: 摇臂从高处落下, 一家人 + 猫
       momAt(-0.95, -0.4, 0.3); girlAt(0.95, -0.4, -0.3);
       mom.update(lt, { wave: true, expr: 'happy' }); girl.update(lt, { expr: 'smile', headYaw: -0.3 });
       cat.root.position.set(0, 0, 0.9); cat.root.scale.setScalar(0.55);
       cat.update(gt, { hop: 1, yaw: 0.35 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6) });
-      camPos = [0, 2.6, 13]; camTgt = [0, 1.5, -0.4];
+      S = shots([[0, () => ({ pos: V(0, 4.6, 17), pos1: V(0, 3.2, 15.5), tgt: V(0, 2.6, -0.4), tgt1: V(0, 2.0, -0.4) })]]);
       break;
     }
-    case 'eat': {      // 妈妈端着饭问, 我看着手机
-      momAt(-1.0, -0.3, 0.55); girlAt(1.0, -0.4, -0.35);
-      girl.root.position.y = 0;
-      mom.update(lt, { reach: true, bowl: true, talk: lt > 0.3 && lt < 1.3, expr: 'smile', headYaw: 0.2 });
-      girl.update(lt, { phone: true, pitch: 0.35, headYaw: 0, expr: lt > 1.3 ? 'annoyed' : 'smile', talk: lt > 1.4 && lt < 2.2, lookY: 0.8, look: 0 });
-      const [bx, by, bz] = [mom.root.position.x + 0.42, 2.05, mom.root.position.z + 0.75];
-      doSteam(gt, [[bx, by, bz], ...BOWL_STEAM]);
-      say(mom, '吃饭了吗？', lt - 0.3, { dx: 60 });
-      say(girl, '吃了吃了', lt - 1.4, { dx: -40, bg: '#e6f7f3' });
-      L(() => { const [x, y] = proj(girl.root, [0.3, 2.0, 0.7]); pop('头都不抬', x + 60, y + 120, 44, LAV, lt - 2.0); });
-      camPos = [0.4, 2.5, 11]; camTgt = [0, 1.8, -0.4];
+    case 'eat': {     // 纵深调度: 前景是低头看手机的我, 背景是端着饭的妈妈; 焦点在两人之间移动. 再切妈妈的反应
+      girlAt(0.45, 1.3, -0.2); momAt(-1.35, -0.7, 0.55);
+      mom.update(lt, { reach: true, bowl: true, talk: lt > 0.3 && lt < 1.3, expr: lt > 2.3 ? 'soft' : 'smile', headYaw: 0.15, pitch: lt > 2.3 ? 0.12 : 0, lookY: lt > 2.3 ? 0.5 : 0, look: lt > 2.3 ? 0.4 : undefined });
+      girl.update(lt, { phone: true, pitch: 0.35, headYaw: 0, expr: lt > 1.3 ? 'annoyed' : 'smile', talk: lt > 1.4 && lt < 2.1, lookY: 0.8, look: 0 });
+      const mb = mom.bowl.getWorldPosition(V(0, 0, 0));
+      doSteam(gt, [[mb.x, mb.y + 0.1, mb.z], ...BOWL_STEAM]);
+      S = shots([
+        [0, () => { const fm = faceP(mom), fg = faceP(girl); return { pos: V(1.7, 2.95, 8.2), tgt: V(-0.4, 2.15, -0.5), focus: fg.clone().lerp(fm, smooth((lt - 0.15) / 0.3) * (1 - smooth((lt - 1.25) / 0.3))), ap: 0.0045 }; }],
+        [2.3, () => ({ ...CU(mom, 4.4, 0.45), ap: 0.003, hand: 0.5 })],
+      ]);
+      say(mom, '吃饭了吗？', lt - 0.3, { dx: 40, fade: clamp((2.3 - lt) / 0.05) });
+      say(girl, '吃了吃了', lt - 1.4, { dx: -60, bg: '#e6f7f3', fade: clamp((2.3 - lt) / 0.05) });
+      if (lt < 2.3) L(() => { const [x, y] = proj(girl.root, [0.3, 2.0, 0.7]); pop('头都不抬', x - 40, y + 150, 44, LAV, lt - 1.8); });
       break;
     }
-    case 'cold': {     // 妈妈举着围巾, 我摆手
-      momAt(-0.85, -0.3, 0.5); girlAt(1.05, -0.4, -0.45);
-      mom.update(lt, { hold: true, scarf: true, talk: lt > 0.2 && lt < 1.4, expr: 'smile' });
-      girl.update(lt, { dismiss: lt > 1.3, expr: lt > 1.2 ? 'annoyed' : 'smile', talk: lt > 1.3 && lt < 2.2, shake: lt > 1.3 && lt < 1.9, headYaw: -0.4 });
+    case 'cold': {    // 正反打: 过我的肩看举着围巾的妈妈 → 过妈妈的肩看摆手的我
+      momAt(-1.15, -0.75, 0); girlAt(1.1, 0.4, 0);
+      mom.root.rotation.y = faceTo([-1.15, -0.75], [1.1, 0.4]); girl.root.rotation.y = faceTo([1.1, 0.4], [-1.15, -0.75]) + 0.3;
+      mom.update(lt, { hold: true, scarf: true, talk: lt > 0.2 && lt < 1.3, expr: lt > 2.2 ? 'soft' : 'smile' });
+      girl.update(lt, { dismiss: lt > 1.5, expr: lt > 1.4 ? 'annoyed' : 'smile', talk: lt > 1.5 && lt < 2.3, shake: lt > 1.5 && lt < 2.0, headYaw: lt > 1.5 ? 0.25 : 0 });
       curtains.forEach((c, i) => { c.rotation.x = -0.25 - 0.12 * Math.sin(gt * 5 + i); c.rotation.z = 0.12 * Math.sin(gt * 4 + i); });
-      say(mom, '降温了！穿秋裤没？', lt - 0.2, { dx: 120 });
-      say(girl, '妈，我不冷！', lt - 1.3, { dx: -40, bg: '#e6f7f3' });
-      L(() => pop('呼呼~', 860, 470, 54, SKY, lt - 0.5));
-      camPos = [-1.4, 2.2, 10.5]; camTgt = [0.1, 1.9, -0.4];
+      S = shots([
+        [0, () => ({ ...CU(mom, 5.4, -0.65), ap: 0.003 })],
+        [1.4, () => ({ ...CU(girl, 5.4, 1.0), ap: 0.003 })],
+      ]);
+      say(mom, '降温了！穿秋裤没？', lt - 0.2, { dx: 30, fade: clamp((1.4 - lt) / 0.05) });
+      say(girl, '妈，我不冷！', lt - 1.5, { dx: 0, bg: '#e6f7f3' });
       break;
     }
-    case 'when': {     // 我在门口要出门, 妈妈追着问
-      const op = smooth((lt - 1.6) / 0.8);
-      door.rotation.y = 1.25 * op;
-      girlAt(-1.9, -2.1, 0.55); momAt(0.55, -0.6, -0.55);
-      girl.update(lt, { bag: true, wave: lt > 1.4, expr: lt > 1.3 ? 'annoyed' : 'smile', talk: lt > 1.4 && lt < 2.2, headYaw: 0.4 });
-      mom.update(lt, { reach: true, talk: lt > 0.2 && lt < 1.3, expr: 'smile', walk: lt < 0.8 ? 1 : 0 });
-      mom.root.position.x = lerp(0.9, 0.55, smooth(lt / 0.8));
-      say(mom, '几点回来？要不要接你？', lt - 0.2, { dx: -60 });
-      say(girl, '知道了知道了！', lt - 1.4, { dx: 80, bg: '#e6f7f3' });
-      L(() => { const [x, y] = proj(door, [1.1, 3.2, 0]); pop('砰', x + 40, y, 80, CORAL, lt - 2.4); });
-      camPos = [-0.3, 2.6, 10.5]; camTgt = [-0.7, 1.9, -1.2];
+    case 'when': {    // 远景框中框: 门口的我 / 追过来的妈妈 → 我头也不回 → 妈妈的背影, 门“砰”地关上
+      const gone = lt > 2.3;
+      door.rotation.y = gone ? 1.3 * (1 - smooth((lt - 2.35) / 0.35)) : 1.3;
+      girlAt(-2.2, -2.3, 0.35); momAt(lerp(1.0, 0.45, smooth(lt / 0.9)), -0.3, 0);
+      mom.root.rotation.y = faceTo([mom.root.position.x, -0.3], [-2.2, -2.3]);
+      girl.update(lt, { bag: true, wave: lt > 1.4, expr: lt > 1.3 ? 'annoyed' : 'smile', talk: lt > 1.4 && lt < 2.1, headYaw: lt > 1.3 ? -0.7 : 0.3 });
+      mom.update(lt, { reach: lt < 2.9, talk: lt > 0.2 && lt < 1.2, expr: gone ? 'soft' : 'smile', walk: lt < 0.9 ? 1 : 0 });
+      if (gone) girl.root.visible = false;
+      S = shots([
+        [0, () => ({ pos: V(2.3, 2.3, 6.6), tgt: V(-1.0, 2.0, -1.6), fov: 36 })],
+        [1.3, () => ({ ...CU(girl, 5.0, -0.5), ap: 0.003 })],
+        [2.3, () => ({ ...OTS(mom, girl, 1, 3.6, 0.2), tgt: V(-2.2, 1.8, -3.0), focus: V(-2.3, 1.6, -3.2), ap: 0.0025, hand: 0.4 })],
+      ]);
+      say(mom, '几点回来？要不要接你？', lt - 0.2, { dx: -60, fade: clamp((1.3 - lt) / 0.05) });
+      if (!gone) say(girl, '知道了知道了！', lt - 1.4, { dx: 60, bg: '#e6f7f3' });
+      L(() => { if (lt > 2.7) pop('砰', 380, 760, 110, CORAL, lt - 2.7); });
       break;
     }
-    case 'phone': {    // 戴耳机看手机, 妈妈在旁边指
-      girlAt(0.75, 0.1, -0.15); momAt(-0.85, -0.6, 0.6);
-      girl.update(lt, { phone: true, headphones: true, pitch: lt > 1.3 && lt < 2.3 ? -0.15 : 0.35, expr: lt > 1.3 && lt < 2.3 ? 'roll' : 'smile', lookY: lt > 1.3 && lt < 2.3 ? -1.3 : 0.8, look: 0, talk: lt > 2.3 && lt < 2.8 });
-      mom.update(lt, { point: true, talk: lt > 0.2 && lt < 1.5, expr: 'smile', headYaw: 0.3 });
-      say(mom, '别老看手机，眼睛会坏！', lt - 0.2, { dx: 120 });
-      say(girl, '嗯嗯嗯', lt - 2.3, { dx: -20, bg: '#eeeeee', size: 42 });
-      L(() => { const [x, y] = headOf(girl); pop('翻白眼', x + 110, y + 140, 46, LAV, lt - 1.4); });
-      L(() => { const [x, y] = proj(girl.headG, [0.6, 0.6, 0]); for (let i = 0; i < 3; i++) { const u = (lt * 0.9 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt('♪', x + 30 + 30 * Math.sin(u * 6 + i), y - u * 160, 54, PINK, '#fff', 8); } ctx.globalAlpha = 1; });
-      camPos = [0.6, 2.7, 9.0]; camTgt = [0.1, 2.1, -0.3];
+    case 'phone': {   // 前景我戴耳机看手机 (实), 背景妈妈指着 (虚→实); 再切我翻白眼的特写
+      girlAt(0.55, 0.9, -0.15); momAt(-1.1, -0.9, 0.45);
+      const roll = lt > 1.6 && lt < 2.5;
+      girl.update(lt, { phone: true, headphones: true, pitch: roll ? -0.1 : 0.35, expr: roll ? 'roll' : 'smile', lookY: roll ? -1.3 : 0.8, look: 0, talk: lt > 2.5 && lt < 3.0 });
+      mom.update(lt, { point: true, talk: lt > 0.2 && lt < 1.5, expr: 'smile', headYaw: 0.25 });
+      S = shots([
+        [0, () => { const fm = faceP(mom), fg = faceP(girl); return { pos: V(2.0, 3.0, 8.0), tgt: V(-0.5, 2.25, -0.5), focus: fm.clone().lerp(fg, smooth((lt - 1.2) / 0.3)), ap: 0.0045 }; }],
+        [1.6, () => ({ ...CU(girl, 3.9, 0.15), ap: 0.003, hand: 0.6 })],
+      ]);
+      say(mom, '别老看手机，眼睛会坏！', lt - 0.2, { dx: 60, fade: clamp((1.6 - lt) / 0.05) });
+      say(girl, '嗯嗯嗯', lt - 2.5, { dx: 140, bg: '#eeeeee', size: 44 });
+      L(() => { if (lt > 1.6) pop('翻白眼', 800, 620, 56, LAV, lt - 1.75); });
+      L(() => { const [x, y] = proj(girl.headG, [0.6, 0.6, 0]); for (let i = 0; i < 3; i++) { const u = (lt * 0.9 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt('♪', clamp(x + 30 + 30 * Math.sin(u * 6 + i), 60, 1020), clamp(y - u * 160, 120, 1500), 54, PINK, '#fff', 8); } ctx.globalAlpha = 1; });
       break;
     }
-    case 'flood': {    // 问题气泡满屏, 我捂耳朵, 然后吼出来
-      momAt(-0.9, -0.4, 0.5); girlAt(1.0, -0.3, -0.45);
+    case 'flood': {   // 荷兰角 + 越切越快的特写 → 急推吼出来 → 定格在妈妈愣住的脸
+      momAt(-0.8, -0.45, 0); girlAt(0.85, -0.2, 0);
+      mom.root.rotation.y = faceTo([-0.8, -0.45], [0.85, -0.2]) - 0.55; girl.root.rotation.y = faceTo([0.85, -0.2], [-0.8, -0.45]) + 0.55;
       const snap = lt > 2.5;
       mom.update(lt, { talk: !snap, expr: snap ? 'shock' : 'smile', reach: !snap, headYaw: 0.2 });
-      girl.update(lt, snap ? { expr: 'shout', fists: true, headYaw: -0.5, hop: lt < 2.8 } : { ears: lt > 0.5, expr: 'annoyed', shake: lt > 1.2, headYaw: -0.2 });
+      girl.update(lt, snap ? { expr: 'shout', fists: true, headYaw: -0.3, hop: lt < 2.8 } : { ears: lt > 0.5, expr: 'annoyed', shake: lt > 1.2, headYaw: -0.2 });
+      S = shots([
+        [0, () => ({ pos: V(0.3, 3.0, 9.6), pos1: V(0.3, 2.9, 8.2), tgt: V(0, 2.2, -0.3), roll: 0.1 })],
+        [1.1, () => ({ ...CU(mom, 4.3, -0.35), roll: -0.13 })],
+        [1.5, () => ({ ...CU(girl, 4.3, 0.35), roll: 0.15 })],
+        [1.9, () => ({ ...CU(mom, 3.7, -0.35), roll: -0.18 })],
+        [2.15, () => ({ ...CU(girl, 3.7, 0.35), roll: 0.2 })],
+        [2.5, () => ({ ...CU(girl, 5.2, 0.2), fov: 44, fov1: 26, ease: 'out' })],
+        [3.2, () => ({ ...CU(mom, 4.3, -0.2), pos1: CU(mom, 3.8, -0.2).pos, hand: 0, ap: 0.003 })],
+      ]);
       const r = rng(77);
       FLOOD_Q.forEach((q, i) => {
         const x = 180 + r() * 720, y = 260 + r() * 820, t0 = 0.15 + i * 0.18;
         const fade = snap ? clamp(1 - (lt - 2.5) / 0.25) : 1;
         L(() => { const [hx, hy] = headOf(mom); bubble(q, x, y, hx, hy, 40 + (i % 3) * 6, ['#ffffff', '#fff1c4', '#ffe0ea', '#e0f0ff'][i % 4], INK, lt - t0, fade, false); });
       });
-      L(() => { if (snap) { const a = lt - 2.5; pop('妈！你好烦啊！', 540, 760, 104, '#ff3d55', a, '#ffffff'); } });
-      camPos = [0, 2.5, 11.5]; camTgt = [0, 1.9, -0.4];
+      L(() => { if (snap && lt < 3.2) pop('妈！你好烦啊！', 540, 1200, 104, '#ff3d55', lt - 2.5, '#ffffff'); });
       break;
     }
-    case 'silence': {  // 安静, 灯暗下来, 妈妈低头转身
+    case 'silence': { // 冷色. 长焦对称静止全景 → 桌上那碗饭的插入特写 → 从我身后看妈妈走出门
       const dim = smooth(lt / 0.8);
-      hemi.intensity = lerp(1.5, 0.85, dim); sun.intensity = lerp(2.3, 1.0, dim); hemi.color.set('#e6e0f5');
+      hemi.intensity = lerp(1.5, 0.8, dim); sun.intensity = lerp(2.3, 0.9, dim); hemi.color.set('#dfe0f5'); sun.color.set('#dfe6ff');
       setSky('#8f9dc6', '#c4cbe3'); glassMat.color.set('#c9cfe8');
-      const placed = lt > 1.9, go = smooth((lt - 2.1) / 1.8);
-      momAt(lerp(-0.75, -2.6, go), lerp(-0.4, -0.9, go), placed ? lerp(0.5, -Math.PI / 2, smooth((lt - 1.9) / 0.4)) : 0.5);
-      girlAt(1.0, -0.3, -0.45);
-      mom.update(lt, { expr: 'sad', pitch: 0.25, lookY: 0.9, look: 0, headYaw: 0, talk: lt > 0.7 && lt < 1.5, reach: !placed, bowl: !placed, walk: go > 0 && go < 1 ? 0.6 : 0 });
-      girl.update(lt, { expr: 'guilty', pitch: 0.25, lookY: 0.8, look: -0.7, headYaw: -0.45 });
+      const placed = lt > 1.9, go = smooth((lt - 3.0) / 1.4);
+      const DOOR = [-2.35, -2.9];
+      if (lt < 3.0) momAt(-0.75, -0.4, placed ? 0.9 : 0.5);
+      else { const p = [lerp(-0.75, DOOR[0], go), lerp(-0.4, DOOR[1] + 0.4, go)]; momAt(p[0], p[1], faceTo([-0.75, -0.4], DOOR)); }
+      door.rotation.y = lt > 3.0 ? 1.1 : 0;
+      girlAt(1.0, -0.3, lt < 3.0 ? -0.45 : faceTo([1.0, -0.3], DOOR));
+      mom.update(lt, { expr: 'sad', pitch: 0.25, lookY: 0.9, look: 0, headYaw: 0, talk: lt > 0.7 && lt < 1.5, reach: !placed, bowl: !placed, walk: lt > 3.0 && go < 1 ? 0.5 : 0 });
+      girl.update(lt, { expr: 'guilty', pitch: 0.25, lookY: 0.8, look: -0.7, headYaw: lt < 3.0 ? -0.45 : 0 });
       leftBowl.visible = placed;
-      L(() => { if (!placed) return; const [x, y] = proj(leftBowl, [0, 0.3, 0]); note('饭在锅里，记得热一下', '—— 妈', x - 150, y - 200, lt - 2.2); });
-      cat.root.position.set(0.05, 0, 0.7); cat.root.scale.setScalar(0.5); cat.root.rotation.y = 0;
+      cat.root.position.set(0.1, 0, 0.6); cat.root.scale.setScalar(0.5);
       cat.update(gt, { yaw: 0.6 * Math.sin(lt * 2.2), look: Math.sin(lt * 2.2), ears: 0.6, mouth: 'flat' });
-      say(mom, '……好，妈不问了。', lt - 0.6, { dx: 40, bg: '#ececf2', fg: '#6a5a76', size: 46, fade: clamp((2.4 - lt) / 0.3) });
-      camPos = [-0.1, 2.5, 9.5]; camTgt = [0.1, 1.9, -0.6];
+      S = shots([
+        [0, () => ({ pos: V(0, 2.7, 18), pos1: V(0, 2.7, 17), tgt: V(0.1, 2.0, -0.6), fov: 20, hand: 0 })],
+        [1.9, () => ({ pos: V(0.35, 2.3, 1.3), pos1: V(0.3, 2.25, 1.0), tgt: V(-0.2, 1.4, -0.9), focus: V(-0.2, 1.45, -0.9), ap: 0.006, hand: 0.2 })],
+        [3.0, () => ({ pos: V(3.2, 3.3, 4.6), tgt: V(-1.2, 2.0, -2.2), focus: faceP(mom), ap: 0.004, hand: 0.3 })],
+      ]);
+      say(mom, '……好，妈不问了。', lt - 0.6, { dx: 40, bg: '#ececf2', fg: '#6a5a76', size: 46, fade: clamp((1.9 - lt) / 0.1) });
+      L(() => { if (placed && lt < 3.0) note('饭在锅里，记得热一下', '—— 妈', 560, 1180, lt - 2.15); });
       break;
     }
-    case 'past': {     // 很多年前: 小时候的我追着妈妈问为什么, 妈妈摸着我的头一个一个回答
+    case 'past': {    // 暖黄回忆. 孩子视线高度的仰拍看妈妈 → 母女侧面双人 → 妈妈特写“会呀，妈妈一直在”
       hemi.color.set('#ffe2b8'); hemi.intensity = 1.6; sun.color.set('#ffc98a'); lampLight.intensity = 4; lampShade.material.emissiveIntensity = 0.6;
       setSky('#ffa877', '#ffe3b5'); glassMat.color.set('#ffd2a0');
-      momAt(-0.55, -0.3, 0.75); girlAt(0.45, 0.15, -0.75);
+      momAt(-0.5, -0.35, 0); girlAt(0.42, 0.05, 0);
+      mom.root.rotation.y = faceTo([-0.5, -0.35], [0.42, 0.05]) - 0.35; girl.root.rotation.y = faceTo([0.42, 0.05], [-0.5, -0.35]) + 0.45;
       const qs = ['妈妈，天为什么是蓝的？', '星星会掉下来吗？', '小鱼会睡觉吗？', '你会一直陪着我吗？'];
-      girl.update(lt, { scale: 0.58, hop: lt < 3.3, expr: lt > 4.6 ? 'happy' : 'smile', talk: (lt - 0.3) % 1.0 < 0.5 && lt < 4.2, wave: lt < 3.3 && lt % 2 < 1, headYaw: 0.25, pitch: -0.3, lookY: -0.6, look: -0.4 });
-      mom.update(lt, { expr: lt > 4.3 ? 'happy' : 'smile', pat: lt > 1.0, pitch: 0.45, lookY: 0.9, look: 0.3, talk: lt > 4.3 && lt < 5.2, headYaw: 0.15 });
-      qs.forEach((q, i) => say(girl, q, lt - 0.3 - i * 1.0, { dx: 120, dy: -40 - i * 4, size: 42, bg: '#fff8e6', fade: i < 3 ? clamp((1.25 + i * 1.0 - lt) / 0.2) : clamp((4.3 - lt) / 0.25) }));
-      say(mom, '会呀，妈妈一直在。', lt - 4.3, { dx: -20, dy: -30, bg: '#ffe0ea' });
+      girl.update(lt, { scale: 0.58, hop: lt < 3.3, expr: lt > 4.6 ? 'happy' : 'smile', talk: (lt - 0.3) % 1.0 < 0.5 && lt < 4.2, wave: lt < 3.3 && lt % 2 < 1, pitch: -0.35, lookY: -0.6, look: -0.3 });
+      mom.update(lt, { expr: lt > 4.3 ? 'happy' : 'smile', pat: lt > 1.0, pitch: 0.4, lookY: 0.9, look: 0.3, talk: lt > 4.3 && lt < 5.2, headYaw: 0.1 });
+      S = shots([
+        [0, () => ({ ...OTS(girl, mom, 1, 3.0, 0.0), tgt: faceP(mom).add(V(0, -0.35, 0)), ap: 0.003, fov: 36 })],
+        [2.1, () => ({ pos: V(0.7, 2.2, 9.0), pos1: V(0.55, 2.2, 7.9), tgt: V(-0.05, 1.75, -0.2), ap: 0 })],
+        [4.2, () => { const a = CU(mom, 4.8, -0.4), b = CU(mom, 4.2, -0.4); return { ...a, pos1: b.pos, ap: 0.003, hand: 0.4 }; }],
+      ]);
+      qs.forEach((q, i) => say(girl, q, lt - 0.3 - i * 1.0, { dx: 60, dy: -40, size: 42, bg: '#fff8e6', fade: i < 3 ? clamp((1.25 + i * 1.0 - lt) / 0.2) : clamp((4.2 - lt) / 0.1) }));
+      say(mom, '会呀，妈妈一直在。', lt - 4.4, { dx: -20, dy: -20, bg: '#ffe0ea' });
       L(() => pill('很多年前', 760, 170, 46, 'rgba(120,70,40,0.75)', '#fff6e0', lt - 0.1));
-      camPos = [0.2, 2.2, 10.5]; camTgt = [0, 1.6, -0.3];
       break;
     }
-    case 'why': {
+    case 'why': {     // 一个人站在台子上, 镜头缓慢推近
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
       steam.forEach(s => s.visible = false);
       girlAt(0, 0, 0.3 * Math.sin(lt * 0.7)); girl.root.position.y = 0;
@@ -397,29 +461,34 @@ function setup(name, lt, dur, gt) {
       girl.root.position.y += drop(lt) * 0.6;
       ['越亲近，越容易不耐烦', '因为知道：她不会走', '她的问题，其实是在找话题', '我们长大的速度，就是她变老的速度']
         .forEach((s, i) => L(() => pill(s, 540, 300 + i * 112, 40, '#ffffff', INK, lt - 0.3 - i * 0.75)));
-      camPos = [0, 2.6, 15.5]; camTgt = [0, 2.4, 0];
+      S = shots([[0, () => ({ pos: V(0, 2.6, 15.5), pos1: V(0, 2.8, 10), tgt: V(0, 2.4, 0), tgt1: V(0, 2.6, 0), hand: 0.5, ease: 'lin' })]]);
       break;
     }
-    case 'turn': {     // 我走过去主动问, 妈妈笑了
+    case 'turn': {    // 暖灯. 纵深入画 → 过妈妈肩看我开口 → 妈妈特写 (情绪落点) → 环绕拥抱
       lampLight.intensity = 6; lampShade.material.emissiveIntensity = 0.7; hemi.color.set('#ffe6d6');
-      momAt(-0.85, -0.45, 0.5);
-      const w = smooth(clamp(lt / 1.4));
-      const hg = smooth((lt - 4.0) / 0.6);
-      girlAt(lerp(lerp(2.6, 0.75, w), 0.2, hg), lerp(0.2, -0.3, w), lerp(lerp(-Math.PI / 2, -0.55, smooth((lt - 1.1) / 0.5)), -1.1, hg));
-      mom.root.rotation.y = lerp(0.5, 1.0, hg);
-      const happy = lt > 2.5, hug = lt > 4.2;
-      girl.update(lt, { walk: lt < 1.4 || (lt > 4.0 && lt < 4.5) ? 1 : 0, expr: lt > 1.4 ? (happy ? 'happy' : 'smile') : 'guilty', talk: lt > 1.5 && lt < 2.4, reach: lt > 1.5 && !hug, hug, headYaw: hug ? 0.5 : -0.3, tilt: hug ? 0.2 : 0 });
-      mom.update(lt, lt < 2.2 ? { expr: 'sad', pitch: 0.2, lookY: 0.8, look: 0 } : lt < 2.6 ? { expr: 'shock', headYaw: 0.35 } : hug ? { expr: 'happy', hug: true, headYaw: -0.3, tilt: -0.15 } : { expr: 'happy', talk: lt > 2.7, reach: true, bowl: true, headYaw: 0.3 });
-      say(girl, '妈，今天吃的什么呀？', lt - 1.5, { dx: -20, bg: '#e6f7f3', fade: clamp((4.0 - lt) / 0.3) });
-      say(mom, '我做了你爱吃的排骨！', lt - 2.75, { dx: -30, dy: -120, bg: '#fff1c4', fade: clamp((4.0 - lt) / 0.3) });
-      if (lt > 2.6) {
-        hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 2.6) * 0.45 + i / 16) % 1; h.position.set(-0.1 + Math.sin(i * 2.1) * 1.7 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3.4, 0.2 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
+      const w = smooth(clamp(lt / 1.5)), hg = smooth((lt - 4.1) / 0.5);
+      const gx = lerp(lerp(2.6, 0.75, w), 0.2, hg), gz = lerp(1.6, -0.2, w);
+      momAt(-0.85, -0.45, lerp(0.55, 1.0, hg));
+      girlAt(gx, gz, lt < 1.3 ? faceTo([2.6, 1.6], [0.75, -0.2]) : lerp(faceTo([0.75, -0.2], [-0.85, -0.45]) + 0.3, -1.1, hg));
+      const hug = lt > 4.3;
+      girl.update(lt, { walk: lt < 1.5 || (lt > 4.1 && lt < 4.5) ? 1 : 0, expr: lt > 1.5 ? (lt > 3.1 ? 'happy' : 'smile') : 'guilty', talk: lt > 1.7 && lt < 2.5, reach: lt > 1.7 && !hug, hug, headYaw: hug ? 0.5 : 0, tilt: hug ? 0.2 : 0 });
+      mom.update(lt, lt < 2.75 ? { expr: 'sad', pitch: 0.2, lookY: 0.8, look: 0 } : lt < 3.1 ? { expr: 'shock', headYaw: 0.3 } : hug ? { expr: 'happy', hug: true, headYaw: -0.3, tilt: -0.15 } : { expr: 'happy', talk: lt > 3.2, headYaw: 0.3 });
+      S = shots([
+        [0, () => ({ pos: V(2.6, 2.9, 9.6), tgt: V(-0.4, 2.1, -0.6), focus: faceP(girl), ap: 0.002 })],
+        [1.6, () => ({ ...CU(girl, 5.2, 1.0), ap: 0.003 })],
+        [2.7, () => { const a = CU(mom, 4.6, 0.35), b = CU(mom, 4.0, 0.35); return { ...a, pos1: b.pos, ap: 0.003, hand: 0.4 }; }],
+        [4.1, () => { const c = V(-0.35, 2.3, -0.35), a = lerp(0.55, -0.35, smooth((lt - 4.1) / 1.5)), R = 8.5;
+          return { pos: V(c.x + R * Math.sin(a), 2.9, c.z + R * Math.cos(a)), tgt: c, focus: c, ap: 0 }; }],
+      ]);
+      say(girl, '妈，今天吃的什么呀？', lt - 1.7, { dx: 0, bg: '#e6f7f3', fade: clamp((2.7 - lt) / 0.05) });
+      say(mom, '我做了你爱吃的排骨！', lt - 3.25, { dx: 0, bg: '#fff1c4', fade: clamp((4.1 - lt) / 0.1) });
+      if (lt > 3.1) {
+        hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 3.1) * 0.45 + i / 16) % 1; h.position.set(-0.35 + Math.sin(i * 2.1) * 1.6 + 0.2 * Math.sin(lt * 2 + i), 1.3 + u * 3.2, -0.2 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
       }
-      if (lt > 3.0) {
-        cat.root.position.set(-0.05, 0, 0.75); cat.root.scale.setScalar(0.5); cat.root.rotation.y = 0.3 * Math.sin(lt);
-        cat.update(gt, { dropY: drop(lt - 3.0) * 2, eyes: 'happy', hop: lt > 3.7 ? 0.6 : 0, yaw: 0.4 * Math.sin(lt * 1.5) });
+      if (lt > 4.2) {
+        cat.root.position.set(-0.3, 0, 0.75); cat.root.scale.setScalar(0.5); cat.root.rotation.y = 0.3 * Math.sin(lt);
+        cat.update(gt, { dropY: drop(lt - 4.2) * 2, eyes: 'happy', hop: lt > 4.9 ? 0.6 : 0, yaw: 0.4 * Math.sin(lt * 1.5) });
       }
-      camPos = [0.2, 2.5, 11.2]; camTgt = [0, 1.9, -0.4];
       break;
     }
     case 'end': {
@@ -431,30 +500,33 @@ function setup(name, lt, dur, gt) {
       cat.root.position.set(0, 0, 0.95); cat.root.scale.setScalar(0.45);
       cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 16) % 1; h.position.set(Math.sin(i * 2.3) * 2.0, 0.6 + u * 4.2, -0.6 + Math.cos(i) * 0.4); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 1.2, 13]; camTgt = [0, 3.3, 0];
+      S = shots([[0, () => ({ pos: V(0, 1.0, 13.5), pos1: V(0, 1.3, 12.5), tgt: V(0, 3.3, 0) })]]);
       break;
     }
   }
-  camera.updateProjectionMatrix();
-  return { camPos, camTgt };
+  return S;
 }
 
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
-  const { camPos, camTgt } = setup(name, lt, dur, gt);
-  // 镜头: 冲进去回弹 + 慢推 + 手持晃动; 吼出来时震屏
-  const calm = name === 'silence';
-  const push = 1 - (calm ? 0.12 : 0.05) * (lt / dur) - (calm ? 0.04 : 0.14) * (1 - back(lt / 0.45));
-  const sh = name === 'flood' ? (lt > 2.5 ? 0.09 * Math.max(0, 1 - (lt - 2.5) / 0.9) : 0.012 * lt) : 0;
-  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
-  if (room.visible) { dir.multiplyScalar(1.3); camTgt[1] += 0.35; }   // 房间镜头整体拉远一点, 人物落在画面中下部
-  const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const amp = calm ? 0.08 : 0.18;
+  const S = setup(name, lt, dur, gt);
+  // 机位: 段落开头冲进去回弹, 段内硬切后轻微落定; 推拉/移动按镜头设定; 手持晃动随景别缩放; 吼出来时震屏
+  const e = S.ease === 'lin' ? S.u : S.ease === 'out' ? 1 - (1 - clamp(S.st / 0.25)) ** 3 : smooth(S.u);
+  const tgt = S.tgt1 ? S.tgt.clone().lerp(S.tgt1, e) : S.tgt.clone();
+  const pos = S.pos1 ? S.pos.clone().lerp(S.pos1, e) : S.pos.clone();
+  const pin = S.first ? 0.12 * (1 - back(S.st / 0.45)) : 0.025 * (1 - back(S.st / 0.3));
+  pos.sub(tgt).multiplyScalar(1 + pin).add(tgt);
+  const d = pos.distanceTo(tgt), amp = 0.012 * d * S.hand;
+  const sh = name === 'flood' ? (lt > 2.5 && lt < 3.2 ? 0.05 * Math.max(0, 1 - (lt - 2.5) / 0.7) : lt < 2.5 ? 0.004 * lt : 0) : 0;
   pos.x += amp * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
-  camera.position.copy(pos); camera.lookAt(...camTgt);
-  camera.updateMatrixWorld();
+  camera.fov = S.fov1 ? lerp(S.fov, S.fov1, e) : S.fov;
+  camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(tgt);
+  if (S.roll) camera.rotateZ(S.roll);
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  bokeh.enabled = S.ap > 0;
+  if (S.ap > 0) { bokeh.uniforms.focus.value = pos.distanceTo(S.focus || tgt); bokeh.uniforms.aperture.value = S.ap; bokeh.uniforms.maxblur.value = 0.012; }
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);

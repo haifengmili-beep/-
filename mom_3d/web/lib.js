@@ -253,9 +253,9 @@ export function makeCat() {
 // ------------------------------------------------------------------ 人物脸: 女生(我) / 妈妈 共用画法, 表情可切换
 // expr: smile | annoyed | roll | shout | sad | guilty | happy | shock ; talk: 0..1 张嘴
 const SKIN = '#f7d3bd';
-const BROW = { smile: [0, 0], annoyed: [12, -2], roll: [4, -2], shout: [16, -4], sad: [-14, 6], guilty: [-11, 4], happy: [-4, -4], shock: [-12, -12] };
+const BROW = { soft: [-8, 3], smile: [0, 0], annoyed: [12, -2], roll: [4, -2], shout: [16, -4], sad: [-14, 6], guilty: [-11, 4], happy: [-4, -4], shock: [-12, -12] };
 function drawHumanFace(g, s, st) {
-  const w = 300, h = 280; g.clearRect(0, 0, w, h);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 600, 560); g.setTransform(2, 0, 0, 2, 0, 0);   // 2 倍分辨率, 特写也清楚
   const e = s.expr || 'smile';
   g.fillStyle = st.blush;
   for (const x of [52, 248]) { g.beginPath(); g.ellipse(x, 190, 30, 15, 0, 0, 7); g.fill(); }
@@ -272,7 +272,7 @@ function drawHumanFace(g, s, st) {
       g.lineWidth = 7; g.beginPath(); g.arc(ex, ey - 6, 26 * k, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
     } else {
       const rx = 30 * k, ry = 38 * k, lx = (s.look || 0) * 6, ly = (s.lookY || 0) * 10;
-      const lid = e === 'annoyed' ? 0.45 : e === 'roll' ? 0.3 : e === 'sad' || e === 'guilty' ? 0.25 : 0;
+      const lid = e === 'annoyed' ? 0.45 : e === 'roll' ? 0.3 : e === 'sad' || e === 'guilty' ? 0.25 : e === 'soft' ? 0.12 : 0;
       g.save(); g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.clip();
       g.fillStyle = '#ffffff'; g.fillRect(ex - rx, ey - ry, rx * 2, ry * 2);
       g.fillStyle = st.iris; g.beginPath(); g.ellipse(ex + lx, ey + 4 + ly, 24 * k, 32 * k, 0, 0, 7); g.fill();
@@ -319,6 +319,7 @@ function drawHumanFace(g, s, st) {
     g.fillStyle = '#f2899c'; g.beginPath(); g.ellipse(150, 228, 12, 6, 0, 0, 7); g.fill();
   } else if (e === 'shock') openMouth(13, 17, 226);
   else if (tk > 0.05) openMouth(14 + tk * 3, 4 + tk * 13, 220);
+  else if (e === 'soft') { g.strokeStyle = '#d2556f'; g.lineWidth = 7; g.beginPath(); g.moveTo(136, 222); g.quadraticCurveTo(150, 228, 164, 222); g.stroke(); }
   else if (e === 'annoyed' || e === 'roll') { g.strokeStyle = '#c24f69'; g.lineWidth = 7; g.beginPath(); g.moveTo(134, 224); g.quadraticCurveTo(150, 216, 166, 226); g.stroke(); }
   else if (e === 'sad' || e === 'guilty') {
     g.strokeStyle = '#c24f69'; g.lineWidth = 7; g.beginPath();
@@ -349,7 +350,7 @@ function rig(root, { legCol, shoeCol, sleeveCol, skin, armX = 0.48, shoulderY = 
   }
   const headG = new THREE.Group(); headG.position.y = 2.3; root.add(headG);
   const hd = box(0.84, 0.8, 0.76, skin, 0.1); hd.position.y = 0.42; headG.add(hd);
-  const faceTex = canvasTex(300, 280, () => {});
+  const faceTex = canvasTex(600, 560, () => {});
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.73), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.8 }));
   face.position.set(0, 0.4, 0.385); headG.add(face);
   return { legs, arms, headG, faceTex };
