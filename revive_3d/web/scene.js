@@ -460,7 +460,7 @@ function setup(name, lt, dur, gt) {
       cat.root.position.set(1.25, 0, 1.4); cat.root.rotation.y = -0.4; cat.root.scale.setScalar(0.9);
       cat.update(gt, { eyes: 'half', mouth: 'flat', pitch: -0.5 * clamp(pos.y / 4.2) - 0.1, yaw: -0.5 });
       react = [2.3, 'cat'];
-      L(() => { if (lt < 2.45) return; const [x, y] = proj(cat.headPivot, [-0.9, 1.3, 0.4]); const s_ = back((lt - 2.45) / 0.3);
+      L(() => { if (lt < 2.45) return; const [x, y] = proj(cat.headPivot, [0.95, 1.45, 0.4]); const s_ = back((lt - 2.45) / 0.3);
         ctx.save(); ctx.translate(x, y); ctx.rotate(-0.12 + 0.05 * Math.sin(lt * 6)); ctx.scale(s_, s_);
         ctx.fillStyle = '#b98252'; ctx.fillRect(-10, 60, 20, 160); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-110, -80, 220, 160, 18); ctx.fill(); ctx.stroke();
         txt('9.5', 0, 4, 100, '#e8333f'); ctx.restore(); });
@@ -600,7 +600,7 @@ function setup(name, lt, dur, gt) {
     const hp = new THREE.Vector3(0, 0.5, 0.3); cat.headPivot.localToWorld(hp);
     const fw = new THREE.Vector3(Math.sin(cat.root.rotation.y), 0, Math.cos(cat.root.rotation.y));
     if (react[1] === 'hold') { camTgt = [hp.x + 0.05, hp.y + 0.35, hp.z]; camPos = [hp.x + 0.5, hp.y + 0.7, hp.z + 6.2]; }
-    else { const d = 4.6 * cat.root.scale.x / 0.85; camTgt = [hp.x, hp.y + 0.05, hp.z]; camPos = [hp.x + fw.x * d + 0.4, hp.y + 0.5, hp.z + fw.z * d + 0.6]; }
+    else { const d = 5.6 * cat.root.scale.x / 0.85; camTgt = [hp.x, hp.y + 0.05, hp.z]; camPos = [hp.x + fw.x * d + 0.4, hp.y + 0.5, hp.z + fw.z * d + 0.6]; }
     camera.fov = 30;
   }
   camera.updateProjectionMatrix();
