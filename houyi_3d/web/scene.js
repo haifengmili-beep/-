@@ -144,7 +144,7 @@ const suns = [];
 }
 // 弓 + 箭
 const archer = makePerson({ kind: 'archer' }); scene.add(archer.root);
-const xihe = makePerson(); scene.add(xihe.root);
+const xihe = makePerson({ hanfu: true }); scene.add(xihe.root);
 const bowG = new THREE.Group(); archer.arms[0].add(bowG);
 const BOW_R = 0.85;
 {
@@ -316,7 +316,7 @@ function setup(sc, lt, gt) {
     st.rel.forEach(r => { if (lt > r + 0.75 && lt < r + 1.5) { look = smooth((lt - r - 0.75) / 0.25) * (1 - smooth((lt - r - 1.3) / 0.2)); shock = true; } });
     if (name === 's9' && lt > 2.3) { look = 1; shock = true; }
     if (name === 'title') { const tn = smooth((lt - 0.8) / 0.5); archer.root.rotation.y = Math.PI - 0.55 - 2.2 * tn; archer.update(lt, tn > 0.5 ? { wave: true, headYaw: 0 } : { aim: 0.6, draw: 0.4, headPitch: -0.3 }); }
-    else if (name === 'twist') { archer.root.position.x = 0.5; archer.root.rotation.y = lerp(Math.PI, 0.35, smooth((lt - 0.2) / 0.6)); archer.update(lt, { headYaw: -0.6, headPitch: -0.3, wave: lt > 3.8 }); }
+    else if (name === 'twist') { archer.root.position.x = 1.2; archer.root.rotation.y = lerp(Math.PI, 0.35, smooth((lt - 0.2) / 0.6)); archer.update(lt, { headYaw: -0.6, headPitch: -0.3, wave: lt > 3.8 }); }
     else { archer.root.rotation.y = Math.PI - 0.55 - 2.1 * look;
       archer.update(lt, look > 0.3 ? { shock, headYaw: 0 } : { aim: 0.6, draw: st.draw, headPitch: -0.3 }); }
     archer.root.updateMatrixWorld(true);
@@ -345,7 +345,7 @@ function setup(sc, lt, gt) {
     });
     st.rel.forEach((r, k) => L(() => { const tgt = new THREE.Vector3(...SUN_HOME[st.tg[k]]); const [x, y] = projW(tgt); pop('没中！', clamp(x, 200, 880), clamp(y + 120, 200, 1200), 64, '#ff3d6e', lt - r - 0.6); }));
     // 猫: 越热越扁 (晒成猫饼)
-    cat.root.position.set(1.7, 2.2, 1.9); cat.root.rotation.y = -0.4;
+    cat.root.position.set(name === 'twist' ? 2.5 : 1.7, 2.2, 1.9); cat.root.rotation.y = -0.4;
     const flat = name === 'twist' ? lerp(1, 0, smooth((lt - 1.5) / 2)) : clamp((h - 0.3) / 0.6);
     cat.update(gt, { dropY: shots || name === 'title' ? drop(lt) : 0, ears: flat, mouth: flat > 0.3 ? 'o' : 'w', eyes: name === 'twist' && lt > 3.5 ? 'happy' : (flat > 0.6 ? 'half' : 'normal'), yaw: 0.3 * Math.sin(lt * 2), hop: name === 'twist' && lt > 3.5 ? 1 : 0 });
     cat.root.scale.set(0.55 * (1 + 0.35 * flat), 0.55 * (1 - 0.4 * flat), 0.55 * (1 + 0.3 * flat));
@@ -361,7 +361,7 @@ function setup(sc, lt, gt) {
     if (name === 's9') L(() => pop('略略略～', 540, 300, 96, ORANGE, lt - 2.5));
     if (name === 'title') { /* 标题卡在后面画 */ }
     if (name === 'twist') {
-      xihe.root.position.set(-0.9, 2.2, 1.2); xihe.root.userData.baseY = 2.2; xihe.root.rotation.y = 0.5; xihe.update(lt, { wave: lt > 0.6 && lt < 3.4, headYaw: -0.5, headPitch: -0.35 });
+      xihe.root.position.set(-0.2, 2.2, 1.3); xihe.root.userData.baseY = 2.2; xihe.root.rotation.y = 0.5; xihe.update(lt, { wave: lt > 0.6 && lt < 3.4, headYaw: -0.5, headPitch: -0.35 });
       xihe.root.position.y += (1 - bounce(clamp(lt / 0.8))) * 4;
       L(() => pop('孩子们，回家啦！', 560, 380, 66, PINK, lt - 0.8));
       L(() => { const [x, y] = proj(fusang, [0, 24, 0]); pill('扶桑树：太阳们的家', clamp(x, 260, 820), Math.max(260, y), 40, ORANGE, '#fff', lt - 2.0); });

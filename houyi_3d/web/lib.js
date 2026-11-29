@@ -290,12 +290,13 @@ function drawGirlFace(g, s) {
 }
 
 // opt.kind: 'mom' (盘发 + 连衣裙, 可系围裙) / 'kid' (短发 + 卫衣 + 牛仔裤) / 默认长发女生
+const C_ = c => new THREE.Color(c);
 export function makePerson(opt = {}) {
   const kind = opt.kind || 'girl', archer = kind === 'archer', kid = kind === 'kid' || archer;
   const root = new THREE.Group();
-  const dress = std(opt.top || (archer ? '#e8584f' : kid ? '#ffc53d' : '#ff86b4')), dressDk = std(archer ? '#f2c14e' : kid ? '#f0a92a' : '#e2619a'), skin = std(archer ? '#efc3a4' : '#f7d3bd');
+  const dress = std(opt.top || (archer ? '#c8433b' : kid ? '#ffc53d' : '#ff86b4')), dressDk = std(archer ? '#f2c14e' : kid ? '#f0a92a' : '#e2619a'), skin = std(archer ? '#efc3a4' : '#f7d3bd');
   const hair = std(kid ? '#2f2228' : '#6b4134'), hairHi = std(kid ? '#463440' : '#85533f');
-  const white = std('#ffffff'), shoe = std(archer ? '#8a5a3c' : kid ? '#ffffff' : '#f27aa0'), bow = std('#ff7aa6'), jeans = std(archer ? '#5b4a8f' : '#4f78c4');
+  const white = std('#ffffff'), shoe = std(archer ? '#2e2230' : kid ? '#ffffff' : '#f27aa0'), bow = std('#ff7aa6'), jeans = std(archer ? '#3a2a3a' : '#4f78c4');
   // 腿 + 鞋
   const legs = [];
   for (const sx of [-1, 1]) {   // 腿 (髋部可转, 用来走路/跑步)
@@ -305,19 +306,42 @@ export function makePerson(opt = {}) {
     legs.push(lp);
   }
   // 连衣裙: 伞形裙摆 + 上身 + 白领子 + 腰带
-  if (kid) {   // 卫衣 + 牛仔裤 + 帽子 + 口袋 + 抽绳
+  if (archer) {   // 古装: 交领右衽长袍 + 金边 + 黑腰带垂绦 + 斜挎箭袋带 + 背后箭筒
+    const gold = std('#f2c14e'), inner = std('#fff3dc'), blk = std('#2e2230');
+    const robeLo = mesh(new THREE.CylinderGeometry(0.46, 0.64, 1.0, 8, 1), dress); robeLo.rotation.y = Math.PI / 8; robeLo.position.y = 0.92; root.add(robeLo);
+    const hem = mesh(new THREE.CylinderGeometry(0.645, 0.65, 0.08, 8, 1), gold); hem.rotation.y = Math.PI / 8; hem.position.y = 0.44; root.add(hem);
+    const torso = box(0.82, 0.92, 0.5, dress, 0.12); torso.position.y = 1.78; root.add(torso);
+    const inL = box(0.1, 0.7, 0.04, inner, 0.02); inL.position.set(-0.1, 1.92, 0.255); inL.rotation.z = 0.5; root.add(inL);   // 里襟
+    const outL = box(0.12, 0.86, 0.05, gold, 0.02); outL.position.set(0.05, 1.83, 0.27); outL.rotation.z = -0.52; root.add(outL);   // 外襟金边 (右衽)
+    const front = box(0.1, 0.9, 0.04, gold, 0.02); front.position.set(-0.16, 0.95, 0.52); front.rotation.x = -0.18; root.add(front);
+    const belt = box(0.86, 0.16, 0.54, blk, 0.04); belt.position.y = 1.38; root.add(belt);
+    const buckle = box(0.2, 0.14, 0.04, gold, 0.02); buckle.position.set(0, 1.38, 0.28); root.add(buckle);
+    for (const sx of [-1, 1]) { const rb = box(0.07, 0.5, 0.03, std('#e8584f'), 0.01); rb.position.set(sx * 0.07, 1.08, 0.34); rb.rotation.z = sx * 0.08; root.add(rb); }
+    { const sash = box(0.12, 1.1, 0.04, std('#8a5a3c'), 0.02); sash.position.set(0, 1.78, 0.28); sash.rotation.z = 0.7; root.add(sash);
+      const quiver = box(0.26, 0.9, 0.22, std('#8a5a3c'), 0.06); quiver.position.set(0.2, 1.95, -0.36); quiver.rotation.z = -0.35; root.add(quiver);
+      for (let i = 0; i < 3; i++) { const f = box(0.06, 0.22, 0.06, std(['#ffffff', '#f2c14e', '#ffffff'][i]), 0.02); f.position.set(0.35 + i * 0.07, 2.45 - i * 0.03, -0.36); f.rotation.z = -0.35; root.add(f); } }
+  } else if (kid) {   // 卫衣 + 牛仔裤 + 帽子 + 口袋 + 抽绳
     const hips = box(0.62, 0.3, 0.4, jeans, 0.08); hips.position.y = 0.95; root.add(hips);
     const hoodie = box(0.8, 1.0, 0.5, dress, 0.14); hoodie.position.y = 1.7; root.add(hoodie);
     const band = box(0.82, 0.12, 0.52, dressDk, 0.05); band.position.y = 1.2; root.add(band);
-    if (archer) {   // 短打: 金腰带 + 斜挎箭袋带 + 背后箭筒
-      const sash = box(0.12, 1.1, 0.04, std('#8a5a3c'), 0.02); sash.position.set(0, 1.72, 0.26); sash.rotation.z = 0.7; root.add(sash);
-      const quiver = box(0.26, 0.9, 0.22, std('#8a5a3c'), 0.06); quiver.position.set(0.2, 1.95, -0.36); quiver.rotation.z = -0.35; root.add(quiver);
-      for (let i = 0; i < 3; i++) { const f = box(0.06, 0.22, 0.06, std(['#ffffff', '#f2c14e', '#ffffff'][i]), 0.02); f.position.set(0.35 + i * 0.07, 2.45 - i * 0.03, -0.36); f.rotation.z = -0.35; root.add(f); }
-    } else {
+    {
       const pocket = box(0.46, 0.22, 0.04, dressDk, 0.04); pocket.position.set(0, 1.45, 0.26); root.add(pocket);
       const hood = box(0.7, 0.3, 0.3, dressDk, 0.12); hood.position.set(0, 2.2, -0.18); root.add(hood);
       for (const sx of [-1, 1]) { const c = box(0.04, 0.26, 0.04, white, 0.01); c.position.set(sx * 0.1, 1.98, 0.26); root.add(c); }
     }
+  } else if (opt.hanfu) {   // 汉服: 交领上襦 + 齐腰长裙到脚面 + 腰带 + 披帛
+    const gold = std('#f2c14e'), inner = std('#fff3f6');
+    const skirt = mesh(new THREE.CylinderGeometry(0.44, 0.78, 1.45, 10, 1), dress); skirt.position.y = 0.82; root.add(skirt);
+    const hem = mesh(new THREE.CylinderGeometry(0.785, 0.79, 0.08, 10, 1), std('#ffd1e3')); hem.position.y = 0.12; root.add(hem);
+    const belt = mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 10, 1), dressDk); belt.position.y = 1.56; root.add(belt);
+    for (const sx of [-1, 1]) { const rb = box(0.07, 0.55, 0.03, gold, 0.01); rb.position.set(sx * 0.07, 1.25, 0.46); rb.rotation.x = -0.25; root.add(rb); }
+    const torso = box(0.78, 0.62, 0.46, std('#ffd1e3'), 0.12); torso.position.y = 1.9; root.add(torso);
+    const inL = box(0.09, 0.5, 0.04, inner, 0.02); inL.position.set(-0.08, 1.98, 0.235); inL.rotation.z = 0.55; root.add(inL);
+    const outL = box(0.11, 0.62, 0.05, dressDk, 0.02); outL.position.set(0.04, 1.93, 0.25); outL.rotation.z = -0.55; root.add(outL);
+    const pibo = new THREE.Group(); root.add(pibo); root.userData.pibo = pibo;   // 披帛: 从背后绕过手臂垂下来
+    const pm = std('#fff0b8', { emissive: C_('#ffe08a'), emissiveIntensity: 0.15 });
+    const back_ = box(0.95, 0.12, 0.05, pm, 0.03); back_.position.set(0, 2.05, -0.27); pibo.add(back_);
+    for (const sx of [-1, 1]) { const d = box(0.1, 1.3, 0.04, pm, 0.03); d.position.set(sx * 0.62, 1.35, 0.05); d.rotation.z = sx * 0.12; pibo.add(d); }
   } else {
     const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
     const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
@@ -334,8 +358,10 @@ export function makePerson(opt = {}) {
   const arms = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.12, 0); root.add(piv);
-    const sl = box(0.28, 0.28, 0.3, dress, 0.1); sl.position.y = -0.08; piv.add(sl);
-    const a = box(kid ? 0.22 : 0.16, 0.62, kid ? 0.24 : 0.18, kid ? dress : skin, 0.06); a.position.y = -0.48; piv.add(a);
+    const sl = box(0.28, 0.28, 0.3, opt.hanfu ? std('#ffd1e3') : dress, 0.1); sl.position.y = -0.08; piv.add(sl);
+    if (opt.hanfu) { const wide = box(0.34, 0.5, 0.36, std('#ffd1e3'), 0.1); wide.position.y = -0.55; piv.add(wide); }
+    const a = archer ? box(0.3, 0.64, 0.34, dress, 0.08) : box(kid ? 0.22 : 0.16, 0.62, kid ? 0.24 : 0.18, kid ? dress : skin, 0.06); a.position.y = -0.48; piv.add(a);
+    if (archer) { const cuff = box(0.34, 0.1, 0.38, std('#f2c14e'), 0.03); cuff.position.y = -0.78; piv.add(cuff); const br = box(0.2, 0.12, 0.22, std('#8a5a3c'), 0.03); br.position.y = -0.86; piv.add(br); }
     const hnd = box(0.18, 0.16, 0.2, skin, 0.06); hnd.position.y = -0.84; piv.add(hnd);
     arms.push(piv);
   }
@@ -353,10 +379,11 @@ export function makePerson(opt = {}) {
   const longHair = kid ? box(0.94, 0.7, 0.2, hair, 0.08) : kind === 'mom' ? box(0.94, 0.85, 0.22, hair, 0.08) : box(0.94, 1.35, 0.24, hair, 0.08);
   longHair.position.set(0, kid ? 0.5 : kind === 'mom' ? 0.45 : 0.22, -0.38); headG.add(longHair);
   const tip = box(0.8, 0.2, 0.22, hairHi, 0.08); tip.position.set(0, -0.48, -0.38); if (kind === 'girl') headG.add(tip);
-  if (archer) {   // 发髻 + 红头带
-    const bn = box(0.34, 0.3, 0.34, hair, 0.12); bn.position.set(0, 1.08, -0.05); headG.add(bn);
-    const band = box(0.98, 0.1, 0.9, std('#e8584f'), 0.04); band.position.set(0, 0.74, 0); headG.add(band);
-    for (const sx of [-1, 1]) { const t_ = box(0.08, 0.4, 0.04, std('#e8584f'), 0.02); t_.position.set(sx * 0.1, 0.55, -0.47); t_.rotation.z = sx * 0.3; headG.add(t_); }
+  if (archer) {   // 束发成髻 + 金发冠 + 发簪
+    const bn = box(0.36, 0.32, 0.36, hair, 0.12); bn.position.set(0, 1.12, -0.02); headG.add(bn);
+    const crown = box(0.3, 0.18, 0.4, std('#f2c14e', { metalness: 0.3, roughness: 0.4 }), 0.05); crown.position.set(0, 1.22, -0.02); headG.add(crown);
+    const pin = box(0.7, 0.05, 0.05, std('#f7e6b0'), 0.02); pin.position.set(0, 1.22, -0.02); headG.add(pin);
+    const gem = box(0.08, 0.08, 0.04, std('#e8584f'), 0.02); gem.position.set(0, 1.24, 0.19); headG.add(gem);
   }
   if (kind === 'mom') { const bun = box(0.5, 0.46, 0.4, hairHi, 0.18); bun.position.set(0, 0.78, -0.58); headG.add(bun); }
   if (kid) side.forEach(s_ => { s_.scale.y = 0.55; s_.position.y = 0.62; });
@@ -407,6 +434,7 @@ export function makePerson(opt = {}) {
       headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), (o.headTilt || 0) + 0.06 * Math.sin(t * 1.1));
       bowG.rotation.y = 0.15 * Math.sin(t * 3);
       longHair.rotation.x = 0.04 * Math.sin(t * 1.7) + (o.blow ? 0.35 + 0.1 * Math.sin(t * 12) : 0);
+      if (root.userData.pibo) root.userData.pibo.children.forEach((c, i) => { if (i) c.rotation.x = 0.12 * Math.sin(t * 2.2 + i); });
       side.forEach((s_, i) => { s_.rotation.z = (o.blow ? 0.4 : 0.03) * Math.sin(t * (o.blow ? 13 : 1.5) + i); });
       strands.forEach((s_, i) => { s_.visible = !!o.blow; s_.rotation.z = 1.2 + 0.3 * Math.sin(t * 14 + i); });
     },
