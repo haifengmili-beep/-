@@ -15,20 +15,20 @@ await document.fonts.load(`80px ${FONT}`, '猫');
 // [时长, 名字, 准确度起, 准确度止, 字幕, 英文, 新规则, 副作用, 牌子]
 const SCENES = [
   [3.0, 'title', 0, 0, '', '', '', '', 'F = ma'],
-  [3.4, 'hover', 0, 15, '第1条：不许在空中停一下\n走出桌子，马上开始掉', 'Rule 1: No hanging in mid-air. Step off the table and you fall right away.', '不许悬空', '来不及往下看', 'g ≈ 9.8 m/s²'],
-  [3.4, 'inertia', 15, 30, '第2条：惯性\n跑起来就很难马上停住', 'Rule 2: Inertia. Once you are moving, stopping takes a while.', '惯性', '刹不住车', '第一定律'],
-  [3.4, 'fma', 30, 45, '第3条：F = ma\n一样的力气，越重越难推', 'Rule 3: F = ma. Same push, the heavier thing barely moves.', '力 = 质量 × 加速度', '大球推不动', 'F = ma'],
-  [3.4, 'action', 45, 58, '第4条：你推它，它也推你\n作用力和反作用力一样大', 'Rule 4: Push something and it pushes back just as hard.', '反作用力', '推箱子自己后退', '作用 = 反作用'],
+  [3.4, 'hover', 0, 15, '第1条：不许在空中停一下\n想奔向你？先掉下去', 'Rule 1: No hanging in mid-air. Run toward you? Fall first.', '不许悬空', '来不及往下看', 'g ≈ 9.8 m/s²'],
+  [3.4, 'inertia', 15, 30, '第2条：惯性\n冲向你，却刹不住滑过了头', 'Rule 2: Inertia. It dashes to you and slides right past.', '惯性', '刹不住车', '第一定律'],
+  [3.4, 'fma', 30, 45, '第3条：F = ma\n挡路的大铁球，太重推不动', 'Rule 3: F = ma. Same push, but the heavy ball in the way barely moves.', '力 = 质量 × 加速度', '大球推不动', 'F = ma'],
+  [3.4, 'action', 45, 58, '第4条：你推它，它也推你\n想靠近你，反而被推远了', 'Rule 4: Push something and it pushes back. Closer to you? Farther away.', '反作用力', '推箱子自己后退', '作用 = 反作用'],
   [3.4, 'jump', 58, 72, '第5条：跳起来就是抛物线\n身体能扭，路线改不了', 'Rule 5: Every jump is a parabola. The body can twist, the path cannot.', '抛物线', '空中不能拐弯', 'y = vt - ½gt²'],
   [3.6, 'gravity', 72, 86, '第6条：万有引力\n任何两个东西都互相吸引', 'Rule 6: Universal gravitation. Any two objects attract each other.', '万有引力', '苹果砸头', 'F = GMm / r²'],
   [3.8, 'engine', 86, 100, '全屋开启物理引擎！\n每个球都一次比一次弹得低', 'Physics engine ON! Every ball bounces a little lower each time.', '全屋物理', '眼睛不够用了', 'F = ma !!!'],
   [4.6, 'why', 0, 0, '动画师不是不懂物理\n是先学会了，再故意夸张', 'Animators know physics. They learn it first, then exaggerate on purpose.', '', '', '1687'],
-  [4.8, 'back', 100, 99, '但牛顿批准了一个例外：\n猫扑向你的时候，可以多飞一会儿', 'But Newton approved one exception: a cat leaping to you may float a little longer.', '例外：扑向你', '心跳加速', '特批 ✓'],
+  [6.0, 'back', 100, 99, '牛顿亲手禁止的“悬空”\n这一次，他批准了', 'The mid-air float Newton banned himself — this once, he allowed it.', '第1条暂停一次', '心软了', '第1条 暂停 ✓'],
   [3.6, 'end', 0, 0, '', '', '', '', '爱 > 引力'],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['牛顿：都给我按公式来', '球怎么越弹越低', '苹果又砸了', '猫：我太难了', '物理老师狂喜', 'F=ma!!!', '+1',
+const DANMAKU = ['猫：我只想去找主人', '牛顿：都给我按公式来', '球怎么越弹越低', '苹果又砸了', '猫：我太难了', '物理老师狂喜', 'F=ma!!!', '+1',
   '涨知识了', '这才是真·物理引擎', '牛顿摆好治愈', '哈哈哈哈哈', 'awsl', '我家猫也刹不住', '惯性实锤'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', RED = '#ff3d6e';
 const G_ = 8.0;   // 场景里的重力加速度 (场景单位/秒²)
@@ -267,7 +267,9 @@ function drawHUD(sc, lt, dur) {
   txt(isBack ? '牛顿特批' : '+1 物理规则', x + 120, y + 301, 30, '#fff');
 }
 function drawCaption(sc, lt) {
-  const [, , , , cap, en] = sc; if (!cap) return;
+  const [, name, , , cap, en] = sc; if (!cap) return;
+  if (name === 'back') lt -= 1.45;   // 牛顿翻牌之后才出字幕
+  if (lt < 0) return;
   const lines = cap.split('\n');
   const y0 = 1560 - (lines.length - 1) * 40;
   let fs = 66; ctx.font = `${fs}px ${FONT}`;
@@ -321,7 +323,8 @@ function setup(name, lt, dur, gt, sc) {
       else { const u = lt - 1.55; a.position.set(0.85 + 0.9 * u, Math.max(0.15, 3.15 + 2.2 * u - 0.5 * G_ * u * u), 0.65 + 0.4 * u); }
       a.rotation.z = lt * 3;
       L(() => { if (hit) { const [x, y] = proj(newton.headG, [0, 1.1, 0]); pop('咚！', x + 90, y - 30, 70, RED, lt - 1.55); } });
-      camPos = [0.2, 2.2, 13.5]; camTgt = [0.2, 2.2, 0];
+      person.root.position.set(-2.3, 0, -0.9); person.root.rotation.y = 0.5; person.update(lt, { wave: true, headYaw: 0.3 });
+      camPos = [-0.2, 2.2, 13.5]; camTgt = [-0.2, 2.2, 0];
       break;
     }
     case 'hover': {   // 动画版: 走出桌子先悬空 → 牛顿盖章 → 倒带 → 牛顿版: 抛物线落下
@@ -344,9 +347,10 @@ function setup(name, lt, dur, gt, sc) {
       const hov = phase === 'hover';
       cat.update(gt, { walk: (phase === 'walk' || phase === 'walk2' || hov) ? (hov ? 1.6 : 1) : 0, pitch: hov ? 0.5 : 0, eyes: hov || phase === 'fall' ? 'dot' : 'normal',
         ears: hov || phase === 'fall' ? 1 : 0, mouth: phase === 'fall' ? 'o' : 'w', lookY: hov ? 1 : 0 });
-      newton.root.position.set(2.2, 0, -1.4); newton.root.rotation.y = -0.5;
+      newton.root.position.set(0.9, 0, -2.7); newton.root.rotation.y = -0.2; newton.root.scale.setScalar(0.85);
       newton.update(gt, { sign, stern: lt > 1.0 && lt < 1.8, point: lt > 1.0 && lt < 1.8, headYaw: -0.3 });
-      L(() => { if (hov) { const [px, py] = proj(cat.root, [0, 3.2, 0]); pop('？', px, py, 90, LAV, lt - 0.85); } });
+      person.root.position.set(1.95, 0, -0.3); person.root.rotation.y = -0.8; person.update(lt, { reach: true, shock: phase === 'fall' || phase === 'land', headYaw: 0.3 });
+      L(() => { if (hov) { const [px, py] = proj(cat.root, [0, 3.2, 0]); pop('？', px, py, 110, LAV, lt - 0.95); } });
       L(() => { if (lt < 1.35) pill('动画版：先悬空一下', 540, 1250, 42, 'rgba(66,38,63,0.8)', '#fff', lt - 0.85); });
       L(() => stamp('不合物理！', 560, 760, lt - 1.15));
       L(() => {   // 倒带效果
@@ -365,6 +369,11 @@ function setup(name, lt, dur, gt, sc) {
       L(() => pill('牛顿版：一边向前一边加速往下掉', 540, 1250, 40, PINK, '#fff', lt - T_LEAVE));
       L(() => { if (phase === 'land') { const [px, py] = proj(cat.root, [0, 0, 0]); pop('四脚着地', px, py + 70, 54, MINT, lt - T_LAND); } });
       camPos = [0.6, 2.8, 12.5]; camTgt = [0.6, 1.3, 0];
+      if (hov && lt > 0.9) {   // 特写: 猫低头看脚下的空气
+        const th = cat.root.rotation.y, dx = Math.sin(th), dz = Math.cos(th), hx = x + 0.35 * dx, hz = 0.1 + 0.35 * dz;
+        camPos = [hx + 3.8 * dx, TABLE_Y + 0.9, hz + 3.8 * dz]; camTgt = [hx, TABLE_Y + 0.35, hz];
+        return { camPos, camTgt, shot: lt - 0.9 };
+      }
       break;
     }
     case 'inertia': {   // 冲向饭盆, 刹车, 滑过头
@@ -377,30 +386,32 @@ function setup(name, lt, dur, gt, sc) {
       cat.update(gt, { walk: lt < tb ? 2 : 0, eyes: braking ? 'dot' : 'normal', ears: braking ? 1 : 0, mouth: braking ? 'o' : 'w',
         yaw: lt > tb ? -0.9 * smooth((lt - tb) / 0.5) : 0, look: lt > tb ? -1 : 0 });
       cat.legs.forEach(l => { if (braking) l.rotation.x = -0.8; });
-      newton.root.position.set(2.3, 0, -2.0); newton.root.rotation.y = -0.6;
+      newton.root.position.set(-0.6, 0, -2.7); newton.root.rotation.y = 0.2; newton.root.scale.setScalar(0.85);
       newton.update(gt, { sign, think: true, headYaw: -0.3 + 0.2 * Math.sin(lt) });
+      person.root.position.set(1.0, 0, -0.5); person.root.rotation.y = -0.4; person.update(lt, { reach: lt < 1.5, shock: lt > 1.5, headYaw: lt > 1.5 ? 0.6 : -0.4 });
       skid.visible = lt > tb; if (skid.visible) { const x1 = x0 + v0 * tb, len = Math.max(0.01, x - x1); skid.scale.x = len; skid.position.set(x1 + len / 2 - 0.4, 0.02, 0.7); }
       L(() => { if (braking) { const [px, py] = proj(cat.root, [0, 3.0, 0]); pop('刹不住！', px, py, 66, RED, lt - tb); } });
-      L(() => { const [px, py] = projP(bowl.position.x, 0.5, bowl.position.z); pill('饭在这儿…', px, py - 70, 38, SKY, '#fff', lt - 1.6); });
+      L(() => { const [px, py] = projP(bowl.position.x, 0.5, bowl.position.z); pill('主人在这儿…', px - 60, py - 70, 38, SKY, '#fff', lt - 1.6); });
       L(() => pill('越重、越快，越难停', 540, 1250, 42, PINK, '#fff', lt - 2.1));
       camPos = [lerp(-1.2, 0.8, smooth(lt / 2.5)), 3.0, 12.0]; camTgt = [lerp(-1.2, 0.8, smooth(lt / 2.5)), 1.1, 0];
       break;
     }
     case 'fma': {   // 拍小球 → 飞远; 拍大铁球 → 几乎不动
       const turn = smooth((lt - 1.25) / 0.35);
-      cat.root.position.set(0, 0, 0.6); cat.root.rotation.y = lerp(Math.PI / 2, -Math.PI / 2 + 0.25, turn) ;
+      cat.root.position.set(0, 0, 0.6); cat.root.rotation.y = lerp(-Math.PI / 2 + 0.3, Math.PI / 2 - 0.25, turn);
       const swat1 = clamp(1 - Math.abs(lt - 0.6) / 0.18), swat2 = clamp(1 - Math.abs(lt - 1.95) / 0.2);
       cat.update(gt, { eyes: lt > 2.2 ? 'half' : 'normal', mouth: lt > 2.2 ? 'flat' : 'w', yaw: lt < 1.2 ? 0.2 : -0.2, tilt: lt > 2.3 ? 0.25 : 0 });
       cat.legs[0].rotation.x = -1.5 * Math.max(swat1, swat2); cat.legs[1].rotation.x = -0.4 * Math.max(swat1, swat2);
       lightBall.visible = heavyBall.visible = true;
-      const t1 = lt - 0.62, lx = 1.25 + (t1 > 0 ? slide(t1, 4.5, 1.6) : 0);
-      lightBall.position.set(lx, 0.2, 0.6 + (t1 > 0 ? 0.25 * t1 : 0)); lightBall.rotation.z = -(lx - 1.25) / 0.2;
-      const t2 = lt - 1.97, hx = -1.55 - (t2 > 0 ? slide(t2, 0.45, 1.6) : 0);
-      heavyBall.position.set(hx, 0.55, 0.6); heavyBall.rotation.z = -(hx + 1.55) / 0.55;
-      newton.root.position.set(2.3, 0, -2.0); newton.root.rotation.y = -0.6;
-      newton.update(gt, { sign, headYaw: lt < 1.3 ? 0.2 : -0.3 });
+      const t1 = lt - 0.62, lx = -1.25 - (t1 > 0 ? slide(t1, 4.5, 1.6) : 0);
+      lightBall.position.set(lx, 0.2, 0.6 + (t1 > 0 ? 0.25 * t1 : 0)); lightBall.rotation.z = (lx + 1.25) / 0.2;
+      const t2 = lt - 1.97, hx = 1.55 + (t2 > 0 ? slide(t2, 0.45, 1.6) : 0);
+      heavyBall.position.set(hx, 0.55, 0.6); heavyBall.rotation.z = -(hx - 1.55) / 0.55;
+      person.root.position.set(2.35, 0, -0.9); person.root.rotation.y = -0.6; person.update(lt, { reach: true, headYaw: 0.2 });
+      newton.root.position.set(-0.6, 0, -2.7); newton.root.rotation.y = 0.2; newton.root.scale.setScalar(0.85);
+      newton.update(gt, { sign, headYaw: lt < 1.3 ? -0.3 : 0.3 });
       L(() => { const [px, py] = proj(lightBall, [0, 0.5, 0]); pill('轻：一拍就飞', px, py - 40, 40, MINT, '#fff', lt - 0.75); });
-      L(() => { const [px, py] = proj(heavyBall, [0, 0.9, 0]); pill('重：只挪一点点', px, py - 40, 40, SKY, '#fff', lt - 2.1); });
+      L(() => { const [px, py] = proj(heavyBall, [0, 0.9, 0]); pill('重：只挪一点点', px - 60, py - 40, 40, SKY, '#fff', lt - 2.1); });
       L(() => { const [px, py] = proj(cat.root, [0, 3.1, 0]); pop('推不动…', px, py, 56, LAV, lt - 2.4); });
       L(() => pill('加速度 = 力 ÷ 质量', 540, 1250, 42, PINK, '#fff', lt - 1.0));
       camPos = [0.4, 3.0, 12.5]; camTgt = [0.4, 1.1, 0];
@@ -415,8 +426,9 @@ function setup(name, lt, dur, gt, sc) {
       const push = lt < tp ? smooth((lt - 0.4) / 0.6) : 1 - smooth((lt - tp) / 0.3);
       cat.update(gt, { eyes: u > 0 && u < 1.2 ? 'dot' : 'normal', mouth: u > 0 && u < 1.2 ? 'o' : 'w', ears: u > 0 && u < 1 ? 0.8 : 0, yaw: u > 0.3 ? -0.6 : 0 });
       cat.legs.forEach(l => { l.rotation.x = -1.3 * push; });
-      newton.root.position.set(2.5, 0, -2.0); newton.root.rotation.y = -0.6;
+      newton.root.position.set(-0.9, 0, -2.7); newton.root.rotation.y = 0.2; newton.root.scale.setScalar(0.85);
       newton.update(gt, { sign, happy: u > 0.4 });
+      person.root.position.set(2.3, 0, -0.7); person.root.rotation.y = -0.6; person.update(lt, { reach: u < 0.3, shock: u > 0.3, headYaw: 0.3 });
       L(() => {
         if (u < 0 || u > 1.3) return;
         const k = smooth(u / 0.25) * (1 - smooth((u - 1.0) / 0.3));
@@ -425,7 +437,7 @@ function setup(name, lt, dur, gt, sc) {
         txt('推箱子', ax + 110, ay - 50, 40, '#ff6b8f', '#fff', 8); txt('被推回', ax - 110, ay + 130, 40, '#4d9fe8', '#fff', 8);
       });
       L(() => pill('两个力一样大，方向相反', 540, 1250, 42, PINK, '#fff', lt - 1.6));
-      L(() => { if (u > 0.2) { const [px, py] = proj(cat.root, [0, 3.2, 0]); pop('欸？？', px, py, 62, LAV, u - 0.2); } });
+      L(() => { if (u > 0.2) pop('离你更远了？？', 560, 780, 60, LAV, u - 0.2); });
       camPos = [0.8, 3.0, 12.0]; camTgt = [0.8, 1.2, 0];
       break;
     }
@@ -515,26 +527,35 @@ function setup(name, lt, dur, gt, sc) {
       camPos = [0, 2.2, 12.5]; camTgt = [0, 1.7, 0];
       break;
     }
-    case 'back': {   // 温暖反转: 猫扑向主人, 在空中慢慢飘, 牛顿举牌特批
-      const tj = 0.7, T = 3.0, x0 = -2.0, x1 = 0.45;
+    case 'back': {   // 温暖反转 三个镜头: ① 猫的特写 (想过去) ② 牛顿特写 (心软, 翻牌) ③ 全景: 慢动作飞向主人
+      const tj = 2.0, T = 2.7, x0 = -2.0, x1 = 0.45;
       const u = clamp((lt - tj) / T);
       const sl = u < 0.5 ? 0.5 * Math.pow(2 * u, 0.55) : 1 - 0.5 * Math.pow(2 - 2 * u, 0.55);   // 中间慢动作 (多飞一会儿)
       const x = lt < tj ? x0 : lerp(x0, x1, sl), y = lt < tj ? 0 : 4 * 1.5 * sl * (1 - sl);
       cat.root.position.set(x, y, 0.8); cat.root.rotation.y = Math.PI / 2 - 0.3;
       cat.root.rotation.z = lt > tj && u < 1 ? 0.25 * Math.cos(Math.PI * sl) : 0;
-      const sq = u >= 1 ? 1 - 0.2 * Math.exp(-(lt - tj - T) * 6) * Math.cos((lt - tj - T) * 16) : u > 0 ? 1.06 : 1;
+      const sq = u >= 1 ? 1 - 0.2 * Math.exp(-(lt - tj - T) * 6) * Math.cos((lt - tj - T) * 16) : u > 0 ? 1.06 : (lt > tj - 0.35 ? 0.85 : 1);
       cat.root.scale.set(CS / Math.sqrt(sq), CS * sq, CS / Math.sqrt(sq));
-      cat.update(gt, { eyes: u > 0 ? 'happy' : 'normal', yaw: -0.3, pitch: -0.2 });
+      const sad = lt < 1.0;
+      cat.update(gt, { eyes: u > 0 ? 'happy' : sad ? 'half' : 'normal', ears: sad ? 0.7 : 0, mouth: sad ? 'flat' : 'w', yaw: sad ? -0.2 : -0.3, pitch: sad ? 0.15 : -0.2, tilt: sad ? 0.2 : 0 });
       if (u > 0 && u < 1) cat.legs.forEach(l => { l.rotation.x = -1.1; });
-      person.root.position.set(1.45, 0, 0.5); person.root.rotation.y = -0.9; person.update(lt, { reach: true, headYaw: 0.2 });
+      person.root.position.set(1.45, 0, 0.5); person.root.rotation.y = -0.9; person.update(lt, { reach: lt > 1.6, headYaw: 0.2 });
       newton.root.position.set(-0.4, 0, -2.6); newton.root.rotation.y = 0.2; newton.root.scale.setScalar(0.85);
-      newton.update(gt, { sign: lt > 1.0 ? sign : '', signBg: '#d9f7e6', happy: lt > 1.0 });
+      const flip = lt > 1.45;
+      newton.update(gt, { sign: lt > 1.1 ? (flip ? sign : '第1条 不许悬空') : '', signBg: flip ? '#d9f7e6' : '#fffaf0', think: lt < 1.45, happy: flip, headYaw: 0.1 });
       hearts.forEach((h, i) => { h.visible = lt > tj; const uu = (lt * 0.4 + i / 14) % 1; h.position.set(x + Math.sin(i * 2.1) * 1.3 + 0.2 * Math.sin(lt * 2 + i), y + 0.6 + uu * 2.5, 0.9 + Math.cos(i) * 0.5); h.scale.setScalar(0.3 * Math.sin(Math.PI * uu) + 0.01); });
       hemi.color.set('#ffe6d6');
-      L(() => { if (u > 0.2 && u < 0.85) { const [px, py] = proj(cat.root, [0, 3.0, 0]); pop('慢——动——作', px, py, 50, PINK, lt - tj - 0.6); } });
-      L(() => { if (u >= 1) { const [px, py] = proj(person.root, [0, 3.5, 0]); pop('接住啦', px - 80, py, 60, MINT, lt - tj - T); } });
-      camPos = [-0.2, 2.8, 12.5]; camTgt = [-0.2, 1.6, 0];
-      break;
+      if (lt < 1.0) {   // ① 猫的特写: 看着主人, 耳朵耷拉
+        L(() => pill('好想过去…', 540, 1250, 44, LAV, '#fff', lt - 0.25));
+        return { camPos: [1.7, 1.5, 2.0], camTgt: [-1.6, 0.85, 0.92], shot: lt };
+      }
+      if (lt < 2.0) {   // ② 牛顿特写: 皱眉 → 笑, 牌子从“不许悬空”翻成“暂停”
+        L(() => { if (flip) pop('就这一次', 540, 760, 70, MINT, lt - 1.5); });
+        return { camPos: [0.8, 2.6, 2.6], camTgt: [0.2, 2.85, -2.6], shot: lt - 1.0 };
+      }
+      L(() => { if (u > 0.2 && u < 0.85) pop('慢——动——作', 600, 1250, 56, PINK, lt - tj - 0.5); });
+      L(() => { if (u >= 1) { const [px, py] = proj(person.root, [0, 3.5, 0]); pop('终于抱到了', px - 80, py, 60, MINT, lt - tj - T); } });
+      return { camPos: [-0.2, 2.8, 12.5], camTgt: [-0.2, 1.6, 0], shot: lt - 2.0 };
     }
     case 'end': {
       room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0');
@@ -558,16 +579,17 @@ window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = []; skid.visible = false;
-  const { camPos, camTgt } = setup(name, lt, dur, gt, sc);
-  // 镜头: 冲进去回弹 + 慢推 + 手持晃动
-  const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
+  const { camPos, camTgt, shot } = setup(name, lt, dur, gt, sc);
+  // 镜头: 冲进去回弹 + 慢推 + 手持晃动 (镜头内切时从新镜头起算)
+  const st_ = shot ?? lt;
+  const push = 1 - 0.06 * (st_ / dur) - 0.14 * (1 - back(st_ / 0.45));
   let sh = SHAKE[name] || 0;
   if (name === 'hover' && lt > 2.27 && lt < 2.6) sh = 0.06;
   if (name === 'title' && lt > 1.55 && lt < 1.8) sh = 0.05;
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
   pos.x += 0.16 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += 0.08 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
-  camera.position.copy(pos); camera.lookAt(...camTgt);
+  camera.updateProjectionMatrix(); camera.position.copy(pos); camera.lookAt(...camTgt);
   camera.updateMatrixWorld();
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();

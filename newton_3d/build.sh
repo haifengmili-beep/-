@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
 mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-0}" = 1 ] || rm -rf output/frames
-node render.js frames 0 303 & node render.js frames 303 606 & node render.js frames 606 909 & node render.js frames 909 1212 & wait
+node render.js frames 0 312 & node render.js frames 312 624 & node render.js frames 624 936 & node render.js frames 936 1248 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/newton_animation_3d.mp4

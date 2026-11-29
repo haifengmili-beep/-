@@ -5,7 +5,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DURS = [("title", 3.0), ("hover", 3.4), ("inertia", 3.4), ("fma", 3.4), ("action", 3.4), ("jump", 3.4),
-        ("gravity", 3.6), ("engine", 3.8), ("why", 4.6), ("back", 4.8), ("end", 3.6)]
+        ("gravity", 3.6), ("engine", 3.8), ("why", 4.6), ("back", 6.0), ("end", 3.6)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -86,11 +86,12 @@ def main(path):
     for j in range(int(3.8 * 7 / np.pi) + 1): add(clack(), e + j * np.pi / 7, 0.35)
     for j in range(14): add(thud(120 + 15 * (j % 4), 0.15), e + 0.6 + j * 0.22 + 0.05 * (j % 3), 0.25)
     # 反转: 温柔和弦 + 慢动作 呼
-    soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (60, 64, 67, 72)]
+    soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (57, 60, 64), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (60, 64, 67, 72)]
     for kk, ch in enumerate(soft):
         for jj, m in enumerate(ch):
-            add(note(mtof(m), 3.0, "sin"), calm + kk * 1.9 + jj * 0.12, 0.09)
-    add(noise(3.0, 60), STARTS["back"] + 0.7, 0.25)
+            add(note(mtof(m), 3.0, "sin"), calm + kk * 1.85 + jj * 0.12, 0.09)
+    add(noise(3.0, 60), STARTS["back"] + 2.0, 0.25)
+    add(sweep(900, 1500, 0.5, 3), STARTS["back"] + 1.45, 0.08)  # 翻牌 叮
     fade, end = int(1.0 * SR), int(TOTAL * SR)
     out[end - fade:end] *= np.linspace(1, 0, fade); out = out[:end]
     out = out / (np.abs(out).max() + 1e-9) * 0.85
