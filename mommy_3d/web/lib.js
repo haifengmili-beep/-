@@ -274,40 +274,58 @@ function drawGirlFace(g, s) {
     g.strokeStyle = '#2b1820'; g.lineWidth = 7; g.lineCap = 'round';
     g.beginPath(); g.ellipse(ex, ey, 31 * k, 39 * k, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
     g.lineWidth = 5;
+    if (s.lashes === false) continue;
     g.beginPath(); g.moveTo(ex + sx * 26, ey - 28); g.lineTo(ex + sx * 40, ey - 40); g.stroke();
     g.beginPath(); g.moveTo(ex + sx * 30, ey - 18); g.lineTo(ex + sx * 44, ey - 24); g.stroke();
   }
   // 眉毛 + 嘴
-  g.strokeStyle = '#6b4134'; g.lineWidth = 6; g.lineCap = 'round';
+  g.strokeStyle = s.brow || '#6b4134'; g.lineWidth = s.lashes === false ? 9 : 6; g.lineCap = 'round';
   for (const ex of [95, 205]) { g.beginPath(); g.moveTo(ex - 22, s.shock ? 70 : 80); g.quadraticCurveTo(ex, s.shock ? 60 : 72, ex + 22, s.shock ? 70 : 80); g.stroke(); }
   if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
   else { g.strokeStyle = '#d2556f'; g.lineWidth = 7; g.beginPath(); g.arc(150, 206, 20, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
 }
 
-export function makePerson() {
+// opt.kind: 'mom' (盘发 + 连衣裙, 可系围裙) / 'kid' (短发 + 卫衣 + 牛仔裤) / 默认长发女生
+export function makePerson(opt = {}) {
+  const kind = opt.kind || 'girl', kid = kind === 'kid';
   const root = new THREE.Group();
-  const dress = std('#3fb0a0'), dressDk = std('#2f9384'), skin = std('#f7d3bd'), hair = std('#6b4134'), hairHi = std('#85533f');
-  const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
+  const dress = std(opt.top || (kid ? '#ffc53d' : '#ff86b4')), dressDk = std(kid ? '#f0a92a' : '#e2619a'), skin = std('#f7d3bd');
+  const hair = std(kid ? '#2f2228' : '#6b4134'), hairHi = std(kid ? '#463440' : '#85533f');
+  const white = std('#ffffff'), shoe = std(kid ? '#ffffff' : '#f27aa0'), bow = std('#ff7aa6'), jeans = std('#4f78c4');
   // 腿 + 鞋
   const legs = [];
   for (const sx of [-1, 1]) {   // 腿 (髋部可转, 用来走路/跑步)
     const lp = new THREE.Group(); lp.position.set(sx * 0.17, 0.85, 0); root.add(lp);
-    const l = box(0.2, 0.78, 0.22, skin, 0.06); l.position.set(0, -0.39, 0); lp.add(l);
+    const l = box(kid ? 0.24 : 0.2, 0.78, kid ? 0.26 : 0.22, kid ? jeans : skin, 0.06); l.position.set(0, -0.39, 0); lp.add(l);
     const sh = box(0.26, 0.14, 0.34, shoe, 0.05); sh.position.set(0, -0.78, 0.05); lp.add(sh);
     legs.push(lp);
   }
   // 连衣裙: 伞形裙摆 + 上身 + 白领子 + 腰带
-  const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
-  const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
-  const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.9; root.add(torso);
-  for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 2.18, 0.23); c.rotation.z = -sx * 0.35; root.add(c); }
+  if (kid) {   // 卫衣 + 牛仔裤 + 帽子 + 口袋 + 抽绳
+    const hips = box(0.62, 0.3, 0.4, jeans, 0.08); hips.position.y = 0.95; root.add(hips);
+    const hoodie = box(0.8, 1.0, 0.5, dress, 0.14); hoodie.position.y = 1.7; root.add(hoodie);
+    const band = box(0.82, 0.12, 0.52, dressDk, 0.05); band.position.y = 1.2; root.add(band);
+    const pocket = box(0.46, 0.22, 0.04, dressDk, 0.04); pocket.position.set(0, 1.45, 0.26); root.add(pocket);
+    const hood = box(0.7, 0.3, 0.3, dressDk, 0.12); hood.position.set(0, 2.2, -0.18); root.add(hood);
+    for (const sx of [-1, 1]) { const c = box(0.04, 0.26, 0.04, white, 0.01); c.position.set(sx * 0.1, 1.98, 0.26); root.add(c); }
+  } else {
+    const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
+    const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
+    const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.9; root.add(torso);
+    for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 2.18, 0.23); c.rotation.z = -sx * 0.35; root.add(c); }
+  }
+  // 围裙 (妈妈做饭)
+  const apron = new THREE.Group(); root.add(apron);
+  { const am = std('#fff3f6'); const a1 = box(0.56, 0.5, 0.04, am, 0.04); a1.position.set(0, 1.92, 0.25); apron.add(a1);
+    const a2 = box(0.9, 0.7, 0.04, am, 0.04); a2.position.set(0, 1.18, 0.62); a2.rotation.x = -0.38; apron.add(a2);
+    const pk = box(0.4, 0.18, 0.05, std('#ff9fbf'), 0.03); pk.position.set(0, 1.1, 0.66); pk.rotation.x = -0.38; apron.add(pk); }
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.25; root.add(neck);
   // 手臂: 泡泡袖 + 手臂 + 手
   const arms = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.12, 0); root.add(piv);
     const sl = box(0.28, 0.28, 0.3, dress, 0.1); sl.position.y = -0.08; piv.add(sl);
-    const a = box(0.16, 0.62, 0.18, skin, 0.06); a.position.y = -0.48; piv.add(a);
+    const a = box(kid ? 0.22 : 0.16, 0.62, kid ? 0.24 : 0.18, kid ? dress : skin, 0.06); a.position.y = -0.48; piv.add(a);
     const hnd = box(0.18, 0.16, 0.2, skin, 0.06); hnd.position.y = -0.84; piv.add(hnd);
     arms.push(piv);
   }
@@ -322,9 +340,12 @@ export function makePerson() {
   for (let i = 0; i < 4; i++) { const bg_ = box(0.24, 0.2 + (i % 2) * 0.06, 0.1, i % 2 ? hairHi : hair, 0.04); bg_.position.set(-0.33 + i * 0.22, 0.72 - (i % 2) * 0.03, 0.4); headG.add(bg_); }
   const side = [];
   for (const sx of [-1, 1]) { const s_ = box(0.14, 0.95, 0.56, hair, 0.06); s_.position.set(sx * 0.48, 0.38, -0.04); headG.add(s_); side.push(s_); }
-  const longHair = box(0.94, 1.35, 0.24, hair, 0.08); longHair.position.set(0, 0.22, -0.38); headG.add(longHair);
-  const tip = box(0.8, 0.2, 0.22, hairHi, 0.08); tip.position.set(0, -0.48, -0.38); headG.add(tip);
-  const bowG = new THREE.Group(); bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; headG.add(bowG);
+  const longHair = kid ? box(0.94, 0.7, 0.2, hair, 0.08) : kind === 'mom' ? box(0.94, 0.85, 0.22, hair, 0.08) : box(0.94, 1.35, 0.24, hair, 0.08);
+  longHair.position.set(0, kid ? 0.5 : kind === 'mom' ? 0.45 : 0.22, -0.38); headG.add(longHair);
+  const tip = box(0.8, 0.2, 0.22, hairHi, 0.08); tip.position.set(0, -0.48, -0.38); if (kind === 'girl') headG.add(tip);
+  if (kind === 'mom') { const bun = box(0.5, 0.46, 0.4, hairHi, 0.18); bun.position.set(0, 0.78, -0.58); headG.add(bun); }
+  if (kid) side.forEach(s_ => { s_.scale.y = 0.55; s_.position.y = 0.62; });
+  const bowG = new THREE.Group(); bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; if (!kid) headG.add(bowG);
   for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.1; bowG.add(w_); }
   const knot = box(0.08, 0.08, 0.08, bow, 0.02); bowG.add(knot);
   // 被风吹起的发丝
@@ -333,10 +354,10 @@ export function makePerson() {
   // 手里拿的东西 (手机: 屏幕贴图由场景每帧重画)
   const holdTex = canvasTex(180, 320, () => {});
   const held = new THREE.Group(); held.position.set(0, 1.9, 0.78); held.rotation.x = -0.35; root.add(held);
-  const phoneBody = box(0.36, 0.62, 0.05, '#ff9fbf', 0.04); held.add(phoneBody);
+  const phoneBody = box(0.36, 0.62, 0.05, kid ? '#7fb6ec' : '#ff9fbf', 0.04); held.add(phoneBody);
   const scrn = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.55), new THREE.MeshBasicMaterial({ map: holdTex })); scrn.position.z = 0.027; held.add(scrn);
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  const st = { blink: false, shock: false, look: 0 };
+  const st = { blink: false, shock: false, look: 0, lashes: !kid, brow: kid ? '#2f2228' : '#6b4134' };
   return {
     root, holdTex, headG,
     // o: wave / reach / phone / walk (0..1) / run (0..1) / shock / blow / headYaw / headPitch / smile
@@ -353,7 +374,7 @@ export function makePerson() {
       const sw = (run ? 1.0 : 0.45 * walk) * Math.sin(t * hz / 2);
       legs[0].rotation.x = sw; legs[1].rotation.x = -sw;
       if (run || walk) { arms[0].rotation.x = -sw; arms[1].rotation.x = sw; if (!o.wave) arms[0].rotation.z = -0.15; if (!o.reach) arms[1].rotation.z = 0.15; }
-      held.visible = !!o.phone;
+      held.visible = !!o.phone; apron.visible = !!o.apron;
       if (o.phone) {   // 双手捧手机
         arms[0].rotation.set(-1.15, 0, 0.32); arms[1].rotation.set(-1.15 + 0.04 * Math.sin(t * 5), 0, -0.32);
         held.position.y = 1.86 + 0.01 * Math.sin(t * 2.4);

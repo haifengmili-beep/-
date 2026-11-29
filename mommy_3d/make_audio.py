@@ -4,7 +4,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("title", 3.0), ("leave", 3.4), ("photos", 3.4), ("meeting", 3.4), ("street", 3.6), ("rush", 3.8),
+DURS = [("title", 3.0), ("leave", 3.4), ("photos", 3.4), ("cook", 3.4), ("msg", 3.6), ("rush", 3.8),
         ("why", 4.8), ("home", 5.0), ("end", 3.8)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
@@ -52,18 +52,19 @@ def main(path):
         if step % 2 == 0:
             add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t + beat, 0.04)
         t += beat; step += 1
-    for name in ["leave", "photos", "meeting", "street", "rush", "why", "home"]:  # 切场景 叮
+    for name in ["leave", "photos", "cook", "msg", "rush", "why", "home"]:  # 切场景 叮
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
     blip(STARTS["leave"] + 1.2, 700, 0.2)
     for j in range(9): blip(STARTS["photos"] + j / 9 * 3.4 * 0.8, 800 + 60 * j)          # 每想一次 啵
-    for j in range(25): blip(STARTS["meeting"] + j / 25 * 3.4 * 0.8, 900 + 40 * (j % 7), 0.09)
+    for j in range(10):  # 上菜 叮当
+        add(note(mtof(91 + (j % 3) * 2), 0.3, "sin"), STARTS["cook"] + j * 0.26, 0.08)
+    for j in range(12):  # 消息 叮咚
+        t0 = STARTS["msg"] + 0.2 + j * 0.3; add(note(mtof(88), 0.25, "sin"), t0, 0.08); add(note(mtof(84), 0.3, "sin"), t0 + 0.08, 0.07)
     r2 = np.random.default_rng(3)
-    for j in range(40): blip(STARTS["street"] + r2.random() * 3.0, 900 + 600 * r2.random(), 0.06)
-    whoosh(STARTS["street"] + 0.4, 1.4, 0.35)
+    for j in range(40): blip(STARTS["msg"] + r2.random() * 3.2, 900 + 600 * r2.random(), 0.05)
     k = tt(2.2); add(np.sin(2 * np.pi * (300 + 500 * k) * k) * 0.5 * np.minimum(1, k / 0.3) * np.exp(-((k - 2.0) * 6) ** 2 * 0.1), STARTS["rush"] + 0.6, 0.12)  # 上冲音
     whoosh(STARTS["rush"] + 0.3, 1.2, 0.5)
-    for j in range(10):  # 跑步脚步
-        k = tt(0.06); add(rng.standard_normal(len(k)) * np.exp(-k * 70), STARTS["rush"] + 0.2 + j * 0.35, 0.18)
+    for j in range(50): blip(STARTS["rush"] + r2.random() * 3.4, 800 + 900 * r2.random(), 0.06)
     # 回家: 猫耳一竖 (叮), 咔哒开门, 脚步
     add(note(mtof(100), 0.4, "sin"), STARTS["home"] + 1.25, 0.12)
     k = tt(0.08); add(np.sin(2 * np.pi * 1200 * k) * np.exp(-k * 60), STARTS["home"] + 1.5, 0.45)
