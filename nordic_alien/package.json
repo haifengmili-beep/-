@@ -1,6 +1,6 @@
 {
-  "name": "tail-3d",
+  "name": "nordic-alien-3d",
   "private": true,
-  "description": "假如你家猫每天多一条尾巴 — three.js 3D 版",
+  "description": "假如北欧外星人每天都来你家撸猫 — three.js 3D 版",
   "dependencies": { "three": "0.165.0" }
 }
