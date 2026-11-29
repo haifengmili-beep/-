@@ -281,6 +281,10 @@ function drawGirlFace(g, s) {
   // 眉毛 + 嘴
   g.strokeStyle = s.brow || '#6b4134'; g.lineWidth = s.lashes === false ? 9 : 6; g.lineCap = 'round';
   for (const ex of [95, 205]) { g.beginPath(); g.moveTo(ex - 22, s.shock ? 70 : 80); g.quadraticCurveTo(ex, s.shock ? 60 : 72, ex + 22, s.shock ? 70 : 80); g.stroke(); }
+  if (s.tear) {   // 喜极而泣: 眼角的泪珠
+    g.fillStyle = 'rgba(140,200,255,0.95)';
+    for (const ex of [95, 205]) { const ty = 160 + (s.tearT % 1) * 50; g.beginPath(); g.moveTo(ex + 22, ty - 14); g.quadraticCurveTo(ex + 34, ty + 4, ex + 22, ty + 8); g.quadraticCurveTo(ex + 10, ty + 4, ex + 22, ty - 14); g.fill(); }
+  }
   if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
   else { g.strokeStyle = '#d2556f'; g.lineWidth = 7; g.beginPath(); g.arc(150, 206, 20, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
 }
@@ -358,15 +362,18 @@ export function makePerson(opt = {}) {
   const scrn = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.55), new THREE.MeshBasicMaterial({ map: holdTex })); scrn.position.z = 0.027; held.add(scrn);
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { blink: false, shock: false, look: 0, lashes: !kid, brow: kid ? '#2f2228' : '#6b4134' };
+  const hair0 = hair.color.clone(), hairHi0 = hairHi.color.clone(), grey = new THREE.Color('#d9d4dc'), greyHi = new THREE.Color('#eeeaf0');
   return {
     root, holdTex, headG,
+    setGrey(k) { hair.color.copy(hair0).lerp(grey, k); hairHi.color.copy(hairHi0).lerp(greyHi, k); },   // 头发慢慢变白
     // o: wave / reach / phone / walk (0..1) / run (0..1) / shock / blow / headYaw / headPitch / smile
     update(t, o = {}) {
       root.visible = true;
       const run = o.run || 0, walk = o.walk || 0, hz = run ? 13 : 8;
       root.position.y = 0.02 * Math.sin(t * 2.4) + run * 0.12 * Math.abs(Math.sin(t * hz / 2)) + walk * 0.04 * Math.abs(Math.sin(t * hz / 2));
       root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
-      st.blink = (t % 2.9) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.6 * Math.sin(t * 0.7);
+      st.tear = !!o.tear; st.tearT = t * 0.8;
+      st.blink = ((t % 2.9) < 0.12 && !o.shock) || !!o.closed; st.shock = !!o.shock; st.look = 0.6 * Math.sin(t * 0.7);
       drawGirlFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
       arms[0].rotation.z = o.wave ? -2.5 + 0.35 * Math.sin(t * 8) : -0.1 - 0.03 * Math.sin(t * 2.4);
       arms[1].rotation.z = o.reach ? 1.25 + 0.1 * Math.sin(t * 6) : 0.1 + 0.03 * Math.sin(t * 2.4);
@@ -378,6 +385,9 @@ export function makePerson(opt = {}) {
       if (o.phone) {   // 双手捧手机
         arms[0].rotation.set(-1.15, 0, 0.32); arms[1].rotation.set(-1.15 + 0.04 * Math.sin(t * 5), 0, -0.32);
         held.position.y = 1.86 + 0.01 * Math.sin(t * 2.4);
+      }
+      if (o.hug) {   // 张开双臂抱住
+        const k = o.hug; arms[0].rotation.set(-1.3 * k, 0, 0.55 * k); arms[1].rotation.set(-1.3 * k, 0, -0.55 * k);
       }
       headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), (o.headTilt || 0) + 0.06 * Math.sin(t * 1.1));
       bowG.rotation.y = 0.15 * Math.sin(t * 3);
