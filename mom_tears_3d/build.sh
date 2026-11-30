@@ -9,6 +9,6 @@ mkdir -p output && python3 make_audio.py
 N=2595   # 86.5s x 30fps
 node render.js frames 0 650 & node render.js frames 650 1300 & node render.js frames 1300 1950 & node render.js frames 1950 $N & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
-  -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart \
+  -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/mom_hidden_tears_3d.mp4
 echo "done -> output/mom_hidden_tears_3d.mp4"
