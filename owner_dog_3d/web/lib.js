@@ -530,14 +530,39 @@ function drawDogFace(g, s) {
   g.fillStyle = '#e6b57e'; for (const ex of [92, 228]) { g.beginPath(); g.ellipse(ex, 52, 16, 9, 0, 0, 7); g.fill(); }
 }
 
+// 狗狗身上的花纹: 小骨头 (奶白/樱花粉/天空蓝, 棕色描边, 方向各不相同), 无缝平铺
+export const boneTex = (() => {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = DOG.fur; g.fillRect(0, 0, w, h);
+    const r = rng(31), cols = ['#ffffff', OWNER.main, OWNER.sash, '#ffffff'];
+    const bone = (x, y, s, a, c) => {
+      g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+      const path = () => {
+        g.beginPath(); g.roundRect(-16, -5, 32, 10, 3);
+        for (const [bx, by] of [[-17, -5], [-17, 5], [17, -5], [17, 5]]) { g.moveTo(bx + 6.5, by); g.arc(bx, by, 6.5, 0, 7); }
+      };
+      g.strokeStyle = '#b07a4e'; g.lineWidth = 4; path(); g.stroke();
+      g.fillStyle = c; path(); g.fill();
+      g.restore();
+    };
+    let k = 0;
+    for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) {
+      const x = gx * 128 + 50 + (gy % 2) * 30 + r() * 20, y = gy * 128 + 50 + r() * 30, sc = 1.5 + r() * 0.3, a = (r() - 0.5) * 1.8;
+      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) bone(x + dx, y + dy, sc, a, cols[k % 4]);
+      k++;
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+
 export function makeDog() {
   const root = new THREE.Group();
   const fur = std(DOG.fur), furDk = std(DOG.furDk), whiteM = std(DOG.white), earIn = std(DOG.earIn), nose = std(DOG.nose);
   const collarM = std(OWNER.sash), scarf = std('#ffffff', { map: daisyTex(OWNER.main, 23), emissive: new THREE.Color(OWNER.main), emissiveIntensity: 0.15 });
   const bodyPivot = new THREE.Group(); root.add(bodyPivot);
-  const body = box(0.72, 0.62, 1.1, fur, 0.1); body.position.set(0, 0.66, -0.3); bodyPivot.add(body);
+  const boneFur = std('#ffffff', { map: boneTex });
+  const body = box(0.72, 0.62, 1.1, boneFur, 0.1); body.position.set(0, 0.66, -0.3); bodyPivot.add(body);
   const belly = box(0.56, 0.12, 0.8, whiteM, 0.05); belly.position.set(0, 0.36, -0.28); bodyPivot.add(belly);
-  const back = box(0.5, 0.06, 0.7, furDk, 0.03); back.position.set(0, 0.98, -0.36); bodyPivot.add(back);
   // 四条腿 + 白袜子爪
   const legs = [];
   for (const [sx, z] of [[-1, 0.08], [1, 0.08], [-1, -0.66], [1, -0.66]]) {
