@@ -17,28 +17,33 @@ await document.fonts.load(`80px ${FONT}`, '猫');
 // ------------------------------------------------------------------ 剧本 / 时间线
 // 字幕: [起, 止, 中文行[], 英文, 行间隔]
 const SCENES = [
-  { n: 'open', d: 6.5, night: true, caps: [[0.6, 6.3, ['妈妈每次哭，', '都会把水龙头开到最大。'], 'Every time Mom cries, she turns the faucet all the way up.', 1.9]] },
-  { n: 'title', d: 4.5, night: true, caps: [] },
-  { n: 'day', d: 6.0, caps: [[0.4, 2.9, ['我是一只猫。'], "I'm a cat."],
-    [3.0, 6.0, ['她是我妈妈。', '在这座城市，我们只有彼此。'], "She's my mom. In this big city, we only have each other.", 0.5]] },
-  { n: 'door', d: 9.0, night: true, caps: [[0.5, 4.6, ['她每天下班回家，', '都会在门口站很久。'], 'Every night after work, she stands outside the door for a long time.', 0.6],
+  { n: 'open', d: 7.0, night: true, split: true, capY: 930, caps: [[0.6, 6.8, ['每次打电话，', '她们都笑着说：“我挺好的。”'], 'Every call, they both smiled and said: “I\'m fine.”', 1.2]] },
+  { n: 'title', d: 4.0, night: true, caps: [] },
+  { n: 'day', d: 6.0, caps: [[0.4, 2.4, ['我是一只猫。'], "I'm a cat."],
+    [2.5, 6.0, ['我的妈妈，一个人在国外打工。', '这个家，只有我们俩。'], 'My mom works abroad, all alone. This home is just the two of us.', 0.8]] },
+  { n: 'work', d: 8.0, caps: [[0.4, 4.1, ['在国外打工，', '挨了骂，也只能低着头说 sorry。'], 'Working abroad, when she gets yelled at, all she can do is bow and say sorry.', 0.7],
+    [4.3, 8.0, ['这些委屈，', '她从来不跟外婆说。'], 'She never tells Grandma about any of it.', 0.7]] },
+  { n: 'door', d: 9.0, night: true, caps: [[0.5, 4.6, ['下班回家，她总要在门口站很久，', '先把眼泪擦干。'], 'Every night she stands outside the door for a long time, drying her tears first.', 0.8],
     [5.0, 9.0, ['然后推开门，笑着说：', '“我回来啦！”'], 'Then she opens it and smiles: “I\'m home!”', 0.9]] },
-  { n: 'phone', d: 8.5, night: true, caps: [[0.4, 2.8, ['“妈，我挺好的，', '工作也很顺利。”'], '“Mom, I\'m fine. Work is going well.”', 0.4],
-    [2.9, 5.4, ['“吃得饱，睡得香，', '你别操心啊。”'], '“I eat well, I sleep well. Don\'t worry about me.”', 0.4],
-    [5.6, 8.5, ['说这些话的时候，', '她的眼泪一直没停过。'], 'Her tears never stopped the whole time she said it.', 0.6]] },
-  { n: 'bath', d: 9.0, night: true, caps: [[0.4, 3.6, ['水声再大，', '我也听得见。'], 'No running water is loud enough. I can still hear.', 0.6],
+  { n: 'call', d: 12.0, night: true, split: true, capY: 930, caps: [[0.4, 3.3, ['她：“妈，我挺好的，', '工作顺利，吃得也好。”'], 'Her: “Mom, I\'m fine. Work is going well, I\'m eating well.”', 0.4],
+    [3.4, 6.5, ['外婆：“放心吧，妈也挺好的，', '身体硬朗着呢。”'], 'Grandma: “Don\'t worry, I\'m fine too. Healthy as ever.”', 0.4],
+    [6.8, 12.0, ['挂了电话，她们都哭了。', '可谁也不知道，对方也在哭。'], 'After hanging up, they both cried. Neither knew the other was crying too.', 1.0]] },
+  { n: 'bath', d: 9.0, night: true, caps: [[0.4, 3.6, ['她哭的时候，', '会把水龙头开到最大。'], 'When she cries, she turns the faucet all the way up.', 0.6],
     [3.9, 6.2, ['她说：“眼睛进沙子了。”'], 'She said: “Just some sand in my eye.”'],
     [6.3, 9.0, ['可是我们家，', '哪来的沙子呢。'], 'But there is no sand in our home.', 0.6]] },
-  { n: 'gift', d: 7.5, night: true, caps: [[0.4, 3.6, ['我不会说话，', '也不会帮她擦眼泪。'], "I can't talk. I can't wipe her tears.", 0.6],
-    [3.8, 7.5, ['我只能把我最喜欢的小鱼，', '放在她的枕头边。'], 'All I can do is leave my favorite fish by her pillow.', 0.6]] },
-  { n: 'home', d: 9.0, night: true, caps: [[0.4, 2.8, ['过年了，她带我回外婆家。'], 'At New Year, she took me home to her mom.'],
+  { n: 'granalone', d: 8.5, caps: [[0.4, 4.4, ['后来我才知道，', '外婆一个人吃饭，还总摆两副碗筷。'], 'Later I learned: Grandma eats alone, but always sets out two bowls.', 0.7],
+    [4.6, 8.5, ['腿疼得整夜睡不着，', '电话里却只说：“妈挺好的。”'], 'Her knees hurt so much she can\'t sleep, but on the phone she only says “I\'m fine.”', 0.8]] },
+  { n: 'gift', d: 7.0, night: true, caps: [[0.4, 3.4, ['我不会说话，', '也不会帮她擦眼泪。'], "I can't talk. I can't wipe her tears.", 0.6],
+    [3.6, 7.0, ['我只能把我最喜欢的小鱼，', '放在她的枕头边。'], 'All I can do is leave my favorite fish by her pillow.', 0.6]] },
+  { n: 'home', d: 9.0, night: true, caps: [[0.4, 2.8, ['过年，她终于回到了外婆家。'], 'At New Year, she finally went home to Grandma.'],
     [2.9, 5.0, ['外婆一直在笑。'], 'Grandma kept smiling.'],
     [5.1, 9.0, ['可是抱住妈妈的时候，', '她偷偷擦了一下眼睛。'], 'But while hugging Mom, she quietly wiped her eyes.', 0.6]] },
   { n: 'kitchen', d: 9.5, night: true, caps: [[0.4, 3.5, ['那天半夜，', '厨房的水龙头也开到了最大。'], 'That night, the kitchen faucet was on full blast too.', 0.6],
-    [3.8, 9.5, ['原来，妈妈藏眼泪的本事，', '是跟她的妈妈学的。'], 'So that is where Mom learned to hide her tears — from her own mom.', 2.6]] },
-  { n: 'off', d: 10.0, night: true, caps: [[0.6, 3.6, ['这一次，', '妈妈把水龙头关上了。'], 'This time, Mom turned the faucet off.', 0.7],
-    [3.9, 6.6, ['“妈，想哭就哭吧。', '以后，我们都别躲了。”'], '“Mom, it\'s okay to cry. Let\'s both stop hiding.”', 0.6],
-    [6.8, 10.0, ['那天，她们抱着哭了好久。', '可我知道，这次的眼泪不一样。'], 'They held each other and cried for a long time. These tears were different.', 0.7]] },
+    [3.8, 9.5, ['原来，妈妈那句“我挺好的”，', '是跟外婆学的。'], 'So Mom\'s “I\'m fine” — she learned it from Grandma.', 2.6]] },
+  { n: 'off', d: 12.0, night: true, caps: [[0.6, 3.4, ['这一次，', '妈妈把水龙头关上了。'], 'This time, Mom turned the faucet off.', 0.7],
+    [3.6, 6.6, ['“妈，其实我在那边，', '过得一点都不好。”'], '“Mom, the truth is, I\'m not fine over there at all.”', 0.6],
+    [6.8, 9.4, ['“妈也不好……', '妈天天都想你。”'], '“I\'m not fine either... I miss you every day.”', 0.8],
+    [9.6, 12.0, ['这一次，', '谁也没再说“我挺好的”。'], 'This time, neither of them said “I\'m fine.”', 0.7]] },
   { n: 'end', d: 7.0, caps: [] },
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.d; } }
@@ -308,7 +313,7 @@ let water, splash, tapHandle, pendant, kWinTex;
   kWinTex = canvasTex(256, 192, () => {});
   const kw = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), new THREE.MeshBasicMaterial({ map: kWinTex })); kw.position.set(0.2, 2.65, -2.38); kitchen.add(kw);
   for (const [w, h, x, y] of [[1.7, 0.1, 0.2, 3.25], [1.7, 0.1, 0.2, 2.05], [0.1, 1.3, -0.6, 2.65], [0.1, 1.3, 1.0, 2.65], [0.06, 1.1, 0.2, 2.65]]) { const f = box(w, h, 0.08, '#ffffff', 0.02); f.position.set(x, y, -2.34); kitchen.add(f); }
-  for (const x of [-2.0, 2.2]) { const c = box(1.6, 1.0, 0.6, '#f6e9cf', 0.04); c.position.set(x, 3.3, -2.1); kitchen.add(c); }
+  for (const x of [2.2]) { const c = box(1.6, 1.0, 0.6, '#f6e9cf', 0.04); c.position.set(x, 3.3, -2.1); kitchen.add(c); }
   for (let i = 0; i < 3; i++) { const p = mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.08, 20), std(['#ffffff', '#f7c1d3', '#9fc8f2'][i])); p.position.set(-1.6, 1.42 + i * 0.09, -1.95); kitchen.add(p); }
   const fridge = box(1.0, 2.6, 0.9, '#bfe0f0', 0.08); fridge.position.set(2.9, 1.3, -1.8); kitchen.add(fridge);
   const mag = box(0.2, 0.2, 0.03, '#ff7aa6', 0.02); mag.position.set(2.7, 1.9, -1.34); kitchen.add(mag);
@@ -317,6 +322,78 @@ let water, splash, tapHandle, pendant, kWinTex;
   const sh = mesh(new THREE.ConeGeometry(0.4, 0.35, 16, 1, true), std('#ffcf8a', { side: THREE.DoubleSide, emissive: '#ffb060', emissiveIntensity: 0.4 })); sh.position.y = -1.0; pendant.add(sh);
   const bulb = mesh(new THREE.SphereGeometry(0.1, 12, 8), glow('#fff1c8')); bulb.position.y = -1.12; pendant.add(bulb);
 }
+
+// ------------------------------------------------------------------ 外婆家餐桌: 两副碗筷 + 药瓶 + 日历 (清晨也用厨房这一套)
+let bowl2;
+{
+  const wood = std('#c98e6a');
+  const top = box(1.9, 0.1, 1.1, wood, 0.03); top.position.set(-1.5, 1.35, 0.05); kitchen.add(top);
+  const cloth = canvasTex(128, 128, (g) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#ffffff' : '#f4a0b0'; g.fillRect(x * 16, y * 16, 16, 16); } });
+  const cl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.9), new THREE.MeshStandardMaterial({ map: cloth })); cl.rotation.x = -Math.PI / 2; cl.position.set(-1.5, 1.41, 0.05); kitchen.add(cl);
+  for (const [x, z] of [[-2.35, -0.4], [-0.65, -0.4], [-2.35, 0.5], [-0.65, 0.5]]) { const l = box(0.1, 1.3, 0.1, wood, 0.02); l.position.set(x, 0.65, z); kitchen.add(l); }
+  const mkBowl = () => { const g = new THREE.Group(); const b = mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.13, 20), std('#ffffff')); g.add(b);
+    const rim = mesh(new THREE.TorusGeometry(0.165, 0.015, 6, 20), std('#6a9be0')); rim.rotation.x = Math.PI / 2; rim.position.y = 0.06; g.add(rim);
+    const rice = mesh(new THREE.SphereGeometry(0.15, 14, 8), std('#fffaf0')); rice.scale.y = 0.4; rice.position.y = 0.05; g.add(rice);
+    for (const dx of [-0.03, 0.03]) { const c = box(0.025, 0.02, 0.45, '#b5714a', 0.01); c.position.set(0.25 + dx, -0.04, 0); g.add(c); } return g; };
+  const b1 = mkBowl(); b1.position.set(-1.5, 1.48, -0.25); kitchen.add(b1);
+  bowl2 = mkBowl(); bowl2.position.set(-1.5, 1.48, 0.4); kitchen.add(bowl2);
+  const dish = mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.05, 20), std('#fff3e0')); dish.position.set(-1.0, 1.43, 0.1); kitchen.add(dish);
+  for (let i = 0; i < 3; i++) { const v = box(0.1, 0.08, 0.06, ['#5aae73', '#f39a5d', '#5aae73'][i], 0.02); v.position.set(-1.05 + i * 0.06, 1.48, 0.1); kitchen.add(v); }
+  for (let i = 0; i < 3; i++) {   // 药瓶
+    const b = box(0.11, 0.2, 0.11, '#ffffff', 0.03); b.position.set(-2.25 + i * 0.14, 1.5, -0.25 + (i % 2) * 0.1); kitchen.add(b);
+    const c = box(0.12, 0.06, 0.12, ['#e0303e', '#f2b84b', '#e0303e'][i], 0.02); c.position.set(-2.25 + i * 0.14, 1.63, -0.25 + (i % 2) * 0.1); kitchen.add(c);
+  }
+  const cal = canvasTex(256, 320, (g) => {   // 日历: 春节那天画了红圈
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 320); g.fillStyle = '#e0303e'; g.fillRect(0, 0, 256, 64);
+    g.fillStyle = '#ffffff'; g.font = 'bold 40px "WenQuanYi Zen Hei"'; g.textAlign = 'center'; g.fillText('2 月', 128, 46);
+    g.fillStyle = '#5a3e52'; g.font = '22px "WenQuanYi Zen Hei"';
+    for (let d = 1; d <= 28; d++) { const x = 22 + ((d + 2) % 7) * 35, y = 100 + Math.floor((d + 2) / 7) * 46; g.fillText(String(d), x, y);
+      if (d < 16) { g.strokeStyle = 'rgba(120,120,140,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 12, y + 6); g.lineTo(x + 12, y - 16); g.stroke(); } }
+    const x = 22 + ((17 + 2) % 7) * 35, y = 100 + Math.floor(19 / 7) * 46;
+    g.strokeStyle = '#e0303e'; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y - 8, 22, 20, 0, 0, 7); g.stroke();
+    g.fillStyle = '#e0303e'; g.font = 'bold 20px "WenQuanYi Zen Hei"'; g.fillText('回家', x, y + 22);
+  });
+  const cp = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.9), new THREE.MeshStandardMaterial({ map: cal })); cp.position.set(-1.9, 3.0, -2.37); kitchen.add(cp);
+}
+function drawKWin(gt, morning) {
+  const g = kWinTex.userData.g, gr = g.createLinearGradient(0, 0, 0, 192);
+  if (morning) { gr.addColorStop(0, '#ffb59a'); gr.addColorStop(1, '#ffe7c4'); } else { gr.addColorStop(0, '#1d2458'); gr.addColorStop(1, '#3a3f86'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 192);
+  if (morning) { g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(180, 150, 26, 0, 7); g.fill(); }
+  const r = rng(5); g.fillStyle = '#ffffff';
+  for (let i = 0; i < 50; i++) { const x = r() * 256, y = (r() * 192 + gt * (20 + r() * 20)) % 192; g.beginPath(); g.arc(x + 6 * Math.sin(gt + i), y, 2 + r() * 2, 0, 7); g.fill(); }
+  g.fillStyle = morning ? '#e9e2f2' : '#4a4a8a'; g.fillRect(0, 150, 256, 42); kWinTex.needsUpdate = true;
+}
+
+// ------------------------------------------------------------------ 场景 5: 国外的办公室 (老板骂人)
+const office = new THREE.Group(); scene.add(office);
+const papers = []; let officeWinTex, clockTex;
+{
+  const fl = mesh(new THREE.PlaneGeometry(14, 14), std('#aeb4cc'), false, true); fl.rotation.x = -Math.PI / 2; office.add(fl);
+  const bw = mesh(new THREE.PlaneGeometry(14, 8), std('#c3cbe4'), false, true); bw.position.set(0, 4, -3.0); office.add(bw);
+  officeWinTex = canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5f6aa8'); gr.addColorStop(1, '#c7a6c8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = rng(21);
+    for (let x = 0; x < w; x += 38) { const bh = 70 + r() * 150; g.fillStyle = ['#4a5188', '#5b4f8a', '#434a7a'][(x / 38) % 3 | 0]; g.fillRect(x, h - bh, 34, bh);
+      if (r() < 0.3) { g.fillRect(x + 14, h - bh - 30, 6, 30); }
+      for (let wy = h - bh + 10; wy < h - 6; wy += 18) for (let wx = x + 5; wx < x + 30; wx += 10) { g.fillStyle = r() < 0.5 ? '#ffd98a' : '#3a3f6e'; g.fillRect(wx, wy, 5, 9); } }
+  });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.0), new THREE.MeshBasicMaterial({ map: officeWinTex })); win.position.set(-0.6, 3.3, -2.98); office.add(win);
+  for (const [w, h, x, y] of [[4.4, 0.12, -0.6, 4.33], [4.4, 0.12, -0.6, 2.27], [0.12, 2.1, -2.75, 3.3], [0.12, 2.1, 1.55, 3.3], [0.08, 2.0, -0.6, 3.3]]) { const f = box(w, h, 0.1, '#eef0f8', 0.02); f.position.set(x, y, -2.95); office.add(f); }
+  clockTex = canvasTex(128, 128, () => {});
+  const ck = new THREE.Mesh(new THREE.CircleGeometry(0.32, 32), new THREE.MeshBasicMaterial({ map: clockTex })); ck.position.set(2.6, 3.8, -2.97); office.add(ck);
+  // 老板的桌子 + 电脑 + 一摞文件; 旁边同事的空桌
+  const desk = box(2.0, 0.1, 1.0, '#8a7a9a', 0.03); desk.position.set(1.7, 1.35, -1.9); office.add(desk);
+  for (const [x, z] of [[0.8, -2.3], [2.6, -2.3], [0.8, -1.5], [2.6, -1.5]]) { const l = box(0.08, 1.3, 0.08, '#5a5068', 0.02); l.position.set(x, 0.65, z); office.add(l); }
+  const mon = box(0.9, 0.6, 0.06, '#2a2232', 0.03); mon.position.set(2.0, 1.85, -2.2); office.add(mon);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), glow('#9fd0ff')); scr.position.set(2.0, 1.85, -2.165); office.add(scr);
+  const stack = box(0.45, 0.2, 0.32, '#ffffff', 0.01); stack.position.set(1.2, 1.5, -1.8); office.add(stack);
+  const desk2 = box(1.8, 0.1, 0.9, '#9a8aaa', 0.03); desk2.position.set(-2.6, 1.35, -2.0); office.add(desk2);
+  const mon2 = box(0.8, 0.55, 0.06, '#2a2232', 0.03); mon2.position.set(-2.6, 1.8, -2.3); office.add(mon2);
+  const cab = box(0.9, 1.8, 0.6, '#d6dcef', 0.04); cab.position.set(3.3, 0.9, -2.5); office.add(cab);
+  for (let i = 0; i < 7; i++) { const pp = mesh(rbox(0.42, 0.012, 0.3, 0.004), std('#ffffff'), true, false); scene.add(pp); papers.push(pp); }
+}
+const boss = makePerson({ male: true }); scene.add(boss.root);
 
 // ------------------------------------------------------------------ 结尾: 粉色小台子
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#f9b6cd'), false, true); stage.position.y = -0.2; scene.add(stage);
@@ -354,7 +431,7 @@ function drawCaptions(sc, lt) {
   for (const [t0, t1, lines, en, gap = 0.5] of sc.caps) {
     if (lt < t0 || lt > t1) continue;
     const outA = 1 - smooth((lt - (t1 - 0.35)) / 0.35);
-    const y0 = 1520 - (lines.length - 1) * 42;
+    const y0 = (sc.capY ?? 1520) - (lines.length - 1) * 42;
     let fs = 64; ctx.font = `${fs}px ${FONT}`;
     while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 960) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
     lines.forEach((l, i) => {
@@ -386,13 +463,14 @@ function dayLook() {
   sun.color.set('#fff0e0'); sun.intensity = 2.3; sun.position.set(4, 9, 6); setSky('#79b6f0', '#cfe6fb'); G.uWarm.value = 0.5;
 }
 
-function setup(sc, lt, gt) {
+function setup(sc, lt, gt, half = 0) {
   const name = sc.n, dur = sc.d;
-  for (const g of [apt, entry, home, kitchen, stage, suitcase, snow, petals, tearDrop]) g.visible = false;
-  cat.root.visible = mom.root.visible = gran.root.visible = false; fishToy.visible = false;
+  for (const g of [apt, entry, home, kitchen, office, stage, suitcase, snow, petals, tearDrop, ...papers]) g.visible = false;
+  cat.root.visible = mom.root.visible = gran.root.visible = boss.root.visible = false;
+  bowl2.position.set(-1.5, 1.48, 0.4); water.visible = splash.visible = false; tapHandle.rotation.y = 0; fishToy.visible = false;
   hearts.forEach(h => h.visible = false);
   lights.forEach(l => { l.intensity = 0; l.distance = 6; });
-  for (const p of [cat, mom, gran]) { p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); }
+  for (const p of [cat, mom, gran, boss]) { p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); }
   cat.root.scale.setScalar(0.72);
   bokeh.enabled = false; camera.fov = 30; G.uVig.value = 0.4; G.uLift.value = 0; bloom.strength = 0.25;
   sun.target.position.set(0, 0, 0);
@@ -410,17 +488,86 @@ function setup(sc, lt, gt) {
     bathL.color.set('#ffd9a0'); bathL.position.set(-1.9, 0.5, -3.0); bathL.intensity = 4 * k * (0.92 + 0.08 * Math.sin(gt * 3.1)); bathL.distance = 2.6;
     gapGlow.visible = spill.visible = frosted.visible = true; spill.material.opacity = k;
   };
+  const granHome = () => {   // 外婆家的清晨 (时差: 她那边深夜, 这边清晨)
+    kitchen.visible = true; hemi.color.set('#fff0e0'); hemi.groundColor.set('#d8b0a0'); hemi.intensity = 1.4;
+    sun.color.set('#ffd6a8'); sun.intensity = 2.0; sun.position.set(-3, 7, 6); setSky('#ffb59a', '#ffe3c8'); G.uWarm.value = 0.45;
+    drawKWin(gt, true); pendL.color.set('#ffc27a'); pendL.position.set(0.2, 3.4, -1.1); pendL.intensity = 3; pendL.distance = 8;
+  };
+  const callShot = (cry, talk) => {   // 分屏打电话. half 0: 她 (国外深夜, 窗前); half 1: 外婆 (老家清晨, 餐桌旁)
+    const down = at(cry, 0, 0.35);
+    if (half === 0) {
+      aptNight(); lamp.intensity = 2.5;
+      mom.root.position.set(-0.35, 0, -2.25); mom.root.rotation.y = 0.2;
+      mom.update(lt, { mood: cry > 0.3 ? 'cry' : 'fake', tears: cry > 0 ? 0.3 + 0.7 * cry : 0.15, red: 0.4 + 0.6 * cry, sob: cry > 0.3 ? 0.8 : 0,
+        armL: mixPose(POSE.phone, POSE.cover, down), armR: mixPose(POSE.phone, POSE.idle, down), headPitch: 0.25 + 0.15 * down, look: 0, lookY: 0.8 });
+      mom.root.updateMatrixWorld(); mom.hands[0].getWorldPosition(wp); const ph = wp.clone(); mom.hands[1].getWorldPosition(wp); ph.add(wp).multiplyScalar(0.5);
+      phoneL.color.set('#cfe2ff'); phoneL.position.copy(ph).add(new THREE.Vector3(0, 0.25, 0.25)); phoneL.intensity = 1.6 * (1 - down); phoneL.distance = 2.2;
+      cat.root.position.set(0.75, 0, -0.95); cat.root.rotation.y = -0.9;
+      cat.update(gt, { pitch: -0.35, yaw: 0.2, tilt: 0.2 * Math.sin(lt), look: 0.7, lookY: -0.8, ears: cry > 0.3 ? 0.5 : 0.1 });
+      L(() => { const v = ph.clone().project(camera); pill(down > 0.5 ? '通话结束' : '外婆 · 通话中', clamp((v.x + 1) / 2 * W, 300, 780), (1 - v.y) / 2 * H + 90, 32, down > 0.5 ? 'rgba(110,100,130,0.9)' : 'rgba(46,164,124,0.92)', '#fff', lt - 0.3); });
+      return { camPos: [0.4, 2.6, 4.3], camTgt: [-0.3, 2.35, -2.25] };
+    }
+    granHome();
+    gran.root.position.set(-1.5, 0, -0.7); gran.root.rotation.y = 0.12;
+    gran.update(lt, { mood: cry > 0.3 ? 'cry' : 'smile', tears: cry > 0 ? 0.2 + 0.8 * cry : 0, red: cry, sob: cry > 0.3 ? 0.8 : 0,
+      armL: mixPose(POSE.phone, POSE.idle, down), armR: mixPose(POSE.phone, POSE.cover, down), headPitch: 0.15 + 0.2 * down, look: 0, lookY: 0.5 });
+    gran.root.updateMatrixWorld(); gran.hands[0].getWorldPosition(wp); const ph = wp.clone(); gran.hands[1].getWorldPosition(wp); ph.add(wp).multiplyScalar(0.5);
+    L(() => { const v = ph.clone().project(camera); pill(down > 0.5 ? '通话结束' : '女儿 · 通话中', clamp((v.x + 1) / 2 * W, 300, 780), (1 - v.y) / 2 * H + 90, 32, down > 0.5 ? 'rgba(110,100,130,0.9)' : 'rgba(46,164,124,0.92)', '#fff', lt - 0.3); });
+    return { camPos: [-1.2, 2.55, 4.6], camTgt: [-1.5, 2.25, -0.7] };
+  };
   bathDoor.rotation.y = 0; gapGlow.visible = spill.visible = false;
   bed.userData.blanket.visible = false;
 
   switch (name) {
-    case 'open': {   // 冷开场: 夜里, 猫坐在亮着光的浴室门口. 水声.
-      aptNight(); bathOn();
-      cat.root.position.set(-1.75, 0, -1.7); cat.root.rotation.y = Math.PI + 0.15;
-      cat.update(gt, { tilt: 0.2 * Math.sin(lt * 0.8), yaw: 0.1 * Math.sin(lt * 0.5), ears: 0.15 + 0.15 * Math.sin(lt * 1.7) });
-      camPos = [lerp(-0.2, -0.8, at(lt, 0, dur)), 1.5, lerp(5.6, 4.2, at(lt, 0, dur))]; camTgt = [-1.85, 1.0, -3.0];
-      camera.fov = 40;
-      bokeh.enabled = true; bokeh.uniforms.focus.value = 5.5; bokeh.uniforms.aperture.value = 0.003; bokeh.uniforms.maxblur.value = 0.01;
+    case 'open': {   // 冷开场 (分屏): 上面她在国外深夜打电话, 下面外婆在老家清晨打电话, 都在笑
+      ({ camPos, camTgt } = callShot(0, 0)); camera.fov = 50;
+      break;
+    }
+    case 'call': {   // 分屏: 她说“我挺好的”, 外婆也说“我挺好的”. 挂了电话, 两个人都哭了
+      ({ camPos, camTgt } = callShot(at(lt, 6.4, 7.6), lt < 3.4 ? 0 : 1)); camera.fov = 50;
+      const k = at(lt, 6.4, 12); camPos = camPos.map((v, j) => lerp(v, camTgt[j], 0.35 * k));
+      break;
+    }
+    case 'work': {   // 国外的办公室: 老板吼她, 文件甩了一地, 她低头说 sorry, 然后蹲下去捡
+      office.visible = true;
+      hemi.color.set('#e6ecff'); hemi.groundColor.set('#9a9ab8'); hemi.intensity = 1.35; sun.color.set('#eef2ff'); sun.intensity = 1.6; sun.position.set(3, 8, 5);
+      setSky('#8090c0', '#c8cce0'); G.uWarm.value = -0.35;
+      coldL.color.set('#e0e8ff'); coldL.position.set(0, 4.2, 0); coldL.intensity = 8; coldL.distance = 8;
+      { const g = clockTex.userData.g; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#3a3f6e'; g.lineWidth = 6; g.stroke();
+        g.lineCap = 'round'; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 30 * Math.cos(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12), 64 + 30 * Math.sin(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12)); g.stroke();
+        const mA = -Math.PI / 2 + 2 * Math.PI * (36 + lt * 0.3) / 60; g.lineWidth = 4; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 46 * Math.cos(mA), 64 + 46 * Math.sin(mA)); g.stroke(); clockTex.needsUpdate = true; }
+      boss.root.position.set(0.95, 0, -0.85); boss.root.rotation.y = -0.7;
+      const fling = at(lt, 1.0, 1.2), shake = 0.5 + 0.5 * Math.sin(lt * 11);
+      boss.update(lt, { mood: 'angry', armL: lt < 1.0 ? mixPose(POSE.point, POSE.fist, shake) : mixPose(POSE.fist, POSE.point, fling), armR: lt > 3.2 ? POSE.fist : POSE.idle,
+        headYaw: -0.15 + 0.08 * Math.sin(lt * 7), look: -0.8, lean: 0.08 });
+      const bow = at(lt, 1.5, 2.1), pick = at(lt, 4.4, 5.4);
+      mom.root.position.set(-0.85, 0, 0.05); mom.root.rotation.y = 0.7;
+      mom.update(lt, { mood: lt < 1.4 ? 'shock' : 'sad', tears: at(lt, 5.5, 7.5) * 0.6, red: at(lt, 3, 6), lean: 0.4 * bow + 0.5 * pick, headPitch: 0.3 * bow,
+        lookY: 0.9 * bow, look: 0, armL: mixPose(POSE.idle, POSE.reach, pick), armR: mixPose(POSE.idle, POSE.reach, pick) });
+      papers.forEach((pp, k) => {
+        pp.visible = true; const r = rng(40 + k), t0 = 1.1 + k * 0.05, u = clamp((lt - t0) / (0.8 + r() * 0.4));
+        const ex = -0.7 + (r() - 0.5) * 1.6, ez = 0.35 + (r() - 0.5) * 1.0;
+        if (lt < t0) { pp.position.set(1.2, 1.6 + k * 0.012, -1.8); pp.rotation.set(0, 0, 0); return; }
+        pp.position.set(lerp(0.6, ex, u), lerp(2.1, 0.02 + k * 0.003, u) + 0.9 * Math.sin(Math.PI * u), lerp(-0.6, ez, u));
+        pp.rotation.set((1 - u) * (3 + r() * 4) * Math.sin(lt * 5 + k), r() * 6, (1 - u) * 2 * Math.sin(lt * 4 + k));
+      });
+      L(() => { if (lt < 0.2 || lt > 3.6) return; const [x, y] = proj(boss.headG, [0, 1.3, 0]); const j = 6 * Math.sin(gt * 40);
+        pill('WRONG!! Do it again!!', clamp(x + j, 360, 720), y - 40, 42, '#ffffff', '#d0283e', lt - 0.2); });
+      L(() => { if (lt < 1.9 || lt > 4.4) return; const [x, y] = proj(mom.headG, [0, 1.25, 0]); pill('Sorry… sorry…', clamp(x, 260, 700), y, 32, 'rgba(66,38,63,0.8)', '#fff', lt - 1.9); });
+      if (lt < 4.3) { camPos = [0.1, 2.6, 9.6]; camTgt = [0.05, 1.9, -0.5]; camera.fov = 40; }
+      else { camPos = [-0.3, 2.4, 7.4]; camTgt = [-0.6, 1.4, 0.1]; camera.fov = 36; }
+      break;
+    }
+    case 'granalone': {   // 外婆家的清晨: 一个人, 还摆两副碗筷; 腿疼, 揉膝盖
+      granHome();
+      gran.root.position.set(-1.5, 0, -0.75); gran.root.rotation.y = 0.12;
+      const place = at(lt, 0.5, 1.5);
+      bowl2.position.set(lerp(-1.05, -1.5, place), 1.48 + 0.25 * Math.sin(Math.PI * place), lerp(-0.2, 0.4, place));
+      const knee = at(lt, 4.5, 5.2);
+      gran.update(lt, { mood: lt < 2.4 ? 'smile' : 'sad', tears: at(lt, 5.8, 7.8) * 0.6, red: at(lt, 5.5, 7.5),
+        armR: lt < 2.0 ? mixPose(POSE.idle, POSE.reach, clamp(1 - Math.abs(lt - 1.0) / 0.8)) : mixPose(POSE.idle, POSE.knee, knee),
+        armL: knee > 0 ? mixPose(POSE.idle, POSE.tap, knee) : POSE.idle, lean: 0.35 * knee, headPitch: lt > 2.2 && lt < 4.5 ? 0.35 : 0.12, lookY: lt > 2.2 ? 0.7 : 0.2, look: 0 });
+      camPos = [lerp(-0.8, -1.2, at(lt, 0, 8.5)), 2.7, lerp(5.8, 4.6, at(lt, 0, 8.5))]; camTgt = [-1.5, 1.95, -0.35]; camera.fov = 40;
       break;
     }
     case 'title': {
@@ -464,24 +611,6 @@ function setup(sc, lt, gt) {
       cat.update(gt, { tilt: 0.25 * Math.sin(lt * 0.7), ears: lt < 5 ? 0.05 : 0, hop: lt > 6.2 ? 1 : 0, eyes: lt > 6.4 ? 'happy' : 'normal', yaw: lt > 6 ? -0.5 : 0, look: -0.6 });
       camPos = [0.05, 2.4, 9.6]; camTgt = [0.05, 1.6, 0]; camera.fov = 48;
       if (lt > 2.2 && lt < 4.9) { camPos = [0.2, 2.7, 5.0]; camTgt = [-0.7, 2.5, 0]; camera.fov = 34; }   // 推近她的脸
-      break;
-    }
-    case 'phone': {  // 窗前打电话: 声音在笑, 脸在哭
-      aptNight(); lamp.intensity = 2.5;
-      mom.root.position.set(-0.35, 0, -2.25); mom.root.rotation.y = 0.2;
-      const tr = at(lt, 1.0, 6.0);
-      mom.update(lt, { mood: lt < 5.5 ? 'fake' : 'sad', tears: tr, red: tr, armL: POSE.phone, armR: POSE.phone, headPitch: 0.28, look: 0, lookY: 0.9, sob: lt > 5.6 ? 0.35 : 0 });
-      mom.root.updateMatrixWorld();
-      mom.hands[0].getWorldPosition(wp); const h0 = wp.clone(); mom.hands[1].getWorldPosition(wp);
-      const ph = h0.add(wp).multiplyScalar(0.5);
-      phoneL.color.set('#cfe2ff'); phoneL.position.copy(ph).add(new THREE.Vector3(0, 0.25, 0.25)); phoneL.intensity = 1.6; phoneL.distance = 2.2;
-      L(() => { const v = ph.clone().project(camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
-        pill(`妈妈 · 通话中 0${3 + Math.floor((lt + 12) / 60)}:${String(Math.floor(12 + lt) % 60).padStart(2, '0')}`, clamp(x, 300, 780), y + 150, 34, 'rgba(46,164,124,0.92)', '#fff', lt - 0.3); });
-      cat.root.position.set(0.75, 0, -0.95); cat.root.rotation.y = -0.9;
-      cat.update(gt, { pitch: -0.35, yaw: 0.2, tilt: 0.2 * Math.sin(lt), look: 0.7, lookY: -0.8, ears: lt > 5.6 ? 0.5 : 0.1 });
-      const k = at(lt, 0, 5.8);
-      camPos = [lerp(0.6, 0.05, k), lerp(2.4, 2.9, k), lerp(5.5, 1.9, k)]; camTgt = [lerp(0.1, -0.33, k), lerp(1.9, 2.5, k), -2.25];
-      bokeh.enabled = true; bokeh.uniforms.focus.value = lerp(7.8, 3.3, k); bokeh.uniforms.aperture.value = 0.003; bokeh.uniforms.maxblur.value = 0.01;
       break;
     }
     case 'bath': {   // 浴室门口: 猫伸爪子到门缝. 门开了, 她红着眼睛笑
@@ -547,9 +676,7 @@ function setup(sc, lt, gt) {
     case 'kitchen':
     case 'off': {
       kitchen.visible = true; nightLook(0.8); G.uWarm.value = name === 'off' ? lerp(-0.3, 0.6, at(lt, 3.0, 8.0)) : -0.3;
-      { const g = kWinTex.userData.g; g.fillStyle = '#25306e'; g.fillRect(0, 0, 256, 192); const r = rng(5); g.fillStyle = '#ffffff';
-        for (let i = 0; i < 50; i++) { const x = r() * 256, y = (r() * 192 + gt * (20 + r() * 20)) % 192; g.beginPath(); g.arc(x + 6 * Math.sin(gt + i), y, 2 + r() * 2, 0, 7); g.fill(); }
-        g.fillStyle = '#4a4a8a'; g.fillRect(0, 150, 256, 42); kWinTex.needsUpdate = true; }
+      drawKWin(gt, false);
       pendL.color.set('#ffc27a'); pendL.position.set(0.2, 3.4, -1.1); pendL.intensity = name === 'off' ? lerp(10, 20, at(lt, 3, 8)) : 10; pendL.distance = 8;
       pendant.rotation.z = 0.03 * Math.sin(gt * 0.9);
       const flowK = name === 'kitchen' ? 1 : 1 - at(lt, 2.75, 3.05);
@@ -582,8 +709,8 @@ function setup(sc, lt, gt) {
         hearts.forEach((h, i) => { const u = (lt * 0.3 + i / 14) % 1; h.visible = lt > 7.0; h.position.set(0.5 + Math.sin(i * 2.1) * 1.8 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3.5, -0.6 + Math.cos(i) * 0.6); h.scale.setScalar(0.28 * Math.sin(Math.PI * u) + 0.01); });
         camera.fov = 34;
         if (lt < 3.4) { camPos = [3.8, 3.0, 5.2]; camTgt = [0.6, 2.0, -1.2]; }
-        else { const k = at(lt, 3.4, 10); camPos = [lerp(0.7, 0.6, k), lerp(2.9, 2.85, k), lerp(7.6, 5.8, k)]; camTgt = [0.6, 2.3, -1.0]; }
-        G.uLift.value = 0.05 * at(lt, 6, 10);
+        else { const k = at(lt, 3.4, 12); camPos = [lerp(0.7, 0.6, k), lerp(2.9, 2.85, k), lerp(7.6, 5.8, k)]; camTgt = [0.6, 2.3, -1.0]; }
+        G.uLift.value = 0.05 * at(lt, 6, 12);
       }
       break;
     }
@@ -604,21 +731,35 @@ function setup(sc, lt, gt) {
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], lt = gt - STARTS[i];
-  labels = [];
-  const { camPos, camTgt } = setup(sc, lt, gt);
-  // 镜头: 慢慢推近 + 手持呼吸感 (剧情片: 轻, 不冲)
-  const push = 1 - 0.06 * (lt / sc.d) - 0.04 * (1 - smooth(lt / 0.8));
-  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
-  const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const amp = 0.06 * dir.length() / 8 + 0.01;
-  pos.x += amp * Math.sin(gt * 0.7 + i); pos.y += amp * 0.6 * Math.sin(gt * 1.1 + i * 2);
-  camera.position.copy(pos); camera.lookAt(...camTgt);
-  camera.updateMatrixWorld();
-  for (const p of [motes, snow, petals]) p.material.uniforms.uTime.value = gt;
-  G.uTime.value = gt;
-  composer.render();
-  ctx.drawImage(renderer.domElement, 0, 0);
-  labels.forEach(f => f());
+  const shoot = (half) => {
+    labels = [];
+    const { camPos, camTgt } = setup(sc, lt, gt, half);
+    // 镜头: 慢慢推近 + 手持呼吸感 (剧情片: 轻, 不冲)
+    const push = 1 - 0.06 * (lt / sc.d) - 0.04 * (1 - smooth(lt / 0.8));
+    const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
+    const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
+    const amp = 0.06 * dir.length() / 8 + 0.01;
+    pos.x += amp * Math.sin(gt * 0.7 + i + half); pos.y += amp * 0.6 * Math.sin(gt * 1.1 + i * 2 + half);
+    camera.position.copy(pos); camera.lookAt(...camTgt);
+    camera.updateMatrixWorld();
+    for (const p of [motes, snow, petals]) p.material.uniforms.uTime.value = gt;
+    G.uTime.value = gt;
+    composer.render();
+  };
+  if (sc.split) {   // 上下分屏: 两边各渲染一次, 取画面中间一条
+    for (const half of [0, 1]) {
+      shoot(half);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, half * 960, W, 960); ctx.clip(); ctx.translate(0, half * 960 - 480);
+      ctx.drawImage(renderer.domElement, 0, 0); labels.forEach(f => f()); ctx.restore();
+    }
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 955, W, 10);
+    pill('她那边 · 国外 深夜 11:40', 250, 70, 32, 'rgba(46,52,110,0.85)', '#fff', lt);
+    pill('外婆那边 · 老家 清晨 6:40', 260, 1860, 32, 'rgba(200,96,70,0.88)', '#fff', lt);
+  } else {
+    shoot(0);
+    ctx.drawImage(renderer.domElement, 0, 0);
+    labels.forEach(f => f());
+  }
   if (sc.n === 'title') {
     ctx.fillStyle = 'rgba(25,14,40,0.45)'; ctx.fillRect(0, 0, W, H);
     const a = smooth((lt - 0.3) / 1.0), b = smooth((lt - 1.3) / 0.8);
@@ -631,8 +772,8 @@ window.renderAt = (gt) => {
   }
   if (sc.n === 'end') {
     const l1 = smooth((lt - 0.3) / 0.6), l2 = smooth((lt - 2.0) / 0.6), l3 = smooth((lt - 3.6) / 0.6);
-    ctx.globalAlpha = l1; txt('你上一次看见妈妈哭，', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('是什么时候？', 540, 560, 66, '#ffffff', '#a2285e', 12);
-    ctx.globalAlpha = l2; txt('她藏起来的眼泪，', 540, 690, 52, INK, '#ffffff', 10); txt('远比你看见的多。', 540, 765, 52, INK, '#ffffff', 10);
+    ctx.globalAlpha = l1; txt('你上一次听妈妈说', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('“我挺好的”，是什么时候？', 540, 560, 62, '#ffffff', '#a2285e', 12);
+    ctx.globalAlpha = l2; txt('她说的，也许和你一样，', 540, 690, 52, INK, '#ffffff', 10); txt('不是真的。', 540, 765, 52, INK, '#ffffff', 10);
     ctx.globalAlpha = l3; const s = 1 + 0.04 * Math.sin(lt * 4);
     ctx.save(); ctx.translate(540, 1500); ctx.scale(s, s); pill('今天，给她打个电话吧 ♥', 0, 120, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
     ctx.globalAlpha = l3 * 0.9; txt("Call your mom today.", 540, 1735, 34, '#ffffff', INK, 6);

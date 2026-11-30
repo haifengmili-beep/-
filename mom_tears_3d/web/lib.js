@@ -254,10 +254,10 @@ export function makeCat() {
 // 脸贴图 600x560 (坐标按 300x280 设计, 放大 2 倍画, 特写也清楚)
 function drawPersonFace(g, s) {
   const S = 2; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 600, 560); g.setTransform(S, 0, 0, S, 0, 0);
-  const elder = s.elder, m = s.mood || 'smile', k0 = elder ? 0.78 : 1;
+  const elder = s.elder, male = s.male, m = s.mood || 'smile', k0 = elder ? 0.78 : male ? 0.82 : 1;
   const red = clamp(s.red || 0);
   // 腮红 (哭的时候更红)
-  g.fillStyle = `rgba(240,110,135,${0.45 + 0.3 * red})`;
+  g.fillStyle = male ? `rgba(225,120,110,${m === 'angry' ? 0.6 : 0.25})` : `rgba(240,110,135,${0.45 + 0.3 * red})`;
   for (const x of [52, 248]) { g.beginPath(); g.ellipse(x, 192, 30, 15, 0, 0, 7); g.fill(); }
   if (elder) {   // 皱纹: 眼角鱼尾纹 + 法令纹
     g.strokeStyle = 'rgba(150,95,85,0.55)'; g.lineWidth = 2.5; g.lineCap = 'round';
@@ -266,7 +266,7 @@ function drawPersonFace(g, s) {
     }
     for (const sx of [-1, 1]) { g.beginPath(); g.arc(150 + sx * 42, 205, 26, sx < 0 ? 0.6 * Math.PI : 0.1 * Math.PI, sx < 0 ? 0.9 * Math.PI : 0.4 * Math.PI); g.stroke(); }
   }
-  const brow = { smile: 0, sad: 1, cry: 1.3, fake: 0.7, sleep: 0.2, shock: -0.6 }[m] ?? 0;
+  const brow = { smile: 0, sad: 1, cry: 1.3, fake: 0.7, sleep: 0.2, shock: -0.6, angry: 0 }[m] ?? 0;
   for (const [ex, sx] of [[95, -1], [205, 1]]) {
     const ey = 140;
     // 眼眶红
@@ -297,14 +297,15 @@ function drawPersonFace(g, s) {
       if (lid) { g.fillStyle = elder ? '#f3cdb4' : '#f7d3bd'; g.fillRect(ex - 34 * k, ey - 42 * k, 68 * k, lid + 6); }
       g.strokeStyle = '#2b1820'; g.lineWidth = 7; g.lineCap = 'round';
       g.beginPath(); g.ellipse(ex, ey + lid * 0.5, 31 * k, 39 * k - lid * 0.5, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
-      if (!elder) {
+      if (!elder && !male) {
         g.lineWidth = 5;
         g.beginPath(); g.moveTo(ex + sx * 26, ey - 28 + lid); g.lineTo(ex + sx * 40, ey - 40 + lid); g.stroke();
         g.beginPath(); g.moveTo(ex + sx * 30, ey - 18 + lid); g.lineTo(ex + sx * 44, ey - 24 + lid); g.stroke();
       }
     }
     // 眉毛: brow>0 时内侧上扬 (难过), <0 吃惊整体抬高
-    g.strokeStyle = elder ? '#8d8086' : '#6b4134'; g.lineWidth = 6; g.lineCap = 'round';
+    g.strokeStyle = elder ? '#8d8086' : male ? '#2b1820' : '#6b4134'; g.lineWidth = male ? 11 : 6; g.lineCap = 'round';
+    if (m === 'angry') { g.beginPath(); g.moveTo(ex - sx * 8, 92); g.lineTo(ex + sx * 30, 70); g.stroke(); continue; }
     const by = brow < 0 ? 68 : 80, inner = -sx * 22, outer = sx * 22;
     g.beginPath(); g.moveTo(ex + inner, by - Math.max(0, brow) * 14 + Math.min(0, brow) * 10);
     g.quadraticCurveTo(ex, by - 8 - Math.max(0, brow) * 4, ex + outer, by + Math.max(0, brow) * 4); g.stroke();
@@ -331,7 +332,11 @@ function drawPersonFace(g, s) {
   }
   // 嘴
   g.lineCap = 'round';
-  if (m === 'shock') { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
+  if (m === 'angry') {   // 吼: 张大的方嘴 + 牙
+    const o = 4 * Math.sin((s.t || 0) * 16);
+    g.fillStyle = '#7a2a3a'; g.beginPath(); g.roundRect(118, 206 - o, 64, 38 + 2 * o, 10); g.fill();
+    g.fillStyle = '#ffffff'; g.fillRect(124, 208 - o, 52, 8);
+  } else if (m === 'shock') { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
   else if (m === 'cry') {   // 张开的哭嘴, 嘴角往下
     g.fillStyle = '#b5445e'; g.beginPath(); g.moveTo(124, 236); g.quadraticCurveTo(150, 200, 176, 236); g.quadraticCurveTo(150, 226, 124, 236); g.fill();
     g.strokeStyle = '#b5445e'; g.lineWidth = 6; g.beginPath(); g.moveTo(124, 236); g.quadraticCurveTo(150, 204 + 3 * Math.sin((s.t || 0) * 18), 176, 236); g.stroke();
@@ -347,17 +352,18 @@ function drawPersonFace(g, s) {
 // 手臂姿势: [肩前后 x, 往里收, 手肘弯]
 export const POSE = {
   idle: [0, -0.1, -0.15], wave: [0, -2.5, -0.3], reach: [-1.25, 0.15, -0.2],
-  hug: [-1.35, 0.55, -0.9], phone: [-0.55, 0.35, -1.35], wipe: [-0.75, 0.55, -2.15], cover: [-0.85, 0.42, -2.0],
+  hug: [-1.35, 0.55, -0.9], phone: [-0.55, 0.35, -1.35], wipe: [-0.75, 0.55, -2.15], knee: [-0.35, 0.3, -0.2], point: [-1.45, 0.25, 0], fist: [-0.9, 0.2, -1.6], cover: [-0.85, 0.42, -2.0],
   pull: [-0.25, -0.05, -0.1], tap: [-1.0, 0.25, -0.6], back: [-1.15, 0.7, -0.85],
 };
 export const mixPose = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
 export function makePerson(opt = {}) {
-  const elder = !!opt.elder;
+  const elder = !!opt.elder, male = !!opt.male;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const C = elder
     ? { dress: '#b65a78', dressDk: '#8f3f5d', skirt: '#6a4a72', skin: '#f3cdb4', hair: '#b7b0b6', hairHi: '#d2ccd0', shoe: '#5a3e52', bow: '#e04a5e' }
     : { dress: '#f47c7c', dressDk: '#d85f66', skirt: '#f47c7c', skin: '#f7d3bd', hair: '#6b4134', hairHi: '#85533f', shoe: '#f27aa0', bow: '#ff7aa6' };
+  if (male) Object.assign(C, { dress: '#56607a', dressDk: '#3d4256', skin: '#f1c7a8', hair: '#2b2228', hairHi: '#3a2e34', shoe: '#2b2228' });
   if (opt.coat) Object.assign(C, { dress: opt.coat, dressDk: opt.coatDk || opt.coat });
   const dress = std(C.dress), dressDk = std(C.dressDk), skirtM = std(C.skirt), skin = std(C.skin), hair = std(C.hair), hairHi = std(C.hairHi);
   const white = std('#ffffff'), shoe = std(C.shoe), bow = std(C.bow);
@@ -365,13 +371,16 @@ export function makePerson(opt = {}) {
   const legs = [];
   for (const sx of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(sx * 0.17, 0.86, 0); body.add(hip);
-    const l = box(0.2, 0.78, 0.22, skin, 0.06); l.position.y = -0.4; hip.add(l);
+    const l = box(male ? 0.26 : 0.2, 0.78, male ? 0.28 : 0.22, male ? dressDk : skin, 0.06); l.position.y = -0.4; hip.add(l);
     const sh = box(0.26, 0.14, 0.34, shoe, 0.05); sh.position.set(0, -0.79, 0.05); hip.add(sh);
     legs.push(hip);
   }
   const upper = new THREE.Group(); upper.position.y = 1.0; body.add(upper);   // 上半身 (弯腰 / 抽泣时抖)
   const U = (o, y) => { o.position.y = y - 1.0; upper.add(o); return o; };
-  if (elder) {
+  if (male) {
+    const hips = box(0.66, 0.5, 0.44, dressDk, 0.1); U(hips, 1.2);
+    const tie = box(0.1, 0.5, 0.04, '#c8323f', 0.02); tie.position.z = 0.24; U(tie, 1.92);
+  } else if (elder) {
     const skirt = mesh(new THREE.CylinderGeometry(0.46, 0.6, 0.95, 8, 1), skirtM); skirt.rotation.y = Math.PI / 8; U(skirt, 1.08);
     const apron = box(0.62, 0.9, 0.04, '#f6e9cf', 0.03); apron.position.z = 0.52; U(apron, 1.2);
     apron.position.z = 0.5;
@@ -404,7 +413,11 @@ export function makePerson(opt = {}) {
   face.position.set(0, 0.4, 0.385); headG.add(face);
   const top = box(0.94, 0.26, 0.86, hair, 0.1); top.position.y = 0.86; headG.add(top);
   const side = []; let longHair = null, bowG = null; const strands = [];
-  if (elder) {   // 外婆: 侧分短刘海 + 脑后发髻 + 红发簪
+  if (male) {   // 老板: 短发
+    const fr = box(0.92, 0.2, 0.14, hair, 0.05); fr.position.set(0, 0.78, 0.36); headG.add(fr);
+    for (const sx of [-1, 1]) { const s_ = box(0.1, 0.4, 0.6, hair, 0.04); s_.position.set(sx * 0.46, 0.66, -0.05); headG.add(s_); side.push(s_); }
+    const bk = box(0.9, 0.55, 0.12, hair, 0.05); bk.position.set(0, 0.64, -0.38); headG.add(bk);
+  } else if (elder) {   // 外婆: 侧分短刘海 + 脑后发髻 + 红发簪
     for (let i = 0; i < 3; i++) { const b = box(0.32, 0.16, 0.1, i % 2 ? hairHi : hair, 0.04); b.position.set(-0.28 + i * 0.27, 0.75 + i * 0.02, 0.4); b.rotation.z = -0.25; headG.add(b); }
     for (const sx of [-1, 1]) { const s_ = box(0.12, 0.55, 0.6, hair, 0.05); s_.position.set(sx * 0.47, 0.6, -0.04); headG.add(s_); side.push(s_); }
     const back_ = box(0.9, 0.7, 0.18, hair, 0.08); back_.position.set(0, 0.6, -0.4); headG.add(back_);
@@ -422,7 +435,7 @@ export function makePerson(opt = {}) {
   }
   if (elder) root.scale.set(1.04, 0.92, 1.04);
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, elder, t: 0 };
+  const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, elder, male, t: 0 };
   return {
     root, hands, headG, upper, face,
     // o: mood, tears, red, look, lookY, armL/armR ([x,in,elbow]), headYaw/Pitch/Tilt, sob, lean, walk, blow

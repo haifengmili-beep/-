@@ -5,8 +5,8 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("open", 6.5), ("title", 4.5), ("day", 6.0), ("door", 9.0), ("phone", 8.5), ("bath", 9.0),
-        ("gift", 7.5), ("home", 9.0), ("kitchen", 9.5), ("off", 10.0), ("end", 7.0)]
+DURS = [("open", 7.0), ("title", 4.0), ("day", 6.0), ("work", 8.0), ("door", 9.0), ("call", 12.0), ("bath", 9.0),
+        ("granalone", 8.5), ("gift", 7.0), ("home", 9.0), ("kitchen", 9.5), ("off", 12.0), ("end", 7.0)]
 S, acc = {}, 0.0
 for n, d in DURS:
     S[n] = acc; acc += d
@@ -74,12 +74,14 @@ def main(path):
             t += beat; step += 1
 
     section(S["open"] + 0.6, S["day"], [Am, F], 0.8, sparse=True)
-    section(S["day"], S["door"], happy, 1.1, melody=[72, 76, 79, 76, 74, 72, 74, 76], bars=4)
+    section(S["day"], S["work"], happy, 1.1, melody=[72, 76, 79, 76, 74, 72, 74, 76], bars=4)
+    section(S["work"], S["door"], [Dm, Am, Em, Am], 0.9, sparse=True, bars=4)
     section(S["door"], S["home"], sad, 1.0, melody=mel_sad, strings=0.6)
     section(S["home"], S["kitchen"], sad, 1.1, melody=mel_sad, strings=1.0)
     section(S["kitchen"], S["off"] + 3.0, [Am, F, Dm, Em], 0.9, strings=1.2, sparse=True)
     section(S["off"] + 3.9, S["end"], warm, 1.2, melody=[72, 74, 76, 79, 76, 74, 72, None, 71, 72, 74, 76, 74, 72, 71, 72], strings=1.6, bars=4)
     section(S["end"], TOTAL, [F, C], 0.9, strings=1.2, bars=8)
+    music *= mute(S["call"] + 6.5, S["call"] + 7.2, 0.2)               # 挂电话: 嘟——
     music *= mute(S["kitchen"] + 6.1, S["kitchen"] + 6.7)          # "是跟她的妈妈学的" 前一拍留白
     music *= mute(S["off"] + 3.0, S["off"] + 3.9, 0.15)            # 水龙头关上: 一片安静
     addm(piano(mtof(45), 4.0), S["kitchen"] + 6.7, 0.18)            # 一个低音落下
@@ -89,7 +91,12 @@ def main(path):
     def faucet(t0, t1, vol):
         d = t1 - t0; s = noise(d, 6) - noise(d, 40); env = np.clip(np.minimum(tt(d) / 0.3, (d - tt(d)) / 0.08), 0, 1)
         add(s * env * (0.85 + 0.15 * np.sin(2 * np.pi * 0.7 * tt(d))), t0, vol)
-    faucet(0.0, S["title"] + 4.5, 0.16)                       # 冷开场 → 片名: 门后的水声
+    for t0 in (S["open"] + 0.1, S["call"]):   # 接通: 嘟
+        k = tt(0.25); add(np.sin(2 * np.pi * 440 * k) * np.minimum(1, (0.25 - k) / 0.03), t0, 0.12)
+    for j in range(3):   # 挂断: 嘟 嘟 嘟
+        k = tt(0.18); add(np.sin(2 * np.pi * 480 * k) * np.minimum(1, (0.18 - k) / 0.03), S["call"] + 6.5 + j * 0.3, 0.12)
+    k = tt(0.5); add(noise(0.5, 3) * np.exp(-k * 6), S["work"] + 1.1, 0.35)   # 文件甩出去 哗
+    k = tt(0.15); add(np.sin(2 * np.pi * 90 * k) * np.exp(-k * 30) + noise(0.15, 20) * np.exp(-k * 40), S["work"] + 0.4, 0.5)   # 拍桌子
     faucet(S["bath"], S["bath"] + 3.75, 0.2)
     faucet(S["kitchen"], S["off"] + 2.95, 0.2)               # 外婆的水声, 直到被关掉
     d = DURS[3][1]; add(noise(d, 14) * 0.6 * np.clip(np.minimum(tt(d) / 0.5, (d - tt(d)) / 0.4), 0, 1), S["door"], 0.22)   # 雨

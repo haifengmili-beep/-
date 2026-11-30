@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
 mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-0}" = 1 ] || rm -rf output/frames
-N=2595   # 86.5s x 30fps
-node render.js frames 0 650 & node render.js frames 650 1300 & node render.js frames 1300 1950 & node render.js frames 1950 $N & wait
+N=3240   # 108s x 30fps
+node render.js frames 0 810 & node render.js frames 810 1620 & node render.js frames 1620 2430 & node render.js frames 2430 $N & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/mom_hidden_tears_3d.mp4
