@@ -1,0 +1,6 @@
+{
+  "name": "alien-dog-3d",
+  "private": true,
+  "description": "外星人第一次养狗 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
