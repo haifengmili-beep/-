@@ -265,36 +265,48 @@ export function makeCat() {
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 浅蓝连衣裙, 大眼睛)
 function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
-  // 腮红
-  g.fillStyle = 'rgba(246,128,150,0.55)';
-  for (const x of [52, 248]) { g.beginPath(); g.ellipse(x, 190, 30, 15, 0, 0, 7); g.fill(); }
-  for (const [ex, sx] of [[95, -1], [205, 1]]) {
-    const ey = 140;
-    if (s.blink) {   // 闭眼: 弯弯的线 + 睫毛
-      g.strokeStyle = '#3a2230'; g.lineWidth = 7; g.lineCap = 'round';
-      g.beginPath(); g.arc(ex, ey - 6, 26, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-      continue;
-    }
-    const k = s.shock ? 1.15 : 1;
-    // 眼白 + 棕色瞳孔 + 黑瞳 + 两个高光
-    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, 30 * k, 38 * k, 0, 0, 7); g.fill();
-    g.fillStyle = '#7a4a3a'; g.beginPath(); g.ellipse(ex + s.look * 5, ey + 4, 24 * k, 32 * k, 0, 0, 7); g.fill();
-    g.fillStyle = '#2b1820'; g.beginPath(); g.ellipse(ex + s.look * 5, ey + 6, s.shock ? 9 : 14, s.shock ? 12 : 19, 0, 0, 7); g.fill();
-    g.fillStyle = '#ffffff';
-    g.beginPath(); g.ellipse(ex - 9 + s.look * 5, ey - 10, 9, 11, 0, 0, 7); g.fill();
-    g.beginPath(); g.arc(ex + 10 + s.look * 5, ey + 18, 4.5, 0, 7); g.fill();
-    // 上眼线 + 睫毛
-    g.strokeStyle = '#2b1820'; g.lineWidth = 7; g.lineCap = 'round';
-    g.beginPath(); g.ellipse(ex, ey, 31 * k, 39 * k, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
-    g.lineWidth = 5;
-    g.beginPath(); g.moveTo(ex + sx * 26, ey - 28); g.lineTo(ex + sx * 40, ey - 40); g.stroke();
-    g.beginPath(); g.moveTo(ex + sx * 30, ey - 18); g.lineTo(ex + sx * 44, ey - 24); g.stroke();
+  // 大腮红 + 小亮点
+  g.fillStyle = 'rgba(255,120,150,0.6)';
+  for (const x of [48, 252]) { g.beginPath(); g.ellipse(x, 198, 34, 18, 0, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  for (const x of [36, 240]) { g.beginPath(); g.arc(x, 192, 4, 0, 7); g.fill(); g.beginPath(); g.arc(x + 14, 200, 2.5, 0, 7); g.fill(); }
+  for (const [ex, sx] of [[92, -1], [208, 1]]) {
+    const ey = 146;
+    g.save(); g.translate(ex, ey); g.scale(1.22, 1.22); g.translate(-ex, -ey);
+    drawGirlEye(g, s, ex, ey, sx); g.restore();
   }
-  // 眉毛 + 嘴
-  g.strokeStyle = '#6b4134'; g.lineWidth = 6; g.lineCap = 'round';
-  for (const ex of [95, 205]) { g.beginPath(); g.moveTo(ex - 22, s.shock ? 70 : 80); g.quadraticCurveTo(ex, s.shock ? 60 : 72, ex + 22, s.shock ? 70 : 80); g.stroke(); }
-  if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
-  else { g.strokeStyle = '#d2556f'; g.lineWidth = 7; g.beginPath(); g.arc(150, 206, 20, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+  function drawGirlEye(g, s, ex, ey, sx) {
+    if (s.blink) {   // 笑眯眯的弯眼
+      g.strokeStyle = '#3a2230'; g.lineWidth = 8; g.lineCap = 'round';
+      g.beginPath(); g.arc(ex, ey + 12, 30, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+      return;
+    }
+    const k = s.shock ? 1.12 : 1, lx = s.look * 5;
+    // 大眼睛: 眼白 + 渐变棕色瞳孔 + 黑瞳 + 三个高光
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, 36 * k, 46 * k, 0, 0, 7); g.fill();
+    const gr = g.createLinearGradient(0, ey - 40, 0, ey + 44); gr.addColorStop(0, '#4a2a22'); gr.addColorStop(0.6, '#8a5440'); gr.addColorStop(1, '#d99a6a');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(ex + lx, ey + 4, 31 * k, 41 * k, 0, 0, 7); g.fill();
+    g.fillStyle = '#2b1820'; g.beginPath(); g.ellipse(ex + lx, ey + 2, s.shock ? 10 : 16, s.shock ? 13 : 22, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.ellipse(ex - 12 + lx, ey - 14, 12, 14, -0.3, 0, 7); g.fill();
+    g.beginPath(); g.arc(ex + 12 + lx, ey + 22, 6, 0, 7); g.fill();
+    g.beginPath(); g.arc(ex - 4 + lx, ey + 30, 3, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,190,220,0.55)'; g.beginPath(); g.ellipse(ex + lx, ey + 30, 18, 8, 0, 0, 7); g.fill();
+    // 粗上眼线 + 翘睫毛 + 下睫毛
+    g.strokeStyle = '#2b1820'; g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath(); g.ellipse(ex, ey, 37 * k, 47 * k, 0, 1.12 * Math.PI, 1.88 * Math.PI); g.stroke();
+    g.lineWidth = 6;
+    for (const [a, b, c, d] of [[30, -34, 46, -48], [35, -22, 52, -30], [36, -8, 50, -10]]) { g.beginPath(); g.moveTo(ex + sx * a, ey + b); g.lineTo(ex + sx * c, ey + d); g.stroke(); }
+    g.lineWidth = 3; g.beginPath(); g.moveTo(ex + sx * 22, ey + 44); g.lineTo(ex + sx * 28, ey + 52); g.stroke();
+  }
+  // 细眉毛 + 小猫嘴/张嘴笑
+  g.strokeStyle = '#7a4a3a'; g.lineWidth = 5; g.lineCap = 'round';
+  for (const ex of [92, 208]) { g.beginPath(); g.moveTo(ex - 20, s.shock ? 66 : 76); g.quadraticCurveTo(ex, s.shock ? 56 : 68, ex + 20, s.shock ? 66 : 76); g.stroke(); }
+  if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 230, 13, 16, 0, 0, 7); g.fill(); }
+  else {
+    g.fillStyle = '#d2506e'; g.beginPath(); g.moveTo(132, 214); g.quadraticCurveTo(150, 252, 168, 214); g.closePath(); g.fill();
+    g.fillStyle = '#ff9fb4'; g.beginPath(); g.ellipse(150, 232, 9, 6, 0, 0, 7); g.fill();
+  }
 }
 
 export function makePerson() {
@@ -322,7 +334,7 @@ export function makePerson() {
     arms.push(piv);
   }
   // 头 + 脸贴图
-  const headG = new THREE.Group(); headG.position.y = 2.3; root.add(headG);
+  const headG = new THREE.Group(); headG.position.y = 2.28; headG.scale.setScalar(1.22); root.add(headG);
   const h = box(0.84, 0.8, 0.76, skin, 0.1); h.position.y = 0.42; headG.add(h);
   const faceTex = canvasTex(300, 280, () => {});
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.73), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
@@ -334,7 +346,7 @@ export function makePerson() {
   for (const sx of [-1, 1]) { const s_ = box(0.14, 0.95, 0.56, hair, 0.06); s_.position.set(sx * 0.48, 0.38, -0.04); headG.add(s_); side.push(s_); }
   const longHair = box(0.94, 1.35, 0.24, hair, 0.08); longHair.position.set(0, 0.22, -0.38); headG.add(longHair);
   const tip = box(0.8, 0.2, 0.22, hairHi, 0.08); tip.position.set(0, -0.48, -0.38); headG.add(tip);
-  const bowG = new THREE.Group(); bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; headG.add(bowG);
+  const bowG = new THREE.Group(); bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; bowG.scale.setScalar(1.5); headG.add(bowG);
   for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.1; bowG.add(w_); }
   const knot = box(0.08, 0.08, 0.08, bow, 0.02); bowG.add(knot);
   // 被风吹起的发丝

@@ -414,7 +414,7 @@ function setup(name, lt, dur, gt, m) {
       placeCat(0.7, 0, 0.6, -0.5, lt, gt, 0, { yaw: -0.4 + 0.2 * Math.sin(lt * 2), look: -0.8 });
       person.root.position.set(-1.0, 0, 0.1); person.root.rotation.y = 0.5; person.update(lt, { reach: lt > 1.0, headYaw: 0.2 });
       heartsUp(lt, -1.0, 3.2, 0.2, 0.5, 5, 0.3, 1.6);
-      L(() => { const [x, y] = proj(person.root, [0, 3.9, 0]); pop('好可爱！', x, y, 60, PINK, lt - 0.9); });
+      L(() => { const [x, y] = proj(person.root, [0, 4.2, 0]); pop('好可爱！', x + 220, y - 40, 60, PINK, lt - 0.9); });
       L(() => pill('被萌到: 1 人', 540, 1300, 42, PINK, '#fff', lt - 1.6));
       camPos = [0, 2.6, 16]; camTgt = [-0.1, 2.0, 0];
       break;
