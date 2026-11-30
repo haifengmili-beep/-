@@ -1,0 +1,6 @@
+{
+  "name": "two-choices-3d",
+  "private": true,
+  "description": "小狗这辈子最重要的两次选择 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
