@@ -286,7 +286,7 @@ function drawGirlFace(g, s) {
 
 export function makePerson() {
   const root = new THREE.Group();
-  const dress = std('#3fb0a0'), dressDk = std('#2f9384'), skin = std('#f7d3bd'), hair = std('#6b4134'), hairHi = std('#85533f');
+  const dress = std('#ffd45c'), dressDk = std('#f2a93b'), skin = std('#f7d3bd'), hair = std('#6b4134'), hairHi = std('#85533f');
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
   // 腿 + 鞋
   for (const sx of [-1, 1]) {

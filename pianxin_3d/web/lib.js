@@ -294,17 +294,17 @@ function drawGirlFace(g, s) {
 export function makePerson(opt = {}) {
   const boy = !!opt.boy;
   const root = new THREE.Group();
-  const dress = std(boy ? '#5b8fe0' : '#3fb0a0'), dressDk = std(boy ? '#4a72c0' : '#2f9384'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
+  const dress = std(boy ? '#5b8fe0' : '#ffd45c'), dressDk = std(boy ? '#4a72c0' : '#f2a93b'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
   // 腿 + 鞋
   const legG = [];
   for (const sx of [-1, 1]) {
     const lg = new THREE.Group(); lg.position.set(sx * 0.17, 0.85, 0); root.add(lg); legG.push(lg);
-    const l = box(0.2, 0.78, 0.22, boy ? std('#f2c14e') : skin, 0.06); l.position.set(0, -0.39, 0); lg.add(l);
+    const l = box(0.2, 0.78, 0.22, boy ? std('#5a6690') : skin, 0.06); l.position.set(0, -0.39, 0); lg.add(l);
     const sh = box(0.26, 0.14, 0.34, boy ? std('#ffffff') : shoe, 0.05); sh.position.set(0, -0.78, 0.05); lg.add(sh);
   }
   // 连衣裙: 伞形裙摆 + 上身 + 白领子 + 腰带
-  const skirt = boy ? box(0.74, 0.5, 0.44, std('#f2c14e'), 0.08) : mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress);
+  const skirt = boy ? box(0.74, 0.5, 0.44, std('#5a6690'), 0.08) : mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress);
   if (boy) skirt.position.y = 1.3; else { skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; } root.add(skirt);
   const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
   const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.9; root.add(torso);
