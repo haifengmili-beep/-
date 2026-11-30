@@ -453,11 +453,11 @@ function setup(name, lt, dur, gt) {
       pup.update(gt, { ears: lerp(-1, 0.4, up), eyes: 'normal', tilt: 0.3 * up, mouth: 'flat', wag: 0.3 * up, lookY: -0.5 });
       if (lt < 1.6) {
         L(() => { if (kn > 0.5) pill('她蹲了下来', 540, 1250, 42, PINK, '#fff', lt - 1.25); });
-        return { camPos: [2.0, 0.8, 5.9], camTgt: [0.4, 1.5, -0.6], shot: lt };
+        return { camPos: [2.6, 1.0, 7.4], camTgt: [0.4, 1.55, -0.6], shot: lt };
       }
       L(() => { const [x, y] = proj(pup.root, [0, 2.7, 0]); pop('？', x + 20, y - 30, 96, LAV, lt - 2.2); });
       L(() => pill('不靠近，不伸手去抓，让它自己决定', 540, 1250, 38, MINT, '#fff', lt - 1.8));
-      return { camPos: [1.1, 2.1, 4.5], camTgt: [0, 1.35, -1.0], shot: lt - 1.6, still: true };
+      return { camPos: [1.9, 2.3, 6.9], camTgt: [0.05, 1.75, -1.1], shot: lt - 1.6, still: true };
     }
     case 'choice2': {   // ① 特写: 闭眼闻  ② 闪回: 出生时的主观镜头  ③ 侧面: 把下巴放进她手心
       room.visible = false; park.visible = true; setSky('#5fa8f0', '#c3e3ff'); hemi.color.set('#fff3e0');
@@ -466,7 +466,7 @@ function setup(name, lt, dur, gt) {
       const GZ = -1.45;
       place(girl, 0.05, 0, GZ, 0, 1);
       const walk = smooth((lt - 2.3) / 0.8), rest = lt > 3.1;
-      girl.update(gt, { kneel: 1, handLow: 1, headPitch: 0.3, happy: lt > 3.0, lookY: 1, look: 0 });
+      girl.update(gt, { kneel: 1, handLow: 1, headPitch: 0.2, happy: lt > 3.0, lookY: 1, look: 0 });
       place(pup, 0, 0, 0.25 - 0.32 * walk, Math.PI, PUP);
       pup.update(gt, { ears: lt < 1.2 ? 0.3 : 0.7, eyes: lt < 2.3 ? (lt > 0.35 ? 'closed' : 'normal') : rest ? 'happy' : 'normal', sniff: lt < 1.2 ? 1 : 0,
         walk: lt > 2.3 && lt < 3.1 ? 1 : 0, wag: rest ? 1.8 : 0.6, pitch: rest ? -0.18 : 0, tilt: rest ? 0.2 : 0, mouth: rest ? 'smile' : 'flat', still: lt < 1.2 });
@@ -478,9 +478,9 @@ function setup(name, lt, dur, gt) {
         overlay = () => { povDark(gt, lt - 1.2, true); txt('第 0 天', 540, 330, 54, '#ffd7a8'); pill('这个味道……好熟悉', 540, 1250, 42, 'rgba(255,255,255,0.18)', '#fff', lt - 1.5); };
         return { camPos: [0, 1, 3], camTgt: [0, 0.5, 0], shot: lt - 1.2 };
       }
-      hearts.forEach((h, i) => { h.visible = rest; const uu = ((lt - 3.1) * 0.5 + i / 14) % 1; h.position.set(Math.sin(i * 2.1) * 0.8, 0.7 + uu * 1.8, -0.5 + Math.cos(i) * 0.3); h.scale.setScalar(0.2 * Math.sin(Math.PI * uu) + 0.01); });
+      hearts.forEach((h, i) => { h.visible = rest; const uu = ((lt - 3.1) * 0.5 + i / 14) % 1; h.position.set((i % 2 ? 1 : -1) * (0.95 + 0.35 * Math.abs(Math.sin(i * 2.1))), 0.6 + uu * 2.0, -0.6 + Math.cos(i) * 0.3); h.scale.setScalar(0.2 * Math.sin(Math.PI * uu) + 0.01); });
       L(() => { if (rest) pop('它选了她 ♥', 640, 1250, 66, PINK, lt - 3.2); });
-      return { camPos: [5.6, 2.3, 1.9], camTgt: [0, 1.4, -0.7], shot: lt - 2.3 };
+      return { camPos: [4.8, 2.3, 5.8], camTgt: [0, 1.75, -0.7], shot: lt - 2.3 };
     }
     case 'chosen': {   // 抱起来: 和依偎妈妈同一个蜷缩姿势 → 拉开全景, 弹幕
       room.visible = false; park.visible = true; setSky('#ff9fc0', '#ffd9b8'); hemi.color.set('#ffe6d6');
@@ -489,15 +489,15 @@ function setup(name, lt, dur, gt) {
       const GZ = -1.45, lift = smooth(lt / 0.8);
       place(girl, 0.05, 0, GZ, 0, 1);
       girl.root.rotation.z = 0.05 * Math.sin(lt * 2.2) * lift;
-      girl.update(gt, { kneel: 1, hold: lift, headPitch: 0.35, headTilt: 0.15 * Math.sin(lt * 2.2), happy: true });
+      girl.update(gt, { kneel: 1, hold: lift, headPitch: 0.2, headTilt: 0.15 * Math.sin(lt * 2.2), happy: true });
       place(pup, lerp(0, 0.28, lift), lerp(0, 0.62, lift), lerp(-0.07, GZ + 0.52, lift), lerp(Math.PI, Math.PI / 2, lift), PUP * lerp(1, 0.92, lift));
       pup.update(gt, { lie: lift, sleep: lift > 0.9, eyes: lift > 0.5 ? 'closed' : 'happy', ears: lerp(0.5, -1, lift), yaw: -0.5 * lift, tilt: 0.25 * lift, pitch: 0.15 * lift, tongue: false, wag: 1.2, still: true });
-      hearts.forEach((h, i) => { h.visible = true; const uu = (lt * 0.4 + i / 14) % 1; h.position.set(Math.sin(i * 2.1) * 1.6, 0.6 + uu * 3.2, GZ + 0.5 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * uu) + 0.01); });
+      hearts.forEach((h, i) => { h.visible = true; const uu = (lt * 0.4 + i / 14) % 1; h.position.set((i % 2 ? 1 : -1) * (1.15 + 0.5 * Math.abs(Math.sin(i * 2.1))), 0.5 + uu * 3.2, GZ + 0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.3 * Math.sin(Math.PI * uu) + 0.01); });
       if (lt < 2.0) {
         L(() => pill('和依偎妈妈时，一模一样的姿势', 540, 1250, 40, PINK, '#fff', lt - 0.9));
-        return { camPos: [0.55, 1.8, 2.4], camTgt: [0.1, 1.45, GZ], shot: lt, still: true };
+        return { camPos: [1.0, 2.2, 4.6], camTgt: [0.1, 1.9, GZ], shot: lt, still: true };
       }
-      return { camPos: [0.1, 2.8, 5.8], camTgt: [0.05, 1.65, GZ], shot: lt - 2.0 };
+      return { camPos: [0.1, 2.6, 7.8], camTgt: [0.05, 1.75, GZ], shot: lt - 2.0 };
     }
     case 'why': {
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
@@ -516,8 +516,8 @@ function setup(name, lt, dur, gt) {
       girl.update(gt, { kneel: 1, lean: 0.4, hold: 0.55, pet: 0.6, headPitch: 0.4, happy: true, headTilt: 0.12 });
       place(pup, BX + 0.28, 0.38, BZ + 0.75, Math.PI / 2 + 0.15, PUP * 0.92);
       pup.update(gt, { lie: 1, sleep: true, eyes: 'closed', ears: -0.6, yaw: -0.5, tilt: 0.25, pitch: 0.2, tongue: false, wag: 0.4, still: true });
-      L(() => { const [x, y] = proj(pup.root, [0, 2.0, 0]); pop('z z z', x + 120, y - 60, 52, LAV, lt - 1.0); });
-      camPos = [0.6, 5.6, 7.6]; camTgt = [0.3, 0.6, -0.4];
+      L(() => { const [x, y] = proj(pup.root, [0, 2.0, 0]); pop('z z z', x + 170, y + 20, 52, LAV, lt - 1.0); });
+      camPos = [0.6, 6.2, 8.8]; camTgt = [0.3, 0.6, -0.4];
       break;
     }
     case 'end': {
