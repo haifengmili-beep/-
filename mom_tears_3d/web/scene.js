@@ -1,5 +1,5 @@
 // 《妈妈藏起的眼泪》 3D 剧情短片 — 猫的第一人称独白. window.renderAt(t) 决定性渲染一帧.
-// 母题: 开到最大的水龙头 (藏哭声) → 外婆也这样 (原来是遗传的) → 妈妈把水龙头关上 (不再藏).
+// 母题: 电话两头都说“我挺好的” (三个星期天, 一次比一次难) → 除夕外婆按错成视频, 两张哭脸都来不及藏 → 说真话, 团圆.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -17,33 +17,32 @@ await document.fonts.load(`80px ${FONT}`, '猫');
 // ------------------------------------------------------------------ 剧本 / 时间线
 // 字幕: [起, 止, 中文行[], 英文, 行间隔]
 const SCENES = [
-  { n: 'open', d: 7.0, night: true, split: true, capY: 930, caps: [[0.6, 6.8, ['每次打电话，', '她们都笑着说：“我挺好的。”'], 'Every call, they both smiled and said: “I\'m fine.”', 1.2]] },
+  { n: 'open', d: 5.5, night: true, caps: [[0.5, 5.3, ['妈妈每个星期天，都给外婆打电话。', '她从来不开视频。'], 'Every Sunday, Mom calls Grandma. She never turns on the video.', 1.8]] },
   { n: 'title', d: 4.0, night: true, caps: [] },
-  { n: 'day', d: 6.0, caps: [[0.4, 2.4, ['我是一只猫。'], "I'm a cat."],
-    [2.5, 6.0, ['我的妈妈，一个人在国外打工。', '这个家，只有我们俩。'], 'My mom works abroad, all alone. This home is just the two of us.', 0.8]] },
-  { n: 'work', d: 8.0, caps: [[0.4, 4.1, ['在国外打工，', '挨了骂，也只能低着头说 sorry。'], 'Working abroad, when she gets yelled at, all she can do is bow and say sorry.', 0.7],
-    [4.3, 8.0, ['这些委屈，', '她从来不跟外婆说。'], 'She never tells Grandma about any of it.', 0.7]] },
-  { n: 'door', d: 9.0, night: true, caps: [[0.5, 4.6, ['下班回家，她总要在门口站很久，', '先把眼泪擦干。'], 'Every night she stands outside the door for a long time, drying her tears first.', 0.8],
-    [5.0, 9.0, ['然后推开门，笑着说：', '“我回来啦！”'], 'Then she opens it and smiles: “I\'m home!”', 0.9]] },
-  { n: 'call', d: 12.0, night: true, split: true, capY: 930, caps: [[0.4, 3.3, ['她：“妈，我挺好的，', '工作顺利，吃得也好。”'], 'Her: “Mom, I\'m fine. Work is going well, I\'m eating well.”', 0.4],
-    [3.4, 6.5, ['外婆：“放心吧，妈也挺好的，', '身体硬朗着呢。”'], 'Grandma: “Don\'t worry, I\'m fine too. Healthy as ever.”', 0.4],
-    [6.8, 12.0, ['挂了电话，她们都哭了。', '可谁也不知道，对方也在哭。'], 'After hanging up, they both cried. Neither knew the other was crying too.', 1.0]] },
-  { n: 'bath', d: 9.0, night: true, caps: [[0.4, 3.6, ['她哭的时候，', '会把水龙头开到最大。'], 'When she cries, she turns the faucet all the way up.', 0.6],
-    [3.9, 6.2, ['她说：“眼睛进沙子了。”'], 'She said: “Just some sand in my eye.”'],
-    [6.3, 9.0, ['可是我们家，', '哪来的沙子呢。'], 'But there is no sand in our home.', 0.6]] },
-  { n: 'granalone', d: 8.5, caps: [[0.4, 4.4, ['后来我才知道，', '外婆一个人吃饭，还总摆两副碗筷。'], 'Later I learned: Grandma eats alone, but always sets out two bowls.', 0.7],
-    [4.6, 8.5, ['腿疼得整夜睡不着，', '电话里却只说：“妈挺好的。”'], 'Her knees hurt so much she can\'t sleep, but on the phone she only says “I\'m fine.”', 0.8]] },
-  { n: 'gift', d: 7.0, night: true, caps: [[0.4, 3.4, ['我不会说话，', '也不会帮她擦眼泪。'], "I can't talk. I can't wipe her tears.", 0.6],
-    [3.6, 7.0, ['我只能把我最喜欢的小鱼，', '放在她的枕头边。'], 'All I can do is leave my favorite fish by her pillow.', 0.6]] },
-  { n: 'home', d: 9.0, night: true, caps: [[0.4, 2.8, ['过年，她终于回到了外婆家。'], 'At New Year, she finally went home to Grandma.'],
-    [2.9, 5.0, ['外婆一直在笑。'], 'Grandma kept smiling.'],
-    [5.1, 9.0, ['可是抱住妈妈的时候，', '她偷偷擦了一下眼睛。'], 'But while hugging Mom, she quietly wiped her eyes.', 0.6]] },
-  { n: 'kitchen', d: 9.5, night: true, caps: [[0.4, 3.5, ['那天半夜，', '厨房的水龙头也开到了最大。'], 'That night, the kitchen faucet was on full blast too.', 0.6],
-    [3.8, 9.5, ['原来，妈妈那句“我挺好的”，', '是跟外婆学的。'], 'So Mom\'s “I\'m fine” — she learned it from Grandma.', 2.6]] },
-  { n: 'off', d: 12.0, night: true, caps: [[0.6, 3.4, ['这一次，', '妈妈把水龙头关上了。'], 'This time, Mom turned the faucet off.', 0.7],
-    [3.6, 6.6, ['“妈，其实我在那边，', '过得一点都不好。”'], '“Mom, the truth is, I\'m not fine over there at all.”', 0.6],
-    [6.8, 9.4, ['“妈也不好……', '妈天天都想你。”'], '“I\'m not fine either... I miss you every day.”', 0.8],
-    [9.6, 12.0, ['这一次，', '谁也没再说“我挺好的”。'], 'This time, neither of them said “I\'m fine.”', 0.7]] },
+  { n: 'week1', d: 13.0, night: true, split: true, capY: 930, chapter: '第一个星期天', tl: ['她那边 · 国外 深夜 11:40', '外婆那边 · 老家 清晨 6:40'], caps: [
+    [4.8, 7.6, ['她：“妈，我挺好的。”'], 'Her: “Mom, I\'m fine.”'],
+    [7.7, 10.2, ['外婆：“妈也挺好的。”'], 'Grandma: “I\'m fine too.”'],
+    [10.5, 13.0, ['挂了电话，', '两个人的笑，同时没了。'], 'The moment they hung up, both smiles were gone.', 0.7]] },
+  { n: 'week2', d: 12.0, night: true, split: true, capY: 930, chapter: '第二个星期天', tl: ['她那边 · 国外 深夜 11:40', '外婆那边 · 老家 清晨 6:40'], caps: [
+    [4.3, 6.6, ['她（嗓子哑着）：', '“妈，我挺好的，就是有点忙。”'], 'Her (hoarse): “Mom, I\'m fine. Just a bit busy.”', 0.4],
+    [6.7, 9.0, ['外婆：“妈也挺好的，', '刚去公园转了一圈。”'], 'Grandma: “I\'m fine too. Just took a walk in the park.”', 0.4],
+    [9.2, 12.0, ['我趴在她身边，', '她烫得像个小暖炉。'], 'I lay next to her. She was burning up like a little heater.', 0.7]] },
+  { n: 'eve', d: 15.0, night: true, split: true, capY: 930, chapter: '除夕', tl: ['她那边 · 国外 清晨 5:00 · 普通的周日', '外婆那边 · 老家 除夕夜 12:00'], caps: [
+    [0.6, 3.9, ['外婆那边是除夕，', '她这边，只是一个普通的星期天。'], 'For Grandma it was New Year\'s Eve. For her, just another Sunday.', 0.7],
+    [4.2, 7.4, ['她：“妈，今年太忙了，', '回不去了。”'], 'Her: “Mom, I\'m too busy this year. I can\'t come home.”', 0.5],
+    [7.6, 10.8, ['外婆（笑）：“没事，', '妈一个人过，热闹着呢。”'], 'Grandma (smiling): “It\'s fine. I\'m having a lively time on my own.”', 0.5],
+    [11.0, 15.0, ['两个人都在笑，', '两个人都在哭。'], 'Both of them smiling. Both of them crying.', 1.0]] },
+  { n: 'video', d: 16.0, night: true, split: true, capY: 930, tl: ['她那边 · 国外 清晨 5:00', '外婆那边 · 老家 除夕夜 12:00'], caps: [
+    [0.2, 1.9, ['外婆：“那……妈挂了啊。”'], 'Grandma: “Well... I\'ll hang up now.”'],
+    [5.2, 8.2, ['外婆：“妞妞……你瘦了。”'], 'Grandma: “Sweetie... you\'ve gotten so thin.”'],
+    [8.4, 11.6, ['她终于哭出了声：', '“妈，我不好。”'], 'She finally broke down: “Mom, I\'m not fine.”', 0.8],
+    [11.8, 16.0, ['“妈也不好……', '妈想你。”'], '“I\'m not fine either... I miss you.”', 1.0]] },
+  { n: 'home', d: 12.0, night: true, caps: [[0.4, 3.6, ['那年春节，', '她回家了。'], 'That Spring Festival, she went home.', 0.8],
+    [7.3, 12.0, ['外婆家的第二副碗筷，', '终于不是空的了。'], 'Grandma\'s second bowl was finally not empty.', 0.8]] },
+  { n: 'epi', d: 9.0, night: true, split: true, capY: 930, tl: ['她那边 · 国外 深夜', '外婆那边 · 老家 清晨'], caps: [
+    [0.4, 2.9, ['她：“妈，我今天不太好。”'], 'Her: “Mom, today wasn\'t great.”'],
+    [3.0, 5.4, ['外婆：“妈也是。说给妈听听。”'], 'Grandma: “Me neither. Tell me about it.”'],
+    [5.6, 9.0, ['后来，她们还是每个星期天打电话，', '只是再也不说“我挺好的”了。'], 'They still call every Sunday. They just never say “I\'m fine” anymore.', 0.8]] },
   { n: 'end', d: 7.0, caps: [] },
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.d; } }
@@ -77,6 +76,18 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 const G = grade.uniforms;
+// 分屏专用: 半高 (1080x960) 的第二条渲染管线, 分屏时每半边只渲染需要的那一半, 省一半时间
+const HH = 960;
+const renderer2 = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer2.setPixelRatio(1); renderer2.setSize(W, HH, false);
+renderer2.shadowMap.enabled = true; renderer2.shadowMap.type = THREE.PCFSoftShadowMap; renderer2.toneMapping = THREE.NeutralToneMapping;
+const composer2 = new EffectComposer(renderer2, new THREE.WebGLRenderTarget(W, HH, { type: THREE.HalfFloatType, samples: 4 }));
+composer2.addPass(new RenderPass(scene, camera));
+camera.aspect = W / HH; const bokeh2 = new BokehPass(scene, camera, { focus: 3, aperture: 0.004, maxblur: 0.012 }); composer2.addPass(bokeh2); camera.aspect = W / H;
+const bloom2 = new UnrealBloomPass(new THREE.Vector2(W / 2, HH / 2), 0.25, 0.6, 0.85); composer2.addPass(bloom2);
+composer2.addPass(new OutputPass());
+const grade2 = new ShaderPass(grade.material.clone()); composer2.addPass(grade2);
+let RH = H;   // 当前渲染画面的高度 (2D 标签投影用)
 const out = document.getElementById('out'); const ctx = out.getContext('2d');
 
 const hemi = new THREE.HemisphereLight('#fff2f6', '#c99bb8', 1.5); scene.add(hemi);
@@ -355,11 +366,36 @@ let bowl2;
   });
   const cp = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.9), new THREE.MeshStandardMaterial({ map: cal })); cp.position.set(-1.9, 3.0, -2.37); kitchen.add(cp);
 }
-function drawKWin(gt, morning) {
-  const g = kWinTex.userData.g, gr = g.createLinearGradient(0, 0, 0, 192);
+let dumplingPlate, bowlDumplings;
+{
+  const dm = std('#fffaf2');
+  dumplingPlate = new THREE.Group(); dumplingPlate.position.set(-1.45, 1.43, 0.08); kitchen.add(dumplingPlate);
+  const pl = mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.04, 24), std('#ffffff')); dumplingPlate.add(pl);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, r = i === 8 ? 0 : 0.2; const d = mesh(rbox(0.13, 0.07, 0.08, 0.03), dm); d.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r); d.rotation.y = a; dumplingPlate.add(d); }
+  bowlDumplings = new THREE.Group(); bowl2.add(bowlDumplings);
+  for (let i = 0; i < 4; i++) { const d = mesh(rbox(0.11, 0.06, 0.07, 0.025), dm); d.position.set((i % 2 - 0.5) * 0.12, 0.1 + (i > 1 ? 0.04 : 0), (i > 1 ? 0 : 0.04)); d.rotation.y = i; bowlDumplings.add(d); }
+}
+const paperTex = (title, color) => canvasTex(128, 170, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 170); g.fillStyle = color; g.fillRect(10, 12, 108, 20);
+  g.fillStyle = '#9aa0b8'; for (let y = 46; y < 160; y += 14) g.fillRect(12, y, 70 + (y * 7) % 34, 5); g.fillStyle = color; g.font = 'bold 15px sans-serif'; g.fillText(title, 14, 28); });
+const letter = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshStandardMaterial({ map: paperTex('NOTICE', '#d0283e'), side: THREE.DoubleSide }));
+letter.position.set(0, -0.12, 0.12); letter.rotation.x = -0.3;
+const report = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshStandardMaterial({ map: paperTex('检查报告', '#3a7fd0'), side: THREE.DoubleSide }));
+report.position.set(0, -0.12, 0.12); report.rotation.x = -0.3;
+function drawKWin(gt, mode) {   // mode: true = 清晨, false = 雪夜, 'fire' = 除夕烟花
+  const morning = mode === true, g = kWinTex.userData.g, gr = g.createLinearGradient(0, 0, 0, 192);
   if (morning) { gr.addColorStop(0, '#ffb59a'); gr.addColorStop(1, '#ffe7c4'); } else { gr.addColorStop(0, '#1d2458'); gr.addColorStop(1, '#3a3f86'); }
   g.fillStyle = gr; g.fillRect(0, 0, 256, 192);
   if (morning) { g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(180, 150, 26, 0, 7); g.fill(); }
+  if (mode === 'fire') {
+    for (let k = 0; k < 4; k++) {
+      const per = 1.7 + k * 0.37, u = ((gt + k * 0.6) % per) / per, r = rng(100 + Math.floor((gt + k * 0.6) / per) * 7 + k);
+      const cx = 30 + r() * 196, cy = 30 + r() * 80, col = ['#ff6f9e', '#ffd24a', '#7fd0ff', '#ff8f5a', '#b28cff'][Math.floor(r() * 5)];
+      if (u < 0.2) { g.fillStyle = col; g.fillRect(cx - 1, cy + (1 - u / 0.2) * 90, 3, 10); continue; }
+      const e = (u - 0.2) / 0.8; g.globalAlpha = 1 - e; g.strokeStyle = col; g.lineWidth = 3;
+      for (let j = 0; j < 14; j++) { const a = j / 14 * Math.PI * 2, rr = 10 + e * 46; g.beginPath(); g.moveTo(cx + Math.cos(a) * rr * 0.6, cy + Math.sin(a) * rr * 0.6 + e * 10); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr + e * 14); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+  }
   const r = rng(5); g.fillStyle = '#ffffff';
   for (let i = 0; i < 50; i++) { const x = r() * 256, y = (r() * 192 + gt * (20 + r() * 20)) % 192; g.beginPath(); g.arc(x + 6 * Math.sin(gt + i), y, 2 + r() * 2, 0, 7); g.fill(); }
   g.fillStyle = morning ? '#e9e2f2' : '#4a4a8a'; g.fillRect(0, 150, 256, 42); kWinTex.needsUpdate = true;
@@ -424,7 +460,7 @@ function pill(s, x, y, size, bg, fg = '#fff', age = 1) {
   txt(s, x, y + 2, size, fg);
 }
 const v3 = new THREE.Vector3();
-function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
+function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * RH]; }
 
 // 字幕: 黄色大字 + 深紫描边, 逐行轻轻浮现 (剧情片不用弹跳, 用淡入上浮)
 function drawCaptions(sc, lt) {
@@ -446,8 +482,37 @@ function drawCaptions(sc, lt) {
   }
 }
 
+// 冷开场的手机界面: 手指在“视频”上停住, 晃了晃, 最后按了“语音”
+function drawPhoneUI(lt) {
+  const fade = 1 - smooth((lt - 4.6) / 0.6); if (fade <= 0) return;
+  ctx.save(); ctx.globalAlpha = fade; const cx = 540, cy = 760, w = 560, h = 900;
+  ctx.fillStyle = 'rgba(15,10,25,0.35)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#1b1420'; ctx.beginPath(); ctx.roundRect(cx - w / 2 - 14, cy - h / 2 - 14, w + 28, h + 28, 60); ctx.fill();
+  const gr = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, '#3b2f6e'); gr.addColorStop(1, '#8a5a8e');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 48); ctx.fill();
+  ctx.fillStyle = '#f3cdb4'; ctx.beginPath(); ctx.roundRect(cx - 80, cy - 300, 160, 160, 40); ctx.fill();   // 外婆头像
+  ctx.fillStyle = '#b7b0b6'; ctx.beginPath(); ctx.roundRect(cx - 86, cy - 312, 172, 52, 20); ctx.fill();
+  ctx.strokeStyle = '#8a3a4a'; ctx.lineWidth = 4; for (const dx of [-36, 36]) { ctx.beginPath(); ctx.roundRect(cx + dx - 26, cy - 238, 52, 40, 12); ctx.stroke(); }
+  ctx.fillStyle = '#2b1820'; for (const dx of [-36, 36]) { ctx.beginPath(); ctx.arc(cx + dx, cy - 218, 8, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#d2556f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy - 190, 18, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  txt('外婆', cx, cy - 90, 64, '#ffffff');
+  txt(lt < 3.4 ? '每周日 · 老家清晨 6:40' : '正在呼叫…', cx, cy - 20, 32, 'rgba(255,255,255,0.8)');
+  const press = smooth((lt - 3.2) / 0.15) * (1 - smooth((lt - 3.45) / 0.2));
+  const btn = (x, label, col, p) => { const r = 78 * (1 - 0.12 * p); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, cy + 250, r, 0, 7); ctx.fill(); txt(label, x, cy + 370, 34, '#ffffff'); };
+  btn(cx - 140, '语音', '#2ea47c', press); btn(cx + 140, '视频', '#468cd6', 0);
+  if (lt < 3.5) {   // 手指: 先停在“视频”上犹豫 → 移到“语音”
+    const mv = smooth((lt - 2.4) / 0.6), hes = lt > 0.8 && lt < 2.4 ? 10 * Math.sin(lt * 9) : 0;
+    const fx = lerp(cx + 140, cx - 140, mv) + hes, fy = cy + 260 + 20 * (1 - smooth(lt / 0.6));
+    ctx.fillStyle = 'rgba(247,211,189,0.95)'; ctx.beginPath(); ctx.roundRect(fx - 34, fy - 10, 68, 190, 34); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.roundRect(fx - 22, fy, 44, 34, 14); ctx.fill();
+  }
+  ctx.restore();
+}
+
 // ------------------------------------------------------------------ 每段场景
 let labels = [];
+const FACE = [null, null], FACEXY = [[540, 700], [540, 700]];
+const halfCv = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = HH; return c; });
 const L = fn => labels.push(fn);
 const drop = (lt, t0 = 0) => (1 - bounce((lt - t0) / 0.7)) * 5;
 const at = (lt, a, b) => smooth((lt - a) / (b - a));   // a→b 之间 0→1
@@ -467,7 +532,8 @@ function setup(sc, lt, gt, half = 0) {
   const name = sc.n, dur = sc.d;
   for (const g of [apt, entry, home, kitchen, office, stage, suitcase, snow, petals, tearDrop, ...papers]) g.visible = false;
   cat.root.visible = mom.root.visible = gran.root.visible = boss.root.visible = false;
-  bowl2.position.set(-1.5, 1.48, 0.4); water.visible = splash.visible = false; tapHandle.rotation.y = 0; fishToy.visible = false;
+  bowl2.position.set(-1.5, 1.48, 0.4); water.visible = splash.visible = false; tapHandle.rotation.y = 0;
+  dumplingPlate.visible = bowlDumplings.visible = false; letter.visible = report.visible = false; FACE[half] = null; fishToy.visible = false;
   hearts.forEach(h => h.visible = false);
   lights.forEach(l => { l.intensity = 0; l.distance = 6; });
   for (const p of [cat, mom, gran, boss]) { p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); }
@@ -493,161 +559,152 @@ function setup(sc, lt, gt, half = 0) {
     sun.color.set('#ffd6a8'); sun.intensity = 2.0; sun.position.set(-3, 7, 6); setSky('#ffb59a', '#ffe3c8'); G.uWarm.value = 0.45;
     drawKWin(gt, true); pendL.color.set('#ffc27a'); pendL.position.set(0.2, 3.4, -1.1); pendL.intensity = 3; pendL.distance = 8;
   };
-  const callShot = (cry, talk) => {   // 分屏打电话. half 0: 她 (国外深夜, 窗前); half 1: 外婆 (老家清晨, 餐桌旁)
-    const down = at(cry, 0, 0.35);
-    if (half === 0) {
-      aptNight(); lamp.intensity = 2.5;
-      mom.root.position.set(-0.35, 0, -2.25); mom.root.rotation.y = 0.2;
-      mom.update(lt, { mood: cry > 0.3 ? 'cry' : 'fake', tears: cry > 0 ? 0.3 + 0.7 * cry : 0.15, red: 0.4 + 0.6 * cry, sob: cry > 0.3 ? 0.8 : 0,
-        armL: mixPose(POSE.phone, POSE.cover, down), armR: mixPose(POSE.phone, POSE.idle, down), headPitch: 0.25 + 0.15 * down, look: 0, lookY: 0.8 });
-      mom.root.updateMatrixWorld(); mom.hands[0].getWorldPosition(wp); const ph = wp.clone(); mom.hands[1].getWorldPosition(wp); ph.add(wp).multiplyScalar(0.5);
-      phoneL.color.set('#cfe2ff'); phoneL.position.copy(ph).add(new THREE.Vector3(0, 0.25, 0.25)); phoneL.intensity = 1.6 * (1 - down); phoneL.distance = 2.2;
-      cat.root.position.set(0.75, 0, -0.95); cat.root.rotation.y = -0.9;
-      cat.update(gt, { pitch: -0.35, yaw: 0.2, tilt: 0.2 * Math.sin(lt), look: 0.7, lookY: -0.8, ears: cry > 0.3 ? 0.5 : 0.1 });
-      L(() => { const v = ph.clone().project(camera); pill(down > 0.5 ? '通话结束' : '外婆 · 通话中', clamp((v.x + 1) / 2 * W, 300, 780), (1 - v.y) / 2 * H + 90, 32, down > 0.5 ? 'rgba(110,100,130,0.9)' : 'rgba(46,164,124,0.92)', '#fff', lt - 0.3); });
-      return { camPos: [0.4, 2.6, 4.3], camTgt: [-0.3, 2.35, -2.25] };
-    }
-    granHome();
-    gran.root.position.set(-1.5, 0, -0.7); gran.root.rotation.y = 0.12;
-    gran.update(lt, { mood: cry > 0.3 ? 'cry' : 'smile', tears: cry > 0 ? 0.2 + 0.8 * cry : 0, red: cry, sob: cry > 0.3 ? 0.8 : 0,
-      armL: mixPose(POSE.phone, POSE.idle, down), armR: mixPose(POSE.phone, POSE.cover, down), headPitch: 0.15 + 0.2 * down, look: 0, lookY: 0.5 });
-    gran.root.updateMatrixWorld(); gran.hands[0].getWorldPosition(wp); const ph = wp.clone(); gran.hands[1].getWorldPosition(wp); ph.add(wp).multiplyScalar(0.5);
-    L(() => { const v = ph.clone().project(camera); pill(down > 0.5 ? '通话结束' : '女儿 · 通话中', clamp((v.x + 1) / 2 * W, 300, 780), (1 - v.y) / 2 * H + 90, 32, down > 0.5 ? 'rgba(110,100,130,0.9)' : 'rgba(46,164,124,0.92)', '#fff', lt - 0.3); });
-    return { camPos: [-1.2, 2.55, 4.6], camTgt: [-1.5, 2.25, -0.7] };
+  const momOffice = () => {   // 国外办公室: 老板吼, 文件甩一地, 她低头说 sorry
+      office.visible = true;
+    hemi.color.set('#e6ecff'); hemi.groundColor.set('#9a9ab8'); hemi.intensity = 1.35; sun.color.set('#eef2ff'); sun.intensity = 1.6; sun.position.set(3, 8, 5);
+    setSky('#8090c0', '#c8cce0'); G.uWarm.value = -0.35;
+    coldL.color.set('#e0e8ff'); coldL.position.set(0, 4.2, 0); coldL.intensity = 8; coldL.distance = 8;
+    { const g = clockTex.userData.g; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#3a3f6e'; g.lineWidth = 6; g.stroke();
+      g.lineCap = 'round'; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 30 * Math.cos(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12), 64 + 30 * Math.sin(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12)); g.stroke();
+      const mA = -Math.PI / 2 + 2 * Math.PI * (36 + lt * 0.3) / 60; g.lineWidth = 4; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 46 * Math.cos(mA), 64 + 46 * Math.sin(mA)); g.stroke(); clockTex.needsUpdate = true; }
+    boss.root.position.set(0.95, 0, -0.85); boss.root.rotation.y = -0.7;
+    const fling = at(lt, 1.0, 1.2), shake = 0.5 + 0.5 * Math.sin(lt * 11);
+    boss.update(lt, { mood: 'angry', armL: lt < 1.0 ? mixPose(POSE.point, POSE.fist, shake) : mixPose(POSE.fist, POSE.point, fling), armR: lt > 3.2 ? POSE.fist : POSE.idle,
+      headYaw: -0.15 + 0.08 * Math.sin(lt * 7), look: -0.8, lean: 0.08 });
+    const bow = at(lt, 1.5, 2.1), pick = at(lt, 4.4, 5.4);
+    mom.root.position.set(-0.85, 0, 0.05); mom.root.rotation.y = 0.7;
+    mom.update(lt, { mood: lt < 1.4 ? 'shock' : 'sad', tears: at(lt, 5.5, 7.5) * 0.6, red: at(lt, 3, 6), lean: 0.4 * bow + 0.5 * pick, headPitch: 0.3 * bow,
+      lookY: 0.9 * bow, look: 0, armL: mixPose(POSE.idle, POSE.reach, pick), armR: mixPose(POSE.idle, POSE.reach, pick) });
+    papers.forEach((pp, k) => {
+      pp.visible = true; const r = rng(40 + k), t0 = 1.1 + k * 0.05, u = clamp((lt - t0) / (0.8 + r() * 0.4));
+      const ex = -0.7 + (r() - 0.5) * 1.6, ez = 0.35 + (r() - 0.5) * 1.0;
+      if (lt < t0) { pp.position.set(1.2, 1.6 + k * 0.012, -1.8); pp.rotation.set(0, 0, 0); return; }
+      pp.position.set(lerp(0.6, ex, u), lerp(2.1, 0.02 + k * 0.003, u) + 0.9 * Math.sin(Math.PI * u), lerp(-0.6, ez, u));
+      pp.rotation.set((1 - u) * (3 + r() * 4) * Math.sin(lt * 5 + k), r() * 6, (1 - u) * 2 * Math.sin(lt * 4 + k));
+    });
+    L(() => { if (lt < 0.2 || lt > 3.6) return; const [x, y] = proj(boss.headG, [0, 1.3, 0]); const j = 6 * Math.sin(gt * 40);
+      pill('WRONG!! Do it again!!', clamp(x + j, 360, 720), y - 40, 42, '#ffffff', '#d0283e', lt - 0.2); });
+    L(() => { if (lt < 1.9 || lt > 4.4) return; const [x, y] = proj(mom.headG, [0, 1.25, 0]); pill('Sorry… sorry…', clamp(x, 260, 700), y, 32, 'rgba(66,38,63,0.8)', '#fff', lt - 1.9); });
+    return { camPos: [0.3, 2.6, 7.6], camTgt: [0.1, 2.15, -0.5] };
+  };
+  const granNight = (fire) => {
+    kitchen.visible = true; nightLook(0.9); drawKWin(gt, fire ? 'fire' : false);
+    pendL.color.set('#ffc27a'); pendL.position.set(0.2, 3.4, -1.1); pendL.intensity = 10; pendL.distance = 8;
+    warmL.color.set('#ffcf9a'); warmL.position.set(-1.3, 2.8, 1.6); warmL.intensity = 7; warmL.distance = 6;
+    if (fire) { const f = Math.max(0, Math.sin(gt * 3.7)) ** 6; lanternL.color.set(['#ff6f9e', '#ffd24a', '#7fd0ff'][Math.floor(gt * 1.3) % 3]); lanternL.position.set(0.2, 2.6, -2.0); lanternL.intensity = 8 * f; lanternL.distance = 5; }
+  };
+  const handPos = (p, idx) => { p.root.updateMatrixWorld(); if (idx !== 'both') { p.hands[idx].getWorldPosition(wp); return wp.clone(); }
+    p.hands[0].getWorldPosition(wp); const a = wp.clone(); p.hands[1].getWorldPosition(wp); return a.add(wp).multiplyScalar(0.5); };
+  const tag = (ph, text, on, age) => L(() => { const v = ph.clone().project(camera);
+    pill(text, clamp((v.x + 1) / 2 * W, 300, 780), (1 - v.y) / 2 * RH + 90, 30, on ? 'rgba(46,164,124,0.92)' : 'rgba(110,100,130,0.9)', '#fff', age); });
+  const paperTag = (obj, text, col, age) => L(() => { const [x, y] = proj(obj); pill(text, clamp(x, 220, 860), y - 70, 30, col, '#fff', age); });
+  // 上半屏: 她在国外的出租屋 (窗前打电话)
+  const momApt = (o) => {
+    aptNight(); lamp.intensity = o.dark ? 0.4 : 2.5; if (o.dark) { hemi.intensity *= 0.8; apt.userData.shade.material.emissiveIntensity = 0.1; }
+    mom.root.position.set(-0.35, 0, -2.25); mom.root.rotation.y = 0.2;
+    const hold = o.hold ?? 1;
+    if (o.letter) { mom.hands[1].add(letter); letter.visible = true; }
+    mom.update(lt, { mood: o.mood, tears: o.tears || 0, red: o.red || 0, sob: o.sob || 0, noBlink: o.mood === 'shock',
+      armL: mixPose(POSE.idle, POSE.phone, hold), armR: o.letter ? [-0.45, 0.15, -0.9] : mixPose(o.armR || POSE.idle, POSE.phone, hold),
+      headPitch: 0.2 + 0.1 * hold + (o.pitch || 0), look: 0, lookY: 0.4 + 0.5 * hold });
+    const ph = handPos(mom, o.letter ? 0 : 'both');
+    phoneL.color.set('#cfe2ff'); phoneL.position.copy(ph).add(new THREE.Vector3(0, 0.25, 0.25)); phoneL.intensity = (o.video ? 2.4 : 1.4) * hold; phoneL.distance = 2.2;
+    if (o.tag) tag(ph, o.tag, o.on, lt - (o.tagAt || 0));
+    if (o.letter) paperTag(letter, '合同终止', '#d0283e', lt - 0.4);
+    cat.root.position.set(0.75, 0, -0.95); cat.root.rotation.y = -0.9;
+    cat.update(gt, { pitch: -0.35, yaw: 0.2, tilt: 0.2 * Math.sin(lt), look: 0.7, lookY: -0.8, ears: (o.tears || 0) > 0.4 ? 0.5 : 0.1 });
+    FACE[half] = () => proj(mom.headG, [0, 0.42, 0.3]);
+    return { camPos: [0.4, 2.6, 4.3], camTgt: [-0.3, 2.35, -2.25] };
+  };
+  // 上半屏: 她发烧躺在床上, 猫趴在旁边
+  const momSick = (o) => {
+    aptNight(1.1); lamp.intensity = 1.6; bed.userData.blanket.visible = true;
+    mom.root.position.set(1.9, 0.98, 0.25); mom.root.rotation.set(-Math.PI / 2, 0, 0);
+    mom.update(lt, { mood: o.mood, tears: o.tears || 0, red: 1, headYaw: 0.4, noBlink: true, armL: [0, 0.05, 0], armR: [0, 0.05, 0], look: -0.5 });
+    cat.root.position.set(1.0, 0.72, -1.75); cat.root.rotation.y = Math.PI * 0.75;
+    cat.update(gt, { eyes: 'normal', pitch: 0.15, yaw: 0.35, ears: 0.35, look: 0.8 });
+    cat.bodyPivot.position.y -= 0.22;
+    L(() => { const [x, y] = proj(mom.headG, [0, 0.2, 0.5]); pill('38.9℃', clamp(x + 200, 200, 900), y - 60, 36, '#e0303e', '#fff', lt - 0.5); });
+    if (o.tag) L(() => { const [x, y] = proj(mom.headG, [0, 0.4, 0.5]); pill(o.tag, clamp(x - 120, 260, 820), y + 130, 30, o.on ? 'rgba(46,164,124,0.92)' : 'rgba(110,100,130,0.9)', '#fff', lt - (o.tagAt || 0)); });
+    FACE[half] = () => proj(mom.headG, [0, 0.42, 0.3]);
+    return { camPos: [1.1, 4.4, -0.2], camTgt: [1.75, 1.1, -2.6] };
+  };
+  // 下半屏: 外婆在老家的厨房 (清晨 / 除夕夜)
+  const granAt = (o) => {
+    o.morning ? granHome() : granNight(o.fire);
+    dumplingPlate.visible = !!o.dumplings;
+    gran.root.position.set(-1.5, 0, -0.75); gran.root.rotation.y = 0.12;
+    const hold = o.hold ?? 0, knee = o.knee || 0;
+    if (o.report) { gran.hands[0].add(report); report.visible = true; }
+    gran.update(lt, { mood: o.mood, tears: o.tears || 0, red: o.red || 0, sob: o.sob || 0, noBlink: o.mood === 'shock',
+      armL: o.report ? [-0.45, 0.2, -0.9] : mixPose(mixPose(POSE.idle, POSE.tap, knee), POSE.phone, hold),
+      armR: mixPose(mixPose(POSE.idle, POSE.knee, knee), POSE.phone, hold), lean: 0.35 * knee,
+      headPitch: 0.12 + 0.15 * hold + (o.pitch || 0), look: 0, lookY: 0.3 + 0.4 * hold });
+    const ph = handPos(gran, o.report ? 1 : 'both');
+    if (o.tag) tag(ph, o.tag, o.on, lt - (o.tagAt || 0));
+    if (o.report) paperTag(report, '检查报告', '#3a7fd0', lt - 0.4);
+    if (o.ouch) L(() => { const [x, y] = proj(gran.headG, [0, 1.2, 0]); pill('哎哟……', clamp(x + 150, 200, 880), y, 32, 'rgba(66,38,63,0.8)', '#fff', o.ouch); });
+    FACE[half] = () => proj(gran.headG, [0, 0.42, 0.3]);
+    return { camPos: [-1.1, 2.6, 6.6], camTgt: [-1.5, 2.15, -0.7] };
   };
   bathDoor.rotation.y = 0; gapGlow.visible = spill.visible = false;
   bed.userData.blanket.visible = false;
 
   switch (name) {
-    case 'open': {   // 冷开场 (分屏): 上面她在国外深夜打电话, 下面外婆在老家清晨打电话, 都在笑
-      ({ camPos, camTgt } = callShot(0, 0)); camera.fov = 50;
-      break;
-    }
-    case 'call': {   // 分屏: 她说“我挺好的”, 外婆也说“我挺好的”. 挂了电话, 两个人都哭了
-      ({ camPos, camTgt } = callShot(at(lt, 6.4, 7.6), lt < 3.4 ? 0 : 1)); camera.fov = 50;
-      const k = at(lt, 6.4, 12); camPos = camPos.map((v, j) => lerp(v, camTgt[j], 0.35 * k));
-      break;
-    }
-    case 'work': {   // 国外的办公室: 老板吼她, 文件甩了一地, 她低头说 sorry, 然后蹲下去捡
-      office.visible = true;
-      hemi.color.set('#e6ecff'); hemi.groundColor.set('#9a9ab8'); hemi.intensity = 1.35; sun.color.set('#eef2ff'); sun.intensity = 1.6; sun.position.set(3, 8, 5);
-      setSky('#8090c0', '#c8cce0'); G.uWarm.value = -0.35;
-      coldL.color.set('#e0e8ff'); coldL.position.set(0, 4.2, 0); coldL.intensity = 8; coldL.distance = 8;
-      { const g = clockTex.userData.g; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#3a3f6e'; g.lineWidth = 6; g.stroke();
-        g.lineCap = 'round'; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 30 * Math.cos(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12), 64 + 30 * Math.sin(-Math.PI / 2 + 2 * Math.PI * 9.6 / 12)); g.stroke();
-        const mA = -Math.PI / 2 + 2 * Math.PI * (36 + lt * 0.3) / 60; g.lineWidth = 4; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 46 * Math.cos(mA), 64 + 46 * Math.sin(mA)); g.stroke(); clockTex.needsUpdate = true; }
-      boss.root.position.set(0.95, 0, -0.85); boss.root.rotation.y = -0.7;
-      const fling = at(lt, 1.0, 1.2), shake = 0.5 + 0.5 * Math.sin(lt * 11);
-      boss.update(lt, { mood: 'angry', armL: lt < 1.0 ? mixPose(POSE.point, POSE.fist, shake) : mixPose(POSE.fist, POSE.point, fling), armR: lt > 3.2 ? POSE.fist : POSE.idle,
-        headYaw: -0.15 + 0.08 * Math.sin(lt * 7), look: -0.8, lean: 0.08 });
-      const bow = at(lt, 1.5, 2.1), pick = at(lt, 4.4, 5.4);
-      mom.root.position.set(-0.85, 0, 0.05); mom.root.rotation.y = 0.7;
-      mom.update(lt, { mood: lt < 1.4 ? 'shock' : 'sad', tears: at(lt, 5.5, 7.5) * 0.6, red: at(lt, 3, 6), lean: 0.4 * bow + 0.5 * pick, headPitch: 0.3 * bow,
-        lookY: 0.9 * bow, look: 0, armL: mixPose(POSE.idle, POSE.reach, pick), armR: mixPose(POSE.idle, POSE.reach, pick) });
-      papers.forEach((pp, k) => {
-        pp.visible = true; const r = rng(40 + k), t0 = 1.1 + k * 0.05, u = clamp((lt - t0) / (0.8 + r() * 0.4));
-        const ex = -0.7 + (r() - 0.5) * 1.6, ez = 0.35 + (r() - 0.5) * 1.0;
-        if (lt < t0) { pp.position.set(1.2, 1.6 + k * 0.012, -1.8); pp.rotation.set(0, 0, 0); return; }
-        pp.position.set(lerp(0.6, ex, u), lerp(2.1, 0.02 + k * 0.003, u) + 0.9 * Math.sin(Math.PI * u), lerp(-0.6, ez, u));
-        pp.rotation.set((1 - u) * (3 + r() * 4) * Math.sin(lt * 5 + k), r() * 6, (1 - u) * 2 * Math.sin(lt * 4 + k));
-      });
-      L(() => { if (lt < 0.2 || lt > 3.6) return; const [x, y] = proj(boss.headG, [0, 1.3, 0]); const j = 6 * Math.sin(gt * 40);
-        pill('WRONG!! Do it again!!', clamp(x + j, 360, 720), y - 40, 42, '#ffffff', '#d0283e', lt - 0.2); });
-      L(() => { if (lt < 1.9 || lt > 4.4) return; const [x, y] = proj(mom.headG, [0, 1.25, 0]); pill('Sorry… sorry…', clamp(x, 260, 700), y, 32, 'rgba(66,38,63,0.8)', '#fff', lt - 1.9); });
-      if (lt < 4.3) { camPos = [0.1, 2.6, 9.6]; camTgt = [0.05, 1.9, -0.5]; camera.fov = 40; }
-      else { camPos = [-0.3, 2.4, 7.4]; camTgt = [-0.6, 1.4, 0.1]; camera.fov = 36; }
-      break;
-    }
-    case 'granalone': {   // 外婆家的清晨: 一个人, 还摆两副碗筷; 腿疼, 揉膝盖
-      granHome();
-      gran.root.position.set(-1.5, 0, -0.75); gran.root.rotation.y = 0.12;
-      const place = at(lt, 0.5, 1.5);
-      bowl2.position.set(lerp(-1.05, -1.5, place), 1.48 + 0.25 * Math.sin(Math.PI * place), lerp(-0.2, 0.4, place));
-      const knee = at(lt, 4.5, 5.2);
-      gran.update(lt, { mood: lt < 2.4 ? 'smile' : 'sad', tears: at(lt, 5.8, 7.8) * 0.6, red: at(lt, 5.5, 7.5),
-        armR: lt < 2.0 ? mixPose(POSE.idle, POSE.reach, clamp(1 - Math.abs(lt - 1.0) / 0.8)) : mixPose(POSE.idle, POSE.knee, knee),
-        armL: knee > 0 ? mixPose(POSE.idle, POSE.tap, knee) : POSE.idle, lean: 0.35 * knee, headPitch: lt > 2.2 && lt < 4.5 ? 0.35 : 0.12, lookY: lt > 2.2 ? 0.7 : 0.2, look: 0 });
-      camPos = [lerp(-0.8, -1.2, at(lt, 0, 8.5)), 2.7, lerp(5.8, 4.6, at(lt, 0, 8.5))]; camTgt = [-1.5, 1.95, -0.35]; camera.fov = 40;
+    case 'open': {   // 冷开场: 手机屏幕. 手指停在“视频”上, 犹豫, 按了“语音”. 她擦了一下眼睛
+      ({ camPos, camTgt } = momApt({ mood: 'sad', tears: 0.3, red: 0.5, hold: 1, armR: POSE.phone }));
+      camPos = [0.2, 2.7, 3.4]; camTgt = [-0.3, 2.55, -2.25];
+      bokeh.enabled = true; bokeh.uniforms.focus.value = 1.2; bokeh.uniforms.aperture.value = 0.01; bokeh.uniforms.maxblur.value = 0.02;
       break;
     }
     case 'title': {
-      aptNight(); bathOn();
-      cat.root.position.set(-1.75, 0, -1.7); cat.root.rotation.y = Math.PI + 0.15; cat.update(gt, { tilt: 0.15, ears: 0.2 });
-      camPos = [0.6, lerp(2.0, 2.6, at(lt, 0, dur)), 7.5]; camTgt = [-0.6, 1.4, -2.2];
+      ({ camPos, camTgt } = momApt({ mood: 'sad', tears: 0.2, red: 0.4, hold: 1 }));
+      camPos = [0.6, lerp(2.2, 2.7, at(lt, 0, dur)), 6.5]; camTgt = [-0.3, 2.0, -2.25];
       bokeh.enabled = true; bokeh.uniforms.focus.value = 1.0; bokeh.uniforms.aperture.value = 0.01; bokeh.uniforms.maxblur.value = 0.02;
       break;
     }
-    case 'day': {    // 白天: 一起玩, 温暖明亮
-      apt.visible = true; dayLook(); aptGlass.material.map = daySky; petals.visible = true; apt.userData.shade.material.emissiveIntensity = 0.3;
-      mom.root.position.set(-1.0, 0, -0.4); mom.root.rotation.y = 0.45;
-      mom.update(lt, { armL: POSE.wave, armR: POSE.reach, headYaw: 0.35, headPitch: 0.15, look: 0.6, lookY: 0.6 });
-      cat.root.position.set(0.55, 0, 0.6); cat.root.rotation.y = -0.6;
-      cat.update(gt, { dropY: drop(lt, 0.1), hop: lt > 0.9 ? 1 : 0, eyes: lt > 3 ? 'happy' : 'normal', yaw: 0.3, tilt: 0.15 * Math.sin(lt * 2.5) });
-      hearts.forEach((h, i) => { const u = (lt * 0.35 + i / 14) % 1; h.visible = lt > 1.5; h.position.set(-0.3 + Math.sin(i * 2.1) * 1.6 + 0.2 * Math.sin(lt * 2 + i), 1 + u * 3.5, 0.3 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0.3, 2.3, 10]; camTgt = [-0.2, 1.5, 0];
-      break;
-    }
-    case 'door': {   // 剖面: 左边楼道 (冷, 下雨), 右边是家 (暖, 猫在等)
-      entry.visible = true; nightLook(0.8);
-      drawNightCity(rainTex.userData.g, gt, 1); rainTex.needsUpdate = true;
-      const fl = (Math.sin(gt * 37) > 0.93 || (lt > 1.6 && lt < 1.75)) ? 0.35 : 1;     // 楼道灯偶尔闪一下
-      coldL.color.set('#b8c8ff'); coldL.position.set(-1.6, 4.0, -0.2); coldL.intensity = 9 * fl; coldL.distance = 7;
-      entry.userData.fixGlow.material.color.setScalar(fl);
-      warmL.color.set('#ffb36a'); warmL.position.set(2.0, 3.6, 0.4); warmL.intensity = 14; warmL.distance = 7;
-      const open = at(lt, 5.3, 6.1);
-      entryDoor.rotation.y = 1.35 * open;
-      // 她: 低头站着 → 深吸一口气, 擦眼泪 → 推门, 笑
-      const walk = at(lt, 5.8, 7.6);
-      mom.root.position.set(lerp(-1.0, 1.0, walk), 0, 0.15); mom.root.rotation.y = Math.PI / 2 - 0.55 - 0.25 * walk;
-      const wipe = clamp(1 - Math.abs(lt - 4.6) / 0.6);
-      const breathe = at(lt, 3.8, 4.4);
-      mom.update(lt, {
-        mood: lt < 4.9 ? 'sad' : 'smile', tears: lt < 4.9 ? 0.45 : 0, red: lt < 5.5 ? 0.6 : 0.3, sob: lt < 3.6 ? 0.25 : 0,
-        headPitch: lerp(0.42, -0.05, breathe), look: 0, lookY: lerp(0.8, 0, breathe),
-        armR: lt > 5.0 && lt < 6.0 ? mixPose(POSE.idle, POSE.tap, clamp(1 - Math.abs(lt - 5.4) / 0.4)) : mixPose(POSE.idle, POSE.wipe, wipe),
-        armL: lt > 6.2 ? POSE.wave : POSE.idle, walk: walk > 0 && walk < 1 ? 1 : 0,
-      });
-      cat.root.position.set(lerp(1.0, 1.9, at(lt, 5.6, 6.0)), 0, lerp(0.15, 0.9, at(lt, 5.6, 6.0))); cat.root.rotation.y = lerp(-Math.PI / 2 + 0.6, -0.3, at(lt, 5.6, 6.0));
-      cat.update(gt, { tilt: 0.25 * Math.sin(lt * 0.7), ears: lt < 5 ? 0.05 : 0, hop: lt > 6.2 ? 1 : 0, eyes: lt > 6.4 ? 'happy' : 'normal', yaw: lt > 6 ? -0.5 : 0, look: -0.6 });
-      camPos = [0.05, 2.4, 9.6]; camTgt = [0.05, 1.6, 0]; camera.fov = 48;
-      if (lt > 2.2 && lt < 4.9) { camPos = [0.2, 2.7, 5.0]; camTgt = [-0.7, 2.5, 0]; camera.fov = 34; }   // 推近她的脸
-      break;
-    }
-    case 'bath': {   // 浴室门口: 猫伸爪子到门缝. 门开了, 她红着眼睛笑
-      aptNight(); lamp.intensity = 1.5;
-      const open = at(lt, 3.7, 4.4);
-      bathOn(1 + open); bathDoor.rotation.y = -1.35 * open;
-      if (open > 0) { bathL.distance = 4; bathL.position.set(-1.9, 1.8, -2.9); }
-      cat.root.position.set(lerp(-1.75, -0.45, at(lt, 3.8, 4.4)), 0, lerp(-2.75, -2.0, at(lt, 3.8, 4.4))); cat.root.rotation.y = lerp(Math.PI, Math.PI - 0.9, at(lt, 4.0, 4.8));
-      cat.update(gt, { pitch: lt < 3.7 ? 0.25 : -0.45, ears: lt < 3.7 ? 0.35 : 0, tilt: 0.2, eyes: 'normal' });
-      if (lt < 3.6) { const r = 0.5 + 0.5 * Math.sin(lt * 3); cat.legs[0].rotation.x = -1.2 * r; }   // 爪子伸进门缝
-      const walk = at(lt, 4.1, 5.2);
-      mom.root.position.set(-1.85, 0, lerp(-4.4, -2.75, walk)); mom.root.rotation.y = lerp(0, 0.55, at(lt, 5.0, 5.6));
-      mom.update(lt, { mood: 'fake', tears: 0.15, red: 1, walk: walk > 0 && walk < 1 ? 1 : 0, headPitch: lt > 5.2 ? 0.45 : 0.1, lookY: lt > 5.2 ? 1 : 0, look: 0.4,
-        armR: lt > 6.0 ? mixPose(POSE.idle, POSE.wipe, at(lt, 6.0, 6.4) * (1 - at(lt, 7.2, 7.6))) : POSE.idle, armL: POSE.idle });
-      if (lt < 3.7) { camPos = [0.9, 1.2, 0.2]; camTgt = [-1.9, 0.5, -3.2]; camera.fov = 44; }
-      else { camPos = [-0.6, 2.4, 3.6]; camTgt = [-1.6, 1.9, -2.6]; camera.fov = 38; }
-      bokeh.enabled = lt < 3.7; bokeh.uniforms.focus.value = 3.6; bokeh.uniforms.aperture.value = 0.006; bokeh.uniforms.maxblur.value = 0.012;
-      break;
-    }
-    case 'gift': {   // 她睡着了, 脸上还有泪痕. 猫叼来小鱼放在枕边
-      aptNight(1.15); lamp.intensity = 1.2;
-      bed.userData.blanket.visible = true;
-      mom.root.position.set(1.9, 0.98, 0.25); mom.root.rotation.set(-Math.PI / 2, 0, 0);
-      mom.update(lt, { mood: 'sleep', tears: 0.35, red: 0.5, headYaw: 0.35, noBlink: true, armL: [0, 0.05, 0], armR: [0, 0.05, 0] });
-      const walk = at(lt, 0.2, 3.6);
-      fishToy.visible = true;
-      if (lt < 4.0) {
-        cat.headPivot.add(fishToy); fishToy.position.set(0, 0.2, 0.78); fishToy.rotation.set(0, Math.PI / 2, 0);
-        cat.root.position.set(lerp(-0.6, 0.85, walk), lerp(0, 0.75, at(lt, 2.6, 3.1)), lerp(0.2, -2.45, walk)); cat.root.rotation.y = Math.PI * 0.82;
+    case 'week1': {   // 第一个星期天: 她挨骂 / 外婆腿疼 → 都说“我挺好的” → 挂了电话, 笑同时没了
+      const callOn = at(lt, 4.6, 5.0), off = at(lt, 10.3, 10.8), on = lt < 10.3;
+      if (half === 0) {
+        if (lt < 4.6) ({ camPos, camTgt } = momOffice());
+        else ({ camPos, camTgt } = momApt({ mood: on ? 'fake' : 'sad', tears: on ? 0.15 : 0.15 + 0.6 * at(lt, 10.5, 12), red: on ? 0.3 : 0.7, hold: callOn * (1 - off),
+          tag: on ? '外婆 · 语音通话中' : '通话结束', on, tagAt: 4.8 }));
       } else {
-        fishToy.position.set(1.35, 0.95, -2.75); fishToy.rotation.set(0, 0.3, 0.15);
-        cat.root.position.set(0.85, 0.75, -2.45); cat.root.rotation.y = lerp(Math.PI * 0.82, Math.PI * 0.55, at(lt, 4.2, 5.2));
+        if (lt < 4.6) ({ camPos, camTgt } = granAt({ morning: true, mood: 'sad', knee: at(lt, 0.8, 1.5) * (1 - at(lt, 3.8, 4.4)), tears: 0.2, red: 0.3, ouch: lt - 1.3 }));
+        else ({ camPos, camTgt } = granAt({ morning: true, mood: on ? 'smile' : 'sad', tears: on ? 0 : 0.6 * at(lt, 10.6, 12), red: on ? 0 : 0.6, hold: callOn * (1 - off),
+          tag: on ? '女儿 · 语音通话中' : '通话结束', on, tagAt: 4.8 }));
       }
-      const lie = at(lt, 5.0, 5.8);
-      cat.update(gt, { walk: walk > 0 && walk < 1 ? 1 : 0, eyes: lt > 5.4 ? 'half' : 'normal', pitch: 0.2 * lie, yaw: 0.25 * lie, ears: 0.1 });
-      cat.bodyPivot.position.y -= 0.25 * lie;
-      camPos = [lerp(-1.2, -0.6, at(lt, 0, dur)), 3.9, 1.6]; camTgt = [1.3, 0.9, -2.1]; camera.fov = 38;
+      camera.fov = 50;
+      break;
+    }
+    case 'week2': {   // 第二个星期天: 她发烧 38.9℃ / 外婆拿着检查报告 → 还是“我挺好的”
+      const on = lt >= 4.0 && lt < 9.1, hold = at(lt, 4.0, 4.4) * (1 - at(lt, 9.1, 9.6));
+      if (half === 0) ({ camPos, camTgt } = momSick({ mood: on ? 'fake' : 'sad', tears: on ? 0.15 : lt < 4 ? 0.25 : 0.25 + 0.5 * at(lt, 9.2, 11),
+        tag: lt >= 4.0 ? (on ? '外婆 · 语音通话中' : '通话结束') : null, on, tagAt: 4.1 }));
+      else ({ camPos, camTgt } = granAt({ morning: true, report: true, mood: on ? 'smile' : 'sad', tears: on ? 0 : lt < 4 ? 0.3 : 0.3 + 0.5 * at(lt, 9.2, 11),
+        red: on ? 0.2 : 0.6, hold, pitch: on ? 0 : 0.25, tag: lt >= 4.0 ? (on ? '女儿 · 语音通话中' : '通话结束') : null, on, tagAt: 4.1 }));
+      camera.fov = 50;
+      break;
+    }
+    case 'eve': {   // 除夕: 外婆一个人守着一桌饺子, 窗外放烟花 / 她在国外的清晨, 拿着解约信
+      const hold = at(lt, 3.8, 4.3), cryK = at(lt, 8, 12);
+      if (half === 0) ({ camPos, camTgt } = momApt({ dark: true, letter: true, mood: lt < 3.8 ? 'sad' : 'fake', tears: 0.3 + 0.7 * cryK, red: 0.5 + 0.5 * cryK, hold,
+        pitch: lt < 3.8 ? 0.25 : 0, tag: lt >= 3.9 ? '外婆 · 语音通话中' : null, on: true, tagAt: 4.0 }));
+      else ({ camPos, camTgt } = granAt({ fire: true, dumplings: true, mood: lt < 3.8 ? 'sad' : 'fake', tears: lt < 3.8 ? 0.25 : 0.25 + 0.75 * cryK, red: 0.3 + 0.7 * cryK, hold,
+        pitch: lt < 3.8 ? 0.3 : 0, tag: lt >= 3.9 ? '女儿 · 语音通话中' : null, on: true, tagAt: 4.0 }));
+      camera.fov = 50;
+      break;
+    }
+    case 'video': {   // 外婆想挂电话, 手一抖按成了视频. 两张脸, 都来不及藏
+      const v = lt >= 1.8, mood0 = lt < 1.8 ? 'fake' : lt < 5.0 ? 'shock' : null;
+      const mm = mood0 || (lt < 8.4 ? 'sad' : 'cry'), gm = mood0 || (lt < 11.8 ? 'sad' : 'cry');
+      const k = at(lt, 2, 16);
+      if (half === 0) ({ camPos, camTgt } = momApt({ dark: true, letter: true, mood: mm, tears: 1, red: 1, sob: lt > 8.4 ? 0.8 : 0, hold: 1, video: v,
+        tag: v ? '外婆 · 视频通话中' : '外婆 · 语音通话中', on: true, tagAt: v ? 1.8 : -1 }));
+      else ({ camPos, camTgt } = granAt({ fire: true, dumplings: true, mood: gm, tears: 1, red: 1, sob: lt > 11.8 ? 0.8 : 0, hold: 1,
+        tag: v ? '女儿 · 视频通话中' : '女儿 · 语音通话中', on: true, tagAt: v ? 1.8 : -1 }));
+      camPos = camPos.map((x, j) => lerp(x, camTgt[j], 0.3 * k));
+      camera.fov = 50;
       break;
     }
     case 'home': {   // 外婆家: 雪夜, 红灯笼. 外婆笑着挥手. 拥抱. 越过肩膀: 外婆偷偷擦眼泪
@@ -668,50 +725,27 @@ function setup(sc, lt, gt, half = 0) {
       suitcase.position.set(mom.root.position.x - 0.55, 0, -0.05); suitcase.rotation.z = lt < 2.7 ? -0.35 : 0;
       cat.root.position.set(lerp(-4.2, -0.9, at(lt, 0.2, 2.8)), 0, 0.55); cat.root.rotation.y = lt < 2.8 ? Math.PI / 2 : lerp(Math.PI / 2, 0.4, at(lt, 2.8, 3.4));
       cat.update(gt, { walk: lt < 2.8 ? 1 : 0, yaw: 0.3, pitch: -0.3, look: 0.6, lookY: -0.6 });
+      if (lt >= 7.0) {   // 团圆饭: 第二副碗筷终于盛满了
+        home.visible = suitcase.visible = snow.visible = false; granNight(false); pendL.intensity = 16; G.uWarm.value = 0.5;
+        dumplingPlate.visible = true; bowlDumplings.visible = true;
+        gran.root.position.set(-2.0, 0, -0.75); gran.root.rotation.y = 0.3; mom.root.position.set(-1.0, 0, -0.75); mom.root.rotation.y = -0.3;
+        gran.update(lt, { mood: 'smile', tears: 0.35, red: 0.4, headTilt: -0.15, armR: POSE.reach, look: 0.5 });
+        mom.update(lt, { mood: 'smile', tears: 0.3, red: 0.4, headTilt: 0.15, armL: POSE.reach, look: -0.5 });
+        cat.root.position.set(-0.55, 1.4, 0.3); cat.root.rotation.y = -0.5; cat.root.scale.setScalar(0.5);
+        cat.update(gt, { eyes: 'happy', yaw: 0.3 * Math.sin(lt), tilt: 0.15 * Math.sin(lt * 1.3) });
+        hearts.forEach((h, i) => { const u = (lt * 0.3 + i / 14) % 1; h.visible = true; h.position.set(-1.5 + Math.sin(i * 2.1) * 1.8, 1.4 + u * 3, -0.4 + Math.cos(i) * 0.5); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
+        camPos = [-1.3, 2.7, 6.4]; camTgt = [-1.35, 2.0, -0.3]; camera.fov = 40;
+        break;
+      }
       if (lt < 3.9) { camPos = [-0.8, 2.4, 10.5]; camTgt = [-0.5, 1.8, -0.4]; camera.fov = 40; }
       else { camPos = [1.6, 3.0, 6.2]; camTgt = [0.35, 2.4, -0.5]; camera.fov = 30; }   // 越过妈妈的肩膀看外婆
       if (lt >= 3.9) { bokeh.enabled = true; bokeh.uniforms.focus.value = 6.6; bokeh.uniforms.aperture.value = 0.003; bokeh.uniforms.maxblur.value = 0.012; }
       break;
     }
-    case 'kitchen':
-    case 'off': {
-      kitchen.visible = true; nightLook(0.8); G.uWarm.value = name === 'off' ? lerp(-0.3, 0.6, at(lt, 3.0, 8.0)) : -0.3;
-      drawKWin(gt, false);
-      pendL.color.set('#ffc27a'); pendL.position.set(0.2, 3.4, -1.1); pendL.intensity = name === 'off' ? lerp(10, 20, at(lt, 3, 8)) : 10; pendL.distance = 8;
-      pendant.rotation.z = 0.03 * Math.sin(gt * 0.9);
-      const flowK = name === 'kitchen' ? 1 : 1 - at(lt, 2.75, 3.05);
-      water.visible = flowK > 0.01; water.scale.set(flowK, 1, flowK); water.material.map.offset.y = -gt * 3.0;
-      splash.visible = flowK > 0.5; splash.material.uniforms.uTime.value = gt;
-      tapHandle.rotation.y = name === 'kitchen' ? 0.6 : 0.6 * (1 - at(lt, 2.7, 3.0));
-      if (name === 'kitchen') {
-        gran.root.position.set(0.2, 0, -1.05); gran.root.rotation.y = Math.PI - 0.6 * at(lt, 4.0, 6.5);
-        gran.update(lt, { mood: 'cry', tears: 1, red: 1, sob: 1, headPitch: 0.35, headYaw: -0.45 * at(lt, 4.5, 6.5), armL: POSE.tap, armR: mixPose(POSE.tap, POSE.cover, at(lt, 5.5, 6.2)) });
-        cat.root.position.set(2.1, 0, 1.4); cat.root.rotation.y = -2.3;
-        cat.update(gt, { ears: 0.55, pitch: -0.15, yaw: 0.15 * Math.sin(lt * 0.6), tilt: 0.2 });
-        const k = at(lt, 0, 6.5);
-        camPos = [lerp(0.6, 4.6, k), lerp(3.0, 2.9, k), lerp(6.4, 1.2, k)]; camTgt = [lerp(0.2, 0.3, k), lerp(2.0, 2.3, k), lerp(-1.4, -1.1, k)];
-        camera.fov = 34;
-        tearDrop.visible = k > 0.85; const u = (lt * 1.1) % 1;
-        if (tearDrop.visible) { gran.headG.localToWorld(wp.set(-0.15, 0.2, 0.42)); tearDrop.position.copy(wp).add(new THREE.Vector3(0, -u * 1.1, 0)); tearDrop.material.opacity = 0.9 * (1 - u); }
-      } else {
-        // 女儿进来, 关掉水龙头, 从背后抱住外婆; 外婆转过来, 两个人一起哭
-        const walk = at(lt, 0, 2.4);
-        mom.root.position.set(lerp(3.2, 0.95, walk), 0, lerp(0.4, -0.95, walk)); mom.root.rotation.y = lt < 2.4 ? -2.4 : lerp(Math.PI, -Math.PI / 2 + 0.7 + 2 * Math.PI, at(lt, 3.3, 4.0));
-        const turn = at(lt, 3.3, 4.1), hug = at(lt, 3.8, 4.5);
-        gran.root.position.set(lerp(0.2, 0.25, turn), 0, -1.05); gran.root.rotation.y = lerp(Math.PI, Math.PI / 2 - 0.7, turn);
-        const tap = clamp(1 - Math.abs(lt - 2.85) / 0.4);
-        mom.update(lt, { mood: lt < 4.4 ? 'sad' : lt < 7.6 ? 'cry' : 'smile', tears: lt < 4.4 ? 0.3 : 1, red: 1, sob: lt > 4.5 && lt < 7.6 ? 0.6 : 0,
-          walk: walk > 0 && walk < 1 ? 1 : 0, armR: mixPose(mixPose(POSE.idle, POSE.tap, tap), POSE.hug, hug), armL: mixPose(POSE.idle, POSE.hug, hug), headTilt: 0.18 * hug, headYaw: lt < 3.3 ? -0.2 : 0 });
-        gran.update(lt, { mood: lt < 3.2 ? 'cry' : lt < 3.9 ? 'shock' : lt < 7.6 ? 'cry' : 'smile', tears: 1, red: 1, sob: lt < 3.2 ? 1 : lt > 4.5 && lt < 7.6 ? 0.6 : 0,
-          armL: mixPose(POSE.cover, POSE.hug, hug), armR: mixPose(POSE.tap, POSE.hug, hug), headTilt: -0.18 * hug, headPitch: lt < 3.2 ? 0.35 : 0 });
-        cat.root.position.set(lerp(2.4, 0.9, at(lt, 4.5, 6.5)), 0, lerp(1.4, 0.15, at(lt, 4.5, 6.5))); cat.root.rotation.y = lt < 4.5 ? -2.3 : lerp(-2.3, -1.2, at(lt, 4.5, 5.5));
-        cat.update(gt, { walk: lt > 4.5 && lt < 6.5 ? 1 : 0, ears: lt < 4 ? 0.4 : 0, eyes: lt > 7.0 ? 'happy' : 'normal', yaw: lt > 6.5 ? 0.6 : 0, pitch: lt > 6.5 ? -0.4 : 0 });
-        hearts.forEach((h, i) => { const u = (lt * 0.3 + i / 14) % 1; h.visible = lt > 7.0; h.position.set(0.5 + Math.sin(i * 2.1) * 1.8 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3.5, -0.6 + Math.cos(i) * 0.6); h.scale.setScalar(0.28 * Math.sin(Math.PI * u) + 0.01); });
-        camera.fov = 34;
-        if (lt < 3.4) { camPos = [3.8, 3.0, 5.2]; camTgt = [0.6, 2.0, -1.2]; }
-        else { const k = at(lt, 3.4, 12); camPos = [lerp(0.7, 0.6, k), lerp(2.9, 2.85, k), lerp(7.6, 5.8, k)]; camTgt = [0.6, 2.3, -1.0]; }
-        G.uLift.value = 0.05 * at(lt, 6, 12);
-      }
+    case 'epi': {   // 尾声: 又一个星期天, 她直接按了“视频”. 不好就说不好
+      if (half === 0) ({ camPos, camTgt } = momApt({ mood: lt < 3 ? 'sad' : 'smile', tears: 0.35, red: 0.4, hold: 1, video: true, tag: '外婆 · 视频通话中', on: true }));
+      else ({ camPos, camTgt } = granAt({ morning: true, mood: lt < 3 ? 'smile' : 'smile', tears: 0.35, red: 0.3, hold: 1, tag: '女儿 · 视频通话中', on: true }));
+      camera.fov = 50;
       break;
     }
     case 'end': {
@@ -733,6 +767,7 @@ window.renderAt = (gt) => {
   const sc = SCENES[i], lt = gt - STARTS[i];
   const shoot = (half) => {
     labels = [];
+    camera.aspect = W / H;
     const { camPos, camTgt } = setup(sc, lt, gt, half);
     // 镜头: 慢慢推近 + 手持呼吸感 (剧情片: 轻, 不冲)
     const push = 1 - 0.06 * (lt / sc.d) - 0.04 * (1 - smooth(lt / 0.8));
@@ -741,25 +776,49 @@ window.renderAt = (gt) => {
     const amp = 0.06 * dir.length() / 8 + 0.01;
     pos.x += amp * Math.sin(gt * 0.7 + i + half); pos.y += amp * 0.6 * Math.sin(gt * 1.1 + i * 2 + half);
     camera.position.copy(pos); camera.lookAt(...camTgt);
+    if (sc.split) {   // 半高画面: 视角取原来全屏中间那一条
+      camera.aspect = W / HH; camera.fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) / 2) * 180 / Math.PI; camera.updateProjectionMatrix();
+    }
     camera.updateMatrixWorld();
     for (const p of [motes, snow, petals]) p.material.uniforms.uTime.value = gt;
     G.uTime.value = gt;
-    composer.render();
+    RH = sc.split ? HH : H;
+    if (sc.split) {
+      bokeh2.enabled = bokeh.enabled; for (const k of ['focus', 'aperture', 'maxblur']) bokeh2.uniforms[k].value = bokeh.uniforms[k].value;
+      bloom2.strength = bloom.strength; for (const k of ['uTime', 'uWarm', 'uVig', 'uLift']) grade2.uniforms[k].value = G[k].value;
+      composer2.render();
+    } else composer.render();
+    FACEXY[half] = FACE[half] ? FACE[half]() : [540, 700];
   };
   if (sc.split) {   // 上下分屏: 两边各渲染一次, 取画面中间一条
     for (const half of [0, 1]) {
       shoot(half);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, half * 960, W, 960); ctx.clip(); ctx.translate(0, half * 960 - 480);
-      ctx.drawImage(renderer.domElement, 0, 0); labels.forEach(f => f()); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(0, half * 960, W, 960); ctx.clip(); ctx.translate(0, half * 960);
+      ctx.drawImage(renderer2.domElement, 0, 0); labels.forEach(f => f()); ctx.restore();
+      halfCv[half].getContext('2d').drawImage(renderer2.domElement, 0, 0);
     }
+    // 视频通话: 每半屏的手机小窗里, 是另一边的脸 (实时)
+    const vt = sc.n === 'video' ? lt - 1.8 : sc.n === 'epi' ? lt + 1 : -1;
+    if (vt > 0) for (const half of [0, 1]) {
+      const o = 1 - half, [fx, fy] = FACEXY[o], sc_ = back(vt / 0.5) * lerp(0.9, 1.1, sc.n === 'video' ? at(lt, 5, 16) : 1);
+      const w = 330 * sc_, h = 440 * sc_, x = 1050 - w, y = half * 960 + 110;
+      ctx.save(); ctx.fillStyle = '#1b1420'; ctx.beginPath(); ctx.roundRect(x - 10, y - 10, w + 20, h + 20, 34); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 26); ctx.clip();
+      ctx.drawImage(halfCv[o], fx - 195, fy - 230, 390, 520, x, y, w, h); ctx.restore();
+      pill(o ? '外婆' : '女儿', x + w / 2, y + h - 30, 26, 'rgba(0,0,0,0.5)', '#fff', vt);
+    }
+    if (sc.n === 'video' && lt > 1.8 && lt < 2.3) { ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - (lt - 1.8) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 955, W, 10);
-    pill('她那边 · 国外 深夜 11:40', 250, 70, 32, 'rgba(46,52,110,0.85)', '#fff', lt);
-    pill('外婆那边 · 老家 清晨 6:40', 260, 1860, 32, 'rgba(200,96,70,0.88)', '#fff', lt);
+    const tl = sc.tl || ['', ''];
+    pill(tl[0], 40 + 15 * tl[0].length, 60, 30, 'rgba(46,52,110,0.85)', '#fff', lt);
+    pill(tl[1], 40 + 15 * tl[1].length, 1866, 30, 'rgba(200,96,70,0.88)', '#fff', lt);
+    if (sc.chapter && lt < 3.4) { ctx.globalAlpha = 1 - smooth((lt - 2.9) / 0.5); pill(sc.chapter, 540, 170, 50, '#ffe14a', '#4a2346', lt - 0.2); ctx.globalAlpha = 1; }
   } else {
     shoot(0);
     ctx.drawImage(renderer.domElement, 0, 0);
     labels.forEach(f => f());
   }
+  if (sc.n === 'open') drawPhoneUI(lt);
   if (sc.n === 'title') {
     ctx.fillStyle = 'rgba(25,14,40,0.45)'; ctx.fillRect(0, 0, W, H);
     const a = smooth((lt - 0.3) / 1.0), b = smooth((lt - 1.3) / 0.8);
@@ -775,8 +834,8 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = l1; txt('你上一次听妈妈说', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('“我挺好的”，是什么时候？', 540, 560, 62, '#ffffff', '#a2285e', 12);
     ctx.globalAlpha = l2; txt('她说的，也许和你一样，', 540, 690, 52, INK, '#ffffff', 10); txt('不是真的。', 540, 765, 52, INK, '#ffffff', 10);
     ctx.globalAlpha = l3; const s = 1 + 0.04 * Math.sin(lt * 4);
-    ctx.save(); ctx.translate(540, 1500); ctx.scale(s, s); pill('今天，给她打个电话吧 ♥', 0, 120, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
-    ctx.globalAlpha = l3 * 0.9; txt("Call your mom today.", 540, 1735, 34, '#ffffff', INK, 6);
+    ctx.save(); ctx.translate(540, 1500); ctx.scale(s, s); pill('今天，给她打个视频吧 ♥', 0, 120, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
+    ctx.globalAlpha = l3 * 0.9; txt("Video-call your mom today.", 540, 1735, 34, '#ffffff', INK, 6);
     ctx.globalAlpha = 1;
   }
   drawCaptions(sc, lt);
@@ -790,5 +849,6 @@ window.renderAt = (gt) => {
   return out.toDataURL('image/jpeg', 0.9);
 };
 window.TOTAL = STARTS[STARTS.length - 1] + SCENES[SCENES.length - 1].d;
+
 
 window.READY = true;
