@@ -620,10 +620,10 @@ window.renderAt = (gt) => {
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.5);
-    ctx.save(); ctx.translate(540, 575); ctx.scale(a, a);
+    ctx.save(); ctx.translate(540, 400); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-410, -145, 820, 290, 36); ctx.fill();
     txt('假如你家猫', 0, -55, 74, INK); txt('每分钟可爱一倍', 0, 50, 84, '#ee7a3c'); ctx.restore();
-    txt('会发生什么？', 540, 790, 76, '#fff', INK, 12);
+    txt('会发生什么？', 540, 610, 76, '#fff', INK, 12);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);

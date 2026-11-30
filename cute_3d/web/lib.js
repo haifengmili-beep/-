@@ -262,7 +262,7 @@ export function makeCat() {
   return api;
 }
 
-// ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
+// ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 浅蓝连衣裙, 大眼睛)
 function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
@@ -299,7 +299,7 @@ function drawGirlFace(g, s) {
 
 export function makePerson() {
   const root = new THREE.Group();
-  const dress = std('#3fb0a0'), dressDk = std('#2f9384'), skin = std('#f7d3bd'), hair = std('#6b4134'), hairHi = std('#85533f');
+  const dress = std('#7fbcf0'), dressDk = std('#5a9ad8'), skin = std('#f7d3bd'), hair = std('#6b4134'), hairHi = std('#85533f');
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
   // 腿 + 鞋
   for (const sx of [-1, 1]) {
