@@ -1,0 +1,6 @@
+{
+  "name": "mom-tears-3d",
+  "private": true,
+  "description": "妈妈藏起的眼泪 — three.js 3D 剧情短片",
+  "dependencies": { "three": "0.165.0" }
+}
