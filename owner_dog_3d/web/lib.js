@@ -391,14 +391,14 @@ export function makeFox() {
   return { root, update(t) { root.visible = true; tails.forEach((g, i) => { g.rotation.x = -0.5 + 0.08 * Math.sin(t * 2 + i); }); } };
 }
 
-// ================================================================== 新女主人 (桃珊瑚交领上衣 + 雏菊小花) + 狗狗 (同款花纹领巾)
-// 配色统一: 桃珊瑚 #f7a08c / 薄荷 #8fd8c0 / 浅紫 #c9b3ee / 奶白 #fff6ea / 柠檬黄花心 #ffd76a
-export const OWNER = { coral: '#f7a08c', coralDk: '#e7826f', mint: '#8fd8c0', mintDk: '#5fbfa2', lav: '#c9b3ee', lavDk: '#a98fdc',
+// ================================================================== 新女主人 (天空蓝交领上衣 + 雏菊小花) + 狗狗 (同款花纹领巾)
+// 配色统一: 天空蓝 #86bdf0 / 奶白 #fff6ea / 柠檬黄 #ffd76a / 樱花粉爱心 #ffc9d8
+export const OWNER = { main: '#86bdf0', mainDk: '#5f9fdf', trim: '#fff6ea', trimDk: '#f1e2cc', sash: '#ffd76a', sashDk: '#f0b445',
   cream: '#fff6ea', skin: '#f9d6c0', hair: '#5a3428', hairHi: '#7a4a36', shoe: '#f4889c' };
 export const DOG = { fur: '#f6d3a4', furDk: '#e6b57e', white: '#fff6ea', earIn: '#f7b0a0', nose: '#4a2c2c' };
 
 // 雏菊 + 小爱心花纹 (无缝平铺)
-export function daisyTex(base = OWNER.coral, seed = 11) {
+export function daisyTex(base = OWNER.main, seed = 11) {
   const t = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     const r = rng(seed);
@@ -410,7 +410,7 @@ export function daisyTex(base = OWNER.coral, seed = 11) {
       g.restore();
     };
     const heart = (x, y, s) => {
-      g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#ffd3dc';
+      g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#ffc9d8';
       g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-10, -2, -6, -10, 0, -4); g.bezierCurveTo(6, -10, 10, -2, 0, 6); g.fill(); g.restore();
     };
     const pts = [];
@@ -425,8 +425,8 @@ export function daisyTex(base = OWNER.coral, seed = 11) {
 export function makeGirl() {
   const root = new THREE.Group();
   const flower = daisyTex();
-  const coral = std('#ffffff', { map: flower }), coralPlain = std(OWNER.coral), coralDk = std(OWNER.coralDk);
-  const mint = std(OWNER.mint), lav = std(OWNER.lav), lavDk = std(OWNER.lavDk), cream = std(OWNER.cream);
+  const cloth = std('#ffffff', { map: flower }), clothPlain = std(OWNER.main), clothDk = std(OWNER.mainDk);
+  const trimM = std(OWNER.trim), sashM = std(OWNER.sash), sashDkM = std(OWNER.sashDk);
   const skin = std(OWNER.skin), hair = std(OWNER.hair), hairHi = std(OWNER.hairHi), shoe = std(OWNER.shoe), white = std('#ffffff');
   // 腿 + 白短袜 + 粉色玛丽珍鞋
   const legs = [];
@@ -438,28 +438,28 @@ export function makeGirl() {
     legs.push(piv);
   }
   // 下摆: 直筒裙 (花纹) + 白色荷叶边
-  const skirt = box(0.86, 0.66, 0.56, coral, 0.08); skirt.position.y = 1.2; root.add(skirt);
+  const skirt = box(0.86, 0.66, 0.56, cloth, 0.08); skirt.position.y = 1.2; root.add(skirt);
   const ruffle = mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.12, 12, 1), white); ruffle.scale.z = 0.72; ruffle.position.y = 0.88; root.add(ruffle);
-  // 上身: 交领上衣 (花纹) + 薄荷色领边 V 字 + 浅紫腰带 + 侧前方蝴蝶结
-  const torso = box(0.8, 0.6, 0.48, coral, 0.12); torso.position.y = 1.86; root.add(torso);
-  const sash = box(0.86, 0.22, 0.54, lav, 0.06); sash.position.y = 1.56; root.add(sash);
-  const sashLine = box(0.87, 0.04, 0.55, lavDk, 0.02); sashLine.position.y = 1.56; root.add(sashLine);
+  // 上身: 交领上衣 (花纹) + 奶白色领边 V 字 + 柠檬黄腰带 + 侧前方蝴蝶结
+  const torso = box(0.8, 0.6, 0.48, cloth, 0.12); torso.position.y = 1.86; root.add(torso);
+  const sash = box(0.86, 0.22, 0.54, sashM, 0.06); sash.position.y = 1.56; root.add(sash);
+  const sashLine = box(0.87, 0.04, 0.55, sashDkM, 0.02); sashLine.position.y = 1.56; root.add(sashLine);
   const bowS = new THREE.Group(); bowS.position.set(0.26, 1.56, 0.29); root.add(bowS);
-  for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.1, 0.2, 4), lav); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.09; bowS.add(w_); }
+  for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.1, 0.2, 4), sashM); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.09; bowS.add(w_); }
   const tails = [];
-  for (const sx of [-1, 1]) { const tl = box(0.07, 0.24, 0.03, lavDk, 0.02); tl.position.set(sx * 0.05, -0.14, 0); tl.rotation.z = sx * 0.25; bowS.add(tl); tails.push(tl); }
-  bowS.add(box(0.07, 0.07, 0.07, lavDk, 0.02));
-  // 交领: 左压右, 两条薄荷色斜带
+  for (const sx of [-1, 1]) { const tl = box(0.07, 0.24, 0.03, sashDkM, 0.02); tl.position.set(sx * 0.05, -0.14, 0); tl.rotation.z = sx * 0.25; bowS.add(tl); tails.push(tl); }
+  bowS.add(box(0.07, 0.07, 0.07, sashDkM, 0.02));
+  // 交领: 左压右, 两条奶白色斜带
   for (const [sx, z] of [[-1, 0.245], [1, 0.25]]) {
-    const c = box(0.09, 0.56, 0.04, mint, 0.02); c.position.set(sx * 0.12, 1.92, z); c.rotation.z = -sx * 0.5; root.add(c);
+    const c = box(0.09, 0.56, 0.04, trimM, 0.02); c.position.set(sx * 0.12, 1.92, z); c.rotation.z = -sx * 0.5; root.add(c);
   }
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.22; root.add(neck);
-  // 手臂: 宽袖口 (花纹) + 薄荷袖边 + 手
+  // 手臂: 宽袖口 (花纹) + 奶白袖边 + 手
   const arms = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.08, 0); root.add(piv);
-    const sl = box(0.3, 0.5, 0.36, coral, 0.08); sl.position.y = -0.22; piv.add(sl);
-    const cuff = box(0.32, 0.06, 0.38, mint, 0.02); cuff.position.y = -0.48; piv.add(cuff);
+    const sl = box(0.3, 0.5, 0.36, cloth, 0.08); sl.position.y = -0.22; piv.add(sl);
+    const cuff = box(0.32, 0.06, 0.38, trimM, 0.02); cuff.position.y = -0.48; piv.add(cuff);
     const a = box(0.15, 0.3, 0.17, skin, 0.05); a.position.y = -0.62; piv.add(a);
     const hnd = box(0.18, 0.16, 0.2, skin, 0.06); hnd.position.y = -0.82; piv.add(hnd);
     arms.push(piv);
@@ -479,11 +479,11 @@ export function makeGirl() {
   for (const sx of [-1, 1]) { const s_ = box(0.14, 1.0, 0.56, hair, 0.06); s_.position.set(sx * 0.48, 0.36, -0.04); headG.add(s_); side.push(s_); }
   const longHair = box(0.94, 1.3, 0.24, hair, 0.08); longHair.position.set(0, 0.24, -0.38); headG.add(longHair);
   const curl = box(0.98, 0.22, 0.3, hairHi, 0.1); curl.position.set(0, -0.44, -0.36); headG.add(curl);
-  // 发夹: 白色小雏菊 + 薄荷小飘带
+  // 发夹: 白色小雏菊 + 黄色小飘带
   const clip = new THREE.Group(); clip.position.set(-0.34, 0.92, 0.3); headG.add(clip);
   for (let k = 0; k < 5; k++) { const p = box(0.08, 0.13, 0.05, white, 0.03); const a = k / 5 * Math.PI * 2; p.position.set(Math.sin(a) * 0.07, Math.cos(a) * 0.07, 0); p.rotation.z = -a; clip.add(p); }
   const ctr = box(0.07, 0.07, 0.07, std('#ffd76a'), 0.02); ctr.position.z = 0.02; clip.add(ctr);
-  const rib = box(0.05, 0.2, 0.02, mint, 0.01); rib.position.set(0.04, -0.15, 0); clip.add(rib);
+  const rib = box(0.05, 0.2, 0.02, sashM, 0.01); rib.position.set(0.04, -0.15, 0); clip.add(rib);
   const strands = [];
   for (let i = 0; i < 5; i++) { const s_ = box(0.08, 0.45, 0.08, hair, 0.03); s_.position.set(-0.3 + i * 0.15, 0.95, -0.2); headG.add(s_); strands.push(s_); }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -510,7 +510,7 @@ export function makeGirl() {
   };
 }
 
-// ------------------------------------------------------------------ 狗狗: 奶油杏色小狗, 领巾和主人衣服同款花纹, 薄荷项圈 + 爱心牌
+// ------------------------------------------------------------------ 狗狗: 奶油杏色小狗, 领巾和主人衣服同款花纹, 柠檬黄项圈 + 粉爱心牌
 function drawDogFace(g, s) {
   const w = 320, h = 260; g.clearRect(0, 0, w, h);
   g.fillStyle = 'rgba(246,128,150,0.5)';
@@ -533,7 +533,7 @@ function drawDogFace(g, s) {
 export function makeDog() {
   const root = new THREE.Group();
   const fur = std(DOG.fur), furDk = std(DOG.furDk), whiteM = std(DOG.white), earIn = std(DOG.earIn), nose = std(DOG.nose);
-  const mint = std(OWNER.mint), scarf = std('#ffffff', { map: daisyTex(OWNER.coral, 23), emissive: new THREE.Color(OWNER.coral), emissiveIntensity: 0.25 });
+  const collarM = std(OWNER.sash), scarf = std('#ffffff', { map: daisyTex(OWNER.main, 23), emissive: new THREE.Color(OWNER.main), emissiveIntensity: 0.15 });
   const bodyPivot = new THREE.Group(); root.add(bodyPivot);
   const body = box(0.72, 0.62, 1.1, fur, 0.1); body.position.set(0, 0.66, -0.3); bodyPivot.add(body);
   const belly = box(0.56, 0.12, 0.8, whiteM, 0.05); belly.position.set(0, 0.36, -0.28); bodyPivot.add(belly);
@@ -574,8 +574,8 @@ export function makeDog() {
   // 头顶小呆毛
   const tuft = box(0.08, 0.16, 0.08, furDk, 0.03); tuft.position.set(0.06, 0.74, 0.12); tuft.rotation.z = -0.3; headPiv.add(tuft);
   // 项圈 + 爱心牌 + 三角领巾 (和主人同款花纹)
-  const collar = box(0.78, 0.08, 0.6, mint, 0.03); collar.position.set(0, 0.92, 0.12); bodyPivot.add(collar);
-  const tag = mesh(new THREE.ShapeGeometry((() => { const p = new THREE.Shape(); p.moveTo(0, -0.06); p.bezierCurveTo(-0.1, 0.0, -0.06, 0.08, 0, 0.03); p.bezierCurveTo(0.06, 0.08, 0.1, 0.0, 0, -0.06); return p; })()), std('#ffd76a', { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.4 }));
+  const collar = box(0.78, 0.08, 0.6, collarM, 0.03); collar.position.set(0, 0.92, 0.12); bodyPivot.add(collar);
+  const tag = mesh(new THREE.ShapeGeometry((() => { const p = new THREE.Shape(); p.moveTo(0, -0.06); p.bezierCurveTo(-0.1, 0.0, -0.06, 0.08, 0, 0.03); p.bezierCurveTo(0.06, 0.08, 0.1, 0.0, 0, -0.06); return p; })()), std('#f4889c', { side: THREE.DoubleSide, metalness: 0.2, roughness: 0.4 }));
   tag.position.set(0.2, 0.84, 0.6); bodyPivot.add(tag);
   const bandana = mesh(new THREE.ConeGeometry(0.5, 0.55, 3), scarf); bandana.scale.z = 0.22; bandana.rotation.set(Math.PI, 0, 0);
   bandana.position.set(0, 0.66, 0.5); bodyPivot.add(bandana);

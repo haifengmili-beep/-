@@ -32,7 +32,7 @@ const plank = canvasTex(512, 512, (g, w, h) => {
 plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(3, 3);
 const floor = mesh(new THREE.PlaneGeometry(30, 30), std('#fff', { map: plank }), false, true); floor.rotation.x = -Math.PI / 2; scene.add(floor);
 const rug = mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.03, 40), std('#fff3c9'), false, true); rug.position.y = 0.015; scene.add(rug);
-const rug2 = mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.035, 40), std(OWNER.mint), false, true); rug2.position.y = 0.02; scene.add(rug2);
+const rug2 = mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.035, 40), std('#c9b3ee'), false, true); rug2.position.y = 0.02; scene.add(rug2);
 const wall = mesh(new THREE.PlaneGeometry(30, 12), std('#f2a7c3'), false, true); wall.position.set(0, 6, -5); scene.add(wall);
 const sparkle = makeSparkles(70, [10, 6, 6], '#fff7c0', 0.12, 4); scene.add(sparkle);
 const petals = makeSparkles(40, [10, 7, 6], '#ffc4d6', 0.16, 8, -0.5); scene.add(petals);
@@ -45,7 +45,7 @@ function txt(s, x, y, size, fill, stroke = INK, lw = 10) {
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); }
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }
-const SW = [['桃珊瑚', OWNER.coral], ['薄荷', OWNER.mint], ['浅紫', OWNER.lav], ['奶白', OWNER.cream], ['柠檬黄', '#ffd76a'], ['奶油杏', DOG.fur]];
+const SW = [['天空蓝', OWNER.main], ['奶白', OWNER.trim], ['柠檬黄', OWNER.sash], ['樱花粉', '#ffc9d8'], ['粉鞋', OWNER.shoe], ['奶油杏', DOG.fur]];
 
 window.renderAt = (t, opt = {}) => {
   const ang = opt.angle ?? (0.55 * Math.sin(t * 0.45));
@@ -61,7 +61,7 @@ window.renderAt = (t, opt = {}) => {
     const a = back(clamp(t / 0.5));
     ctx.save(); ctx.translate(540, 210); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-380, -100, 760, 200, 36); ctx.fill();
-    txt('新主人 & 狗狗', 0, -28, 76, INK, null); txt('颜色一套搭配', 0, 50, 50, OWNER.coralDk, null); ctx.restore();
+    txt('新主人 & 狗狗', 0, -28, 76, INK, null); txt('颜色一套搭配', 0, 50, 50, OWNER.mainDk, null); ctx.restore();
     // 配色卡
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(60, 1590, 960, 250, 30); ctx.fill();
     SW.forEach(([n, c], i) => {
