@@ -294,7 +294,7 @@ function drawGirlFace(g, s) {
 export function makePerson(opt = {}) {
   const boy = !!opt.boy;
   const root = new THREE.Group();
-  const dress = std(boy ? '#5b8fe0' : '#ffd45c'), dressDk = std(boy ? '#4a72c0' : '#f2a93b'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
+  const dress = std(boy ? '#5b8fe0' : '#a98be8'), dressDk = std(boy ? '#4a72c0' : '#8466d0'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
   // 腿 + 鞋
   const legG = [];

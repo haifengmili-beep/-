@@ -220,7 +220,9 @@ const L = fn => labels.push(fn);
 const drop = lt => (1 - bounce(lt / 0.7)) * 5;
 const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);   // 猫/人朝向 (默认朝 +z)
 
+let ss = 0, roll = 0, amp = 0.18;   // 当前镜头起点(段内切镜) / 荷兰角 / 手持幅度
 function setup(name, lt, dur, gt) {
+  ss = 0; roll = 0; amp = 0.18;
   room.visible = true; stage.visible = false; tree.visible = false; carton.visible = false; bed.visible = false;
   cat.root.visible = girl.root.visible = boy.root.visible = false;
   bowl.visible = false; kibble.forEach(k => k.visible = false); hearts.forEach(h => h.visible = false);
@@ -237,7 +239,7 @@ function setup(name, lt, dur, gt) {
       cat.update(gt, { hop: 1, dropY, yaw: 0.5 * Math.sin(lt * 2.2), tilt: 0.15 * Math.sin(lt * 2.6), look: Math.sin(lt * 2.2) });
       girl.root.position.set(-1.6, 0, 0); girl.root.rotation.y = 0.35; girl.update(lt, { wave: true });
       boy.root.position.set(1.6, 0, 0); boy.root.rotation.y = -0.35; boy.update(lt + 1, { wave: true });
-      camPos = [0, 2.8, 17]; camTgt = [0, 1.7, 0];
+      { const u = smooth(lt / 2.2); camPos = [0, lerp(7.5, 2.8, u), lerp(21, 17, u)]; camTgt = [0, 1.7, 0]; }   // 摇臂下降: 交代全景
       break;
     }
     case 'greet': {
@@ -245,7 +247,7 @@ function setup(name, lt, dur, gt) {
       girl.root.position.set(lerp(-4.2, -1.5, gw), 0, 0.2); girl.root.rotation.y = gw < 1 ? Math.PI / 2 * (1 - gw) + 0.3 * gw : 0.3;
       girl.update(lt, { walk: gw < 1 ? 1 : 0, wave: lt > 1.0 });
       boy.root.position.set(1.8, 0, 0); boy.root.rotation.y = -0.4;
-      boy.update(lt, { wave: lt > 1.6 && lt < 2.4, sad: lt > 2.4, headYaw: -0.4 });
+      boy.update(lt, { wave: lt > 2.4 && lt < 2.8, sad: lt > 2.8, headYaw: -0.4 });
       const run = smooth((lt - 0.7) / 0.9);
       cat.root.position.set(lerp(0.9, -0.55, run), 0, lerp(0.8, 0.6, run));
       cat.root.rotation.y = run > 0 && run < 1 ? -Math.PI / 2 : run >= 1 ? -1.0 : 0.3; cat.root.scale.setScalar(0.7);
@@ -253,9 +255,15 @@ function setup(name, lt, dur, gt) {
         yaw: run >= 1 ? -0.3 : -0.6, eyes: run >= 1 ? 'happy' : 'normal', tailPose: run >= 1 ? 'up' : undefined });
       if (run >= 1) heartFountain(lt, -1.0, 1.4, 0.5, 0.6, 8);
       L(() => { const [x, y] = proj(girl.root, [0, 3.6, 0]); bubble('我回来啦~', x, y, 44, lt - 0.9); });
-      L(() => { const [x, y] = proj(boy.root, [0, 3.6, 0]); bubble('我也回来了…', x, y, 42, lt - 1.8); });
+      L(() => { const [x, y] = proj(boy.root, [0, 3.6, 0]); bubble('我也回来了…', x, y, 42, lt - 2.45); });
       L(() => { const [x, y] = proj(cat.root, [0, 2.1, 0]); if (lt > 1.6) pop('喵~♥', x, y, 64, PINK, lt - 1.6); });
-      camPos = [0, 2.6, 16]; camTgt = [0, 1.5, 0];
+      if (lt < 1.5) {          // A 跟拍她进门
+        const x = lerp(-2.6, -0.7, smooth(lt / 1.4)); camPos = [x + 0.4, 2.5, 13.5]; camTgt = [x, 1.5, 0];
+      } else if (lt < 2.4) {   // B 低机位: 猫冲向她 (主角时刻)
+        ss = 1.5; camPos = [1.0, 0.8, 7.4]; camTgt = [-1.0, 1.5, 0.3]; camera.fov = 36; amp = 0.08;
+      } else {                 // C 长焦反应镜头: 被无视的你
+        ss = 2.4; camPos = [0.3, 2.9, 7.2]; camTgt = [1.8, 2.6, 0]; camera.fov = lerp(22, 19, (lt - 2.4) / 0.8); amp = 0.05;
+      }
       break;
     }
     case 'food': {
@@ -280,7 +288,11 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = projW(0.85, 0.4, 0.9); pill('你倒的饭', x, y + 40, 40, SKY, '#fff', lt - 0.3); });
       L(() => pop('吃完就走', 560, 640, 76, LAV, lt - 1.8));
       L(() => { const [x, y] = proj(boy.root, [0, 3.6, 0]); bubble('谢都不谢一声', x, y, 40, lt - 2.2); });
-      camPos = [0, 2.5, 15]; camTgt = [0, 1.4, 0];
+      if (lt < 1.7) {          // A 过肩: 从你背后看猫吃你倒的饭
+        camPos = [3.9, 3.4, 3.4]; camTgt = [0.4, 0.6, 0.8]; camera.fov = 34; amp = 0.1;
+      } else {                 // B 拉开全景: 吃完就走
+        ss = 1.7; const u = smooth((lt - 1.7) / 1.5); camPos = [0, 2.4, lerp(11.5, 14.5, u)]; camTgt = [-0.2, 1.4, 0];
+      }
       break;
     }
     case 'rub': {
@@ -295,25 +307,34 @@ function setup(name, lt, dur, gt) {
       cat.update(gt, { dropY: lt < 0.7 ? dropY : 0, walk: 1, eyes: 'happy', tailPose: 'up', tilt: 0.3 * Math.sin(a * 2) });
       heartFountain(lt, -1.0, 1.0, 0.4, 0.8, 10);
       L(() => { const [x, y] = proj(girl.root, [0, 3.6, 0]); pill('蹭蹭蹭', x, y, 46, PINK, '#fff', lt - 0.3); });
-      L(() => { const [x, y] = proj(boy.root, [0.2, 0.6, 0.3]); pill('这边也有腿', x + 40, y + 40, 40, 'rgba(66,38,63,0.8)', '#fff', lt - 1.5); });
-      camPos = [0.3, 2.5, 15]; camTgt = [0.3, 1.4, 0];
+      L(() => { const [x, y] = proj(boy.root, [0.2, 0.6, 0.3]); pill('这边也有腿', x, y + 40, 44, 'rgba(66,38,63,0.8)', '#fff', lt - 2.3); });
+      if (lt < 2.2) {          // A 低机位环绕: 绕着她的腿转
+        const a = 0.75 - lt * 0.4; camPos = [-1.0 + 7.0 * Math.sin(a), 1.4, 0.3 + 7.0 * Math.cos(a)]; camTgt = [-0.9, 1.5, 0.3]; camera.fov = 38; amp = 0.08;
+      } else {                 // B 长焦: 你伸着手, 没人理
+        ss = 2.2; camPos = [0.6, 2.4, 6.2]; camTgt = [1.7, 1.9, 0.1]; camera.fov = 24; amp = 0.05;
+      }
       break;
     }
     case 'blink': {   // 特写: 先看她慢眨眼, 再看你 盯——
       cat.root.position.set(0, 0, 0.6);
-      girl.root.position.set(-2.6, 0, 1.2); girl.root.rotation.y = 0.9; girl.update(lt, { look: 1, headYaw: 0.4 });
-      boy.root.position.set(2.6, 0, 1.2); boy.root.rotation.y = -0.9; boy.update(lt, { look: -1, headYaw: -0.4, sad: lt > 2.2 });
+      girl.root.position.set(-2.6, 0, 1.2); girl.root.rotation.y = 1.8; girl.update(lt, { look: 1, headYaw: 0.4 });
+      boy.root.position.set(2.6, 0, 1.2); boy.root.rotation.y = -1.8; boy.update(lt, { look: -1, headYaw: -0.4, sad: lt > 2.2 });
       if (lt < 1.5) {
         const b = Math.sin(Math.PI * clamp((lt - 0.4) / 0.9));
-        cat.update(gt, { dropY: lt < 0.7 ? dropY : 0, yaw: -0.55, tilt: 0.12, look: -1, open: 1 - 0.95 * b });
+        cat.update(gt, { dropY: lt < 0.7 ? dropY : 0, yaw: -0.85, tilt: 0.12, look: -1, open: 1 - 0.95 * b });
         L(() => pill('慢慢眨眼 = 我信任你', 540, 1250, 44, PINK, '#fff', lt - 0.6));
         hearts.slice(0, 4).forEach((h, i) => { h.visible = true; const u = (lt * 0.7 + i / 4) % 1; h.position.set(-0.8 - i * 0.2, 1.6 + u * 1.2, 1.2); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
       } else {
-        cat.update(gt, { yaw: 0.55, tilt: -0.05, eyes: 'dot', mouth: 'flat', look: 1 });
-        L(() => pop('盯——', 760, 700, 96, INK, lt - 1.6));
+        cat.update(gt, { yaw: 0.85, tilt: -0.05, eyes: 'dot', mouth: 'flat', look: 1 });
+        L(() => pop('盯——', 540, 560, 110, INK, lt - 2.0));
         L(() => pill('（你：我做错了什么）', 540, 1250, 40, 'rgba(66,38,63,0.8)', '#fff', lt - 2.1));
       }
-      camPos = [0, 1.9, 8.6]; camTgt = [0, 1.55, 0.6]; camera.fov = 34;
+      if (lt < 1.5) {          // A 过她的肩: 猫对她慢眨眼
+        camPos = [-4.3, 3.3, 5.6]; camTgt = [-0.3, 1.5, 0.6]; camera.fov = 30; amp = 0.05;
+      } else {                 // B 反打过你的肩 + 急推: 盯——
+        ss = 1.5; camPos = [4.3, 3.3, 5.6]; camTgt = [0.3, 1.5, 0.6]; amp = 0.04;
+        camera.fov = lerp(30, 22, smooth((lt - 2.0) / 0.25));
+      }
       break;
     }
     case 'tail': {
@@ -323,10 +344,14 @@ function setup(name, lt, dur, gt) {
       cat.root.position.set(0, 0, 0.6); cat.root.rotation.y = lerp(-1.45, 1.45, turn); cat.root.scale.setScalar(0.8);
       cat.update(gt, { dropY: lt < 0.7 ? dropY : 0, tailPose: turn < 0.5 ? 'up' : 'flick', eyes: turn < 0.5 ? 'happy' : 'half', ears: turn < 0.5 ? 0 : 0.7, mouth: turn < 0.5 ? 'w' : 'flat' });
       if (turn < 0.5) heartFountain(lt, -0.5, 1.6, 0.0, 0.4, 5);
-      L(() => { const [x, y] = proj(cat.root, [0, 3.0, -1.3]); if (lt < 1.4) pill('尾巴竖起 = 好开心', x, y, 40, PINK, '#fff', lt - 0.5); });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.6, -1.3]); if (lt > 1.6) pill('尾巴甩甩 = 别烦我', x, y, 40, LAV, '#fff', lt - 1.7); });
+      L(() => { const [x, y] = proj(cat.root, [0, 3.0, -1.3]); if (lt < 1.4) pill('尾巴竖起 = 好开心', x, Math.max(y, 330), 40, PINK, '#fff', lt - 0.5); });
+      L(() => { const [x, y] = proj(cat.root, [0, 2.6, -1.3]); if (lt > 1.6) pill('尾巴甩甩 = 别烦我', x, Math.max(y, 330), 40, LAV, '#fff', lt - 1.7); });
       L(() => pop('啪！啪！', 800, 760, 70, '#ff3d6e', lt - 1.9));
-      camPos = [1.2, 2.7, 11]; camTgt = [0, 1.4, 0];
+      {                        // 从尾巴后面拍: 先看她(尾巴竖起), 甩镜到另一边看你(尾巴甩)
+        const w = smooth((lt - 1.35) / 0.3);
+        camPos = [lerp(2.6, -2.6, w), 1.5 + 0.6 * Math.sin(Math.PI * w), 4.2]; camTgt = [lerp(-0.9, 0.9, w), 1.5, 0.0]; camera.fov = 40; amp = 0.1;
+        if (lt > 1.65) ss = 1.65;
+      }
       break;
     }
     case 'bed': {
@@ -340,7 +365,8 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(pillows[0], [0, -0.5, 0.6]); pill('她的枕头 ♥', x, y + 60, 40, PINK, '#fff', lt - 0.6); });
       L(() => { const [x, y] = proj(pillows[1], [0, -0.5, 0.6]); pill('你的枕头 · 0 猫', x, y + 60, 40, SKY, '#fff', lt - 1.2); });
       L(() => { const [x, y] = proj(pillows[1], [0, 0.6, 0]); pop('嗖~', x + 30 * Math.sin(lt * 3), y - 40, 56, '#bfe3ff', lt - 1.8); });
-      camPos = [0.5, 6.0, 8.6]; camTgt = [0, 0.9, 0.2];
+      { const u = smooth(lt / 3.0);   // 俯拍摇臂: 从正上方慢慢降下来
+        camPos = [0.4 + 0.8 * Math.sin(lt * 0.4), lerp(10.5, 6.0, u), lerp(3.0, 8.0, u)]; camTgt = [0, 0.9, 0.1]; amp = 0.06; }
       break;
     }
     case 'climax': {
@@ -352,9 +378,15 @@ function setup(name, lt, dur, gt) {
       cat.update(gt, { dropY: lt < 0.7 ? dropY : 0, eyes: 'happy', hop: 0.3, tailPose: 'up', yaw: -0.2 * Math.sin(lt * 3) });
       heartFountain(lt, -1.2, 1.5, 0.7, 0.9, 12);
       L(() => { const [x, y] = proj(tree, [0, 1.2, 0.5]); pill('豪华猫爬架 ¥899', x, y, 42, LAV, '#fff', lt - 0.4); });
-      L(() => { const [x, y] = proj(carton, [0, 0.1, 1.0]); pill('纸箱 ¥0', x, y + 50, 46, '#c08f55', '#fff', lt - 0.9); });
+      L(() => { const [x, y] = proj(carton, [0, 0.1, 1.0]); pill('纸箱 ¥0', x, Math.min(y + 50, 1380), 46, '#c08f55', '#fff', lt - 1.55); });
       L(() => pop('偏心到底！', 540, 1200, 110, '#ff3d6e', lt - 1.9));
-      camPos = [0, 2.9, 17]; camTgt = [0, 1.9, 0];
+      if (lt < 1.5) {          // A 仰拍爬架: 越拍越“贵”
+        camPos = [3.6, 0.5, 4.2]; camTgt = [1.9, lerp(1.4, 3.0, smooth(lt / 1.4)), -1.0]; camera.fov = 42; amp = 0.08;
+      } else if (lt < 1.9) {   // B 急甩到纸箱
+        ss = 1.5; camPos = [-0.5, 1.4, 4.4]; camTgt = [-1.2, 0.8, 0.7]; camera.fov = 32; amp = 0.05;
+      } else {                 // C 荷兰角全景 + 震屏
+        ss = 1.9; camPos = [0, 2.9, 17]; camTgt = [0, 1.9, 0]; roll = 0.1 * smooth((lt - 1.9) / 0.4);
+      }
       break;
     }
     case 'why': {
@@ -363,7 +395,7 @@ function setup(name, lt, dur, gt) {
       cat.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
       ['让它先靠近，不硬抱', '说话轻、动作慢', '对它慢慢眨眼', '看懂它的“别摸了”']
         .forEach((s, i) => L(() => pill(s, 540, 290 + i * 116, 42, '#ffffff', INK, lt - 0.3 - i * 0.7)));
-      camPos = [0, 2.1, 9.2]; camTgt = [0, 1.3, 0];
+      { const a = -0.35 + lt * 0.15; camPos = [9.2 * Math.sin(a), 2.1, 9.2 * Math.cos(a)]; camTgt = [0, 1.3, 0]; }   // 弧形环绕
       break;
     }
     case 'back': {     // 你蹲下来慢慢眨眼, 猫自己走过来
@@ -379,7 +411,13 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(boy.root, [0, 3.7, 0]); bubble('（慢慢眨眼…）', x, y, 40, lt - 0.3); });
       L(() => { const [x, y] = proj(cat.root, [0, 2.0, 0]); pop('它回眨了！', x, y, 60, PINK, lt - 1.0); });
       L(() => pill('它自己走过来了 ♥', 540, 1250, 46, MINT, '#fff', lt - 3.2));
-      camPos = [-0.2, 2.4, 14]; camTgt = [0, 1.3, 0];
+      if (lt < 1.6) {          // A 过猫的肩: 你在对它慢眨眼
+        camPos = [-4.4, 2.2, 4.4]; camTgt = [1.2, 1.8, 0.2]; camera.fov = 34; amp = 0.06;
+      } else if (lt < 3.2) {   // B 侧面跟拍: 它自己走过来
+        ss = 1.6; const cx = cat.root.position.x; camPos = [cx - 0.2, 1.6, 8.2]; camTgt = [cx + 0.5, 1.3, 0.6]; camera.fov = 34; amp = 0.08;
+      } else {                 // C 双人镜头: 慢推 + 微微升起
+        ss = 3.2; const u = smooth((lt - 3.2) / 1.6); camPos = [0.5, lerp(1.8, 2.5, u), lerp(7.5, 6.2, u)]; camTgt = [0.9, 1.5, 0.4]; camera.fov = 34;
+      }
       break;
     }
     case 'end': {
@@ -387,7 +425,7 @@ function setup(name, lt, dur, gt) {
       cat.root.scale.setScalar(0.75); cat.root.rotation.y = 0.3 * Math.sin(lt * 1.2);
       cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5), tailPose: 'up' });
       heartFountain(lt, 0, 1.6, 0, 1.6, 12);
-      camPos = [0, 1.8, 10]; camTgt = [0, 2.4, 0];
+      { const u = smooth(lt / 3.6); camPos = [0, lerp(1.6, 2.4, u), lerp(8.5, 11, u)]; camTgt = [0, 2.4, 0]; }   // 结尾拉远
       break;
     }
   }
@@ -402,13 +440,13 @@ window.renderAt = (gt) => {
   labels = [];
   const { camPos, camTgt } = setup(name, lt, dur, gt);
   // 镜头: 冲进去回弹 + 慢推 + 手持晃动
-  const push = 1 - 0.05 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
+  const sl = lt - ss;   // 每个镜头 (含段内切镜) 都先冲进去再回弹, 然后缓推
+  const push = 1 - 0.05 * (sl / dur) - (ss > 0 ? 0.08 : 0.14) * (1 - back(sl / 0.45));
   const sh = (SHAKE[name] || 0) + (name === 'climax' && lt > 1.9 && lt < 2.6 ? 0.06 : 0);
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const amp = name === 'blink' ? 0.06 : 0.18;
   pos.x += amp * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
-  camera.position.copy(pos); camera.lookAt(...camTgt);
+  camera.position.copy(pos); camera.lookAt(...camTgt); if (roll) camera.rotateZ(roll);
   camera.updateMatrixWorld();
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
