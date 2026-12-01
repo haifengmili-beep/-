@@ -45,7 +45,7 @@ function txt(s, x, y, size, fill, stroke = INK, lw = 10) {
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); }
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }
-const SW = [['樱花粉', OWNER.main], ['奶白', OWNER.trim], ['天空蓝', OWNER.sash], ['柠檬黄', '#ffd76a'], ['玫粉鞋', OWNER.shoe], ['奶油杏', DOG.fur]];
+const SW = [['樱花粉', OWNER.main], ['奶白', OWNER.trim], ['天空蓝', OWNER.sash], ['柠檬黄', '#ffd76a'], ['牛仔蓝', OWNER.denim], ['奶油杏', DOG.fur]];
 
 window.renderAt = (t, opt = {}) => {
   const ang = opt.angle ?? (0.55 * Math.sin(t * 0.45));
