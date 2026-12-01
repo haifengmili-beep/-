@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson, POSE, mixPose } from './lib.js';
+         makeCat, makePerson, makeDog, POSE, mixPose } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -445,6 +445,10 @@ const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#f9b6cd')
 const cat = makeCat(); scene.add(cat.root);
 const mom = makePerson(); scene.add(mom.root);
 const gran = makePerson({ elder: true }); scene.add(gran.root);
+const dog = makeDog(); scene.add(dog.root);   // 外婆家的小狗: 女儿有猫陪, 外婆有狗陪
+const stool = new THREE.Group(); kitchen.add(stool);   // 小狗坐的凳子 (外婆旁边)
+{ const seat = box(0.8, 0.1, 0.7, '#e0a878', 0.04); seat.position.set(-0.2, 1.0, -0.45); stool.add(seat);
+  for (const [x, z] of [[-0.52, -0.73], [0.12, -0.73], [-0.52, -0.17], [0.12, -0.17]]) { const l = box(0.08, 1.0, 0.08, '#c98e6a', 0.02); l.position.set(x, 0.5, z); stool.add(l); } }
 fishToy = makeFishToy(); scene.add(fishToy);
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const motes = makeSparkles(70, [12, 6, 10], '#fff1d6', 0.55, 7, 0.08); scene.add(motes);       // 空气里的微尘 (一直在飘)
@@ -538,7 +542,8 @@ function dayLook() {
 function setup(sc, lt, gt, half = 0) {
   const name = sc.n, dur = sc.d0;
   for (const g of [apt, entry, home, kitchen, office, stage, suitcase, snow, petals, tearDrop, ...papers]) g.visible = false;
-  cat.root.visible = mom.root.visible = gran.root.visible = boss.root.visible = false;
+  cat.root.visible = mom.root.visible = gran.root.visible = boss.root.visible = dog.root.visible = false;
+  dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(0.55);
   bowl2.position.set(-1.5, 1.48, 0.4); water.visible = splash.visible = false; tapHandle.rotation.y = 0;
   dumplingPlate.visible = bowlDumplings.visible = false; letter.visible = report.visible = false; FACE[half] = null; fishToy.visible = false;
   hearts.forEach(h => h.visible = false);
@@ -651,8 +656,13 @@ function setup(sc, lt, gt, half = 0) {
     if (o.tag) tag(ph, o.tag, o.on, lt - (o.tagAt || 0));
     if (o.report) paperTag(report, '检查报告', '#3a7fd0', lt - 0.4);
     if (o.ouch) L(() => { const [x, y] = proj(gran.headG, [0, 1.2, 0]); pill('哎哟……', clamp(x + 150, 200, 880), y, 32, 'rgba(66,38,63,0.8)', '#fff', o.ouch); });
+    // 小狗蹲在旁边的凳子上: 外婆打电话时歪头听, 外婆难过时压着耳朵抬头看她
+    const sadG = (o.tears || 0) > 0.3 || o.mood === 'sad' || o.mood === 'cry';
+    dog.root.position.set(-0.2, 1.05, -0.4); dog.root.rotation.y = -0.55;
+    dog.update(gt, { sit: 1, sad: sadG, eyes: !sadG && o.mood === 'smile' && !hold ? 'happy' : 'normal', wag: sadG ? 0.15 : 0.8,
+      yaw: -0.35, pitch: sadG ? -0.3 : -0.1, tilt: hold ? 0.3 * Math.sin(lt * 0.9) : 0.1, look: -0.8 });
     FACE[half] = () => proj(gran.headG, [0, 0.42, 0.3]);
-    return { camPos: [-1.1, 2.6, 6.6], camTgt: [-1.5, 2.15, -0.7] };
+    return { camPos: [-1.0, 2.6, 6.8], camTgt: [-1.35, 2.15, -0.7] };
   };
   bathDoor.rotation.y = 0; gapGlow.visible = spill.visible = false;
   bed.userData.blanket.visible = false;
@@ -732,16 +742,19 @@ function setup(sc, lt, gt, half = 0) {
       suitcase.position.set(mom.root.position.x - 0.55, 0, -0.05); suitcase.rotation.z = lt < 2.7 ? -0.35 : 0;
       cat.root.position.set(lerp(-4.2, -0.9, at(lt, 0.2, 2.8)), 0, 0.55); cat.root.rotation.y = lt < 2.8 ? Math.PI / 2 : lerp(Math.PI / 2, 0.4, at(lt, 2.8, 3.4));
       cat.update(gt, { walk: lt < 2.8 ? 1 : 0, yaw: 0.3, pitch: -0.3, look: 0.6, lookY: -0.6 });
+      dog.root.scale.setScalar(0.6); dog.root.position.set(lerp(1.5, 1.1, at(lt, 1.0, 2.6)), 0, lerp(0.4, 0.6, at(lt, 1.0, 2.6))); dog.root.rotation.y = -1.1;   // 小狗在门口蹦着迎接
+      dog.update(gt, { hop: 1, eyes: 'happy', wag: 1, yaw: 0.2, pitch: -0.1, walk: lt > 1.0 && lt < 2.6 ? 1 : 0 });
       if (lt >= 7.0) {   // 团圆饭: 第二副碗筷终于盛满了
         home.visible = suitcase.visible = snow.visible = false; granNight(false); pendL.intensity = 16; G.uWarm.value = 0.5;
         dumplingPlate.visible = true; bowlDumplings.visible = true;
         gran.root.position.set(-2.0, 0, -0.75); gran.root.rotation.y = 0.3; mom.root.position.set(-1.0, 0, -0.75); mom.root.rotation.y = -0.3;
         gran.update(lt, { mood: 'smile', tears: 0.35, red: 0.4, headTilt: -0.15, armR: POSE.reach, look: 0.5 });
         mom.update(lt, { mood: 'smile', tears: 0.3, red: 0.4, headTilt: 0.15, armL: POSE.reach, look: -0.5 });
-        cat.root.position.set(-0.55, 1.4, 0.3); cat.root.rotation.y = -0.5; cat.root.scale.setScalar(0.5);
+        cat.root.position.set(-2.25, 1.4, 0.35); cat.root.rotation.y = 0.35; cat.root.scale.setScalar(0.45);
+        dog.root.position.set(-0.2, 1.05, -0.4); dog.root.rotation.y = -0.55; dog.update(gt, { sit: 1, eyes: 'happy', wag: 1, yaw: -0.4, tilt: 0.2 * Math.sin(lt * 1.5) });
         cat.update(gt, { eyes: 'happy', yaw: 0.3 * Math.sin(lt), tilt: 0.15 * Math.sin(lt * 1.3) });
         hearts.forEach((h, i) => { const u = (lt * 0.3 + i / 14) % 1; h.visible = true; h.position.set(-1.5 + Math.sin(i * 2.1) * 1.8, 1.4 + u * 3, -0.4 + Math.cos(i) * 0.5); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
-        camPos = [-1.3, 2.7, 6.4]; camTgt = [-1.35, 2.0, -0.3]; camera.fov = 40;
+        camPos = [-1.1, 2.7, 6.8]; camTgt = [-1.15, 2.0, -0.3]; camera.fov = 40;
         break;
       }
       if (lt < 3.9) { camPos = [-0.8, 2.4, 10.5]; camTgt = [-0.5, 1.8, -0.4]; camera.fov = 40; }
@@ -757,8 +770,11 @@ function setup(sc, lt, gt, half = 0) {
     }
     case 'end': {
       stage.visible = true; stage.material.color.set('#f9b6cd'); dayLook(); setSky('#f597bc', '#ffd0e0'); petals.visible = true;
-      cat.root.scale.setScalar(0.75); cat.root.rotation.y = 0.25 * Math.sin(lt * 1.0);
-      fishToy.visible = true; fishToy.position.set(0.75, 0.15, 0.7); fishToy.rotation.set(0, -0.4, 0.1 * Math.sin(lt * 2));
+      cat.root.scale.setScalar(0.7); cat.root.position.x = -0.75; cat.root.rotation.y = 0.35 + 0.2 * Math.sin(lt * 1.0);
+      dog.root.scale.setScalar(0.6); dog.root.position.set(0.8, 0, -0.1); dog.root.rotation.y = -0.45;
+      dog.update(gt, { hop: lt > 0.8 ? 0.6 : 0, eyes: 'happy', wag: 1, yaw: -0.3 + 0.2 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.8) });
+      dog.root.position.y = drop(lt, 0.3) * 0.6;
+      fishToy.visible = true; fishToy.position.set(0.05, 0.15, 0.9); fishToy.rotation.set(0, -0.4, 0.1 * Math.sin(lt * 2));
       cat.update(gt, { dropY: drop(lt, 0.1), eyes: 'happy', yaw: 0.3 * Math.sin(lt * 1.5), tilt: 0.15 * Math.sin(lt * 2) });
       hearts.forEach((h, i) => { const u = (lt * 0.3 + i / 14) % 1; h.visible = true; h.position.set(Math.sin(i * 2.1) * 2.2, 0.5 + u * 4, -0.5 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
       camPos = [0, 1.6, 10]; camTgt = [0, 2.2, 0]; G.uVig.value = 0.2;
@@ -841,8 +857,8 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = l1; txt('《妈妈藏起的眼泪》', 540, 340, 46, '#a2285e', '#ffffff', 8); txt('你上一次听妈妈说', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('“我挺好的”，是什么时候？', 540, 560, 62, '#ffffff', '#a2285e', 12);
     ctx.globalAlpha = l2; txt('她说的，也许和你一样，', 540, 690, 52, INK, '#ffffff', 10); txt('不是真的。', 540, 765, 52, INK, '#ffffff', 10);
     ctx.globalAlpha = l3; const s = 1 + 0.04 * Math.sin(lt * 4);
-    ctx.save(); ctx.translate(540, 1500); ctx.scale(s, s); pill('今天，给她打个视频吧 ♥', 0, 120, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
-    ctx.globalAlpha = l3 * 0.9; txt("Video-call your mom today.", 540, 1735, 34, '#ffffff', INK, 6);
+    ctx.save(); ctx.translate(540, 950); ctx.scale(s, s); pill('今天，给她打个视频吧 ♥', 0, 0, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
+    ctx.globalAlpha = l3 * 0.9; txt("Video-call your mom today.", 540, 1050, 34, '#ffffff', INK, 6);
     ctx.globalAlpha = 1;
   }
   drawCaptions(sc, lt);
