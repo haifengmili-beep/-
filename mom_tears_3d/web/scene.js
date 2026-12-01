@@ -20,6 +20,7 @@ const SCENES = [
   { n: 'open', d: 5.5, night: true, caps: [[0.5, 5.3, ['妈妈每个星期天，都给外婆打电话。', '她从来不开视频。'], 'Every Sunday, Mom calls Grandma. She never turns on the video.', 1.8]] },
   { n: 'title', d: 4.0, night: true, caps: [] },
   { n: 'week1', d: 13.0, night: true, split: true, capY: 930, chapter: '第一个星期天', tl: ['她那边 · 国外 深夜 11:40', '外婆那边 · 老家 清晨 6:40'], caps: [
+    [0.3, 4.5, ['妈妈每个星期天，都给外婆打电话。', '她从来不开视频。'], 'Every Sunday, Mom calls Grandma. She never turns on the video.', 1.2],
     [4.8, 7.6, ['她：“妈，我挺好的。”'], 'Her: “Mom, I\'m fine.”'],
     [7.7, 10.2, ['外婆：“妈也挺好的。”'], 'Grandma: “I\'m fine too.”'],
     [10.5, 13.0, ['挂了电话，', '两个人的笑，同时没了。'], 'The moment they hung up, both smiles were gone.', 0.7]] },
@@ -45,6 +46,12 @@ const SCENES = [
     [5.6, 9.0, ['后来，她们还是每个星期天打电话，', '只是再也不说“我挺好的”了。'], 'They still call every Sunday. They just never say “I\'m fine” anymore.', 0.8]] },
   { n: 'end', d: 7.0, caps: [] },
 ];
+// 剪辑节奏在 timeline.json: 用哪些场、每场多长, warp = [[新时间, 原时间], ...] 分段线性压缩 (动作/字幕/音效一起缩)
+const TL = await (await fetch('/timeline.json')).json();
+{ const ALL = Object.fromEntries(SCENES.map(s => [s.n, s])); SCENES.length = 0;
+  for (const t of TL.scenes) SCENES.push({ ...ALL[t.n], d0: ALL[t.n].d, d: t.d, warp: t.warp }); }
+const warpT = (sc, t) => { const w = sc.warp; let k = 1; while (k < w.length - 1 && t > w[k][0]) k++;
+  const [a0, b0] = w[k - 1], [a1, b1] = w[k]; return b0 + (b1 - b0) * (t - a0) / (a1 - a0); };
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.d; } }
 const INK = '#42263f';
 
@@ -529,7 +536,7 @@ function dayLook() {
 }
 
 function setup(sc, lt, gt, half = 0) {
-  const name = sc.n, dur = sc.d;
+  const name = sc.n, dur = sc.d0;
   for (const g of [apt, entry, home, kitchen, office, stage, suitcase, snow, petals, tearDrop, ...papers]) g.visible = false;
   cat.root.visible = mom.root.visible = gran.root.visible = boss.root.visible = false;
   bowl2.position.set(-1.5, 1.48, 0.4); water.visible = splash.visible = false; tapHandle.rotation.y = 0;
@@ -764,13 +771,13 @@ function setup(sc, lt, gt, half = 0) {
 
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
-  const sc = SCENES[i], lt = gt - STARTS[i];
+  const sc = SCENES[i], ltn = gt - STARTS[i], lt = warpT(sc, ltn);   // ltn: 成片里的时间, lt: 场景原始时间
   const shoot = (half) => {
     labels = [];
     camera.aspect = W / H;
     const { camPos, camTgt } = setup(sc, lt, gt, half);
     // 镜头: 慢慢推近 + 手持呼吸感 (剧情片: 轻, 不冲)
-    const push = 1 - 0.06 * (lt / sc.d) - 0.04 * (1 - smooth(lt / 0.8));
+    const push = 1 - 0.06 * (lt / sc.d0) - 0.04 * (1 - smooth(lt / 0.8));
     const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
     const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
     const amp = 0.06 * dir.length() / 8 + 0.01;
@@ -831,7 +838,7 @@ window.renderAt = (gt) => {
   }
   if (sc.n === 'end') {
     const l1 = smooth((lt - 0.3) / 0.6), l2 = smooth((lt - 2.0) / 0.6), l3 = smooth((lt - 3.6) / 0.6);
-    ctx.globalAlpha = l1; txt('你上一次听妈妈说', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('“我挺好的”，是什么时候？', 540, 560, 62, '#ffffff', '#a2285e', 12);
+    ctx.globalAlpha = l1; txt('《妈妈藏起的眼泪》', 540, 340, 46, '#a2285e', '#ffffff', 8); txt('你上一次听妈妈说', 540, 470, 66, '#ffffff', '#a2285e', 12); txt('“我挺好的”，是什么时候？', 540, 560, 62, '#ffffff', '#a2285e', 12);
     ctx.globalAlpha = l2; txt('她说的，也许和你一样，', 540, 690, 52, INK, '#ffffff', 10); txt('不是真的。', 540, 765, 52, INK, '#ffffff', 10);
     ctx.globalAlpha = l3; const s = 1 + 0.04 * Math.sin(lt * 4);
     ctx.save(); ctx.translate(540, 1500); ctx.scale(s, s); pill('今天，给她打个视频吧 ♥', 0, 120, 56, '#e8588a', '#fff', lt - 3.6); ctx.restore();
@@ -840,12 +847,11 @@ window.renderAt = (gt) => {
   }
   drawCaptions(sc, lt);
   // 转场: 夜景从深紫淡入, 白天从白色淡入; 每段结尾轻轻压暗
-  const fin = clamp(lt / 0.45);
+  const fin = clamp(ltn / 0.3);
   if (fin < 1 && i > 0) { ctx.fillStyle = sc.night ? `rgba(20,10,32,${1 - fin})` : `rgba(255,255,255,${1 - fin})`; ctx.fillRect(0, 0, W, H); }
-  if (i === 0 && lt < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - lt / 0.8})`; ctx.fillRect(0, 0, W, H); }
-  const fout = clamp((lt - sc.d + 0.25) / 0.25);
+  const fout = clamp((ltn - sc.d + 0.2) / 0.2);
   if (fout > 0 && i < SCENES.length - 1) { ctx.fillStyle = `rgba(20,10,32,${0.85 * fout})`; ctx.fillRect(0, 0, W, H); }
-  if (i === SCENES.length - 1 && lt > sc.d - 1.0) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - sc.d + 1.0) / 1.0)})`; ctx.fillRect(0, 0, W, H); }
+  if (i === SCENES.length - 1 && ltn > sc.d - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((ltn - sc.d + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
 };
 window.TOTAL = STARTS[STARTS.length - 1] + SCENES[SCENES.length - 1].d;

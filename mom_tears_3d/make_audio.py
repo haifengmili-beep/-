@@ -4,11 +4,23 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("open", 5.5), ("title", 4.0), ("week1", 13.0), ("week2", 12.0), ("eve", 15.0), ("video", 16.0),
-        ("home", 12.0), ("epi", 9.0), ("end", 7.0)]
+import json
+TL = json.load(open(os.path.join(HERE, "timeline.json")))   # 剪辑节奏: 每场时长 + 时间压缩 (和画面共用)
+DURS = [(sc["n"], sc["d"]) for sc in TL["scenes"]]
+WARP = {sc["n"]: sc["warp"] for sc in TL["scenes"]}
 S, acc = {}, 0.0
 for n, d in DURS:
     S[n] = acc; acc += d
+
+
+def T(name, old):
+    """场景原始时间 old → 成片时间 (warp 的反函数)"""
+    w = WARP[name]
+    for (a0, b0), (a1, b1) in zip(w, w[1:]):
+        if old <= b1 or (a1, b1) == tuple(w[-1]):
+            return S[name] + a0 + (a1 - a0) * (old - b0) / (b1 - b0)
+
+
 TOTAL, SR = acc, 44100
 rng = np.random.default_rng(3)
 mtof = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -72,35 +84,33 @@ def main(path):
                 if m: addm(piano(mtof(m), 3.0), t, 0.09 * vol)
             t += beat; step += 1
 
-    section(S["open"] + 0.4, S["week1"], [Am, F], 0.8, sparse=True)
-    section(S["week1"], S["week1"] + 4.6, [Dm, Am, Em, Am], 0.8, sparse=True, bars=4)
-    section(S["week1"] + 4.6, S["eve"], sad, 1.0, melody=mel_sad, strings=0.5)
-    section(S["eve"], S["video"] + 1.8, sad, 1.05, melody=mel_sad, strings=1.0)
-    section(S["video"] + 5.0, S["home"], [F, G, Em, Am], 1.1, strings=1.6, sparse=True, bars=8)
+    section(S["week1"], T("week1", 4.6), [Dm, Am, Em, Am], 0.8, sparse=True, bars=4)
+    section(T("week1", 4.6), S["eve"], sad, 1.0, melody=mel_sad, strings=0.5)
+    section(S["eve"], T("video", 1.8), sad, 1.05, melody=mel_sad, strings=1.0)
+    section(T("video", 5.0), S["home"], [F, G, Em, Am], 1.1, strings=1.6, sparse=True, bars=8)
     section(S["home"], S["end"], warm, 1.1, melody=[72, 74, 76, 79, 76, 74, 72, None, 71, 72, 74, 76, 74, 72, 71, 72], strings=1.5, bars=4)
     section(S["end"], TOTAL, [F, C], 0.9, strings=1.2, bars=8)
-    for t0 in (S["week1"] + 10.3, S["week2"] + 9.1):           # 挂电话后静一下
+    for t0 in (T("week1", 10.3), T("week2", 9.1)):           # 挂电话后静一下
         music *= mute(t0, t0 + 0.7, 0.2)
-    music *= mute(S["video"] + 1.8, S["video"] + 5.0, 0.1)     # 视频接通: 全场安静, 两个人都来不及藏
-    addm(piano(mtof(45), 4.0), S["video"] + 5.0, 0.18)
+    music *= mute(T("video", 1.8), T("video", 5.0), 0.1)     # 视频接通: 全场安静, 两个人都来不及藏
+    addm(piano(mtof(45), 4.0), T("video", 5.0), 0.18)
     out += music
 
     # ---- 音效
     def beep(t0, f=440, d=0.25, v=0.12):
         k = tt(d); add(np.sin(2 * np.pi * f * k) * np.minimum(1, (d - k) / 0.03), t0, v)
-    for j in range(2): beep(S["open"] + 3.4 + j * 0.9, 440, 0.5, 0.1)          # 呼叫中: 嘟——
-    for t0 in (S["week1"] + 4.6, S["week2"] + 4.0, S["eve"] + 3.8): beep(t0, 660, 0.12, 0.1)   # 接通
-    for t0 in (S["week1"] + 10.3, S["week2"] + 9.1):                         # 挂断: 嘟 嘟 嘟
+    for t0 in (T("week1", 4.6), T("week2", 4.0), T("eve", 3.8)): beep(t0, 660, 0.12, 0.1)   # 接通
+    for t0 in (T("week1", 10.3), T("week2", 9.1)):                         # 挂断: 嘟 嘟 嘟
         for j in range(3): beep(t0 + j * 0.3, 480, 0.18, 0.12)
-    k = tt(0.15); add(np.sin(2 * np.pi * 90 * k) * np.exp(-k * 30) + noise(0.15, 20) * np.exp(-k * 40), S["week1"] + 0.4, 0.5)   # 拍桌子
-    k = tt(0.5); add(noise(0.5, 3) * np.exp(-k * 6), S["week1"] + 1.1, 0.35)   # 文件甩出去
+    k = tt(0.15); add(np.sin(2 * np.pi * 90 * k) * np.exp(-k * 30) + noise(0.15, 20) * np.exp(-k * 40), T("week1", 0.4), 0.5)   # 拍桌子
+    k = tt(0.5); add(noise(0.5, 3) * np.exp(-k * 6), T("week1", 1.1), 0.35)   # 文件甩出去
     for j in range(2):   # 咳嗽
-        k = tt(0.18); add(noise(0.18, 8) * np.exp(-k * 18), S["week2"] + 1.2 + j * 0.35, 0.3)
+        k = tt(0.18); add(noise(0.18, 8) * np.exp(-k * 18), T("week2", 1.2) + j * 0.35, 0.3)
     for j in range(26):  # 除夕: 远处的烟花鞭炮
-        t0 = S["eve"] + rng.random() * (15 + 1.8); k = tt(0.12)
+        t0 = S["eve"] + rng.random() * (S["video"] + 1.5 - S["eve"]); k = tt(0.12)
         add(noise(0.12, 2) * np.exp(-k * 40), t0, 0.05 + 0.05 * rng.random())
-    beep(S["video"] + 1.8, 1320, 0.35, 0.12); beep(S["video"] + 1.92, 1760, 0.35, 0.1)   # 视频接通 叮
-    for j in range(3): add(piano(mtof(84 + [0, 4, 7][j]), 2.0), S["end"] + 3.6 + j * 0.12, 0.08)
+    beep(T("video", 1.8), 1320, 0.35, 0.12); beep(T("video", 1.92), 1760, 0.35, 0.1)   # 视频接通 叮
+    for j in range(3): add(piano(mtof(84 + [0, 4, 7][j]), 2.0), T("end", 3.6) + j * 0.12, 0.08)
 
     fade, end = int(1.2 * SR), int(TOTAL * SR)
     out[end - fade:end] *= np.linspace(1, 0, fade); out = out[:end]
