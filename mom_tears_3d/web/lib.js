@@ -357,15 +357,34 @@ export const POSE = {
 };
 export const mixPose = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
+// 女儿的衣服: 樱花粉碎花 (白色五瓣小花 + 天空蓝小爱心), 用户给的参考图配色
+const SAKURA = { pink: '#ffc4da', cream: '#fff4e4', sky: '#86bdf0', lemon: '#ffd95a', rose: '#f2768f' };
+const floralTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = SAKURA.pink; g.fillRect(0, 0, w, h);
+  const flower = (x, y, r) => {
+    g.fillStyle = '#ffffff';
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.4, a, 0, 7); g.fill(); }
+    g.fillStyle = SAKURA.lemon; g.beginPath(); g.arc(x, y, r * 0.32, 0, 7); g.fill();
+  };
+  const heart = (x, y, r) => { g.fillStyle = SAKURA.sky; g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.4, y - r * 0.2, x - r * 0.5, y - r * 1.2, x, y - r * 0.35);
+    g.bezierCurveTo(x + r * 0.5, y - r * 1.2, x + r * 1.4, y - r * 0.2, x, y + r); g.fill(); };
+  const r = rng(12);
+  for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
+    const x = gx * 85 + 30 + (gy % 2) * 40 + r() * 10, y = gy * 85 + 30 + r() * 12;
+    for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) { flower(x + dx, y + dy, 15); heart(x + 40 + dx, y + 38 + dy, 6); }
+  }
+});
+floralTex.wrapS = floralTex.wrapT = THREE.RepeatWrapping; floralTex.repeat.set(1.4, 1.4);
+
 export function makePerson(opt = {}) {
-  const elder = !!opt.elder, male = !!opt.male;
+  const elder = !!opt.elder, male = !!opt.male, girl = !elder && !male;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const C = elder
     ? { dress: '#b65a78', dressDk: '#8f3f5d', skirt: '#6a4a72', skin: '#f3cdb4', hair: '#b7b0b6', hairHi: '#d2ccd0', shoe: '#5a3e52', bow: '#e04a5e' }
-    : { dress: '#f47c7c', dressDk: '#d85f66', skirt: '#f47c7c', skin: '#f7d3bd', hair: '#6b4134', hairHi: '#85533f', shoe: '#f27aa0', bow: '#ff7aa6' };
+    : { dress: '#f47c7c', dressDk: '#d85f66', skirt: '#f47c7c', skin: '#f7d3bd', hair: '#6b4134', hairHi: '#85533f', shoe: SAKURA.rose, bow: '#ff7aa6' };
   if (male) Object.assign(C, { dress: '#56607a', dressDk: '#3d4256', skin: '#f1c7a8', hair: '#2b2228', hairHi: '#3a2e34', shoe: '#2b2228' });
   if (opt.coat) Object.assign(C, { dress: opt.coat, dressDk: opt.coatDk || opt.coat });
-  const dress = std(C.dress), dressDk = std(C.dressDk), skirtM = std(C.skirt), skin = std(C.skin), hair = std(C.hair), hairHi = std(C.hairHi);
+  const dress = girl && !opt.coat ? std('#ffffff', { map: floralTex, emissive: '#ffffff', emissiveMap: floralTex, emissiveIntensity: 0.22 }) : std(C.dress), dressDk = std(C.dressDk), skirtM = std(C.skirt), skin = std(C.skin), hair = std(C.hair), hairHi = std(C.hairHi);
   const white = std('#ffffff'), shoe = std(C.shoe), bow = std(C.bow);
   // 腿 (髋关节可转, 会走路)
   const legs = [];
@@ -373,6 +392,7 @@ export function makePerson(opt = {}) {
     const hip = new THREE.Group(); hip.position.set(sx * 0.17, 0.86, 0); body.add(hip);
     const l = box(male ? 0.26 : 0.2, 0.78, male ? 0.28 : 0.22, male ? dressDk : skin, 0.06); l.position.y = -0.4; hip.add(l);
     const sh = box(0.26, 0.14, 0.34, shoe, 0.05); sh.position.set(0, -0.79, 0.05); hip.add(sh);
+    if (girl) { const sock = box(0.23, 0.12, 0.25, SAKURA.cream, 0.05); sock.position.y = -0.66; hip.add(sock); }
     legs.push(hip);
   }
   const upper = new THREE.Group(); upper.position.y = 1.0; body.add(upper);   // 上半身 (弯腰 / 抽泣时抖)
@@ -386,18 +406,29 @@ export function makePerson(opt = {}) {
     apron.position.z = 0.5;
     const pocket = box(0.3, 0.2, 0.03, '#f2b8c6', 0.03); pocket.position.z = 0.53; U(pocket, 1.08);
   } else {
-    const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; U(skirt, 1.15);
+    const skirt = box(0.84, 0.66, 0.58, dress, 0.1); U(skirt, 1.22);
+    const hem = box(0.9, 0.1, 0.62, SAKURA.cream, 0.04); U(hem, 0.86);
   }
-  const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; U(belt, 1.56);
+  if (girl) {   // 天空蓝腰带 + 右前方的蝴蝶结 (带两条飘带)
+    U(box(0.84, 0.17, 0.52, SAKURA.sky, 0.05), 1.62);
+    const bw = new THREE.Group(); bw.position.set(0.2, 0, 0.28); U(bw, 1.62);
+    for (const sx of [-1, 1]) { const l = mesh(new THREE.ConeGeometry(0.1, 0.2, 4), std(SAKURA.sky)); l.rotation.z = sx * Math.PI / 2; l.position.x = sx * 0.1; bw.add(l);
+      const t = box(0.06, 0.2, 0.03, SAKURA.sky, 0.02); t.position.set(sx * 0.05, -0.14, 0); t.rotation.z = sx * 0.3; bw.add(t); }
+    bw.add(box(0.08, 0.08, 0.06, '#6aa8e6', 0.02));
+  } else {
+    const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; U(belt, 1.56);
+  }
   const torso = box(0.78, 0.62, 0.46, dress, 0.12); U(torso, 1.9);
   if (elder) { for (let i = 0; i < 3; i++) { const b = box(0.06, 0.06, 0.03, '#f6e9cf', 0.02); b.position.z = 0.235; U(b, 2.08 - i * 0.16); } }
-  for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 0, 0.23); c.rotation.z = -sx * 0.35; U(c, 2.18); }
+  if (girl) for (const sx of [-1, 1]) { const c = box(0.08, 0.5, 0.04, SAKURA.cream, 0.02); c.position.set(sx * 0.1, 0, 0.235); c.rotation.z = -sx * 0.42; U(c, 1.98); }
+  else for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 0, 0.23); c.rotation.z = -sx * 0.35; U(c, 2.18); }
   U(box(0.18, 0.14, 0.16, skin, 0.04), 2.25);
   // 手臂: 肩 → 上臂 → 手肘 → 前臂 + 手
   const arms = [], hands = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 0, 0); U(piv, 2.12);
-    const sl = box(0.28, 0.28, 0.3, dress, 0.1); sl.position.y = -0.08; piv.add(sl);
+    const sl = box(0.3, 0.34, 0.32, dress, 0.1); sl.position.y = -0.1; piv.add(sl);
+    if (girl) { const cuff = box(0.31, 0.05, 0.33, SAKURA.cream, 0.02); cuff.position.y = -0.27; piv.add(cuff); }
     const a = box(0.16, 0.36, 0.18, elder ? dress : skin, 0.06); a.position.y = -0.24; piv.add(a);
     const elbow = new THREE.Group(); elbow.position.y = -0.4; piv.add(elbow);
     const fa = box(0.15, 0.34, 0.17, skin, 0.06); fa.position.y = -0.15; elbow.add(fa);
