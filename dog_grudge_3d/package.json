@@ -1,0 +1,6 @@
+{
+  "name": "dog-grudge-3d",
+  "private": true,
+  "description": "狗狗会记仇吗 科普短片 (three.js 3D)",
+  "dependencies": { "three": "0.165.0" }
+}
