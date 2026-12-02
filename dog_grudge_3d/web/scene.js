@@ -467,7 +467,6 @@ window.renderAt = (t) => {
       ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.roundRect(-150, -235, 300, 80, 40); ctx.fill(); txt('冷知识', 0, -195, 44, '#ffffff', null);
       txt('你家的狗狗被打了，', 0, -55, 74, INK, null); txt('会记仇吗？', 0, 60, 100, '#ff5c8a', null);
       ctx.font = `bold 30px ${FONT}`; txt('Does your dog hold a grudge?', 0, 145, 32, '#8a6a84', null); ctx.restore();
-      if (lt < 0.12) { ctx.fillStyle = `rgba(255,255,255,${1 - lt / 0.12})`; ctx.fillRect(0, 0, W, H); }
     }
     if (i === 1 && lt > 0.68 && lt < 1.4) { const a = back(clamp((lt - 0.68) / 0.2)); ctx.save(); ctx.translate(700, 760); ctx.rotate(-0.15); ctx.scale(a, a); txt('啪！', 0, 0, 150, '#ffffff', '#ff4d6d', 20); ctx.restore(); }
     if (i === 19 || i === 20) drawDanmu(t, 38.2);
