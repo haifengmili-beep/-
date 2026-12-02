@@ -1,0 +1,6 @@
+{
+  "name": "lap-3d",
+  "private": true,
+  "description": "假如全世界的猫都想坐你腿上 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
