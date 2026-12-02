@@ -1,0 +1,6 @@
+{
+  "name": "mom9days-3d",
+  "private": true,
+  "description": "假如你第一次失恋，妈妈会怎么做 — three.js 3D 剧情短片",
+  "dependencies": { "three": "0.165.0" }
+}

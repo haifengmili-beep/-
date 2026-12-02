@@ -1,0 +1,74 @@
+// 和女主人造型配套的小猫 (来自 owner_dog_3d, 去掉了小狗部分): 花纹换成同色系, 再戴上同款配饰 (领巾 / 帽子 / 蝴蝶结 / 发圈)
+import * as THREE from 'three';
+import { std, mesh, box, makeCat, fishTex, speckTex } from './lib.js';
+import { patTex } from './girl.js';
+
+export const PETS = {
+  D: { // 双马尾 · 星星卫衣: 薰衣草紫 + 柠檬黄 + 奶白
+    fish: ['#a98fdc', '#ffffff', '#ffd76a', '#c9b3ee'], bones: ['#ffffff', '#c9b3ee', '#ffd76a', '#ffffff'],
+    scarf: ['star', '#c9b3ee', ['#ffffff', '#ffd76a']], collar: '#ffd76a', tag: '#a98fdc',
+    catHead: 'star', dogHead: 'twintails', accent: '#ffd76a',
+  },
+  E: { // 长卷发 + 棒球帽 · 爱心大T: 天空蓝 + 玫瑰粉
+    fish: ['#5f9fdf', '#ffffff', '#ff8fab', '#86bdf0'], bones: ['#ffffff', '#86bdf0', '#ff8fab', '#ffffff'],
+    scarf: ['heart', '#86bdf0', ['#ffffff', '#ff8fab']], collar: '#7aa9d8', tag: '#ff8fab',
+    catHead: 'cap', dogHead: 'cap', accent: '#ff8fab',
+  },
+  F: { // 低麻花辫 · 波点开衫 + 格纹裙: 奶油黄 + 樱花粉
+    fish: ['#f08fb2', '#ffffff', '#f2c94c', '#ffc2d6'], bones: ['#ffffff', '#ffc2d6', '#ffd76a', '#ffffff'],
+    scarf: ['dots', '#fff0b8', ['#ffffff', '#ffc2d6']], collar: '#8a5a42', tag: '#ff8fab',
+    catHead: 'bow', dogHead: 'bows', accent: '#ff8fab',
+  },
+};
+
+// ---------------- 配饰零件
+function bandana(tex, c, w, h) {
+  const m = mesh(new THREE.ConeGeometry(w, h, 3), std('#ffffff', { map: tex, emissive: new THREE.Color(c), emissiveIntensity: 0.15 }));
+  m.scale.z = 0.22; m.rotation.set(Math.PI, 0, 0); return m;
+}
+function cap(c, w, d) {   // 迷你棒球帽 + 白色爱心标
+  const g = new THREE.Group(), m = std(c);
+  const crown = box(w, w * 0.32, d, m, w * 0.14); crown.position.y = w * 0.1; g.add(crown);
+  const brim = box(w * 0.8, w * 0.05, d * 0.5, m, 0.02); brim.position.set(0, -w * 0.03, d * 0.68); brim.rotation.x = 0.12; g.add(brim);
+  const btn = box(w * 0.1, w * 0.06, w * 0.1, std('#ffffff'), 0.01); btn.position.y = w * 0.28; g.add(btn);
+  const logo = box(w * 0.22, w * 0.16, 0.02, std('#ffffff'), 0.01); logo.position.set(0, w * 0.12, d / 2 + 0.005); g.add(logo);
+  const hrt = box(w * 0.09, w * 0.09, 0.02, std(c), 0.01); hrt.position.set(0, w * 0.12, d / 2 + 0.015); hrt.rotation.z = Math.PI / 4; g.add(hrt);
+  return g;
+}
+function bow(tex, s) {    // 格纹蝴蝶结
+  const g = new THREE.Group(), m = std('#ffffff', { map: tex });
+  for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.24, 4), m); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.11; g.add(w_); }
+  g.add(box(0.09, 0.09, 0.09, std('#f08fb2'), 0.03));
+  for (const sx of [-1, 1]) { const tl = box(0.05, 0.16, 0.03, m, 0.01); tl.position.set(sx * 0.05, -0.1, 0); tl.rotation.z = sx * 0.3; g.add(tl); }
+  g.scale.setScalar(s); return g;
+}
+function star(c, s) {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.045 : 0.11, a = i * Math.PI / 5 + Math.PI / 2; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  const m = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1 }), std(c, { emissive: new THREE.Color(c), emissiveIntensity: 0.2 }));
+  m.scale.setScalar(s); return m;
+}
+
+// ---------------- 小猫
+export function makeCatFor(key) {
+  const P = PETS[key], cat = makeCat();
+  const fish = fishTex(P.fish);
+  cat.root.traverse(o => { if (o.isMesh && o.material.map === speckTex) { o.material = o.material.clone(); o.material.map = fish; } });
+  const sTex = patTex(...P.scarf);
+  const bd = bandana(sTex, P.scarf[1], 0.48, 0.5); bd.position.set(0, 0.5, 0.66); cat.bodyPivot.add(bd);
+  const neck = box(0.86, 0.08, 0.5, std(P.collar), 0.03); neck.position.set(0, 0.74, 0.36); cat.bodyPivot.add(neck);
+  let head = null;
+  if (P.catHead === 'cap') { head = cap(P.accent, 0.62, 0.6); head.position.set(0, 1.02, 0.12); head.rotation.z = -0.12; cat.headPivot.add(head); }
+  if (P.catHead === 'star') { head = new THREE.Group(); head.position.set(0.42, 0.86, 0.6); cat.headPivot.add(head); head.add(star(P.accent, 1.5)); const s2 = star('#ffffff', 0.9); s2.position.set(-0.17, 0.1, 0); head.add(s2); }
+  if (P.catHead === 'bow') { head = bow(patTex('plaid', '#ffd3e0', ['#f08fb2', '#ffffff']), 1.5); head.position.set(-0.36, 1.0, 0.36); head.rotation.z = 0.3; cat.headPivot.add(head); }
+  cat.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return {
+    root: cat.root, raw: cat,
+    update(t, o = {}) {
+      cat.update(t, o);
+      bd.rotation.z = 0.06 * Math.sin(t * 4);
+      if (head && P.catHead !== 'cap') head.rotation.z = (P.catHead === 'bow' ? 0.3 : 0) + 0.12 * Math.sin(t * 3.2);
+    },
+  };
+}
+

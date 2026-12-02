@@ -2,6 +2,8 @@
 
 用户做猫咪短视频（抖音），以后一律按《假如你家猫每分钟可爱一倍》的形式制作，除非用户另有说明。
 **默认用 3D 风格**（three.js 真 3D 渲染）。参考实现：`tail_3d/`（尾巴 3D 版，新视频优先复制整个文件夹改场景）。
+剧情类（不以猫为主角的治愈短片）参考 `mom9days_3d/`：女儿用造型 E（`girl.js` 加了眼泪/哭/大笑/坐姿），
+妈妈等配角在 `people.js` 的 `makePerson({ kind: 'mom' | 'kid' | 'young' | 'elder' })`（有手肘、膝盖，能坐下），分镜写在 `分镜脚本.md`。
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
