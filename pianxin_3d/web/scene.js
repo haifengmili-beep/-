@@ -5,7 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson } from './lib.js';
+         makePerson } from './lib.js';
+import { makeGirl } from './girl.js';
+import { makeCatFor } from './pets.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -130,8 +132,10 @@ const pillows = [];
 }
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
-const cat = makeCat(); scene.add(cat.root);
-const girl = makePerson(); scene.add(girl.root);
+// 主人 + 小猫: 造型 E (长卷发 + 粉色棒球帽 + 爱心大T + 牛仔短裤 / 小猫戴同款帽子 + 爱心领巾)
+const catE = makeCatFor('E'); const cat = { ...catE.raw, update: catE.update }; scene.add(cat.root);
+const girl = makeGirl('E'); scene.add(girl.root);
+{ const u = girl.update; girl.update = (t, o = {}) => { girl.root.visible = true; u(t, o); }; }
 const boy = makePerson({ boy: true }); scene.add(boy.root);
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);

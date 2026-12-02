@@ -116,9 +116,10 @@ export function drawFace(g, s) {
 }
 
 // 身体花纹: 小鱼 (深粉/白/浅蓝, 方向各不相同)
-const speckTex = canvasTex(256, 256, (g, w, h) => {
+export function fishTex(cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a']) {
+ const t_ = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = CAT.body; g.fillRect(0, 0, w, h);
-  const r = rng(5), cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a'];
+  const r = rng(5);
   const fish = (x, y, s, a, c) => {
     g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
     g.fillStyle = c;
@@ -138,7 +139,9 @@ const speckTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 4, 0, 7); g.stroke(); }
 });
-speckTex.wrapS = speckTex.wrapT = THREE.RepeatWrapping;
+t_.wrapS = t_.wrapT = THREE.RepeatWrapping; return t_;
+}
+export const speckTex = fishTex();
 
 const tailMat = std(CAT.tail), tipMat = std(CAT.tip);
 function makeChain(n = 7, segLen = 0.2, w = 0.16) {
@@ -254,7 +257,7 @@ export function makeCat() {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';
@@ -294,7 +297,7 @@ function drawGirlFace(g, s) {
 export function makePerson(opt = {}) {
   const boy = !!opt.boy;
   const root = new THREE.Group();
-  const dress = std(boy ? '#5b8fe0' : '#a98be8'), dressDk = std(boy ? '#4a72c0' : '#8466d0'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
+  const dress = std(boy ? '#5fbf9a' : '#a98be8'), dressDk = std(boy ? '#46a07f' : '#8466d0'), skin = std('#f7d3bd'), hair = std(boy ? '#3a2a2a' : '#6b4134'), hairHi = std(boy ? '#4d3a36' : '#85533f');
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff7aa6');
   // 腿 + 鞋
   const legG = [];
