@@ -30,7 +30,13 @@ function serve() {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
-  if (mode === 'preview') {
+  if (mode === 'portraits') {
+    const dir = path.join(ROOT, 'output', 'portraits'); fs.mkdirSync(dir, { recursive: true });
+    for (const key of ['D', 'E', 'F']) for (const who of ['girl', 'cat', 'dog']) {
+      const url = await page.evaluate(([k, w]) => window.renderPortrait(k, w), [key, who]);
+      fs.writeFileSync(path.join(dir, `${key}_${who}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(key, who);
+    }
+  } else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${process.env.PAGE ? 'lb_' : ''}${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
     const dir = path.join(ROOT, 'output', process.env.FRAMES || 'frames'); fs.mkdirSync(dir, { recursive: true });

@@ -121,4 +121,29 @@ window.renderAt = (t) => {
   }
   return out.toDataURL('image/jpeg', 0.92);
 };
+// 单人立绘: 只留一个角色 (主人 / 小猫 / 小狗), 居中, 稍侧一点能看到辫子和配饰
+const WHO = { girl: ['主人', 'g'], cat: ['小猫', 'c'], dog: ['小狗', 'd'] };
+window.renderPortrait = (key, who, t = 1.3) => {
+  const k = KEYS.indexOf(key), S = sets[k], L = LOOKS[key], part = S[WHO[who][1]];
+  sets.forEach((s_, i) => { s_.grp.visible = i === k; });
+  const saved = [S.g.root, S.c.root, S.d.root].map(r => [r.visible, r.position.clone(), r.rotation.y, r.scale.x]);
+  [S.g.root, S.c.root, S.d.root].forEach(r => { r.visible = r === part.root; });
+  part.root.position.set(0, 0, 0); part.root.rotation.y = 0; part.root.scale.setScalar(1);
+  const F = { girl: [9.4, 2.2, 0.32], cat: [8.0, 1.05, 0.55], dog: [7.2, 0.95, -0.55] }[who];
+  camera.position.set(Math.sin(F[2]) * F[0], F[1] + 0.7, Math.cos(F[2]) * F[0]); camera.lookAt(0, F[1], 0);
+  if (who === 'girl') S.g.update(t, { wave: true, look: 0.3 });
+  if (who === 'cat') S.c.update(t, { yaw: -0.25, tilt: 0.12, eyes: 'normal', look: -0.4 });
+  if (who === 'dog') S.d.update(t, { excited: true, happy: true, headYaw: 0.25 });
+  sparkle.material.uniforms.uTime.value = t; petals.material.uniforms.uTime.value = t;
+  composer.render(); ctx.drawImage(renderer.domElement, 0, 0);
+  saved.forEach(([v, p, ry, sc], i) => { const r = [S.g.root, S.c.root, S.d.root][i]; r.visible = v; r.position.copy(p); r.rotation.y = ry; r.scale.setScalar(sc); });
+  // 名牌
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(70, 70, 940, 220, 36); ctx.fill();
+  ctx.fillStyle = L.acc; ctx.beginPath(); ctx.roundRect(90, 90, 180, 180, 28); ctx.fill();
+  txt(key, 180, 180, 110, '#ffffff', null);
+  txt(`${L.name.split(' · ')[0]} · ${WHO[who][0]}`, 620, 140, 56, INK, null);
+  txt(who === 'girl' ? L.name.split(' · ')[1] : L.sub, 620, 205, 42, '#8a6a84', null);
+  swatches(L, 620, 252, 30);
+  return out.toDataURL('image/png');
+};
 window.READY = true;
