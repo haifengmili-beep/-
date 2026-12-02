@@ -1,7 +1,7 @@
 // 和女主人造型配套的小猫 / 小狗: 花纹换成同色系, 再戴上同款配饰 (领巾 / 帽子 / 蝴蝶结 / 发圈)
 import * as THREE from 'three';
 import { std, mesh, box, makeCat, makeDog, fishTex, speckTex } from './lib.js';
-import { patTex } from './girl.js';
+import { patTex, makeCherry } from './girl.js';
 
 export const PETS = {
   D: { // 双马尾 · 星星卫衣: 薰衣草紫 + 柠檬黄 + 奶白
@@ -18,6 +18,11 @@ export const PETS = {
     fish: ['#f08fb2', '#ffffff', '#f2c94c', '#ffc2d6'], bones: ['#ffffff', '#ffc2d6', '#ffd76a', '#ffffff'],
     scarf: ['dots', '#fff0b8', ['#ffffff', '#ffc2d6']], collar: '#8a5a42', tag: '#ff8fab',
     catHead: 'bow', dogHead: 'bows', accent: '#ff8fab',
+  },
+  G: { // 外翘短发 + 发箍 · 樱桃针织马甲: 抹茶绿 + 奶咖 + 樱桃红
+    fish: ['#7dbb7a', '#ffffff', '#e8455f', '#c9a079'], bones: ['#ffffff', '#a8d5a2', '#e8455f', '#ffffff'],
+    scarf: ['cherry', '#a8d5a2', ['#e8455f']], collar: '#e8455f', tag: '#ffffff',
+    catHead: 'headband', dogHead: 'headband', accent: '#e8455f',
   },
 };
 
@@ -61,13 +66,20 @@ export function makeCatFor(key) {
   if (P.catHead === 'cap') { head = cap(P.accent, 0.62, 0.6); head.position.set(0, 1.02, 0.12); head.rotation.z = -0.12; cat.headPivot.add(head); }
   if (P.catHead === 'star') { head = new THREE.Group(); head.position.set(0.42, 0.86, 0.6); cat.headPivot.add(head); head.add(star(P.accent, 1.5)); const s2 = star('#ffffff', 0.9); s2.position.set(-0.17, 0.1, 0); head.add(s2); }
   if (P.catHead === 'bow') { head = bow(patTex('plaid', '#ffd3e0', ['#f08fb2', '#ffffff']), 1.5); head.position.set(-0.36, 1.0, 0.36); head.rotation.z = 0.3; cat.headPivot.add(head); }
+  if (P.catHead === 'headband') {   // 同款樱桃红发箍, 横跨两只耳朵之间
+    head = new THREE.Group(); cat.headPivot.add(head);
+    const hb = std(P.accent);
+    const topB = box(1.32, 0.12, 0.2, hb, 0.04); topB.position.set(0, 1.04, 0.2); head.add(topB);
+    const ch = makeCherry(1.6); ch.position.set(0.0, 1.1, 0.26); head.add(ch); head.userData.cherry = ch;
+  }
   cat.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return {
     root: cat.root, raw: cat,
     update(t, o = {}) {
       cat.update(t, o);
       bd.rotation.z = 0.06 * Math.sin(t * 4);
-      if (head && P.catHead !== 'cap') head.rotation.z = (P.catHead === 'bow' ? 0.3 : 0) + 0.12 * Math.sin(t * 3.2);
+      if (head && head.userData.cherry) head.userData.cherry.rotation.z = 0.25 * Math.sin(t * 4.2);
+      else if (head && P.catHead !== 'cap') head.rotation.z = (P.catHead === 'bow' ? 0.3 : 0) + 0.12 * Math.sin(t * 3.2);
     },
   };
 }

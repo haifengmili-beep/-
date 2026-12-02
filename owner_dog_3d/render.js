@@ -32,7 +32,7 @@ function serve() {
   };
   if (mode === 'portraits') {
     const dir = path.join(ROOT, 'output', 'portraits'); fs.mkdirSync(dir, { recursive: true });
-    for (const key of ['D', 'E', 'F']) for (const who of ['girl', 'cat', 'dog']) {
+    for (const key of (args[0] || 'D,E,F').split(',')) for (const who of (args[1] || 'girl,cat,dog').split(',')) {
       const url = await page.evaluate(([k, w]) => window.renderPortrait(k, w), [key, who]);
       fs.writeFileSync(path.join(dir, `${key}_${who}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(key, who);
     }

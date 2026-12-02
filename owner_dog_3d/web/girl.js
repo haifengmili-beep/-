@@ -51,6 +51,16 @@ export function patTex(kind, base, cols) {
       g.globalAlpha = 0.9; g.fillStyle = cols[1]; for (let i = 0; i < w; i += 64) { g.fillRect(i + 40, 0, 4, h); g.fillRect(0, i + 40, w, 4); }
       g.globalAlpha = 1;
     }
+    if (kind === 'cherry') tile((x, y, a, k) => {
+      if (k % 2) return dot(x, y, 4, 'rgba(255,255,255,0.75)');
+      g.save(); g.translate(x, y); g.rotate(a); g.scale(1.8, 1.8);
+      g.strokeStyle = '#4f8a4a'; g.lineWidth = 2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-5, 4); g.quadraticCurveTo(-3, -6, 2, -12); g.moveTo(6, 5); g.quadraticCurveTo(5, -4, 2, -12); g.stroke();
+      g.fillStyle = '#5fae5a'; g.beginPath(); g.ellipse(7, -12, 6, 2.6, -0.4, 0, 7); g.fill();
+      g.fillStyle = cols[0]; for (const [cx, cy] of [[-5, 7], [6, 8]]) { g.beginPath(); g.arc(cx, cy, 5.5, 0, 7); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.7)'; for (const [cx, cy] of [[-7, 5], [4, 6]]) { g.beginPath(); g.arc(cx, cy, 1.6, 0, 7); g.fill(); }
+      g.restore();
+    });
     if (kind === 'pleat') { g.fillStyle = cols[0]; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 5, h); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; texCache[key] = t; return t;
@@ -67,6 +77,9 @@ export const LOOKS = {
   F: { name: '低麻花辫 · 波点开衫 + 格纹裙', sub: '奶油黄 + 樱花粉', hair: 'braids', bangs: 'air', hairC: ['#6b4134', '#8a5a46'], acc: '#ff8fab',
        top: 'cardigan', topC: '#fff0b8', topDk: '#f2d97a', pat: ['dots', ['#ffffff', '#ffc2d6']], trim: '#ffffff',
        bottom: 'pleated', botC: '#ffd3e0', botDk: '#f5a9c2', botPat: ['plaid', ['#f08fb2', '#ffffff']], socks: 'knee', shoe: 'mary', shoeC: '#8a5a42' },
+  G: { name: '外翘短发 + 发箍 · 樱桃针织马甲 + 奶咖长裙', sub: '抹茶绿 + 奶咖 + 樱桃红', hair: 'flip', bangs: 'curtain', headband: '#e8455f', hairC: ['#3b2a2c', '#5a4044'], acc: '#e8455f',
+       top: 'vest', topC: '#a8d5a2', topDk: '#7dbb7a', pat: ['cherry', ['#e8455f']], trim: '#ffffff',
+       bottom: 'midi', botC: '#d9b38c', botDk: '#b88f68', botPat: ['pleat', ['rgba(140,100,70,0.25)']], socks: 'frill', shoe: 'mary', shoeC: '#6b4134' },
 };
 
 export function makeGirl(look = 'E') {
@@ -91,6 +104,7 @@ export function makeGirl(look = 'E') {
       if (L.bottom === 'shorts') { const sh_ = box(0.27, 0.3, 0.29, bot, 0.05); sh_.position.y = -0.1; piv.add(sh_); const cf = box(0.28, 0.06, 0.3, botDk, 0.02); cf.position.y = -0.25; piv.add(cf); }
       if (L.socks === 'knee') { const so = box(0.22, 0.46, 0.24, white, 0.05); so.position.y = -0.92; piv.add(so); const band = box(0.23, 0.05, 0.25, acc, 0.02); band.position.y = -0.72; piv.add(band); }
     }
+    if (L.socks === 'frill') { const so = box(0.22, 0.16, 0.24, white, 0.04); so.position.y = -1.08; piv.add(so); const fr = box(0.27, 0.05, 0.29, white, 0.02); fr.position.y = -0.99; piv.add(fr); }
     if (L.socks === 'ankle' && !longPants) { const so = box(0.22, 0.12, 0.24, white, 0.04); so.position.y = -1.1; piv.add(so); }
     if (longPants) { const ank = box(0.16, 0.06, 0.16, skin, 0.03); ank.position.y = -1.11; piv.add(ank); }
     if (L.shoe === 'sneaker') {
@@ -111,6 +125,12 @@ export function makeGirl(look = 'E') {
     skirt.scale.z = 0.78; skirt.position.y = 1.22; root.add(skirt);
     const wb = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.08, 16), botDk); wb.scale.z = 0.78; wb.position.y = 1.47; root.add(wb);
   }
+  if (L.bottom === 'midi') {
+    skirt = mesh(new THREE.CylinderGeometry(0.43, 0.68, 0.84, 18, 1, true), bot); skirt.material.side = THREE.DoubleSide;
+    skirt.scale.z = 0.78; skirt.position.y = 1.06; root.add(skirt);
+    const wb = mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.09, 18), botDk); wb.scale.z = 0.78; wb.position.y = 1.47; root.add(wb);
+    const hemL = mesh(new THREE.CylinderGeometry(0.69, 0.69, 0.04, 18, 1, true), botDk); hemL.material = botDk.clone(); hemL.material.side = THREE.DoubleSide; hemL.scale.z = 0.78; hemL.position.y = 0.68; root.add(hemL);
+  }
   if (L.bottom === 'overalls') {
     const hips = box(0.76, 0.24, 0.46, bot, 0.06); hips.position.y = 1.32; root.add(hips);
     const bib = box(0.5, 0.46, 0.06, bot, 0.04); bib.position.set(0, 1.62, 0.27); root.add(bib);
@@ -122,7 +142,7 @@ export function makeGirl(look = 'E') {
     }
   }
   // ---------------- 上衣
-  const tuck = L.bottom === 'pleated' || L.bottom === 'overalls';
+  const tuck = L.bottom === 'pleated' || L.bottom === 'overalls' || L.bottom === 'midi';
   const tH = tuck ? 0.72 : 0.86, tY = tuck ? 1.9 : 1.83;
   const torso = box(0.84, tH, 0.5, cloth, 0.12); torso.position.y = tY; root.add(torso);
   if (!tuck) { const hem = box(0.86, 0.1, 0.52, L.top === 'tee' ? clothDk : trim, 0.04); hem.position.y = tY - tH / 2 + 0.03; root.add(hem); }
@@ -137,6 +157,14 @@ export function makeGirl(look = 'E') {
       const tip = box(0.05, 0.06, 0.05, acc, 0.015); tip.position.y = -0.28; sp.add(tip);
       strings.push(sp);
     }
+  } else if (L.top === 'vest') {
+    const v = box(0.26, 0.3, 0.04, white, 0.02); v.position.set(0, 2.08, 0.25); root.add(v);
+    for (const sx of [-1, 1]) {
+      const vb = box(0.05, 0.4, 0.05, clothDk, 0.015); vb.position.set(sx * 0.1, 2.06, 0.26); vb.rotation.z = sx * 0.32; root.add(vb);
+      const pc = box(0.2, 0.06, 0.16, white, 0.03); pc.position.set(sx * 0.11, 2.25, 0.2); pc.rotation.z = -sx * 0.22; root.add(pc);
+    }
+    for (let i = 0; i < 3; i++) { const b_ = box(0.05, 0.05, 0.04, white, 0.015); b_.position.set(0, 1.86 - i * 0.14, 0.27); root.add(b_); }
+    const rib = box(0.86, 0.08, 0.52, clothDk, 0.03); rib.position.y = tY - tH / 2 + 0.04; root.add(rib);
   } else if (L.top === 'cardigan') {
     const inner = box(0.24, tH - 0.06, 0.04, white, 0.02); inner.position.set(0, tY, 0.25); root.add(inner);
     for (const sx of [-1, 1]) { const edge = box(0.04, tH - 0.04, 0.05, trim, 0.01); edge.position.set(sx * 0.13, tY, 0.26); root.add(edge); }
@@ -148,11 +176,13 @@ export function makeGirl(look = 'E') {
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.28; root.add(neck);
   // ---------------- 手臂
   const arms = [];
-  const shortSleeve = L.top === 'tee';
+  const shortSleeve = L.top === 'tee' || L.top === 'vest';
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.52, 2.12, 0); root.add(piv);
     if (shortSleeve) {
-      const sl = box(0.3, L.long ? 0.42 : 0.3, 0.34, cloth, 0.08); sl.position.y = L.long ? -0.17 : -0.1; piv.add(sl);
+      const puff = L.top === 'vest';   // 白色泡泡袖衬衫
+      const sl = box(puff ? 0.34 : 0.3, L.long ? 0.42 : 0.32, puff ? 0.38 : 0.34, puff ? white : cloth, puff ? 0.14 : 0.08); sl.position.y = L.long ? -0.17 : -0.1; piv.add(sl);
+      if (puff) { const band = box(0.3, 0.05, 0.34, std(L.acc), 0.02); band.position.y = -0.27; piv.add(band); }
       const a = box(0.16, 0.6, 0.18, skin, 0.05); a.position.y = -0.52; piv.add(a);
     } else {
       const sl = box(0.26, 0.74, 0.3, cloth, 0.08); sl.position.y = -0.36; piv.add(sl);
@@ -169,9 +199,9 @@ export function makeGirl(look = 'E') {
   face.position.set(0, 0.4, 0.385); headG.add(face);
   // ---------------- 头发: 通用底 (头顶 + 后脑 + 两侧)
   const top = box(0.92, 0.2, 0.84, hair, 0.09); top.position.y = 0.88; headG.add(top);
-  const backLen = L.hair === 'bob' ? 0.92 : L.hair === 'wavy' ? 0.9 : 0.72;
+  const backLen = L.hair === 'bob' ? 0.92 : L.hair === 'wavy' ? 0.9 : L.hair === 'flip' ? 0.98 : 0.72;
   const backH = box(0.94, backLen, 0.14, hair, 0.05); backH.position.set(0, 0.88 - backLen / 2 + 0.02, -0.42); headG.add(backH);
-  const sideLen = L.hair === 'bob' ? 0.86 : 0.6;
+  const sideLen = L.hair === 'bob' ? 0.86 : L.hair === 'flip' ? 0.92 : 0.6;
   for (const sx of [-1, 1]) { const sd = box(0.09, sideLen, 0.66, hair, 0.04); sd.position.set(sx * 0.47, 0.86 - sideLen / 2, -0.05); headG.add(sd); }
   // 刘海
   if (L.bangs === 'air') {
@@ -181,6 +211,10 @@ export function makeGirl(look = 'E') {
   } else if (L.bangs === 'blunt') {
     const b = box(0.86, 0.24, 0.08, hair, 0.04); b.position.set(0, 0.74, 0.4); headG.add(b);
     const b2 = box(0.5, 0.05, 0.09, hairHi, 0.02); b2.position.set(-0.1, 0.8, 0.41); headG.add(b2);
+  } else if (L.bangs === 'curtain') {   // 中分八字刘海
+    for (const sx of [-1, 1]) {
+      const b = box(0.4, 0.15, 0.08, sx < 0 ? hair : hairHi, 0.04); b.position.set(sx * 0.24, 0.79, 0.4); b.rotation.z = -sx * 0.28; headG.add(b);
+    }
   } else if (L.bangs === 'side') {
     const b = box(0.62, 0.17, 0.08, hair, 0.04); b.position.set(-0.12, 0.76, 0.4); b.rotation.z = -0.22; headG.add(b);
     const b2 = box(0.3, 0.1, 0.09, hairHi, 0.03); b2.position.set(0.25, 0.79, 0.4); b2.rotation.z = -0.3; headG.add(b2);
@@ -250,6 +284,20 @@ export function makeGirl(look = 'E') {
       chains.push({ piv, segs, bx: -0.12, bz: sx * 0.1, amp: 0.07, curl: 0 });
     }
   }
+  if (L.hair === 'flip') {   // 及肩外翘
+    for (const sx of [-1, 1]) {
+      const piv = new THREE.Group(); piv.position.set(sx * 0.46, -0.06, -0.08); headG.add(piv);
+      const e = box(0.2, 0.13, 0.6, hairHi, 0.05); e.position.set(sx * 0.06, 0, 0); e.rotation.z = sx * 0.38; piv.add(e);
+      swingers.push({ g: piv, flip: sx, ph: sx });
+    }
+    const eb = box(0.9, 0.13, 0.26, hairHi, 0.05); eb.position.set(0, -0.08, -0.5); eb.rotation.x = -0.5; headG.add(eb);
+  }
+  if (L.headband) {   // 发箍 + 小樱桃
+    const hb = std(L.headband);
+    const topB = box(0.98, 0.08, 0.16, hb, 0.03); topB.position.set(0, 0.99, 0.12); headG.add(topB);
+    for (const sx of [-1, 1]) { const sb = box(0.08, 0.36, 0.16, hb, 0.03); sb.position.set(sx * 0.5, 0.8, 0.1); headG.add(sb); }
+    const ch = makeCherry(1.1); ch.position.set(-0.32, 1.06, 0.24); headG.add(ch); swingers.push({ g: ch, cherry: true, ph: 0.5 });
+  }
   if (L.hair === 'bob') {   // 波波头: 发尾内扣
     for (const sx of [-1, 1]) { const e = box(0.16, 0.12, 0.62, hairHi, 0.05); e.position.set(sx * 0.43, 0.0, -0.06); e.rotation.z = -sx * 0.4; headG.add(e); }
     const eb = box(0.9, 0.12, 0.18, hairHi, 0.05); eb.position.set(0, 0.0, -0.38); eb.rotation.x = 0.4; headG.add(eb);
@@ -271,7 +319,7 @@ export function makeGirl(look = 'E') {
   }
   // 发夹 (没戴帽子时): 白色小雏菊
   let clip = null;
-  if (!L.hat) {
+  if (!L.hat && !L.headband) {
     clip = new THREE.Group(); clip.position.set(0.36, 0.78, 0.42); clip.scale.setScalar(0.75); headG.add(clip);
     for (let k = 0; k < 5; k++) { const p = box(0.08, 0.13, 0.05, white, 0.03); const a = k / 5 * Math.PI * 2; p.position.set(Math.sin(a) * 0.07, Math.cos(a) * 0.07, 0); p.rotation.z = -a; clip.add(p); }
     const ctr = box(0.07, 0.07, 0.07, std('#ffd76a'), 0.02); ctr.position.z = 0.02; clip.add(ctr);
@@ -298,7 +346,12 @@ export function makeGirl(look = 'E') {
       if (hat) hat.rotation.x = 0.03 * Math.sin(t * 2);
       strings.forEach((sp, i) => { sp.rotation.z = 0.12 * Math.sin(t * 3.2 + i * 1.3); sp.rotation.x = -0.05 + 0.06 * Math.sin(t * 2.4 + i); });
       const lively = (o.walk || o.wave || o.nod) ? 2 : 1, blow = !!o.blow, sp = blow ? 12 : 3.2;
-      swingers.forEach(s_ => { const k = Math.sin(t * sp + s_.ph * 1.2); const b = 0.04 * lively; s_.g.scale.set(1 + b * 0.5 * k, 1 - b * k, 1 + b * 0.5 * k); });
+      swingers.forEach(s_ => {
+        const k = Math.sin(t * sp + s_.ph * 1.2), b = 0.04 * lively;
+        if (s_.flip) s_.g.rotation.z = s_.flip * (blow ? 0.5 : 0.08 * lively) * k;
+        else if (s_.cherry) s_.g.rotation.z = 0.25 * Math.sin(t * 4.2);
+        else s_.g.scale.set(1 + b * 0.5 * k, 1 - b * k, 1 + b * 0.5 * k);
+      });
       // 发辫/马尾: 根部朝向 + 惯性甩动 (头转时反向甩)
       chains.forEach((c, ci) => {
         const amp = c.amp * lively * (blow ? 2.5 : 1);
@@ -309,4 +362,15 @@ export function makeGirl(look = 'E') {
       strands.forEach((s_, i) => { s_.visible = blow; s_.rotation.z = 1.2 + 0.3 * Math.sin(t * 14 + i); });
     },
   };
+}
+
+// 一对小樱桃 (发箍/发夹装饰)
+export function makeCherry(sc = 1) {
+  const g = new THREE.Group(), red = std('#e8455f', { emissive: new THREE.Color('#e8455f'), emissiveIntensity: 0.15, roughness: 0.4 }), green = std('#4f8a4a');
+  for (const [x, rz] of [[-0.06, 0.35], [0.07, -0.3]]) {
+    const c = mesh(new THREE.SphereGeometry(0.065, 14, 10), red); c.position.set(x, -0.05, 0.02); g.add(c);
+    const st_ = box(0.02, 0.14, 0.02, green, 0.005); st_.position.set(x * 0.5, 0.03, 0.02); st_.rotation.z = rz; g.add(st_);
+  }
+  const leaf = box(0.1, 0.04, 0.02, std('#5fae5a'), 0.015); leaf.position.set(0.06, 0.1, 0.02); leaf.rotation.z = 0.4; g.add(leaf);
+  g.scale.setScalar(sc); return g;
 }
