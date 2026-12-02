@@ -23,17 +23,17 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
   page.on('pageerror', e => console.log('[pageerror]', e.message));
-  await page.goto(`http://localhost:${srv.address().port}/web/index.html`);
+  await page.goto(`http://localhost:${srv.address().port}/web/${process.env.PAGE || 'index.html'}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
-  const tl = JSON.parse(fs.readFileSync(path.join(ROOT, 'timeline.json')));
+  const tl = JSON.parse(fs.readFileSync(path.join(ROOT, process.env.TL || 'timeline.json')));
   const save = async (t, file) => {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
   if (mode === 'preview') {
-    for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
+    for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${process.env.PAGE ? 'lb_' : ''}${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
-    const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(ROOT, 'output', process.env.FRAMES || 'frames'); fs.mkdirSync(dir, { recursive: true });
     const N = Math.round(tl.fps * tl.dur);
     const s = +(args[0] || 0), e = Math.min(+(args[1] || N), N);
     const t0 = Date.now();

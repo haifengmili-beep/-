@@ -1,10 +1,12 @@
-// 新女主人 + 狗狗 角色展示: 卧室里转一圈镜头, 下方显示配色卡. window.renderAt(t) 决定性渲染一帧.
+// 三套造型: 女主人 + 配套小猫 + 配套小狗, 轮流出场 (各 3.2 秒), 最后三组并排给你选. window.renderAt(t)
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { clamp, smooth, back, rng, canvasTex, std, mesh, box, makeSparkles, makeCat, makeGirl, makeDog, OWNER, DOG } from './lib.js';
+import { clamp, smooth, back, rng, canvasTex, std, mesh, box, makeSparkles, makeCat, makeDog, OWNER, DOG } from './lib.js';
+import { makeGirl, LOOKS } from './girl.js';
+import { makeCatFor, makeDogFor } from './pets.js';
 
 const W = 1080, H = 1920, FONT = '"WenQuanYi Zen Hei", sans-serif', INK = '#42263f';
 await document.fonts.load(`80px ${FONT}`, '猫');
@@ -37,39 +39,85 @@ const wall = mesh(new THREE.PlaneGeometry(30, 12), std('#f2a7c3'), false, true);
 const sparkle = makeSparkles(70, [10, 6, 6], '#fff7c0', 0.12, 4); scene.add(sparkle);
 const petals = makeSparkles(40, [10, 7, 6], '#ffc4d6', 0.16, 8, -0.5); scene.add(petals);
 
-const girl = makeGirl(); girl.root.position.set(-0.75, 0, 0); scene.add(girl.root);
-const dog = makeDog(); dog.root.position.set(0.95, 0, 0.5); dog.root.rotation.y = -0.35; scene.add(dog.root);
+
+const KEYS = Object.keys(LOOKS), SEG = 3.2, GRID_T = KEYS.length * SEG;
+const sets = KEYS.map(k => {
+  const g = makeGirl(k), c = makeCatFor(k), d = makeDogFor(k);
+  g.root.position.set(0, 0, 0);
+  c.root.position.set(-1.35, 0, 0.8); c.root.rotation.y = 0.45; c.root.scale.setScalar(0.68);
+  d.root.position.set(1.45, 0, 0.75); d.root.rotation.y = -0.45; d.root.scale.setScalar(0.9);
+  const grp = new THREE.Group(); grp.add(g.root, c.root, d.root); grp.visible = false; scene.add(grp);
+  return { grp, g, c, d };
+});
 
 function txt(s, x, y, size, fill, stroke = INK, lw = 10) {
   ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); }
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }
-const SW = [['樱花粉', OWNER.main], ['奶白', OWNER.trim], ['天空蓝', OWNER.sash], ['柠檬黄', '#ffd76a'], ['牛仔蓝', OWNER.denim], ['奶油杏', DOG.fur]];
-
-window.renderAt = (t, opt = {}) => {
-  const ang = opt.angle ?? (0.55 * Math.sin(t * 0.45));
-  const dist = opt.dist ?? 11.5, ty = opt.ty ?? 1.35;
-  camera.position.set(Math.sin(ang) * dist, ty + 0.9 + 0.08 * Math.sin(t * 1.3), Math.cos(ang) * dist);
-  camera.lookAt(0.1, ty, 0);
-  const phase = Math.floor(t / 3) % 3;
-  girl.update(t, { wave: phase === 0, headYaw: phase === 1 ? 0.5 : undefined, look: phase === 1 ? 1 : undefined, nod: phase === 2 });
-  dog.update(t, { hop: phase === 0, excited: true, happy: phase !== 1, headYaw: phase === 1 ? -0.15 : undefined, lookUp: phase === 1 });
+function swatches(L, cx, y, sz) {
+  const cols = [L.topC, L.pat[1][1] || L.pat[1][0], L.botC, L.acc, L.hairC[0]];
+  cols.forEach((c, i) => { const x = cx + (i - 2) * (sz + 14); ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - sz / 2, y - sz / 2, sz, sz, sz * 0.22); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(66,38,63,0.25)'; ctx.stroke(); });
+}
+function draw3D(k, t, ang, dist, ty, pose) {
+  sets.forEach((s_, i) => { s_.grp.visible = i === k; });
+  const S = sets[k];
+  camera.position.set(Math.sin(ang) * dist, ty + 1.0 + 0.06 * Math.sin(t * 1.3), Math.cos(ang) * dist);
+  camera.lookAt(0, ty, 0);
+  S.g.update(t, pose);
+  S.c.update(t, { yaw: pose.look ? 0.5 : 0.25 * Math.sin(t * 0.9), hop: pose.wave ? 0.6 : 0, eyes: pose.look ? 'happy' : 'normal', look: 0.5 });
+  S.d.update(t, { hop: !!pose.wave, excited: true, happy: !pose.look, headYaw: pose.look ? -0.3 : undefined, lookUp: !!pose.look });
   sparkle.material.uniforms.uTime.value = t; petals.material.uniforms.uTime.value = t;
-  composer.render(); ctx.drawImage(renderer.domElement, 0, 0);
-  if (!opt.clean) {
-    const a = back(clamp(t / 0.5));
-    ctx.save(); ctx.translate(540, 210); ctx.scale(a, a);
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-380, -100, 760, 200, 36); ctx.fill();
-    txt('新主人 & 狗狗', 0, -28, 76, INK, null); txt('颜色一套搭配', 0, 50, 50, OWNER.mainDk, null); ctx.restore();
-    // 配色卡
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(60, 1590, 960, 250, 30); ctx.fill();
-    SW.forEach(([n, c], i) => {
-      const x = 140 + i * 160, y = 1680 - 6 * Math.abs(Math.sin(t * 3 + i));
-      ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - 50, y - 50, 100, 100, 20); ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(66,38,63,0.25)'; ctx.stroke();
-      txt(n, x, 1790, 34, INK, null);
+  composer.render();
+}
+// 最后的对比页: 每组单独渲染一次 (固定姿势), 缓存
+let cells = null;
+function buildCells() {
+  cells = KEYS.map((k, i) => {
+    draw3D(i, 1.3 + i * 0.41, 0.25, 32, 1.7, {});
+    const c = document.createElement('canvas'); c.width = 972; c.height = 420;
+    c.getContext('2d').drawImage(renderer.domElement, 54, 735, 972, 420, 0, 0, 972, 420);
+    return c;
+  });
+}
+window.renderAt = (t) => {
+  if (t < GRID_T) {
+    const k = Math.min(KEYS.length - 1, Math.floor(t / SEG)), lt = t - k * SEG, L = LOOKS[KEYS[k]];
+    const ang = -0.45 + 0.8 * (lt / SEG);
+    const dist = 13.8 - 0.8 * (1 - back(clamp(lt / 0.45)));
+    draw3D(k, t, ang, dist, 1.4, { wave: lt < 1.3, look: lt > 2.0 ? 1 : undefined, headYaw: lt > 2.0 ? -0.45 : undefined });
+    ctx.drawImage(renderer.domElement, 0, 0);
+    const a = back(clamp(lt / 0.4));
+    ctx.save(); ctx.translate(540, 175); ctx.scale(a, a);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-470, -115, 940, 230, 36); ctx.fill();
+    ctx.fillStyle = L.acc; ctx.beginPath(); ctx.roundRect(-450, -95, 150, 190, 28); ctx.fill();
+    txt(KEYS[k], -375, 0, 120, '#ffffff', null);
+    txt(L.name.split(' · ')[0], 85, -50, 54, INK, null);
+    txt(L.name.split(' · ')[1], 85, 18, 44, '#8a6a84', null);
+    swatches(L, 85, 78, 34);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(150, 1700, 780, 110, 55); ctx.fill();
+    txt(`主人 + 小猫 + 小狗 · ${L.sub}`, 540, 1755, 42, INK, null);
+    if (lt < 0.12) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+  } else {
+    if (!cells) buildCells();
+    const lt = t - GRID_T;
+    ctx.fillStyle = '#f7c6d8'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { const x = (i * 197) % W, y = (i * 331) % H, s = 0.5 + 0.5 * Math.sin(t * 3 + i); ctx.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * s})`; ctx.beginPath(); ctx.arc(x, y, 3 + 3 * s, 0, 7); ctx.fill(); }
+    txt('你最喜欢哪一套？', 540, 115, 74, '#ffffff', INK, 12);
+    KEYS.forEach((k, i) => {
+      const cy = 480 + i * 545, a = back(clamp((lt - i * 0.12) / 0.45)), bob = 5 * Math.sin(t * 3 + i), L = LOOKS[k];
+      ctx.save(); ctx.translate(540, cy + bob); ctx.scale(a, a);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-500, -250, 1000, 500, 34); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-486, -236, 972, 400, 24); ctx.clip();
+      ctx.drawImage(cells[i], -486, -246, 972, 420); ctx.restore();
+      ctx.fillStyle = L.acc; ctx.beginPath(); ctx.roundRect(-486, -236, 84, 84, 22); ctx.fill();
+      txt(k, -444, -194, 60, '#ffffff', null);
+      txt(L.name.replace(' · ', '  ·  '), 0, 206, 36, INK, null);
+      ctx.restore();
     });
+    txt('评论区告诉我字母 ↓', 540, 1860, 46, '#ffffff', INK, 10);
+    if (lt < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   }
   return out.toDataURL('image/jpeg', 0.92);
 };
