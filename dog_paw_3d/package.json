@@ -1,0 +1,6 @@
+{
+  "name": "dog-paw-3d",
+  "private": true,
+  "description": "狗狗为什么爱把爪子搭给你 科普短片 (three.js 3D)",
+  "dependencies": { "three": "0.165.0" }
+}
