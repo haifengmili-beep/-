@@ -8,7 +8,6 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, back, lerp, bounce, rng, canvasTex, std, mesh, box, makeSparkles } from './lib.js';
 import { makeGirl, patTex } from './girl.js';
 import { makeBreed } from './dogs.js';
-import { makeCatFor } from './pets.js';
 
 const W = 1080, H = 1920, FONT = '"WenQuanYi Zen Hei", sans-serif', INK = '#42263f';
 await document.fonts.load(`80px ${FONT}`, '狗');
@@ -95,7 +94,6 @@ const stage = new THREE.Group(); scene.add(stage);
 const girl = makeGirl('F'); scene.add(girl.root);
 const dog = makeBreed('fdog'); scene.add(dog.root);
 const pups = [0, 1, 2].map(() => { const p = makeBreed('fdog'); scene.add(p.root); return p; });
-const cat = makeCatFor('F'); scene.add(cat.root);
 // 皇冠 (误区段)
 const crown = new THREE.Group(); scene.add(crown);
 { const gm = std('#ffd24d', { metalness: 0.4, roughness: 0.35, emissive: new THREE.Color('#ffb020'), emissiveIntensity: 0.2 });
@@ -123,7 +121,7 @@ function light(kind) {
 // ------------------------------------------------------------------ 镜头工具
 let shakeAmt = 0, TNOW = 0, dutch = 0, ZOOM = 1;
 // 每个镜头的机位远近 (相对 cam() 里写的位置)
-const ZOOMS = [1, 1.4, 1.6, 1.9, 1.6, 1.9, 1.8, 1.7, 1.2, 2.1, 1.25, 1.6, 1.7, 1.6, 1.6, 1.6, 1.9, 2.2, 1.3, 1.2, 1.8, 1.3, 1.8, 1.8, 1.4];
+const ZOOMS = [1, 1.4, 1.6, 1.9, 1.6, 1.9, 1.8, 1.7, 1.2, 2.1, 1.25, 1.6, 1.7, 1.6, 1.6, 1.6, 1.9, 1.6, 1.3, 1.2, 1.8, 1.3, 1.8, 1.8, 1.4];
 function cam(pos, tgt, fov = 32, lt = 1, punch = true) {
   const k = (punch ? 1.14 - 0.14 * back(lt / 0.35) : 1) * ZOOM;
   const P = new THREE.Vector3(...pos), T = new THREE.Vector3(...tgt);
@@ -200,9 +198,9 @@ const SHOTS = [
   { d: 2.5, sub: ['要看全身，不只看爪子', 'Read the whole body, not just the paw'], card: ['注意', '抬爪 + 舔嘴 + 飞机耳 + 夹尾', '多半是紧张，需要安抚'] },
   { d: 2.0, sub: ['它是想当“老大”吗？', 'Is it trying to be the boss?'], flash: 1 },
   { d: 2.0, sub: ['不是，它只是想离你近一点', 'No. It just wants to be close'], card: ['误区', '“狗想压你一头”的说法已过时', '搭爪多半只是想亲近你'] },
-  { d: 2.0, sub: ['那猫把爪子搭你手上呢？', 'And when a cat does it?'], flash: 1 },
-  { d: 2.0, sub: ['多半是：“够了，别摸了。”', 'Usually: "Enough. Stop."'] },
-  { d: 2.0, sub: ['你越回应，它搭得越勤', 'The more you respond, the more it paws'], flash: 1 },
+  { d: 2.0, sub: ['回到狗狗：它一搭，你就摸', 'Back to the dog: it paws, you pet'], flash: 1 },
+  { d: 2.0, sub: ['它就记住了：搭爪 = 有人摸', 'It learns: paw = pets'] },
+  { d: 2.0, sub: ['于是，狗狗越搭越勤……', 'So the dog paws more and more...'], flash: 1 },
   { d: 2.0, sub: ['啪啪啪啪啪啪！', 'Pat pat pat pat pat!'] },
   { d: 2.0, sub: ['手都被按住了！', 'Your hands are pinned!'] },
   { d: 2.0, sub: ['想让它少扒拉：先别回应', 'Want less pawing? Don\'t respond yet'], flash: 1, card: ['小建议', '扒拉时先不理，也别凶它', '安静坐好了，再摸摸它'] },
@@ -249,7 +247,7 @@ function drawCard(sh, lt) {
 }
 
 // ------------------------------------------------------------------ HUD: 搭爪计数
-const PAWS = [7.3, 10.9, 11.4, 11.9, 15.5, 26.6, 28.6, 37.4];   // 每次搭爪落下的时刻 (和音效同步)
+const PAWS = [7.3, 10.9, 11.4, 11.9, 15.5, 26.6, 28.6, 37.4, 38.9];   // 每次搭爪落下的时刻 (和音效同步)
 const CLIMAX = [40.5, 46.5];
 function pawCount(t) {
   let n = PAWS.filter(p => t >= p).length;
@@ -258,7 +256,7 @@ function pawCount(t) {
   return n;
 }
 const STATUS = [[0, '在被摸摸', '舒服'], [8.6, '手停了？！', '别停'], [15.0, '贴贴中', '亲密'], [20.5, '回忆模式', '幼犬'], [27.5, '有点慌', '紧张'], [32.5, '当老大？', '误区'],
-  [36.5, '猫：够了', '猫猫'], [40.5, '疯狂扒拉', '爆表'], [46.5, '学会等待', '冷静'], [50.5, '想你陪着', '爱你']];
+  [36.5, '搭爪有用！', '学会了'], [40.5, '疯狂扒拉', '爆表'], [46.5, '学会等待', '冷静'], [50.5, '想你陪着', '爱你']];
 function drawHUD(t) {
   const n = pawCount(t), last = [...PAWS.filter(p => t >= p), CLIMAX[0]].filter(p => t >= p).pop() || 0;
   const pop = t < 46.5 && t > 40.5 ? 1 + 0.12 * Math.abs(Math.sin(t * 14)) : 1 + 0.35 * (1 - smooth((t - last) / 0.35)) * (t - last < 0.35 ? 1 : 0);
@@ -421,28 +419,18 @@ S.push((lt) => {
   const s = clamp(lt / 0.9); crown.position.set(0.55 + 0.4 * s, 0.07 + 1.6 * (1 - bounce(s)), 0.7); crown.rotation.set(0.2, 0.5, 1.1 * s);
   cam([0.3, 1.5, 4.2], [0.1, 0.9, 0.2], 34, lt, false);
 });
-// 16 (白闪) 小猫从天而降落在主人旁边, 把爪子搭在主人手上
-function catSet(lt) {
-  place(girl, GX, GZ, FACEGIRL); place(cat, DX + 0.2, DZ, FACEDOG, 0.62);
+// 16 (白闪) 回到原因①: 爪子搭上主人的手 (37.4), 主人马上去摸它 = 奖励
+function loopShot(lt, tap) {
+  light('day'); place(girl, GX, GZ, FACEGIRL); place(dog, DX, DZ, FACEDOG);
   girl.update(TNOW, { crouch: 1, mood: 'soft', headPitch: 0.3, look: 0.4 });
+  const up = smooth((lt - tap + 0.5) / 0.5) * (1 - smooth((lt - tap - 0.25) / 0.3)), petOn = smooth((lt - tap - 0.15) / 0.3);
+  dog.update(TNOW, { ...DOGF, paw: 0.92 }); handUnder(1);
+  dog.update(TNOW, { ...DOGF, paw: 0.92 * up, headPitch: -0.25, look: -0.6, expr: petOn > 0.5 ? 'happy' : 'puppy', wag: 0.8 + 1.2 * petOn, tongue: petOn > 0.5 });
+  POST.push(() => reachTo(girl.arms[0], headTop(1), petOn));
 }
-S.push((lt) => {
-  light('day'); catSet(lt); POST.push(() => { cat.root.updateMatrixWorld(true); reachTo(girl.arms[0], wpt(cat.raw.headPivot, 0, 1.1, 0.3 * Math.sin(TNOW * 5.5)), lt < 1.0 ? 0.9 : 0.5); });
-  const drop = 1 - bounce(clamp(lt / 0.8));
-  cat.update(TNOW, { dropY: drop * 3, eyes: 'normal', pitch: -0.1, look: -0.5 });
-  cat.raw.legs[0].rotation.x = -1.2 * smooth((lt - 1.0) / 0.4);
-  cam([-0.1, 1.3, 3.2], [-0.55, 1.0, 0.2], 34, lt);
-});
-// 17 小猫用爪子把主人的手推开, 主人一脸震惊 (卡片: 猫)
-S.push((lt) => {
-  light('day'); catSet(lt);
-  const push = smooth((lt - 0.2) / 0.4);
-  girl.update(TNOW, { crouch: 1, mood: lt > 0.5 ? 'shock' : 'soft', shock: lt > 0.5, headPitch: 0.2, look: 0.4 });
-  POST.push(() => { cat.root.updateMatrixWorld(true); reachTo(girl.arms[0], wpt(cat.raw.headPivot, 0, 1.1, 0.4), 1 - push); });
-  cat.update(TNOW, { eyes: lt > 0.4 ? 'half' : 'normal', pitch: -0.05, yaw: lt > 0.9 ? 0.5 : 0, ears: lt > 0.4 ? 0.6 : 0, look: -0.5 });
-  cat.raw.legs[0].rotation.x = -1.4 * push;
-  cam(L([-0.2, 1.25, 2.7], [-0.25, 1.2, 2.4], smooth(lt / 2)), [-0.55, 1.0, 0.2], 32, lt);
-});
+S.push((lt) => { loopShot(lt, 0.9); cam([-0.2, 1.5, 3.3], [-0.5, 1.1, 0.2], 34, lt); });
+// 17 反打看狗脸: 主人一停手, 它又搭一次 (38.9), 又被摸; 画面上出现“搭爪 → 摸摸 → 再搭爪”循环
+S.push((lt) => { loopShot(lt, 0.4); cam(L([-2.0, 1.5, 2.0], [-1.8, 1.45, 1.75], smooth(lt / 2)), [-0.35, 1.25, 0.1], 34, lt); });
 // 18 (白闪) 高潮: 主人想起身, 狗疯狂扒拉她的腿, 弹幕开始
 S.push((lt) => {
   light('day'); place(girl, -0.8, -0.2, 1.25); place(dog, -0.15, -0.2, -1.25);
@@ -506,7 +494,7 @@ S.push((lt) => {
 S.push(() => {});
 
 // ------------------------------------------------------------------ 每帧
-const ALLDYN = [girl.root, dog.root, ...pups.map(p => p.root), cat.root, crown];
+const ALLDYN = [girl.root, dog.root, ...pups.map(p => p.root), crown];
 const shotAt = t => { let i = 0; while (i < SHOTS.length - 1 && t >= SHOTS[i + 1].t0) i++; return i; };
 window.renderAt = (t) => {
   TNOW = t; const i = shotAt(t), sh = SHOTS[i], lt = t - sh.t0;
@@ -565,8 +553,14 @@ window.renderAt = (t) => {
       ctx.strokeStyle = 'rgba(255,77,109,0.9)'; ctx.lineWidth = 34; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-170, -170); ctx.lineTo(170, 170); ctx.moveTo(170, -170); ctx.lineTo(-170, 170); ctx.stroke();
       ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.roundRect(-120, -260, 240, 90, 24); ctx.fill(); txt('误区', 0, -215, 60, '#ffffff', null); ctx.restore();
     }
-    if (i === 16 && lt > 1.1) { const [bx, by] = proj(cat.raw.headPivot, 0, 1.4, 0); bubble(bx, by - 90, '……', lt - 1.1, 200); }
-    if (i === 17 && lt > 0.5) { const [bx, by] = proj(cat.raw.headPivot, 0, 1.4, 0); bubble(bx + 40, by - 90, '够了！', lt - 0.5, 260); }
+    if (i === 16) { const [bx, by] = proj(dog.headPiv, 0, 0.9, 0.2); bubble(bx, by - 120, '摸我！', lt - 0.6, 260); if (lt > 0.9 && lt < 1.6) { const a = back(clamp((lt - 0.9) / 0.2)); ctx.save(); ctx.translate(520, 1010); ctx.scale(a, a); txt('啪嗒', 0, 0, 100, '#ffffff', '#ff5c8a', 16); ctx.restore(); } }
+    if (i === 17) { // 强化循环图: 搭爪 → 摸摸 → 再搭爪
+      const items = [['搭爪', 540, 830], ['摸摸', 760, 1110], ['再搭爪', 320, 1110]];
+      items.forEach(([w, x, y], k) => { const lk = lt - 0.15 - k * 0.35; if (lk < 0) return; tag(x, y, w, lk, ['#ff5c8a', '#ff8fab', '#ff4d6d'][k]); });
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      const arc = (a0, a1, k) => { const p = clamp((lt - 0.4 - k * 0.35) / 0.3); if (p <= 0) return; const e = a0 + (a1 - a0) * p; ctx.beginPath(); ctx.arc(540, 1030, 200, a0, e); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(540 + 200 * Math.cos(e), 1030 + 200 * Math.sin(e), 12, 0, 7); ctx.fill(); };
+      arc(-1.2, -0.1, 0); arc(0.75, 2.4, 1); arc(3.25, 4.35, 2);
+    }
     if (i >= 18 && i <= 20) { // 满屏小爪印 (越来越多)
       const r = rng(31), n = Math.floor(lerp(4, 40, clamp((t - 40.5) / 5.5)));
       for (let k = 0; k < n; k++) { const x = 80 + r() * 920, y = 480 + r() * 820, rot = (r() - 0.5) * 1.2, st = 40.5 + k * 0.14, a = back(clamp((t - st) / 0.18)); pawPrint(x, y, 0.75 * a, rot, ['#ff8fab', '#ffffff', '#ffe14d', '#c9b3ee'][k % 4], 0.85); }
