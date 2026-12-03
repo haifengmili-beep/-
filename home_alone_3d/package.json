@@ -1,0 +1,6 @@
+{
+  "name": "home-alone-3d",
+  "private": true,
+  "description": "你不在家的时候，你家猫在干嘛？ — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
