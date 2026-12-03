@@ -1,0 +1,5 @@
+{ "fps": 30,
+  "scenes": [["title", 3.2], ["sing86", 5.0], ["finger", 4.6], ["years", 3.6], ["forget", 4.6], ["nurse", 4.6],
+             ["photos", 4.8], ["iam", 4.8], ["hand", 3.6], ["sings", 4.8], ["remember", 5.6], ["knows", 4.4],
+             ["bird", 5.6], ["why", 5.8], ["end", 5.2]],
+  "dur": 70.2 }

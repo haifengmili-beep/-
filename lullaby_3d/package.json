@@ -1,0 +1,6 @@
+{
+  "name": "lullaby-3d",
+  "private": true,
+  "description": "如果妈妈什么都忘了……只记得那首摇篮曲呢？ — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
