@@ -1,0 +1,6 @@
+{
+  "name": "golden-3d",
+  "private": true,
+  "description": "新角色登场：金色狗狗 & 金发麻花辫主人 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
