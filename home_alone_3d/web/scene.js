@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles, makeCat } from './lib.js';
 import { makeGirl } from './girl.js';
 import { makeCatFor } from './pets.js';
@@ -48,6 +49,7 @@ const camera = new THREE.PerspectiveCamera(38, W / H, 0.05, 900);
 const scene = new THREE.Scene();
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.003, maxblur: 0.01 }); composer.addPass(bokeh);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.18, 0.5, 1.0); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const out = document.getElementById('out'); const ctx = out.getContext('2d');
@@ -59,6 +61,7 @@ scene.add(sun, sun.target);
 { const c = sun.shadow.camera; c.left = -6; c.right = 6; c.top = 6; c.bottom = -6; c.near = 0.5; c.far = 40; }
 const discoLights = ['#ff5fa2', '#5fb8ff', '#ffd34d'].map(c => { const l = new THREE.PointLight(c, 0, 14, 1.2); scene.add(l); return l; });
 const fridgeLight = new THREE.PointLight('#e8f6ff', 0, 3.5); scene.add(fridgeLight);
+const tvLight = new THREE.PointLight('#9fd6ff', 0, 6); tvLight.position.set(0, 1.85, -2.7); scene.add(tvLight);
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   uniforms: { top: { value: new THREE.Color('#79b6f0') }, bot: { value: new THREE.Color('#cfe6fb') } },
@@ -83,7 +86,7 @@ let glassMat;
   add(mesh(new THREE.PlaneGeometry(24, 9), std('#f2a7c3'), false, true), 0, 4.5, -3.4);
   const lw = mesh(new THREE.PlaneGeometry(14, 9), std('#b99ae6'), false, true); lw.rotation.y = Math.PI / 2; add(lw, -7.4, 4.5, 3.6);
   // 右墙 (中间开门洞: z 1.2..2.6, 高 3.0)
-  const rwM = std('#b99ae6');
+  const rwM = std('#b99ae6', { side: THREE.DoubleSide });
   for (const [len, h, z, y] of [[4.6, 9, -1.1, 4.5], [8.4, 9, 6.8, 4.5], [1.4, 6, 1.9, 6.0]]) {
     const p = mesh(new THREE.PlaneGeometry(len, h), rwM, false, true); p.rotation.y = -Math.PI / 2; add(p, 7.4, y, z);
   }
@@ -359,8 +362,12 @@ let labels = [];
 const L = fn => labels.push(fn);
 const drop = lt => (1 - bounce(lt / 0.7)) * 5;
 const faceTo = (dx, dz) => Math.atan2(dx, dz);
+// 镜头: pos/tgt + fov, roll(荷兰角), hand(手持强度), punch(切场景冲进去), dof(景深对焦点), sunOff(太阳方位)
+let CAM;
+function shot(pos, tgt, o = {}) { CAM = { pos, tgt, fov: 38, roll: 0, hand: 1, punch: true, dof: null, ap: 0.0025, shake: 0, sunOff: null, ...o }; }
+const lerp3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
-function setup(name, lt, dur, gt) {
+function setup(name, lt, dur, gt, rl) {
   room.visible = true; table.visible = true; cup.visible = true; party.visible = false; stage.visible = false; sofa.visible = true; mess.visible = false; leftHat.visible = false;
   cat.root.visible = true; girl.root.visible = false; FRIENDS.forEach(f => f.root.visible = false); hearts.forEach(h => h.visible = false);
   cat.root.position.set(0, 0, 0); cat.root.rotation.set(0, 0, 0); cat.root.scale.setScalar(1); cat.bodyPivot.rotation.set(0, 0, 0);
@@ -373,13 +380,13 @@ function setup(name, lt, dur, gt) {
   cup.position.set(-3.2, 1.26, 0.6); cup.rotation.set(0, 0, 0);
   curtains.forEach((c, i) => { c.rotation.z = 0.05 * Math.sin(gt * 1.3 + i * 2); c.rotation.x = 0.04 * Math.sin(gt * 1.7 + i); });
   drawTV(gt, name === 'party' ? 'eq' : 'bird');
-  let camPos = [0.5, 3.0, 9.5], camTgt = [0, 1.3, -0.5], focus = [0, 1, 0];
+  shot([0.5, 3.0, 9.5], [0, 1.3, -0.5]); tvLight.intensity = 0;
   switch (name) {
     case 'title': {
       cat.root.position.set(1.0, 0, 0.0); cat.root.rotation.y = -0.35;
       cat.update(gt, { hop: 1, yaw: 0.35 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6) });
       girl.root.visible = true; girl.root.position.set(-1.1, 0, -0.5); girl.root.rotation.y = 0.35; girl.update(lt, { wave: true });
-      camPos = [0, 2.8, 12.5]; camTgt = [0, 1.7, 0];
+      { const e = smooth(lt / 2.4); shot([0, lerp(8.5, 2.8, e), lerp(7, 12.5, e)], [0, lerp(0.3, 1.7, e), 0], { punch: false, hand: 0.4 }); }
       break;
     }
     case 'door': {     // 主人挥手出门, 门关上; 猫先目送, 然后转头开心
@@ -390,10 +397,15 @@ function setup(name, lt, dur, gt) {
       girl.update(lt, { wave: lt < 0.8, walk: go > 0 && go < 1 });
       const shut = smooth((lt - 1.6) / 0.35);
       doorPiv.rotation.y = lerp(-1.4, 0, shut);
-      const turn = smooth((lt - 2.1) / 0.3);
-      cat.root.position.set(3.5, 0, 4.2); cat.root.rotation.y = lerp(1.6, 0.3, turn);
-      cat.update(gt, { yaw: lerp(0.25, -0.1, turn), eyes: turn > 0.5 ? 'happy' : 'normal', hop: turn > 0.5 ? 1 : 0, look: lerp(0.8, 0, turn) });
-      camPos = [2.6, 2.6, 8.4]; camTgt = [5.6, 1.5, 2.0];
+      const turn = smooth((lt - 2.1) / 0.25);
+      cat.root.position.set(3.5, 0, 4.2); cat.root.rotation.y = lerp(2.4, 0.5, turn);
+      cat.update(gt, { yaw: lerp(0.1, 0, turn), eyes: turn > 0.5 ? 'happy' : 'normal', hop: turn > 0.5 ? 1 : 0, look: turn > 0.5 ? 0 : 0.3 });
+      if (lt < 2.0) {   // A: 低机位过肩, 猫的背影 + 门口的主人
+        const k = smooth(lt / 2.0);
+        shot(lerp3([1.9, 1.8, 7.9], [2.3, 1.8, 7.3], k), [6.0, 1.9, 1.9], { fov: 45 });
+      } else {          // B: 硬切正面中近景, 猫回头
+        shot(lerp3([6.0, 1.55, 8.8], [5.7, 1.5, 8.2], smooth((lt - 2.0) / 1.2)), [3.5, 1.2, 4.2], { fov: 36, punch: false, dof: [3.5, 1.3, 4.5], shake: lt < 2.15 ? 0.04 : 0 });
+      }
       L(() => { const [x, y] = projW(7.3, 3.4, 1.9); pop('砰！', x - 40, y, 90, CHERRY, lt - 1.9); });
       L(() => { const [x, y] = proj(cat.root, [0, 2.5, 0]); bubble('自由啦！', x, y, 50, lt - 2.3, -1); });
       L(() => { const [x, y] = proj(girl.root, [0, 3.7, 0]); if (lt < 1.4) bubble('乖乖在家哦～', x, y, 40, lt - 0.1, -1); });
@@ -411,7 +423,14 @@ function setup(name, lt, dur, gt) {
       cat.root.rotation.y = lt > T[4] ? 0.4 : faceTo(b[0] - a[0], b[2] - a[2]);
       cat.bodyPivot.rotation.x = lt > T[4] ? 0 : -0.35 * Math.cos(Math.PI * u);
       cat.update(gt, { walk: lt > T[4] ? 0 : 1, ears: 0.5, eyes: lt > T[4] ? 'happy' : 'normal', hop: lt > T[4] ? 0.6 : 0 });
-      camPos = [1.2, 3.2, 9.0]; camTgt = [-0.6, 1.4, -0.4];
+      {   // 跟拍: 目标略滞后于猫; 冲顶时机位降低成仰拍英雄镜头
+        const at = (l) => { let kk = 0; while (kk < 3 && l > T[kk + 1]) kk++; const uu = clamp((l - T[kk]) / (T[kk + 1] - T[kk])), ee = smooth(uu), A = P[kk], B = P[kk + 1];
+          return l > T[4] ? P[4] : [lerp(A[0], B[0], ee), lerp(A[1], B[1], ee) + Math.sin(Math.PI * uu) * 0.9 * (l > T[0] ? 1 : 0), lerp(A[2], B[2], ee)]; };
+        const q = at(lt - 0.15), hero = smooth((lt - 2.35) / 0.35);
+        const tgt = [q[0], q[1] + 0.9 + hero * 0.3, q[2]];
+        const off = lerp3([2.6, 1.6, 9.0], [1.2, -1.4, 5.8], hero);
+        shot([tgt[0] + off[0], tgt[1] + off[1], tgt[2] + off[2]], tgt, { fov: 40, hand: 1.3 });
+      }
       L(() => { const [x, y] = proj(cat.root, [0, 2.4, 0]); if (lt > T[1]) pop('+1', x + 90, y, 64, MINT, lt - T[1]); });
       L(() => { const [x, y] = proj(cat.root, [0, 2.4, 0]); if (lt > T[3]) pop('+1', x + 90, y - 60, 64, MINT, lt - T[3]); });
       L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pop('冲顶！', x, y, 84, CHERRY, lt - T[4]); });
@@ -431,44 +450,57 @@ function setup(name, lt, dur, gt) {
       if (lt > 1.3) { cx = -2.95 + 0.5 * fall; cy = Math.max(0, 1.26 - 1.26 * fall * fall); rz = -fall * 2.4; }
       if (lt > 1.8) { const b2 = (lt - 1.8); cy = 0.25 * Math.max(0, Math.sin(b2 * 9)) * Math.exp(-b2 * 4); cx = -2.45 + 0.2 * (1 - Math.exp(-b2 * 3)); rz = -Math.PI / 2; }
       cup.position.set(cx, cy, 0.6); cup.rotation.z = rz;
-      cat.update(gt, { paw: lt > 0.5 && lt < 1.4 ? 1.2 + 0.3 * Math.sin(lt * 12) : 0, yaw: lt > 1.3 ? -0.4 : 0.1, pitch: lt > 1.3 ? 0.35 : 0.1, look: lt > 1.3 ? -0.6 : 0.6, lookY: lt > 1.3 ? 1 : 0 });
-      camPos = [-2.6, 2.4, 5.4]; camTgt = [-3.5, 1.3, 0.6];
-      L(() => { const [x, y] = proj(cup, [0, 0.5, 0]); pop('啪嗒', x, y, 70, LAV, lt - 1.8); });
+      const glance = lt > 0.85 && lt < 1.2;   // 推杯子前看一眼镜头 (打破第四面墙)
+      cat.update(gt, { paw: lt > 0.5 && lt < 1.4 ? 1.2 + 0.3 * Math.sin(lt * 12) : 0, yaw: glance ? -0.9 : lt > 1.3 ? -0.4 : 0.1, pitch: lt > 1.3 ? 0.35 : 0.1, look: glance ? -1 : lt > 1.3 ? -0.6 : 0.6, lookY: lt > 1.3 ? 1 : 0 });
+      if (lt < 1.3) shot(lerp3([-1.8, 2.0, 6.6], [-2.0, 1.95, 6.0], lt / 1.3), [-3.35, 1.6, 0.6], { fov: 34, dof: [-3.3, 1.5, 0.6] });     // A: 桌面特写
+      else if (lt < 1.85) shot([-1.4, 1.8, 5.6], [cup.position.x, cup.position.y + 0.3, 0.6], { fov: 34, punch: false, hand: 0.6 });  // B: 慢动作, 摇镜跟着杯子掉
+      else shot([-1.5, 5.6, 5.6], [-2.8, 0.7, 0.6], { fov: 44, punch: false, shake: lt < 2.0 ? 0.05 : 0 });                         // C: 俯拍结果
+      L(() => { const [x, y] = proj(cup, [0, 0.5, 0]); pop('啪嗒', x, y, 70, LAV, lt - 1.85); });
       L(() => pill('重力测试：通过 ✓', 540, 1300, 50, MINT, '#fff', lt - 2.0));
+      L(() => { if (lt > 1.3 && lt < 1.85) pill('慢动作 ×0.5', 840, 640, 34, 'rgba(66,38,63,0.8)', '#fff', rl - 1.3); });
       break;
     }
     case 'fridge': {   // 冰箱门开了, 吃三文鱼
       const open = smooth((lt - 0.3) / 0.5);
-      fridgeDoor.rotation.y = -1.9 * open; table.visible = false; cup.visible = false; fridgeLight.intensity = 2.5 * open;
-      cat.root.position.set(-5.95, 0, -0.85); cat.root.rotation.y = Math.PI - 0.55;
+      fridgeDoor.rotation.y = -1.9 * open; table.visible = false; cup.visible = false; fridgeLight.intensity = 3.0 * open;
+      hemi.intensity = lerp(0.2, 1.5, open); sun.intensity = lerp(0.2, 2.3, open);
+      const lean = smooth((lt - 1.0) / 0.4);
+      cat.root.position.set(-6.25, 0, lerp(1.8, 1.1, lean)); cat.root.rotation.y = Math.PI;
       const eat = clamp((lt - 1.1) / 1.6);
       salmon.scale.set(1 - 0.75 * eat, 1, 1 - 0.5 * eat);
-      cat.update(gt, { paw: lt < 0.8 ? 1.4 + 0.2 * Math.sin(lt * 10) : 0, chew: eat > 0 && eat < 1, eyes: eat > 0.3 ? 'happy' : 'normal', pitch: 0.15, yaw: eat > 0.3 ? -0.7 : 0.1 });
-      camPos = [-3.3, 2.1, 0.4]; camTgt = [-6.0, 1.2, -1.7];
-      L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pop('三文鱼！', Math.min(x + 220, 840), y + 60, 74, '#ff7a45', lt - 0.9); });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.0, 0]); if (eat > 0.1) pop('吧唧吧唧', x - 120, y + 40 + 10 * Math.sin(gt * 9), 52, CHERRY, lt - 1.3); });
+      cat.update(gt, { paw: lt < 0.8 ? 1.4 + 0.2 * Math.sin(lt * 10) : 0, chew: eat > 0 && eat < 1, eyes: eat > 0.3 ? 'happy' : 'normal', pitch: 0.12 + 0.15 * lean, yaw: 0, look: 0, lookY: 0.6, mouth: lt > 0.5 && lt < 1.0 ? 'o' : undefined });
+      shot([-6.3, 1.22, -2.82], [-6.25, 1.12, 0.5], { fov: 64, punch: false, hand: 0.5 });   // 冰箱里往外看的主观镜头
+      L(() => pill('冰箱内部视角', 860, 250, 32, 'rgba(66,38,63,0.8)', '#fff', lt - 0.2));
+      L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pop('三文鱼！', 540, 560, 84, '#ff7a45', lt - 0.9); });
+      L(() => { const [x, y] = proj(cat.root, [0, 2.0, 0]); if (eat > 0.1) pop('吧唧吧唧', 760, 1250 + 10 * Math.sin(gt * 9), 56, CHERRY, lt - 1.3); });
       break;
     }
     case 'box': {      // 掉进纸箱; 旁边 399 元猫窝冷冷清清
       cat.root.position.set(-1.9, 0.08, 2.75); cat.root.rotation.y = 0.15;
-      cat.update(gt, { dropY: drop(lt - 0.2) * 0.8 + (lt < 0.2 ? 4 : 0), eyes: lt > 1.0 ? 'happy' : 'normal', yaw: 0.3 * Math.sin(lt * 2), tilt: 0.12 });
+      const rv = smooth((lt - 1.45) / 0.9);
+      cat.update(gt, { dropY: drop(lt - 0.2) * 0.8 + (lt < 0.2 ? 4 : 0), eyes: lt > 1.0 ? 'happy' : 'normal', yaw: 0.3 * Math.sin(lt * 2), tilt: 0.12, pitch: lerp(-0.7, 0, rv), lookY: lerp(-1, 0, rv) });
       sofa.visible = false;
-      camPos = [-0.7, 2.4, 7.2]; camTgt = [-1.2, 0.8, 2.6];
-      L(() => { const [x, y] = proj(catBed, [0, 1.0, 0]); pill('¥399 猫窝', x, y, 40, LAV, '#fff', lt - 0.6); });
-      L(() => { const [x, y] = proj(catBed, [0, 1.6, 0]); pop('使用次数：0', x, y - 40, 46, '#7a6b8a', lt - 1.2); });
-      L(() => { const [x, y] = proj(cardboard, [0, 2.3, 0]); pill('快递纸箱 · 满分 ✓', x, y, 42, MINT, '#fff', lt - 1.8); });
+      shot(lerp3([-1.9, 10.0, 3.9], [1.0, 3.8, 11.0], rv), lerp3([-1.9, 0.3, 2.75], [-0.6, 0.5, 2.7], rv), { fov: 38, punch: false, hand: 0.5 });   // 正俯拍 → 升降摇出猫窝 (揭示)
+      L(() => { const [x, y] = proj(catBed, [0, 1.0, 0]); pill('¥399 猫窝', x, y, 40, LAV, '#fff', lt - 1.9); });
+      L(() => { const [x, y] = proj(catBed, [0, 1.6, 0]); pop('使用次数：0', x, y - 40, 46, '#7a6b8a', lt - 2.2); });
+      L(() => { const [x, y] = proj(cardboard, [0, 2.3, 0]); pill('快递纸箱 · 满分 ✓', x, y, 42, MINT, '#fff', lt - 0.9); });
       break;
     }
     case 'tv': {       // 背影追剧, 然后转身, 嘴里嚼着小鱼干
       cat.root.position.set(0, 0.95, 1.1);
-      const turn = smooth((lt - 1.6) / 0.4);
-      cat.root.rotation.y = lerp(Math.PI, Math.PI * 2 - 0.25, turn);
-      cat.update(gt, { yaw: 0.25 * Math.sin(lt * 3.5) * (1 - turn), look: Math.sin(lt * 3.5), chew: turn > 0.5, eyes: turn > 0.5 ? 'happy' : 'normal', tilt: 0.1 });
-      camPos = [1.0, 3.3, 6.4]; camTgt = [-0.1, 1.6, -1.2];
-      L(() => { const [x, y] = projW(0, 2.9, -3.2); pill('小鸟频道 · 24 小时直播', x, y - 30, 38, SKY, '#fff', lt - 0.3); });
-      L(() => { const [x, y] = proj(cat.root, [0.5, 2.3, 0]); pop('小鱼干 ×∞', x + 60, y, 62, '#ff7a45', lt - 2.0); });
-      L(() => {   // 地上散落的小鱼干 (2D 点缀)
-        for (let i = 0; i < 4; i++) { const [x, y] = projW(-1.1 + i * 0.7, 1.08, 0.7 + (i % 2) * 0.2); ctx.save(); ctx.translate(x, y); ctx.rotate(i); ctx.fillStyle = '#f39a5d'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 12, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(40, -12); ctx.lineTo(40, 12); ctx.fill(); ctx.restore(); }
+      cat.root.rotation.y = Math.PI;
+      const rev = lt >= 1.5, glance = lt > 2.2;
+      cat.update(gt, { yaw: glance ? 0 : 0.25 * Math.sin(lt * 3.5), look: glance ? 0 : Math.sin(lt * 3.5), chew: rev, eyes: glance ? 'happy' : 'normal', tilt: 0.1, lookY: -0.2 });
+      if (!rev) shot(lerp3([1.2, 3.0, 6.4], [1.0, 2.9, 5.6], lt / 1.5), [0, 1.9, -3.2], { fov: 36 });   // A: 过肩, 猫的剪影 + 大电视
+      else {   // B: 反打, 电视光打在脸上
+        tvLight.intensity = 3.5 + 1.5 * Math.sin(gt * 13) * Math.sin(gt * 3.1); tvLight.color.set(Math.sin(gt * 2.3) > 0 ? '#a9dcff' : '#fff0a8');
+        shot(lerp3([0.8, 2.5, -3.0], [0.6, 2.45, -2.7], (lt - 1.5) / 1.5), [0, 2.0, 1.0], { fov: 58, punch: false, dof: [0, 2.1, 1.3], ap: 0.004 });
+      }
+      L(() => { if (lt < 1.5) { const [x, y] = projW(0, 2.75, -3.2); pill('小鸟频道 · 24 小时直播', x, y - 30, 38, SKY, '#fff', lt - 0.3); } });
+      L(() => pop('小鱼干 ×∞', 540, 1260, 70, '#ff7a45', lt - 2.3));
+      L(() => {   // 反打时嘴边飞出的小鱼干 (2D)
+        if (!rev) return;
+        for (let i = 0; i < 3; i++) { const u = ((lt - 1.5) * 1.2 + i / 3) % 1; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * u); ctx.translate(300 + i * 240, 1150 - u * 260); ctx.rotate(u * 4 + i); ctx.fillStyle = '#f39a5d'; ctx.beginPath(); ctx.ellipse(0, 0, 30, 14, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(46, -14); ctx.lineTo(46, 14); ctx.fill(); ctx.restore(); }
       });
       break;
     }
@@ -479,7 +511,8 @@ function setup(name, lt, dur, gt) {
       cat.bodyPivot.rotation.x = 0;
       cat.update(gt, { eyes: 'closed', ears: 0.25, pitch: 0.1, tilt: 0.25 + 0.04 * Math.sin(gt * 1.5), yaw: -0.1, mouth: 'w' });
       cat.bodyPivot.scale.y *= 0.88 + 0.03 * Math.sin(gt * 1.6);
-      camPos = [3.9, 2.6, 3.2]; camTgt = [5.3, 1.1, -1.6];
+      { const a = lerp(-0.55, 0.45, lt / dur), sa = lerp(0.3, 2.6, ff);   // 延时摄影: 稳定环绕 + 太阳划过, 影子跟着转
+        shot([5.3 + 7.5 * Math.sin(a), 5.2, -1.5 + 7.5 * Math.cos(a)], [5.3, 0.95, -1.6], { fov: 38, hand: 0, sunOff: [6 * Math.cos(sa), lerp(9, 4, ff), 6 * Math.sin(sa) + 2] }); }
       L(() => { const [x, y] = proj(cat.root, [0.5, 2.0, 0]); ['Z', 'z', 'Z'].forEach((s, i) => { const u = (gt * 0.6 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt(s, x + 40 + u * 90, y - u * 160, 50 + i * 12, '#ffffff', LAV, 8); ctx.globalAlpha = 1; }); });
       L(() => { const [x, y] = projW(4.2, 1.1, -1.4); pill('你的卫衣', x, y, 38, MATCHA, '#fff', lt - 0.6); });
       L(() => pill('快进 ×600 ▶▶', 800, 620, 40, 'rgba(66,38,63,0.8)', '#fff', lt - 0.2));
@@ -490,11 +523,12 @@ function setup(name, lt, dur, gt) {
       sun.color.set('#ffc49a'); hemi.color.set('#ffe0d0');
       cat.root.position.set(3.0, 1.9, -3.05); cat.root.rotation.y = -Math.PI / 2 + 0.25;
       const count = clamp((lt - 0.6) / 2.0);
-      cat.update(gt, { yaw: count < 1 ? -0.7 : 0.6, pitch: -0.1, look: count < 1 ? -1 : 0.8, ears: count < 1 ? 0.4 : 0, eyes: count >= 1 ? 'happy' : 'normal' });
-      camPos = [5.4, 3.0, 1.0]; camTgt = [3.1, 2.7, -3.0];
+      cat.update(gt, { yaw: count < 1 ? -0.7 : 0.35, pitch: -0.1, look: count < 1 ? -1 : -0.8, ears: count < 1 ? 0.4 : 0, eyes: lt > 2.7 ? 'happy' : 'normal' });
+      if (lt < 2.6) shot(lerp3([-2.7, 3.3, 4.0], [-1.7, 3.1, 2.8], smooth(lt / 2.6)), [3.6, 2.6, -3.1], { fov: 36, dof: [3.0, 2.6, -3.0], hand: 0.6 });   // 三分法 + 慢推, 孤单
+      else { const z = smooth((lt - 2.6) / 0.12); shot([-1.7, 3.1, 2.8], [2.75, 2.95, -2.95], { fov: lerp(36, 20, z), punch: false, hand: 1.6 }); }      // 急推 (crash zoom)
       L(() => {   // 思考泡泡 + 主人头像
         if (lt < 0.4 || count >= 1) return;
-        const k = back((lt - 0.4) / 0.35), [x, y] = proj(cat.root, [0, 2.4, 0.4]);
+        const k = back((lt - 0.4) / 0.35), [x, y0] = proj(cat.root, [0, 2.4, 0.4]), y = Math.max(y0, 640);
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
         for (const [dx, dy, r] of [[20, -20, 14], [50, -70, 22]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r * k, 0, 7); ctx.fill(); ctx.stroke(); }
         const bx = x + 60, by = y - 240;
@@ -543,15 +577,23 @@ function setup(name, lt, dur, gt) {
         cat.root.position.set(lerp(0, 4.4, run), 0, lerp(-0.6, 2.4, run)); cat.root.rotation.y = run > 0 && run < 1 ? faceTo(4.4, 3.0) : (run >= 1 ? -0.5 : 0);
         cat.update(gt, { ears: run < 1 ? 1 : 0, walk: run > 0 && run < 1 ? 1 : 0, yaw: lt < 0.9 ? 0.9 : 0, look: lt < 0.9 ? 1 : 0 });
       } else cat.update(gt, { hop: 1, eyes: 'happy', yaw: 0.4 * Math.sin(gt * 5), tilt: 0.3 * Math.sin(gt * 4) });
-      camPos = [0.6, 3.0, 7.4]; camTgt = [0.4, 1.3, -0.6];
-      if (keys) { camPos = [1.6, 3.2, 8.2]; camTgt = [2.0, 1.3, 0]; }
+      if (!keys) {   // 踩着节拍切: 荷兰角环绕全景 → 仰拍主角 → 近景配角 → 升降揭示迪斯科球
+        if (lt < 1.07) { const a = -0.55 + 0.45 * lt; shot([10.5 * Math.sin(a), 3.8, -0.6 + 10.5 * Math.cos(a)], [0, 1.1, -0.6], { roll: 0.12, fov: 40, shake: 0.02 }); }
+        else if (lt < 2.14) shot(lerp3([1.7, 0.6, 5.0], [1.4, 0.65, 4.4], lt - 1.07), [0, 1.7, -0.6], { roll: -0.2, fov: 40, punch: false, shake: 0.03 });
+        else if (lt < 2.86) shot(lerp3([-5.8, 1.8, 4.2], [-5.3, 1.9, 3.7], (lt - 2.14) / 0.7), [-1.5, 1.0, -0.5], { roll: 0.16, fov: 36, punch: false, shake: 0.03 });
+        else { const e = smooth((lt - 2.86) / 1.0); shot([0.4, lerp(1.8, 4.6, e), lerp(10.0, 11.0, e)], [0, lerp(1.2, 2.5, e), -0.8], { roll: 0.08 * Math.sin(lt * 3), fov: 40, punch: false, shake: 0.03 }); }
+      } else {
+        if (rl < 0.1) shot([0.4, 4.6, 11.0], [0, 2.5, -0.8], { fov: 40 });
+        else if (rl < 0.8) { const w = smooth((rl - 0.1) / 0.18); shot([0.4, 4.6, 11.0], lerp3([0, 2.5, -0.8], [7.2, 1.8, 1.9], w), { fov: lerp(40, 22, w), punch: false, hand: 0.3 }); }   // 定格 + 甩到门口
+        else shot([1.8, 10.5, 8.2], [1.8, 0.2, -0.3], { fov: 44, punch: false, shake: 0.05, hand: 1.5 });   // 俯拍乱成一团
+      }
       if (!keys) {
         L(() => confetti2D(gt, STARTS[IDX.party]));
         L(() => { const [x, y] = proj(cat.root, [0, 2.4, 0]); pill('派对主办：樱桃', x, y - 20, 40, CHERRY, '#fff', lt - 0.4); });
         L(() => pop('PARTY!', 540, 1260, 120, '#ffd34d', lt - 1.2));
       } else {
-        L(() => { const [x, y] = projW(7.3, 2.0, 1.9); pop('咔嚓…', Math.min(x, 900), y, 80, INK, lt - 0.05); });
-        L(() => pop('撤！！', 540, 1230, 140, CHERRY, lt - 0.6));
+        L(() => { const [x, y] = projW(7.3, 2.0, 1.9); if (rl < 0.8) pop('咔嚓…', 540, 760, 110, INK, rl - 0.1); });
+        L(() => pop('撤！！', 540, 1230, 140, CHERRY, rl - 0.85));
       }
       break;
     }
@@ -561,15 +603,20 @@ function setup(name, lt, dur, gt) {
       doorPiv.rotation.y = -1.4 * open;
       girl.root.visible = true;
       const walk = smooth((lt - 0.3) / 0.8);
-      girl.root.position.set(lerp(8.2, 6.5, walk), 0, 1.9); girl.root.rotation.y = -Math.PI / 2 + 0.25;
-      girl.update(lt, { walk: walk > 0 && walk < 1, shock: lt > 1.3, headYaw: lt > 1.3 ? 0.3 * Math.sin(lt * 3) : 0 });
-      cat.root.position.set(4.6, 0, 2.6); cat.root.rotation.y = Math.PI / 2 - 0.5;
-      cat.update(gt, { yaw: lt > 1.9 ? -0.6 : 0, tilt: lt > 1.9 ? 0.3 : 0, look: lt > 1.9 ? -1 : 0.8, lookY: -0.4 });
-      cat.raw.st.shine = 1;
-      camPos = [2.2, 2.4, 8.0]; camTgt = [5.4, 1.4, 2.2];
-      L(() => { const [x, y] = proj(girl.root, [0, 3.9, 0]); pop('？？？', x, y, 80, LAV, lt - 1.3); });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.4, 0]); bubble('你怎么才回来呀～', x - 60, y - 30, 44, lt - 1.9, 1); });
-      L(() => { const [x, y] = proj(leftHat, [0, 0.6, 0]); pill('派对帽？', x, y, 34, LAV, '#fff', lt - 1.5); });
+      girl.root.position.set(6.5, 0, 1.9); girl.root.rotation.y = -Math.PI / 2 + 0.3;
+      girl.update(lt, { shock: true, headYaw: 0.25 * Math.sin(lt * 3) });
+      cat.root.position.set(3.9, 0, 2.7); cat.root.rotation.y = faceTo(2.6, -0.8);
+      const cu = lt >= 2.3;
+      cat.update(gt, { yaw: 0, tilt: cu ? 0.3 + 0.05 * Math.sin(lt * 3) : 0.05, pitch: cu ? -0.3 : -0.15, look: 0, lookY: -0.8 });
+      if (lt < 1.4) {   // A: 主人主观镜头, 推门进来 (高机位, 猫显得又小又乖)
+        girl.root.visible = false;
+        const wk = smooth((lt - 0.35) / 0.9);
+        shot([lerp(9.6, 8.4, wk), 3.1 + 0.05 * Math.sin(lt * 9) * (wk > 0 && wk < 1 ? 1 : 0), 1.95], [3.9, 0.6, 2.7], { fov: 54, hand: 0.6 });
+      } else if (!cu) shot(lerp3([0.2, 0.95, 5.4], [0.6, 0.9, 5.1], lt - 1.4), [6.5, 2.3, 1.9], { fov: 36, punch: false, dof: [6.5, 2.4, 1.9] });   // B: 反打, 过猫肩仰拍惊呆的主人
+      else { girl.root.visible = false; shot(lerp3([6.6, 2.5, 2.4], [6.3, 2.4, 2.45], smooth((lt - 2.3) / 1.3)), [3.9, 1.15, 2.7], { fov: 52, punch: false, dof: [3.9, 1.3, 2.9] }); }   // C: 主人视角近景, 猫歪头装乖
+      L(() => { if (lt >= 1.4 && lt < 2.3) pop('？？？', 700, 420, 96, LAV, lt - 1.5); });
+      L(() => { if (cu) bubble('你怎么才回来呀～', 560, 560, 48, lt - 2.5, -1); });
+      L(() => { if (lt < 1.4) { const [x, y] = proj(leftHat, [0, 0.6, 0]); pill('派对帽？', x, y, 34, LAV, '#fff', lt - 0.8); } });
       break;
     }
     case 'why': {      // 紫色台子: 其实大半天在睡觉
@@ -579,7 +626,7 @@ function setup(name, lt, dur, gt) {
       ['睡觉：每天约 12～16 小时', '最活跃：清晨和黄昏', '你不在时：大多在打盹', '派对？那是我们编的 :)']
         .forEach((s, i) => L(() => pill(s, 540, 250 + i * 112, 38, i === 3 ? CHERRY : '#ffffff', i === 3 ? '#fff' : INK, lt - 0.3 - i * 0.65)));
       L(() => { const [x, y] = proj(cat.root, [0.4, 2.2, 0]); if (lt > 1.0) ['Z', 'z', 'Z'].forEach((s, i) => { const u = (gt * 0.6 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt(s, x + 40 + u * 90, y - u * 140, 46 + i * 12, '#ffffff', LAV, 8); ctx.globalAlpha = 1; }); });
-      camPos = [0, 2.1, 9.2]; camTgt = [0, 1.3, 0];
+      { const a = lerp(-0.5, 0.5, lt / dur); shot([9.2 * Math.sin(a), 2.1, 9.2 * Math.cos(a)], [0, 1.3, 0], { hand: 0.4 }); }
       break;
     }
     case 'warm': {     // 回到家里: 主人伸手, 猫蹭过去, 爱心
@@ -590,7 +637,7 @@ function setup(name, lt, dur, gt) {
       cat.root.position.set(lerp(2.6, 3.9, w), 0, lerp(3.0, 2.3, w)); cat.root.rotation.y = lerp(0.6, 1.1, w);
       cat.update(gt, { eyes: 'happy', walk: w < 1 ? 1 : 0, hop: w >= 1 ? 0.4 : 0, yaw: 0.3, pitch: -0.25, tilt: 0.2 * Math.sin(lt * 3) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(4.3 + Math.sin(i * 2.1) * 1.4 + 0.2 * Math.sin(lt * 2 + i), 0.8 + u * 3.4, 2.0 + Math.cos(i) * 0.6); h.scale.setScalar(0.35 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [2.4, 2.4, 7.8]; camTgt = [4.4, 1.4, 1.8];
+      shot(lerp3([0.6, 1.8, 10.8], [1.9, 2.0, 8.6], smooth(lt / dur)), [4.5, 1.6, 1.7], { fov: 36, dof: [4.2, 1.4, 2.0], ap: 0.003, hand: 0.5, sunOff: [-3, 3.5, 6] });   // 黄昏慢推双人镜头
       L(() => { const [x, y] = proj(cat.root, [0, 2.3, 0]); pop('呼噜呼噜～', x - 40, y + 6 * Math.sin(gt * 10), 56, CHERRY, lt - 1.2); });
       L(() => pill('分开 4 小时 vs 30 分钟：4 小时那组更黏人', 540, 1330, 32, 'rgba(66,38,63,0.8)', '#fff', lt - 0.5));
       break;
@@ -600,36 +647,48 @@ function setup(name, lt, dur, gt) {
       cat.root.scale.setScalar(0.75); cat.root.rotation.y = 0.3 * Math.sin(lt * 1.2);
       cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 14) % 1; h.position.set(Math.sin(i * 2.3) * 2.2, 0.3 + u * 4.0, -0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 1.8, 10]; camTgt = [0, 2.4, 0];
+      { const e = smooth(lt / dur); shot([0, lerp(1.2, 2.0, e), 10], [0, lerp(1.6, 2.5, e), 0], { hand: 0.4 }); }
       break;
     }
   }
-  return { camPos, camTgt };
 }
 
-const FAR = { party: 1.45, keys: 1.45, tv: 1.6, box: 1.9, bed: 2.0, warm: 1.9, fridge: 2.2, miss: 2.2 };
-const SHAKE = { party: 0.03, keys: 0.05 };
+// 时间重映射: 杯子下落慢动作 ×0.5; 钥匙声定格 0.7 秒
+const TIMEMAP = {
+  cup: l => l < 1.25 ? l : l < 2.25 ? 1.25 + (l - 1.25) * 0.5 : l - 0.5,
+  keys: l => l < 0.1 ? l : l < 0.8 ? 0.1 : l - 0.7,
+};
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
-  const { camPos, camTgt } = setup(name, lt, dur, gt);
+  const at = TIMEMAP[name] ? TIMEMAP[name](lt) : lt, agt = STARTS[i] + at;
+  setup(name, at, dur, agt, lt);
+  const C = CAM, tgt = new THREE.Vector3(...C.tgt);
   // 阴影相机跟着当前区域
-  sun.target.position.set(camTgt[0], 0, camTgt[2]); sun.position.set(camTgt[0] + 4, 9, camTgt[2] + 6);
-  // 镜头: 冲进去回弹 + 慢推 + 手持晃动
-  const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
-  const sh = (SHAKE[name] || 0) + (name === 'cup' && lt > 1.75 && lt < 2.0 ? 0.06 : 0) + (name === 'door' && lt > 1.9 && lt < 2.15 ? 0.06 : 0);
-  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
-  const far = ['title', 'why', 'end'].includes(name) ? 1 : (FAR[name] || 1.7);
-  const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push * far));
-  pos.x += 0.15 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += 0.08 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
-  camera.position.copy(pos); camera.lookAt(...camTgt);
+  const so = C.sunOff || [4, 9, 6];
+  sun.target.position.set(C.tgt[0], 0, C.tgt[2]); sun.position.set(C.tgt[0] + so[0], so[1], C.tgt[2] + so[2]);
+  // 镜头: 切场景冲进去回弹 + 手持呼吸感 + 震屏 + 荷兰角
+  const push = C.punch ? 1 - 0.12 * (1 - back(lt / 0.45)) : 1;
+  const pos = tgt.clone().add(new THREE.Vector3(...C.pos).sub(tgt).multiplyScalar(push));
+  const hh = 0.06 * C.hand, sh = C.shake;
+  pos.x += hh * Math.sin(lt * 0.9 + i) + 0.4 * hh * Math.sin(lt * 2.3 + i * 3) + sh * Math.sin(gt * 53);
+  pos.y += 0.6 * hh * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
+  camera.fov = C.fov; camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(tgt);
+  camera.rotateZ(C.roll + 0.004 * C.hand * Math.sin(lt * 1.1 + i));
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   scene.updateMatrixWorld();
-  sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
+  bokeh.enabled = !!C.dof;
+  if (C.dof) { bokeh.uniforms.focus.value = pos.distanceTo(new THREE.Vector3(...C.dof)); bokeh.uniforms.aperture.value = C.ap; bokeh.uniforms.maxblur.value = 0.012; }
+  sparkRoom.material.uniforms.uTime.value = agt; petals.material.uniforms.uTime.value = agt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
   labels.forEach(f => f());
+  if (name === 'keys' && lt > 0.1 && lt < 0.8) {   // 定格画面: 压暗 + 白色相框
+    ctx.fillStyle = 'rgba(40,20,60,0.28)'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18; ctx.strokeRect(40, 40, W - 80, H - 80);
+    pill('定格', 150, 120, 40, CHERRY, '#fff', lt - 0.1);
+  }
   if (name === 'title') {
     const a = back(lt / 0.5);
     ctx.save(); ctx.translate(540, 560); ctx.scale(a, a);

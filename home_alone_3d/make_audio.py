@@ -66,8 +66,9 @@ def main(path):
     for tj in [0.15, 0.75, 1.3, 1.95]:
         k = tt(0.3); add(np.sin(2 * np.pi * (300 + 500 * k) * k) * np.exp(-k * 8), S["parkour"] + tj, 0.25)
     # cup: 下落哨音 + 叮当
-    k = tt(0.5); add(np.sin(2 * np.pi * (1400 - 1600 * k) * k) * np.exp(-k * 2), S["cup"] + 1.3, 0.15)
-    for j, f in enumerate([2100, 2650, 3200]): add(note(f, 0.4, "sin", 9), S["cup"] + 1.8 + j * 0.02, 0.12)
+    k = tt(1.05); add(np.sin(2 * np.pi * (900 - 500 * k) * k) * np.exp(-k * 1.2), S["cup"] + 1.3, 0.15)   # 慢动作: 拉长的下落哨音
+    add(noise(1.0, 60), S["cup"] + 1.3, 0.15)
+    for j, f in enumerate([2100, 2650, 3200]): add(note(f, 0.4, "sin", 9), S["cup"] + 2.35 + j * 0.02, 0.12)
     # fridge: 开门 嘶 + 吧唧
     add(noise(0.5, 8), S["fridge"] + 0.3, 0.35)
     for j in range(6):
@@ -83,6 +84,9 @@ def main(path):
     # keys: 钥匙 叮铃 + 唱片急刹
     for j in range(8): add(note(3000 + 400 * (j % 3), 0.12, "sin", 30), S["keys"] + 0.05 + j * 0.05, 0.08)
     k = tt(0.45); add(np.sin(2 * np.pi * (900 - 1500 * k) * k) * np.exp(-k * 3) + noise(0.45, 4) * 0.5, S["keys"] + 0.05, 0.35)
+    for j in range(2):   # 定格时的心跳 咚咚
+        k = tt(0.2); add(np.sin(2 * np.pi * 55 * k) * np.exp(-k * 14), S["keys"] + 0.35 + j * 0.22, 0.6)
+    add(noise(1.4, 3), S["keys"] + 0.8, 0.3)   # 慌乱逃跑 沙沙
     # home: 开门 吱呀
     k = tt(0.6); add(np.sin(2 * np.pi * (300 + 120 * np.sin(k * 25)) * k) * np.sin(np.pi * k / 0.6) * 0.6, S["home"], 0.2)
     soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (60, 64, 67, 72)]
