@@ -1,0 +1,6 @@
+{
+  "name": "owner-dog-3d",
+  "private": true,
+  "description": "新女主人 + 狗狗 角色设定 (three.js 3D)",
+  "dependencies": { "three": "0.165.0" }
+}
