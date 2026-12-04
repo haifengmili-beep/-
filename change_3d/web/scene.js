@@ -18,7 +18,6 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 混乱值起, 混乱值止, 字幕, 英文, 猫的新工作, 月宫损失]
 const SCENES = [
-  [4.5, 'title', 0, 0, '', '', '', '', 3.0],
   [5.4, 'fly', 0, 12, '第1天：奔月路上\n猫不让抱，非要坐头顶', 'Day 1: Flying to the Moon. No hugs allowed. The cat rides on her head.', '坐头顶', '发型全毁', 3.6],
   [5.6, 'pound', 12, 28, '第2天：玉兔的工作是捣药\n猫的工作是把药碗推下去', "Day 2: The rabbit's job was grinding medicine. The cat's job: pushing the bowl off.", '推药碗', '仙药撒一地', 3.6],
   [5.2, 'tree', 28, 44, '第3天：桂花树成了猫抓板\n吴刚砍了几千年，猫三天挠秃了', 'Day 3: The osmanthus tree is a scratching post now. Wu Gang chopped for ages. The cat took 3 days.', '磨爪子', '桂花树秃了', 3.4],
@@ -32,7 +31,24 @@ const SCENES = [
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const INK = '#4a2c5e', PINK = '#e46a8e', MINT = '#3aa889', SKY = '#5b94d8', LAV = '#8a6fd1', ORANGE = '#e98a4a', GOLD = '#f2a516';
-const CREAM = '#fff8ec', GOLDT = '#ffd98a', ROSE = '#d4547e', PANEL = 'rgba(52,30,78,0.55)';
+// 配色方案: ?theme=cur|A|B|C  (天空渐变 [顶, 底] / 舞台色 / 文字面板)
+const THEMES = {
+  cur: { text: ['#fff8ec', '#ffd98a', '#d4547e', 'rgba(52,30,78,0.55)'] },
+  A: { // 月夜青金: 靛蓝夜空 + 金色
+    sky: { base: ['#1e2d66', '#5d73b8'], fly: ['#2c3f8a', '#f0b48c'], sleep: ['#16204f', '#3f4f96'], zoom: ['#121a44', '#34417f'], earth: ['#1e2d66', '#6a7fc4'],
+           why: ['#8fa6dc', '#e3eafa'], twist: ['#1a275c', '#55689f'], end: ['#f3c77a', '#fff3dc'] },
+    stage: { why: '#c9d6f2', end: '#f3d9a6' }, text: ['#fffaf0', '#f6d27a', '#d9973a', 'rgba(18,30,72,0.62)'] },
+  B: { // 暖霞: 珊瑚橘 + 桃色
+    sky: { base: ['#f08a7a', '#ffd9b0'], fly: ['#f59a8a', '#ffe2c4'], sleep: ['#6a4c9c', '#f0a08c'], zoom: ['#4a3c86', '#c78aa8'], earth: ['#e77b7b', '#ffd2a8'],
+           why: ['#ffc7a8', '#fff0e0'], twist: ['#7a5aa8', '#f6a98c'], end: ['#ffb1a0', '#fff1e4'] },
+    stage: { why: '#ffd2b8', end: '#ffc9b8' }, text: ['#fffaf2', '#ffe2a0', '#e86a5a', 'rgba(110,48,52,0.5)'] },
+  C: { // 清新天蓝: 天蓝 + 白
+    sky: { base: ['#5fa8e8', '#cfe8fb'], fly: ['#7bb8f0', '#ffe0ea'], sleep: ['#2d4f9a', '#7aa6e0'], zoom: ['#233f86', '#5f86cc'], earth: ['#4f96e0', '#c8e4fa'],
+           why: ['#a8d4f5', '#eef7ff'], twist: ['#2f4f96', '#8fb6e6'], end: ['#9fd0f5', '#f2f9ff'] },
+    stage: { why: '#cfe6fa', end: '#cfe6fa' }, text: ['#ffffff', '#ffe08a', '#e46a8e', 'rgba(24,54,108,0.52)'] },
+};
+const TH = THEMES[new URLSearchParams(location.search).get('theme') || 'B'] || THEMES.B;
+const [CREAM, GOLDT, ROSE, PANEL] = TH.text;
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -59,7 +75,8 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.
   fragmentShader: `uniform vec3 top, bot; varying vec3 vP; void main(){ gl_FragColor = vec4(mix(bot, top, smoothstep(-0.05, 0.5, vP.y)), 1.0); }`,
 }));
 scene.add(skyDome);
-const setSky = (a, b) => { skyDome.material.uniforms.top.value.set(a); skyDome.material.uniforms.bot.value.set(b); };
+const setSky = (a, b, key = 'base') => { const o = TH.sky && TH.sky[key]; skyDome.material.uniforms.top.value.set(o ? o[0] : a); skyDome.material.uniforms.bot.value.set(o ? o[1] : b); };
+const stageCol = (c, key) => stage.material.color.set((TH.stage && TH.stage[key]) || c);
 
 // ------------------------------------------------------------------ 月球表面 + 广寒宫 + 桂花树 + 石桌
 const moonSet = new THREE.Group(); scene.add(moonSet);
@@ -336,7 +353,7 @@ function setup(name, lt, dur, gt) {
     }
     case 'fly': {     // 奔月: 往上飞, 猫挣脱怀抱, 跳到头顶坐着
       moonSet.visible = false; cloudSet.visible = true; petals.visible = false;
-      setSky('#6a58c8', '#ffb7a8');
+      setSky('#6a58c8', '#ffb7a8', 'fly');
       const Y = lt * 0.9;
       chang.root.position.set(-200, Y, 0); chang.root.rotation.y = 0.15;
       const j = smooth((lt - 0.9) / 0.5);
@@ -390,7 +407,7 @@ function setup(name, lt, dur, gt) {
     }
     case 'sleep': {   // 人间仰望: 月亮缺了一块, 原来是猫趴在上面睡
       moonSet.visible = false; townSet.visible = true; petals.visible = false; earth.visible = false;
-      setSky('#3f3a9a', '#c98ad8'); hemi.intensity = 1.1; hemi.color.set('#d8d0ff'); sun.intensity = 0.8; sun.color.set('#c8d4ff');
+      setSky('#3f3a9a', '#c98ad8', 'sleep'); hemi.intensity = 1.1; hemi.color.set('#d8d0ff'); sun.intensity = 0.8; sun.color.set('#c8d4ff');
       bigMoon.visible = true; bigMoon.position.set(200, 8.2, -16); bigMoon.scale.setScalar(3.2);
       placeCat(V(201.0, 8.6, -14.2), -0.5, 1.55);
       cat.update(gt, { eyes: 'sleep', mouth: 'w', yaw: 0.2, tilt: 0.25 });
@@ -402,7 +419,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'zoom': {    // 凌晨3点: 猫在月面来回狂奔, 嫦娥困得睁不开眼, 灯笼被撞得乱晃
-      setSky('#2f2c80', '#8a6ad0'); hemi.intensity = 1.2; hemi.color.set('#cfd0ff'); sun.intensity = 1.1; sun.color.set('#c8d4ff');
+      setSky('#2f2c80', '#8a6ad0', 'zoom'); hemi.intensity = 1.2; hemi.color.set('#cfd0ff'); sun.intensity = 1.1; sun.color.set('#c8d4ff');
       tree.visible = false;
       const ph = lt * 2.6, dir = Math.cos(ph) >= 0 ? 1 : -1;
       const cx = 1.35 * Math.sin(ph), cz = 1.9 + 0.3 * Math.sin(ph * 2);
@@ -420,7 +437,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'earth': {   // 高潮: 猫一爪一爪拍地球, 地球晃, 嫦娥冲过来
-      setSky('#4b3da8', '#f29ac8'); tree.visible = false;
+      setSky('#4b3da8', '#f29ac8', 'earth'); tree.visible = false;
       const pats = [0.7, 1.4, 2.0, 2.45, 2.8, 3.1, 3.35];
       let wob = 0, paw = 0;
       for (const p of pats) { const u = lt - p; if (u > 0) { wob += Math.exp(-u * 3) * Math.sin(u * 14) * 0.35; } if (u > -0.18 && u < 0.12) paw = Math.max(paw, 1 - Math.abs(u + 0.03) / 0.15); }
@@ -438,8 +455,8 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'why': {     // 科普台: 紫色舞台
-      moonSet.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); earth.visible = false; petals.visible = false;
-      setSky('#a98ae0', '#d8c6f6');
+      moonSet.visible = false; stage.visible = true; stageCol('#c7b2f0', 'why'); earth.visible = false; petals.visible = false;
+      setSky('#a98ae0', '#d8c6f6', 'why');
       cat.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
       cat.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
       ['推东西：试试“猎物”会不会动', '爱待高处：看得远，更安心', '白天狂睡：清晨和黄昏才最精神', '半夜疯跑：精力没用完，在练习打猎', '月亮缺一块：真相是太阳照的角度']
@@ -448,7 +465,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'twist': {   // 反转: 嫦娥一个人望着地球, 猫走过来, 自己跳进她怀里
-      setSky('#3c3790', '#b98ad8'); petals.visible = true;
+      setSky('#3c3790', '#b98ad8', 'twist'); petals.visible = true;
       const warmK = smooth((lt - 2.6) / 1.2);
       hemi.color.set(new THREE.Color('#c4c8ff').lerp(new THREE.Color('#ffe0cc'), warmK)); hemi.intensity = lerp(1.15, 1.5, warmK);
       sun.intensity = lerp(1.2, 2.0, warmK); sun.color.set(new THREE.Color('#c8d4ff').lerp(new THREE.Color('#ffe2c4'), warmK));
@@ -474,8 +491,8 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'end': {
-      moonSet.visible = false; stage.visible = true; rays.visible = true; stage.material.color.set('#f9b6cd'); earth.visible = false;
-      setSky('#f597bc', '#ffe0ea'); rays.rotation.z = gt * 0.15;
+      moonSet.visible = false; stage.visible = true; rays.visible = true; stageCol('#f9b6cd', 'end'); earth.visible = false;
+      setSky('#f597bc', '#ffe0ea', 'end'); rays.rotation.z = gt * 0.15;
       chang.root.position.set(-0.2, 0, 0); chang.root.rotation.y = 0.2;
       chang.update(gt, { happy: true, hug: 1, headTilt: 0.12, hop: 0.25 }); updRibbons(gt);
       catInArms(); cat.update(gt, { eyes: 'happy', knead: 0.5, yaw: -1.0, tilt: 0.15 });
@@ -527,6 +544,13 @@ window.renderAt = (gt) => {
     txt('你家猫让你抱吗？', 540, 1530, 56, INK);
     txt('评论区告诉我 ↓', 540, 1612, 50, ROSE);
     ctx.globalAlpha = 1;
+  }
+  if (name === 'fly') {   // 开头不停顿: 顶部一条小标题直接点题, 第一段结束前淡出
+    const a = smooth(lt / 0.3) * (1 - smooth((lt - dur + 0.6) / 0.5));
+    if (a > 0) { ctx.globalAlpha = a; ctx.font = `50px ${FONT}`; const t1 = '假如嫦娥抱的', t2 = '不是玉兔，而是猫';
+      const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width, w = w1 + w2 + 70;
+      shadowed(() => { ctx.fillStyle = 'rgba(255,252,246,0.95)'; ctx.beginPath(); ctx.roundRect(540 - w / 2, 120, w, 92, 46); ctx.fill(); });
+      txt(t1, 540 - w / 2 + 35, 168, 50, INK, null, 0, 'left'); txt(t2, 540 - w / 2 + 35 + w1, 168, 50, ROSE, null, 0, 'left'); ctx.globalAlpha = 1; }
   }
   drawHUD(sc, ls, sc[8]);
   drawCaption(sc, lt);

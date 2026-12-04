@@ -5,7 +5,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # (名字, 实际时长, 设计时长): 每段放慢, 音效时间点按 实际/设计 缩放
-DURS = [("title", 4.5, 3.0), ("fly", 5.4, 3.6), ("pound", 5.6, 3.6), ("tree", 5.2, 3.4), ("sleep", 5.4, 3.6), ("zoom", 5.0, 3.6),
+DURS = [("fly", 5.4, 3.6), ("pound", 5.6, 3.6), ("tree", 5.2, 3.4), ("sleep", 5.4, 3.6), ("zoom", 5.0, 3.6),
         ("earth", 6.4, 4.2), ("why", 7.4, 4.8), ("twist", 9.0, 6.0), ("end", 5.5, 3.8)]
 STARTS, F, acc = {}, {}, 0.0
 for n, d, d0 in DURS:
