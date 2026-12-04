@@ -245,6 +245,7 @@ export function makeCat() {
       Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'w', shine: (t % 1.8) < 0.9 ? 1 : 0 });
       st.open = 1;
       if (st.eyes === 'normal' && (t % 2.7) < 0.12) st.open = Math.abs((t % 2.7) - 0.06) / 0.06;
+      if (o.sleep) { st.eyes = 'normal'; st.open = 0; }
       drawFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
     },
   };

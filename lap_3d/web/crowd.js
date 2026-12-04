@@ -9,7 +9,8 @@ const FURS = [['#f6a85e', '#e07f3a'], ['#c9c3cf', '#9d95a6'], ['#5d5266', '#433a
 
 function faceTex(eyes) {
   const t = canvasTex(520, 440, () => {});
-  drawFace(t.userData.g, { open: 1, eyes, look: 0, lookY: 0, shine: 1, mouth: 'w' });
+  if (eyes === 'sleep') drawFace(t.userData.g, { open: 0, eyes: 'normal', look: 0, lookY: 0, shine: 0, mouth: 'w' });
+  else drawFace(t.userData.g, { open: 1, eyes, look: 0, lookY: 0, shine: 1, mouth: 'w' });
   return t;
 }
 
@@ -37,7 +38,8 @@ export function makeCrowd(max = 2600) {
   const plane = new THREE.PlaneGeometry(1.2, 1.0);
   const faceN = add(plane, M(0, 1.23, 0.706), { head: true, mat: new THREE.MeshStandardMaterial({ map: faceTex('normal'), transparent: true, roughness: 0.6 }), face: 'normal' });
   const faceH = add(plane, M(0, 1.23, 0.706), { head: true, mat: new THREE.MeshStandardMaterial({ map: faceTex('happy'), transparent: true, roughness: 0.6 }), face: 'happy' });
-  faceN.castShadow = faceH.castShadow = false;
+  const faceS = add(plane, M(0, 1.23, 0.706), { head: true, mat: new THREE.MeshStandardMaterial({ map: faceTex('sleep'), transparent: true, roughness: 0.6 }), face: 'sleep' });
+  faceN.castShadow = faceH.castShadow = faceS.castShadow = false;
 
   const list = [];
   const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _h = new THREE.Matrix4(), _t = new THREE.Matrix4(), _c = new THREE.Color();
@@ -57,12 +59,12 @@ export function makeCrowd(max = 2600) {
         const hop = (c.hop ?? 0.3) * Math.abs(Math.sin(t * 5 + ph)) * 0.35;
         _p.set(c.x, (c.y ?? 0) + (hop + (c.drop ?? 0)) * s, c.z);
         if (c.q) _q.copy(c.q); else _q.setFromEuler(_e.set(0, c.yaw ?? 0, c.roll ?? 0));
-        _w.compose(_p, _q, _s.set(s, s * (1 + 0.03 * Math.sin(t * 2.3 + ph)), s));
+        _w.compose(_p, _q, _s.set(s * (c.sx ?? 1), s * (c.sy ?? 1) * (1 + 0.03 * Math.sin(t * 2.3 + ph)), s * (c.sz ?? 1)));
         // 头: 绕脖子扭/歪
         _q.setFromEuler(_e.set(0.05 * Math.sin(t * 1.9 + ph), (c.look ?? 0) + 0.3 * Math.sin(t * 1.1 + ph), 0.14 * Math.sin(t * 1.6 + ph * 2)));
         _h.makeTranslation(neck.x, neck.y, neck.z).multiply(_t.makeRotationFromQuaternion(_q)).multiply(_t.makeTranslation(-neck.x, -neck.y, -neck.z));
         for (const p of parts) {
-          if (p.face && (p.face === 'happy') !== !!(c.happy ?? (id % 3 === 0))) continue;
+          if (p.face && p.face !== (c.face ?? (c.happy ?? (id % 3 === 0) ? 'happy' : 'normal'))) continue;
           _m.copy(_w);
           if (p.head) _m.multiply(_h);
           if (p.tail) {
