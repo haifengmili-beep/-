@@ -33,6 +33,34 @@ export const rbox = (w, h, d, r = 0.06, seg = 3) => {
 export function mesh(geo, mat, cast = true, recv = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; }
 export function box(w, h, d, color, r = 0.04) { return mesh(rbox(w, h, d, r), typeof color === 'string' ? std(color) : color); }
 
+// ---- 亮闪闪: 金属材质 + 首饰 (P.metal = { metalness, roughness } 让毛/头发变金属; P.jewel = { metal, gem } 戴首饰)
+export function shine(P, ...mats) { if (P.metal) for (const m of mats) { Object.assign(m, P.metal); m.emissiveIntensity = 0; m.needsUpdate = true; } }
+const metalMat = c => std(c, { metalness: 1, roughness: 0.18 });
+const gemMat = c => new THREE.MeshStandardMaterial({ color: c, metalness: 0.2, roughness: 0.05, emissive: new THREE.Color(c), emissiveIntensity: 0.55 });
+export function gem(r, c) { const m = mesh(new THREE.OctahedronGeometry(r, 0), gemMat(c)); m.scale.y = 1.3; return m; }
+// 小皇冠: 金属环 + 5 个尖 + 中间一颗大宝石, 尖上小珠子
+export function makeCrown(w, J) {
+  const g = new THREE.Group(), mm = metalMat(J.metal);
+  const band = mesh(rbox(w, 0.1, w * 0.62, 0.03), mm); band.position.y = 0.05; g.add(band);
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * w * 0.22, h = i === 2 ? 0.26 : i % 2 ? 0.16 : 0.2;
+    const sp = mesh(new THREE.ConeGeometry(0.055, h, 4), mm); sp.rotation.y = Math.PI / 4; sp.position.set(x, 0.1 + h / 2, w * 0.3); g.add(sp);
+    const b = mesh(new THREE.SphereGeometry(0.03, 10, 8), mm); b.position.set(x, 0.12 + h, w * 0.3); g.add(b);
+  }
+  const big = gem(0.06, J.gem); big.position.set(0, 0.07, w * 0.32); g.add(big);
+  for (const sx of [-1, 1]) { const sg = gem(0.035, J.gem2 || J.gem); sg.position.set(sx * w * 0.3, 0.06, w * 0.32); g.add(sg); }
+  return g;
+}
+// 项链: 一串金属珠子成弧形 + 宝石吊坠 (局部坐标: 中心在原点, 往下垂)
+export function makeNecklace(w, drop, J, bead = 0.035) {
+  const g = new THREE.Group(), mm = metalMat(J.metal);
+  for (let i = 0; i <= 12; i++) { const u = i / 12 * 2 - 1; const b = mesh(new THREE.SphereGeometry(bead, 10, 8), mm); b.position.set(u * w / 2, -drop * (1 - u * u), 0); g.add(b); }
+  const ring = mesh(new THREE.TorusGeometry(bead * 1.4, bead * 0.45, 8, 16), mm); ring.position.set(0, -drop - bead * 1.4, 0); g.add(ring);
+  const pend = gem(bead * 2.4, J.gem); pend.position.set(0, -drop - bead * 5, 0.01); g.add(pend);
+  return g;
+}
+export function makeBangle(r, J) { const m = mesh(new THREE.TorusGeometry(r, 0.03, 10, 24), metalMat(J.metal)); m.rotation.x = Math.PI / 2; return m; }
+
 export const starTex = canvasTex(128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 22);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -195,6 +223,11 @@ export function makeCat(CAT_ = CAT) {
   const blur = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ color: '#ffd1e0', transparent: true, opacity: 0.35, depthWrite: false }));
   blur.rotation.x = -Math.PI / 2; rotor.add(blur);
 
+  shine(CAT, bodyMat, headMat, earMat, pawMat, tailMat, tipMat);
+  if (CAT.jewel) {
+    const crown = makeCrown(0.5, CAT.jewel); crown.position.set(0, 0.99, 0.05); crown.rotation.z = -0.08; headPivot.add(crown);
+    const neck = makeNecklace(0.62, 0.1, CAT.jewel, 0.035); neck.position.set(0, 0.74, 0.31); bodyPivot.add(neck);
+  }
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, mouth: 'w' };
   const api = {
     root, bodyPivot, headPivot, ears, legs, chains, knot, prop, rotor, faceTex, st, tailBase,
@@ -503,6 +536,12 @@ export function makeDog(DOG_ = DOG) {
   // 头顶一小撮毛
   const tuft = new THREE.Group(); tuft.position.set(0, 0.92, 0.1); headPivot.add(tuft);
   for (let i = 0; i < 3; i++) { const f = box(0.12, 0.2, 0.12, i === 1 ? DOG.light : DOG.fur, 0.04); f.position.set((i - 1) * 0.1, 0.06, 0); f.rotation.z = (1 - i) * 0.4; tuft.add(f); }
+  shine(DOG, fur, furPlain, dark, earMat);
+  if (DOG.jewel) {
+    const crown = makeCrown(0.48, DOG.jewel); crown.position.set(0.12, 0.9, 0.1); crown.rotation.z = -0.15; headPivot.add(crown); tuft.visible = false;
+    const g_ = gem(0.07, DOG.jewel.gem); g_.position.set(0, 1.06, 0.58); bodyPivot.add(g_);
+    tag.material = std(DOG.jewel.metal, { metalness: 1, roughness: 0.18 });
+  }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, brow: 0 };
   const drawMouth = (g, open) => {
@@ -647,6 +686,14 @@ export function makeBraidGirl(C = GIRL_GOLD) {
   bowG.add(box(0.08, 0.08, 0.08, bow, 0.02));
   const strands = [];
   for (let i = 0; i < 4; i++) { const s_ = box(0.08, 0.4, 0.08, hairHi, 0.03); s_.position.set(-0.25 + i * 0.16, 0.95, -0.2); headG.add(s_); strands.push(s_); }
+  shine(C, hair, hairHi, hairDk, dressDk);
+  if (C.jewel) {
+    const crown = makeCrown(0.5, C.jewel); crown.position.set(0.05, 0.98, 0.05); crown.rotation.z = -0.06; headG.add(crown);
+    bowG.position.set(-0.36, 0.96, 0.22);
+    const neck = makeNecklace(0.34, 0.08, C.jewel, 0.024); neck.position.set(0, 2.2, 0.25); root.add(neck);
+    arms.forEach(a => { const b = makeBangle(0.12, C.jewel); b.position.y = -0.7; a.add(b); });
+    braids.forEach(b => { const e = b.segs[6].children.at(-1); const g_ = gem(0.04, C.jewel.gem2 || C.jewel.gem); g_.position.set(0, 0, 0.1); e.add(g_); });
+  }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { blink: false, shock: false, happy: false, laugh: false, look: 0 };
   return {
