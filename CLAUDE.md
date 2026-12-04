@@ -1,6 +1,8 @@
 # 视频制作默认风格
 
 用户做猫咪短视频（抖音），以后一律按《假如你家猫每分钟可爱一倍》的形式制作，除非用户另有说明。
+用户也会做**人物/亲情催泪题材**（不是猫），如 `dad_3d/`《假如你能看到，爸爸为你放弃了什么？》：同样的 3D 方块风和《假如》结构，
+背景改成中国家庭，人物用 `dad_3d/web/lib.js` 的 `makeHuman('dad'|'kid'|'son')`。用户说“根据这个框架”时是照原片的人物和故事改编，不要擅自换成猫。
 **默认用 3D 风格**（three.js 真 3D 渲染）。参考实现：`tail_3d/`（尾巴 3D 版，新视频优先复制整个文件夹改场景）。
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
