@@ -113,10 +113,27 @@ window.renderPic = (n) => {
     hearts.forEach((h, i) => { h.visible = true; const a = i * 0.9; h.position.set(0.1 + Math.cos(a) * 1.1, 2.7 + (i % 3) * 0.45 + i * 0.08, 0.3 + Math.sin(a) * 0.4); h.scale.setScalar(0.22 + (i % 3) * 0.07); });
     camera.position.set(1.2, 2.6, 12); camera.lookAt(0.2, 2.0, 0);
   }
+  if (n === 3) {   // 单人: 金发主人
+    outside.visible = true; room.visible = false; sun.position.set(-6, 6, 5); hemi.intensity = 1.6;
+    girl.root.visible = true; dog.root.visible = false;
+    girl.root.position.set(0, 0, 0); girl.root.rotation.y = 0.2;
+    girl.update(2.3, { wave: true, headYaw: 0.15 });
+    hearts.forEach((h, i) => { h.visible = i < 4; h.position.set(-0.9 + i * 0.6, 3.6 + (i % 2) * 0.4, 0.3); h.scale.setScalar(0.28 - (i % 2) * 0.06); });
+    camera.position.set(0.2, 2.2, 9.5); camera.lookAt(0, 1.85, 0);
+  } else if (n === 4) {   // 单狗: 金毛
+    outside.visible = true; room.visible = false; sun.position.set(-6, 6, 5); hemi.intensity = 1.6;
+    girl.root.visible = false; dog.root.visible = true;
+    dog.root.position.set(0, 0, 0); dog.root.rotation.y = -0.45;
+    dog.update(2.3, { sit: true, headYaw: 0.35, headTilt: 0.2, headPitch: -0.05, look: 0.2 });
+    hearts.forEach((h, i) => { h.visible = i < 3; h.position.set(-0.7 + i * 0.6, 2.15 + (i % 2) * 0.15, 0.3); h.scale.setScalar(0.2 - (i % 2) * 0.04); });
+    camera.position.set(0.3, 1.8, 8.0); camera.lookAt(0, 1.15, 0);
+  } else { girl.root.visible = true; dog.root.visible = true; }
   sparkle.material.uniforms.uTime.value = t * 3 + n;
   composer.render();
   ctx.clearRect(0, 0, W, H); ctx.drawImage(renderer.domElement, 0, 0);
   if (n === 1) caption([['金色主人 & 金毛狗狗', 82, '#ffe15a', 210], ['Golden girl & her golden pup', 40, '#ffffff', 280]]);
+  else if (n === 3) caption([['金色头发的主人', 82, '#ffe15a', 210], ['The golden-haired owner', 40, '#ffffff', 280]]);
+  else if (n === 4) caption([['金毛狗狗', 90, '#ffe15a', 210], ['The golden pup', 40, '#ffffff', 280]]);
   else caption([['一回家，它就扑过来了', 76, '#ffe15a', 210], ['Home again. Here comes the hug!', 40, '#ffffff', 280]]);
   return document.getElementById('out').toDataURL('image/jpeg', 0.93);
 };

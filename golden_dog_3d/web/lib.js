@@ -458,6 +458,7 @@ export function makeDog(opt = {}) {
       headG.rotation.set(o.headPitch ?? 0.05 * Math.sin(t * 1.3), o.headYaw ?? 0.2 * Math.sin(t * 0.8), o.headTilt ?? 0.12 * Math.sin(t * 1.1));
       ears.forEach((e, i) => { e.rotation.z = (i ? -1 : 1) * (0.15 + 0.1 * Math.sin(t * 6 + i)); });
       segs.forEach((s_, i) => { s_.rotation.x = i === 0 ? -0.5 : -0.08; s_.rotation.z = (i === 0 ? 0.5 : 0.25) * Math.sin(t * 14 - i * 0.6); });
+      legs.forEach((l, i) => { l.rotation.x = 0; l.position.y = 0.62; }); body.rotation.x = 0; body.position.set(0, 0.78, -0.1);
       if (o.sit) { body.rotation.x = -0.45; body.position.set(0, 0.7, -0.15); legs[2].rotation.x = -1.2; legs[3].rotation.x = -1.2; legs[2].position.y = 0.45; legs[3].position.y = 0.45; }
       if (o.paws) { legs[0].rotation.x = -1.3 + 0.2 * Math.sin(t * 9); legs[1].rotation.x = -1.3 + 0.2 * Math.sin(t * 9 + 1); }
     },

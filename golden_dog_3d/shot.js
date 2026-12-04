@@ -11,7 +11,7 @@ const ROOT = __dirname, TYPES = { '.html': 'text/html', '.js': 'text/javascript'
   page.on('pageerror', e => console.log('[pageerror]', e.message));
   await page.goto(`http://localhost:${srv.address().port}/web/index.html`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
-  for (const n of [1, 2]) { const url = await page.evaluate(n => window.renderPic(n), n);
+  for (const n of (process.argv[2] || "1,2,3,4").split(",").map(Number)) { const url = await page.evaluate(n => window.renderPic(n), n);
     fs.writeFileSync(path.join(ROOT, 'output', `golden_owner_dog_${n}.jpg`), Buffer.from(url.split(',')[1], 'base64')); console.log('pic', n); }
   await browser.close(); srv.close();
 })();
