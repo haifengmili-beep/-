@@ -16,15 +16,16 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 混乱值起, 混乱值止, 字幕, 英文, 猫的新工作, 月宫损失]
 const SCENES = [
-  [3.0, 'title', 0, 0, '', '', '', ''],
-  [3.6, 'fly', 0, 15, '第1天：奔月路上\n猫不让抱，非要坐头顶', 'Day 1: Flying to the Moon. No hugs allowed. The cat rides on her head.', '坐头顶', '发型全毁'],
-  [3.6, 'pound', 15, 35, '第2天：玉兔的工作是捣药\n猫的工作是把药碗推下去', "Day 2: The rabbit's job was grinding medicine. The cat's job: pushing the bowl off.", '推药碗', '仙药撒一地'],
-  [3.4, 'tree', 35, 55, '第3天：桂花树成了猫抓板\n吴刚砍了几千年，猫三天挠秃了', 'Day 3: The osmanthus tree is a scratching post now. Wu Gang chopped for ages. The cat took 3 days.', '磨爪子', '桂花树秃了'],
-  [3.6, 'sleep', 55, 75, '第7天：人间发现月亮缺了一块\n天狗吃月亮？不，是猫在上面睡觉', 'Day 7: Earth sees a bite out of the Moon. A sky dog? No. A sleeping cat.', '一天睡16小时', '月亮缺一块'],
-  [4.2, 'earth', 75, 99, '第15天：猫发现了一个蓝色大球\n地球：你别过来啊！！', 'Day 15: The cat finds a big blue ball. Earth: Stay back!!', '拍地球', '地球在晃'],
-  [4.8, 'why', 0, 0, '猫不是在拆月宫\n是猎人的本能还没下班', "It's not wrecking the palace. It's a hunter whose instincts never clock out.", '', ''],
-  [6.0, 'twist', 99, 100, '广寒宫冷了几千年\n这一晚，猫自己跳进了她怀里', 'The Moon Palace was cold for thousands of years. Tonight, the cat jumped into her arms by itself.', '陪着她', '无'],
-  [3.8, 'end', 0, 0, '', '', '', ''],
+  [4.5, 'title', 0, 0, '', '', '', '', 3.0],
+  [5.4, 'fly', 0, 12, '第1天：奔月路上\n猫不让抱，非要坐头顶', 'Day 1: Flying to the Moon. No hugs allowed. The cat rides on her head.', '坐头顶', '发型全毁', 3.6],
+  [5.6, 'pound', 12, 28, '第2天：玉兔的工作是捣药\n猫的工作是把药碗推下去', "Day 2: The rabbit's job was grinding medicine. The cat's job: pushing the bowl off.", '推药碗', '仙药撒一地', 3.6],
+  [5.2, 'tree', 28, 44, '第3天：桂花树成了猫抓板\n吴刚砍了几千年，猫三天挠秃了', 'Day 3: The osmanthus tree is a scratching post now. Wu Gang chopped for ages. The cat took 3 days.', '磨爪子', '桂花树秃了', 3.4],
+  [5.4, 'sleep', 44, 60, '第7天：人间发现月亮缺了一块\n天狗吃月亮？不，是猫在上面睡觉', 'Day 7: Earth sees a bite out of the Moon. A sky dog? No. A sleeping cat.', '一天睡16小时', '月亮缺一块', 3.6],
+  [5.0, 'zoom', 60, 75, '第10天：凌晨3点\n月球表面开始跑酷', 'Day 10: 3 a.m. The Moon turns into a parkour course.', '凌晨跑酷', '没人睡得着', 3.6],
+  [6.4, 'earth', 75, 99, '第15天：猫发现了一个蓝色大球\n地球：你别过来啊！！', 'Day 15: The cat finds a big blue ball. Earth: Stay back!!', '拍地球', '地球在晃', 4.2],
+  [7.4, 'why', 0, 0, '猫不是在拆月宫\n是猎人的本能还没下班', "It's not wrecking the palace. It's a hunter whose instincts never clock out.", '', '', 4.8],
+  [9.0, 'twist', 99, 100, '广寒宫冷了几千年\n这一晚，猫自己跳进了她怀里', 'The Moon Palace was cold for thousands of years. Tonight, the cat jumped into her arms by itself.', '陪着她', '无', 6.0],
+  [5.5, 'end', 0, 0, '', '', '', '', 3.8],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
@@ -73,6 +74,7 @@ const R = 40, surfY = (x, z) => Math.sqrt(R * R - x * x - z * z) - R;
   }
 }
 // 广寒宫: 台基 + 红柱 + 两层金顶 + 牌匾
+const lanterns = [];
 const palace = new THREE.Group(); palace.position.set(-3.4, -0.3, -6.5); palace.rotation.y = 0.35; moonSet.add(palace);
 {
   const base = box(4.2, 0.5, 2.8, '#fff6e6', 0.08); base.position.y = 0.25; palace.add(base);
@@ -88,7 +90,7 @@ const palace = new THREE.Group(); palace.position.set(-3.4, -0.3, -6.5); palace.
     g.fillStyle = '#5a3aa0'; g.fillRect(0, 0, 256, 100); g.strokeStyle = '#f6c453'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 92);
     g.fillStyle = '#ffe58a'; g.font = `60px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('广寒宫', 128, 52); }) }));
   plaque.position.set(0, 3.35, 0.66); palace.add(plaque);
-  for (const x of [-1.4, 1.4]) { const lan = box(0.3, 0.38, 0.3, '#ff7a6a', 0.1); lan.material = std('#ff8a6a', { emissive: new THREE.Color('#ff8a6a'), emissiveIntensity: 0.6 }); lan.position.set(x, 2.2, 1.0); palace.add(lan); }
+    for (const x of [-1.4, 1.4]) { const lan = box(0.3, 0.38, 0.3, '#ff7a6a', 0.1); lan.material = std('#ff8a6a', { emissive: new THREE.Color('#ff8a6a'), emissiveIntensity: 0.6 }); lan.position.set(x, 2.2, 1.0); palace.add(lan); lanterns.push(lan); }
 }
 // 桂花树: 树干 + 一团团绿色方块树冠 + 金色小花 (被挠秃时一块块消失)
 const tree = new THREE.Group(); tree.position.set(1.3, 0, -1.4); moonSet.add(tree);
@@ -316,6 +318,7 @@ function setup(name, lt, dur, gt) {
   cat.root.position.set(0, 0, 0); cat.root.rotation.set(0, 0, 0); cat.root.scale.setScalar(1); cat.bodyPivot.rotation.set(0, 0, 0);
   chang.root.position.set(0, 0, 0); chang.root.rotation.set(0, 0, 0);
   crown.forEach(c => { c.g.visible = true; c.g.position.copy(c.base); });
+  lanterns.forEach((l, k) => { l.rotation.z = 0; l.position.y = 2.2; });
   tree.rotation.set(0, 0, 0); tree.visible = true; table.visible = name === 'pound';
   earth.position.set(-3.5, 5.6, -16); earth.scale.setScalar(1.8); earth.rotation.set(0.3, gt * 0.1, 0.2);
   hemi.intensity = 1.5; hemi.color.set('#fff2f6'); hemi.groundColor.set('#c9a6d6'); sun.intensity = 2.3; sun.color.set('#fff0e0'); warm.intensity = 0;
@@ -401,6 +404,25 @@ function setup(name, lt, dur, gt) {
       camPos = [200, 1.4, 9.5]; camTgt = [200, 6.4, -10];
       break;
     }
+    case 'zoom': {    // 凌晨3点: 猫在月面来回狂奔, 嫦娥困得睁不开眼, 灯笼被撞得乱晃
+      setSky('#2f2c80', '#8a6ad0'); hemi.intensity = 1.2; hemi.color.set('#cfd0ff'); sun.intensity = 1.1; sun.color.set('#c8d4ff');
+      tree.visible = false;
+      const ph = lt * 2.6, dir = Math.cos(ph) >= 0 ? 1 : -1;
+      const cx = 1.35 * Math.sin(ph), cz = 1.9 + 0.3 * Math.sin(ph * 2);
+      cat.root.position.set(cx, Math.abs(Math.sin(lt * 9)) * 0.45, cz); cat.root.rotation.set(0, dir * Math.PI / 2, -dir * 0.15); cat.root.scale.setScalar(0.62);
+      cat.update(gt * 2.2, { walk: 2.2, ears: 0.7, eyes: 'normal', look: dir * 0.8, yaw: -dir * 0.5 });
+      chang.root.position.set(-0.6, 0, -1.6); chang.root.rotation.y = 0.3;
+      chang.update(gt, { sleepy: true, headTilt: 0.25 + 0.1 * Math.sin(gt * 1.5), headPitch: -0.12 }); updRibbons(gt);
+      lanterns.forEach((l, k) => { l.rotation.z = 0.5 * Math.sin(gt * 7 + k * 2); });
+      L(() => { const [x, y] = proj(cat.root, [0, 0.8, 0]);   // 速度线
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        for (let k = 0; k < 4; k++) { const yy = y - 40 + k * 28, x0 = x - dir * (175 + k * 14); ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 - dir * (90 + 30 * Math.sin(gt * 20 + k)), yy); ctx.stroke(); } });
+      L(() => { for (let k = 0; k < 3; k++) { const u = lt - 0.4 - k * 0.9; if (u > 0 && u < 0.8) txt('咚咚咚', 300 + k * 240, 980 - k * 60, 64 * back(u / 0.25), '#ffe14a', INK, 10); } });
+      L(() => { const [x, y] = proj(chang.root, [0, 4.6, 0]); bubble('zzz……又来了', x, y, 38, lt - 1.2); });
+      L(() => pill('凌晨3点：猫的“疯跑时间”', 540, 1375, 40, LAV, '#fff', lt - 1.9));
+      camPos = [0.2, 2.6, 11.5]; camTgt = [0, 1.8, 0];
+      break;
+    }
     case 'earth': {   // 高潮: 猫一爪一爪拍地球, 地球晃, 嫦娥冲过来
       setSky('#4b3da8', '#f29ac8'); tree.visible = false;
       const pats = [0.7, 1.4, 2.0, 2.45, 2.8, 3.1, 3.35];
@@ -426,8 +448,8 @@ function setup(name, lt, dur, gt) {
       setSky('#a98ae0', '#d8c6f6');
       cat.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
       cat.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
-      ['推东西：试试“猎物”会不会动', '爱待高处：看得远，更安心', '白天狂睡：清晨和黄昏才最精神', '月亮缺一块：真相是太阳照的角度']
-        .forEach((s, i) => L(() => pill(s, 540, 300 + i * 112, 38, i === 3 ? '#fff4c2' : '#ffffff', INK, lt - 0.3 - i * 0.7)));
+      ['推东西：试试“猎物”会不会动', '爱待高处：看得远，更安心', '白天狂睡：清晨和黄昏才最精神', '半夜疯跑：精力没用完，在练习打猎', '月亮缺一块：真相是太阳照的角度']
+        .forEach((s, i) => L(() => pill(s, 540, 290 + i * 104, 38, i === 4 ? '#fff4c2' : '#ffffff', INK, lt - 0.3 - i * 0.6)));
       camPos = [0, 2.0, 9.4]; camTgt = [0, 1.3, 0];
       break;
     }
@@ -477,11 +499,12 @@ const SHAKE = { earth: 0.025 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
+  const f = dur / sc[8], ls = lt / f;   // 放慢: 场景里的动作按设计时间轴走
   labels = [];
-  const { camPos, camTgt } = setup(name, lt, dur, gt);
+  const { camPos, camTgt } = setup(name, ls, sc[8], gt);
   // 镜头: 冲进去回弹 + 慢推 + 手持晃动; 高潮段震屏
   const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
-  const sh = (SHAKE[name] || 0) * (name === 'earth' ? 1 + 3 * smooth((lt - 1.8) / 1.5) : 1);
+  const sh = (SHAKE[name] || 0) * (name === 'earth' ? 1 + 3 * smooth((ls - 1.8) / 1.5) : 1);
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
   pos.x += 0.15 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += 0.08 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
@@ -510,7 +533,7 @@ window.renderAt = (gt) => {
     txt('评论区告诉我 ↓', 540, 1615, 58, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
   }
-  drawHUD(sc, lt, dur);
+  drawHUD(sc, ls, sc[8]);
   drawCaption(sc, lt);
   drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }

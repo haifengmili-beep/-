@@ -742,7 +742,7 @@ export function makeBraidGirl(C = GIRL_GOLD) {
       const hop = o.hop ? o.hop * Math.abs(Math.sin(t * Math.PI * 1.6)) * 0.3 : 0;
       root.position.y = 0.02 * Math.sin(t * 2.4) + hop + (o.dropY || 0);
       root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
-      st.blink = (t % 2.9) < 0.12 && !o.shock && !o.happy; st.shock = !!o.shock; st.happy = !!o.happy; st.laugh = !!o.laugh; st.sad = !!o.sad; st.look = o.look ?? 0.6 * Math.sin(t * 0.7);
+      st.blink = !!o.sleepy || ((t % 2.9) < 0.12 && !o.shock && !o.happy); st.shock = !!o.shock; st.happy = !!o.happy; st.laugh = !!o.laugh; st.sad = !!o.sad; st.look = o.look ?? 0.6 * Math.sin(t * 0.7);
       drawBraidGirlFace(faceTex.userData.g, st, C); faceTex.needsUpdate = true;
       arms[0].rotation.set(0, 0, o.wave ? -2.5 + 0.35 * Math.sin(t * 8) : o.reach ? -1.1 + 0.08 * Math.sin(t * 6) : -0.1 - 0.03 * Math.sin(t * 2.4));
       if (o.throw != null) { const k = o.throw; arms[1].rotation.set(lerp(0, -2.8, smooth(k / 0.4)) + lerp(0, 2.4, smooth((k - 0.4) / 0.25)), 0, 0.15); }
