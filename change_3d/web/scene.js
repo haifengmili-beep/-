@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makeBraidGirl, CAT_GOLD, GIRL_GOLD } from './lib.js';
+         makeCat, makeBraidGirl, CAT_SILVER, GIRL_CHANGE } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -169,9 +169,9 @@ const raysTex = canvasTex(1024, 1024, (g) => { for (let i = 0; i < 28; i++) { co
   g.beginPath(); g.moveTo(512, 512); g.lineTo(512 + 900 * Math.cos(a), 512 + 900 * Math.sin(a)); g.lineTo(512 + 900 * Math.cos(a + 0.14), 512 + 900 * Math.sin(a + 0.14)); g.fill(); } });
 const rays = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: raysTex, transparent: true, depthWrite: false })); rays.position.set(0, 2, -10); scene.add(rays);
 
-// ------------------------------------------------------------------ 角色: 嫦娥 (金色麻花辫女生 + 粉色披帛) / 橘猫 / 玉兔
-const cat = makeCat(CAT_GOLD); scene.add(cat.root);
-const chang = makeBraidGirl(GIRL_GOLD); scene.add(chang.root);
+// ------------------------------------------------------------------ 角色: 嫦娥 (银白麻花辫 + 白色古装长裙 + 粉色披帛) / 白猫 / 玉兔
+const cat = makeCat(CAT_SILVER); scene.add(cat.root);
+const chang = makeBraidGirl(GIRL_CHANGE); scene.add(chang.root);
 // 披帛: 从两肩垂下的飘带链, 一直飘
 const ribbons = [];
 {
@@ -300,7 +300,7 @@ function drawDanmaku(gt) {
 // ------------------------------------------------------------------ 姿势工具
 const drop = (lt, h = 5) => (1 - bounce(lt / 0.7)) * h;
 // 猫在嫦娥怀里 (横抱在胸前, 头朝向镜头那侧)
-function armsPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(-0.12, 1.42, 0.5)); }
+function armsPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(-0.12, 1.5, 0.78)); }
 function headPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(0, 3.22, 0.02)); }
 function placeCat(p, yaw, s) { cat.root.position.copy(p); cat.root.rotation.set(0, yaw, 0); cat.root.scale.setScalar(s); }
 function catInArms(yawOff = 0) { placeCat(armsPos(), chang.root.rotation.y + Math.PI / 2 + yawOff, 0.5); }

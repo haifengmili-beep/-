@@ -595,18 +595,22 @@ function drawBraidGirlFace(g, s, C) {
 export const GIRL_GOLD = { dress: '#fff4e0', dressDk: '#f0a830', sleeve: '#ffd86a', hair: '#e8ad35', hairHi: '#f8d36c', hairDk: '#c98c22', iris: ['#2f6fb8', '#69b8ee'], brow: '#c99230', glow: 0.08 };
 // 银发主人: 银白麻花辫, 冰蓝连衣裙 + 蓝灰边, 紫蓝色眼睛
 export const GIRL_SILVER = { dress: '#e3ecff', dressDk: '#8fa6d6', sleeve: '#c9d8f6', hair: '#d9dfea', hairHi: '#ffffff', hairDk: '#a9b2c6', iris: ['#5a4fb8', '#9fa8f0'], brow: '#8e96a8', glow: 0.18 };
+// 嫦娥: 银白麻花辫 + 白色古装长裙 (交领、宽袖、腰封、纱质外裙、宫绦)
+export const GIRL_CHANGE = { ...GIRL_SILVER, dress: '#f7f9ff', dressDk: '#a9b9e8', sleeve: '#eef2ff', gauze: '#ffffff', sash: '#f6a8c4', hanfu: true };
 export function makeBraidGirl(C = GIRL_GOLD) {
   const root = new THREE.Group();
   const dress = std(C.dress), dressDk = std(C.dressDk), skin = std('#f9d8c2');
   const hair = std(C.hair, { emissive: new THREE.Color(C.hair), emissiveIntensity: C.glow }), hairHi = std(C.hairHi, { emissive: new THREE.Color(C.hairHi), emissiveIntensity: 0.1 }), hairDk = std(C.hairDk);
   const white = std('#ffffff'), shoe = std('#f27aa0'), bow = std('#ff6f9e');
+  let skirtG; const arms = [], flow = [];
+  if (!C.hanfu) {
   for (const sx of [-1, 1]) {
     const l = box(0.2, 0.78, 0.22, skin, 0.06); l.position.set(sx * 0.17, 0.46, 0); root.add(l);
     const sock = box(0.22, 0.14, 0.24, white, 0.05); sock.position.set(sx * 0.17, 0.2, 0); root.add(sock);
     const sh = box(0.26, 0.14, 0.34, shoe, 0.05); sh.position.set(sx * 0.17, 0.07, 0.05); root.add(sh);
   }
   // 连衣裙: 伞形裙摆 (下摆一圈白花边) + 上身 + 白领子 + 腰带 + 胸前小纽扣
-  const skirtG = new THREE.Group(); skirtG.position.y = 1.15; root.add(skirtG);
+  skirtG = new THREE.Group(); skirtG.position.y = 1.15; root.add(skirtG);
   const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.74, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirtG.add(skirt);
   const hem = mesh(new THREE.CylinderGeometry(0.75, 0.77, 0.08, 8, 1), dressDk); hem.rotation.y = Math.PI / 8; hem.position.y = -0.38; skirtG.add(hem);
   const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
@@ -614,13 +618,44 @@ export function makeBraidGirl(C = GIRL_GOLD) {
   for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, dressDk, 0.03); c.position.set(sx * 0.13, 2.18, 0.23); c.rotation.z = -sx * 0.35; root.add(c); }
   for (let i = 0; i < 2; i++) { const b = box(0.07, 0.07, 0.03, dressDk, 0.02); b.position.set(0, 1.95 - i * 0.18, 0.235); root.add(b); }
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.25; root.add(neck);
-  const arms = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.12, 0); root.add(piv);
     const sl = box(0.28, 0.28, 0.3, std(C.sleeve), 0.1); sl.position.y = -0.08; piv.add(sl);
     const a = box(0.16, 0.62, 0.18, skin, 0.06); a.position.y = -0.48; piv.add(a);
     const hnd = box(0.18, 0.16, 0.2, skin, 0.06); hnd.position.y = -0.84; piv.add(hnd);
     arms.push(piv);
+  }
+  } else {
+    // 古装长裙: 裙摆一直拖到脚面, 外面罩一层半透明白纱; 宽腰封 + 交领 + 宽大的袖子 + 腰间垂下的宫绦
+    for (const sx of [-1, 1]) { const sh = box(0.22, 0.12, 0.3, std('#f6a8c4'), 0.05); sh.position.set(sx * 0.17, 0.06, 0.32); root.add(sh); }
+    skirtG = new THREE.Group(); skirtG.position.y = 1.62; root.add(skirtG);
+    const sk = new THREE.CylinderGeometry(0.42, 0.98, 1.6, 12, 4); sk.translate(0, -0.8, 0);
+    skirtG.add(mesh(sk, dress));
+    const hemG = new THREE.CylinderGeometry(0.99, 1.0, 0.1, 12, 1); hemG.translate(0, -1.55, 0);
+    skirtG.add(mesh(hemG, dressDk));
+    const gz = new THREE.CylinderGeometry(0.46, 1.12, 1.45, 12, 4, true); gz.translate(0, -0.78, 0);
+    const gauze = mesh(gz, std(C.gauze, { transparent: true, opacity: 0.42, side: THREE.DoubleSide, roughness: 0.4, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.15 }), false, false);
+    skirtG.add(gauze); flow.push(gauze);
+    const belt = mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.2, 12, 1), dressDk); belt.position.y = 1.62; root.add(belt);
+    const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.95; root.add(torso);
+    for (const sx of [-1, 1]) { const c = box(0.1, 0.5, 0.05, dressDk, 0.025); c.position.set(sx * 0.1, 2.02, 0.235); c.rotation.z = sx * 0.55; root.add(c); }   // 交领
+    const sashMat = std(C.sash, { side: THREE.DoubleSide });
+    for (const sx of [-1, 1]) {   // 宫绦: 腰间垂下的两条飘带 + 小玉佩
+      let p = new THREE.Group(); p.position.set(sx * 0.12, 1.55, 0.46); p.rotation.x = Math.PI; root.add(p);
+      const segs = [p];
+      for (let i = 0; i < 6; i++) { const g = new THREE.Group(); g.position.y = i ? 0.2 : 0; p.add(g); p = g; segs.push(g); const m = mesh(rbox(0.09, 0.22, 0.02, 0.01), sashMat); m.position.y = 0.1; g.add(m); }
+      const jade = mesh(new THREE.TorusGeometry(0.06, 0.025, 8, 16), std('#bfe6d4')); jade.position.y = 0.26; p.add(jade);
+      flow.push({ segs, sx });
+    }
+    const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.3; root.add(neck);
+    for (const sx of [-1, 1]) {
+      const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.14, 0); root.add(piv);
+      const sl = box(0.3, 0.3, 0.32, std(C.sleeve), 0.1); sl.position.y = -0.1; piv.add(sl);
+      const wide = box(0.44, 0.8, 0.46, std(C.sleeve), 0.12); wide.position.set(0, -0.58, 0); piv.add(wide);   // 宽袖
+      const cuff = box(0.46, 0.08, 0.48, dressDk, 0.03); cuff.position.y = -0.96; piv.add(cuff);
+      const hnd = box(0.16, 0.16, 0.18, skin, 0.06); hnd.position.y = -1.04; piv.add(hnd);
+      arms.push(piv);
+    }
   }
   const headG = new THREE.Group(); headG.position.y = 2.3; root.add(headG);
   const h = box(0.84, 0.8, 0.76, skin, 0.1); h.position.y = 0.42; headG.add(h);
@@ -671,7 +706,7 @@ export function makeBraidGirl(C = GIRL_GOLD) {
       if (o.throw != null) { const k = o.throw; arms[1].rotation.set(lerp(0, -2.8, smooth(k / 0.4)) + lerp(0, 2.4, smooth((k - 0.4) / 0.25)), 0, 0.15); }
       else arms[1].rotation.set(0, 0, o.reach ? 1.1 + 0.08 * Math.sin(t * 6) : 0.1 + 0.03 * Math.sin(t * 2.4));
       if (o.reach) { arms[0].rotation.x = -0.6; arms[1].rotation.x = -0.6; }
-      if (o.hug) { const k = o.hug; arms.forEach((a, i) => a.rotation.set(-1.15 * k + 0.04 * Math.sin(t * 2), (i ? -0.55 : 0.55) * k, lerp(a.rotation.z, (i ? 0.25 : -0.25), k))); }
+      if (o.hug) { const k = o.hug, hx = C.hanfu ? -0.62 : -1.15, hz = C.hanfu ? 0.55 : 0.25; arms.forEach((a, i) => a.rotation.set(hx * k + 0.04 * Math.sin(t * 2), (i ? -0.55 : 0.55) * k, lerp(a.rotation.z, (i ? hz : -hz), k))); }
       headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), (o.headTilt || 0) + 0.06 * Math.sin(t * 1.1));
       bowG.rotation.y = 0.15 * Math.sin(t * 3);
       // 麻花辫: 平时轻轻晃, 跳/跑时一甩一甩, 被风吹时往后飘
@@ -681,6 +716,11 @@ export function makeBraidGirl(C = GIRL_GOLD) {
         b.segs.forEach((s, j) => { if (j) { s.rotation.x = 0.06 + swing * 0.12 * Math.sin(t * 5 - j * 0.6 + i); s.rotation.z = swing * 0.1 * Math.sin(t * 4.3 - j * 0.6 + i); } });
       });
       skirtG.rotation.y = 0.04 * Math.sin(t * 2) + (o.hop ? 0.1 * Math.sin(t * 6) : 0);
+      if (flow.length) {   // 纱裙轻轻鼓动, 宫绦飘
+        flow[0].scale.set(1 + 0.04 * Math.sin(t * 2.6) + (o.blow ? 0.1 : 0), 1, 1 + 0.04 * Math.sin(t * 2.2 + 1));
+        flow[0].rotation.y = 0.15 * Math.sin(t * 1.3);
+        for (const f of flow.slice(1)) f.segs.forEach((g, j) => { if (j > 1) { g.rotation.x = 0.08 * Math.sin(t * 2.8 - j * 0.6 + f.sx) - (o.blow ? 0.15 : 0); g.rotation.z = 0.06 * Math.sin(t * 2.1 - j * 0.5 + f.sx * 2); } });
+      }
       skirtG.scale.set(1 + (o.hop ? 0.05 * Math.abs(Math.sin(t * Math.PI * 1.6)) : 0), 1, 1 + (o.hop ? 0.05 * Math.abs(Math.sin(t * Math.PI * 1.6)) : 0));
       strands.forEach((s_, i) => { s_.visible = !!o.blow; s_.rotation.z = 1.2 + 0.3 * Math.sin(t * 14 + i); });
     },
