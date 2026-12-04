@@ -6,7 +6,7 @@ import os, sys, wave
 import numpy as np
 
 DURS = [("title", 3.0), ("one", 4.0), ("ten", 4.4), ("orange", 3.6), ("hundred", 4.0), ("tenk", 4.0), ("million", 4.0),
-        ("world", 4.4), ("freeze", 4.4), ("why", 4.8), ("back", 5.6), ("end", 4.0)]
+        ("world", 4.4), ("why", 4.8), ("back", 5.6), ("end", 4.0)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -56,13 +56,12 @@ def whoosh(d, smooth=20):
 
 # ---------------- 主旋律 (到“想上厕所”为止越来越快)
 calm = STARTS["why"]
-freeze = STARTS["freeze"]
 cut = calm - 0.35            # 硬切静音
 melody = [72, 76, 79, 76, 77, 81, 79, 76, 74, 77, 76, 72, 74, 79, 76, 72]
 chords = [(48, 55, 64), (41, 48, 57), (43, 50, 59), (48, 55, 64)]
 t, step = 0.0, 0
-while t < freeze:
-    bpm = 112 + 74 * (t / freeze) ** 1.4; beat = 60 / bpm / 2
+while t < cut:
+    bpm = 112 + 74 * (t / cut) ** 1.4; beat = 60 / bpm / 2
     add(note(mtof(melody[step % 16]), beat * 1.8, "sin"), t, 0.10)
     if t > STARTS["ten"]: add(note(mtof(melody[step % 16] + 12), beat * 1.2, "sq"), t, 0.03)
     if step % 4 == 0:
@@ -71,7 +70,6 @@ while t < freeze:
     if step % 2 == 0 or t > STARTS["million"]:
         add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t + beat * 0.5, 0.04)
     t += beat; step += 1
-out[int(freeze * SR):] = 0     # 想上厕所: 音乐唰地停住
 
 def thump(t0, v=0.5, f=70):
     k = tt(0.5); add(np.sin(2 * np.pi * f * k) * np.exp(-k * 8), t0, v)
@@ -81,7 +79,7 @@ def boing(t0, v=0.25):
     k = tt(0.5); add(np.sin(2 * np.pi * (300 + 500 * k) * k) * np.exp(-k * 5), t0, v)
 
 # ---------------- 切场景 叮 (科普段是硬切, 不叮)
-for name in ["one", "ten", "orange", "hundred", "tenk", "million", "world", "freeze", "back"]:
+for name in ["one", "ten", "orange", "hundred", "tenk", "million", "world", "back"]:
     add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
 
 S = STARTS
@@ -111,11 +109,6 @@ add(whoosh(1.8, 120), S["million"] + 2.2, 0.8)                       # 飞机 �
 add(whoosh(2.2, 60), S["world"] + 0.1, 0.6)
 k = tt(1.2); add(np.sin(2 * np.pi * (60 - 20 * k) * k) * np.exp(-k * 1.5), S["world"] + 0.9, 0.4)   # 地球被压歪 嘎吱
 thump(S["world"] + 2.7, 0.7, 70); add(note(mtof(91), 0.4, "sq"), S["world"] + 2.8, 0.08)
-# 想上厕所: 静默里只有钟表滴答 + 一声“咕”, 所有猫睡着 → 一片呼噜
-for i in range(9): add(note(mtof(100 if i % 2 else 95), 0.05, "sin"), S["freeze"] + 0.2 + i * 0.5, 0.12)
-k = tt(0.4); add(np.sin(2 * np.pi * (180 - 120 * k) * k) * np.exp(-k * 4), S["freeze"] + 0.8, 0.25)
-k = tt(0.5); add(np.sin(2 * np.pi * (700 - 500 * k) * k) * np.exp(-k * 3), S["freeze"] + 1.6, 0.2)    # 全体 啪 睡着
-add(purr(cut - S["freeze"] - 1.7), S["freeze"] + 1.7, 0.6)
 out[int(cut * SR):int(calm * SR)] = 0
 
 # ---------------- 科普 + 反转: 温柔和弦

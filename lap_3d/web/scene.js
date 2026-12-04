@@ -29,15 +29,14 @@ const SCENES = [
   [4.0, 'tenk', 100, 10000, '第1万只：门口排起长队\n外卖小哥都挤不进来', "Cat #10,000: the line is so long the delivery guy can't get in.", '门口排长队', '3', '黄牛出没'],
   [4.0, 'million', 10000, 1000000, '第100万只：腿上坐不下\n猫叠猫，叠过了飞机', 'Cat #1,000,000: they stack higher than the planes.', '猫塔通天', '4', '+99万 只猫'],
   [4.4, 'world', 1000000, 600000000, '全世界大约6亿只猫\n全部朝你家出发！', 'About 600 million cats worldwide — all heading your way!', '地球的中心', '5', '全球集合'],
-  [4.4, 'freeze', 600000000, 600000000, '就在这时，你想上厕所……\n结果所有猫同时睡着了', 'Then you need the bathroom... and every cat falls asleep at once.', '被封印', '∞', '猫奴铁律'],
   [4.8, 'why', 0, 0, '猫为什么爱坐腿上？\n暖和、安全、全是你的味道', 'Why laps? Warm, safe, and full of your scent.', '', '', ''],
-  [5.6, 'back', 1, 1, '6亿只猫都走了，你终于能起来了\n——它又跳上来，又睡着了', '600 million cats left... then yours hopped back on and fell asleep.', '刚刚好', '∞+1', '专属座位'],
+  [5.6, 'back', 1, 1, '6亿只猫都走了，你终于能起来了\n——它又跳上来，又睡着了', '600 million cats left... then yours hopped back on and fell asleep.', '刚刚好', '6', '专属座位'],
   [4.0, 'end', 0, 0, '', '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const DANMAKU = ['橘猫按三只算哈哈哈', '黄牛都来了', '机长：？？？', '地球：我也想坐', '腿麻了', '6亿只？！', '求分我一只',
-  '起身失败+1', '人形暖气片', 'awsl', '主人别动', '叫号中', '想上厕所那段太真实了', '猫奴铁律', '我也被封印过', '哈哈哈哈哈', '外卖：？？'];
+  '起身失败+1', '人形暖气片', 'awsl', '主人别动', '叫号中', '起身失败6连', '哈哈哈哈哈', '外卖：？？'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4';
 
 // ------------------------------------------------------------------ renderer
@@ -308,13 +307,13 @@ function drawCaption(sc, lt) {
   let fs = 66; ctx.font = `${fs}px ${FONT}`;
   while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
   // 第二行晚一点出: 让包袱 (punchline) 有个停顿
-  const delay = sc[1] === 'back' ? 2.4 : sc[1] === 'freeze' ? 1.5 : 0.12;
+  const delay = sc[1] === 'back' ? 2.4 : 0.12;
   lines.forEach((l, i) => { const u = lt - i * delay; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 14); });
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
-  const start = STARTS[IDX.million] + 1.0, end = STARTS[IDX.freeze] + 0.15;   // 想上厕所那一刻弹幕全停: 屏住呼吸
+  const start = STARTS[IDX.million] + 1.0, end = STARTS[IDX.why] - 0.35;
   if (gt < start || gt > end) return;
   const dens = clamp((gt - start) / 2.0), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
@@ -531,21 +530,6 @@ function setup(name, lt, dur, gt) {
       }
       break;
     }
-    case 'freeze': {   // 8 喜剧慢推: 想上厕所 → 所有猫同时睡着 → 被封印
-      const asleep = lt > 1.6;
-      heroOnLap(gt, asleep ? { sleep: true, yaw: 0.1, tilt: 0.25 } : { eyes: 'half' });
-      ringCats(150, gt, { face: asleep ? 'sleep' : undefined }); pileCats(9, gt, { face: asleep ? 'sleep' : undefined });
-      girl.update(gt, { sit: 1, mood: asleep ? 'shock' : 'sad', look: asleep ? 0.8 * Math.sin(gt * 5) : 0, kick: !asleep && lt > 0.6 });
-      const k = smooth(lt / dur);
-      r = { ...r, camPos: [lerp(0.2, 0.1, k), lerp(2.4, 2.05, k), lerp(8.2, 4.0, k)], camTgt: [0, lerp(1.3, 1.75, k), lerp(1.0, 0.4, k)], fov: 32 };
-      const [hx, hy] = projW(0, 2.6, 0.4);
-      L(() => { if (lt < 1.6) thought('我……想上厕所……', 540, 430, hx + 40, hy - 40, lt - 0.3); });
-      L(() => pop('！！！', 540, 430, 110, '#ff3d6e', asleep ? lt - 1.65 : -1));
-      L(() => { if (asleep) { PILE.forEach(([x, y, z], i) => { const [px, py] = projW(x, y + 0.75, z); zzz(px, py, gt, i * 0.13); }); const [cx, cy] = projW(0.3, 1.4, 1.2); zzz(cx, cy, gt, 0.5); } });
-      L(() => sweat(hx + 110, hy - 10, asleep ? lt - 1.8 : -1, 2));
-      L(() => pill('猫奴铁律：猫在腿上睡着，人就不许动', 540, 1250, 36, INK, '#fff', lt - 2.4));
-      break;
-    }
     case 'why': {
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6'); girl.root.visible = false;
       cat.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
@@ -556,7 +540,7 @@ function setup(name, lt, dur, gt) {
       r = { ...r, camPos: [0, 2.8, 11.5], camTgt: [0, 2.1, 0], fov: 30 };
       break;
     }
-    case 'back': {     // 9 反转: 夕阳, 锁机位. 客人走光 → 伸懒腰要起来 → 自家猫跳回来秒睡 → 起身失败 ∞+1
+    case 'back': {     // 9 反转: 夕阳, 锁机位. 客人走光 → 伸懒腰要起来 → 自家猫跳回来秒睡 → 起身失败 ×6
       hemi.color.set('#ffe0c8'); hemi.groundColor.set('#d9a08a'); hemi.intensity = 1.35; sun.color.set('#ffbf86'); sun.intensity = 2.6;
       setSun([7, 4, 3], [0, 0, 0.8], 7); glassMat.color.set('#ffc59a'); setSky('#ff9fae', '#ffd9a8');
       for (let i = 0; i < 9; i++) {   // 客人们从窗户离开
@@ -635,7 +619,7 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = clamp((lt - 0.6) / 0.4);
     txt('（也是它的床、按摩椅和暖气片）', 540, 630, 44, INK, '#ffffff', 9);
     ctx.globalAlpha = clamp((lt - 1.2) / 0.4);
-    txt('你被猫“封印”过多久？', 540, 760, 58, INK, '#ffffff', 10);
+    txt('你被猫“困”在原地最久多久？', 540, 760, 58, INK, '#ffffff', 10);
     txt('评论区告诉我 ↓', 540, 860, 58, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
   }
