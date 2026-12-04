@@ -668,8 +668,8 @@ export function makeBraidGirl(C = GIRL_GOLD) {
   for (const sx of [-1, 1]) { const s_ = box(0.14, 0.7, 0.56, hair, 0.06); s_.position.set(sx * 0.48, 0.5, -0.04); headG.add(s_); }
   const backHair = box(0.94, 0.86, 0.22, hair, 0.08); backHair.position.set(0, 0.48, -0.38); headG.add(backHair);
   // 两条麻花辫: 从耳朵后面垂到胸前, 一节一节左右交错 + 粉色发绳 + 辫梢
-  const braids = [];
-  for (const sx of [-1, 1]) {
+  const braids = [], buyao = [];
+  if (!C.hanfu) for (const sx of [-1, 1]) {
     const root_ = new THREE.Group(); root_.position.set(sx * 0.46, 0.22, 0.02); headG.add(root_);
     let p = root_; const segs = [];
     for (let i = 0; i < 7; i++) {
@@ -686,7 +686,38 @@ export function makeBraidGirl(C = GIRL_GOLD) {
   }
   // 发卡: 金色头发上的粉色蝴蝶结
   const bowG = new THREE.Group(); bowG.position.set(-0.3, 0.98, 0.2); bowG.rotation.z = 0.3; headG.add(bowG);
-  for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.1; bowG.add(w_); }
+  if (C.hanfu) {
+    // 古代发髻 (飞仙髻): 头顶一个髻 + 两个高高的发环; 背后长发垂到腰
+    bowG.visible = false;
+    const longBack = box(0.9, 1.5, 0.2, hair, 0.08); longBack.position.set(0, 0.05, -0.42); headG.add(longBack);
+    const bun = box(0.5, 0.34, 0.44, hair, 0.15); bun.position.set(0, 1.12, -0.08); headG.add(bun);
+    for (const sx of [-1, 1]) {
+      const ring = mesh(new THREE.TorusGeometry(0.2, 0.08, 12, 24), hairHi); ring.position.set(sx * 0.24, 1.42, -0.08); ring.rotation.z = -sx * 0.4; headG.add(ring);
+    }
+    // 首饰: 金色发带 + 月牙金饰 + 珍珠一排 + 粉色小花 + 金簪 + 会晃的步摇
+    const gold = std('#f2c14e', { metalness: 0.5, roughness: 0.35, emissive: new THREE.Color('#f2b13e'), emissiveIntensity: 0.25 });
+    const pearl = std('#ffffff', { roughness: 0.2, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.2 });
+    const pinkF = std('#ff8fb4', { emissive: new THREE.Color('#ff8fb4'), emissiveIntensity: 0.15 }), jade = std('#9fe0c8');
+    const band = box(0.54, 0.07, 0.48, gold, 0.03); band.position.set(0, 0.97, -0.08); headG.add(band);
+    const moon = mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 24, Math.PI * 1.25), gold); moon.position.set(0, 1.13, 0.16); moon.rotation.z = -0.3; headG.add(moon);
+    for (let i = 0; i < 7; i++) { const pr = mesh(new THREE.SphereGeometry(0.036, 10, 8), pearl); const u = (i - 3) / 3; pr.position.set(u * 0.32, 1.0 + 0.03 * (1 - u * u), 0.38); headG.add(pr); }
+    for (const [x, y, z, sc] of [[-0.38, 1.06, 0.12, 1], [0.36, 1.0, 0.18, 0.75]]) {
+      const fl = new THREE.Group(); fl.position.set(x, y, z); fl.scale.setScalar(sc); headG.add(fl);
+      for (let k = 0; k < 5; k++) { const pt = box(0.1, 0.1, 0.04, pinkF, 0.04); const a = k / 5 * Math.PI * 2; pt.position.set(Math.cos(a) * 0.08, Math.sin(a) * 0.08, 0); pt.rotation.z = a; fl.add(pt); }
+      const c = mesh(new THREE.SphereGeometry(0.045, 10, 8), std('#ffd84a')); c.position.z = 0.03; fl.add(c);
+    }
+    const pin = box(0.78, 0.04, 0.04, gold, 0.015); pin.position.set(0.02, 1.2, 0.02); pin.rotation.z = 0.22; headG.add(pin);
+    for (const sx of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.05, 10, 8), sx < 0 ? pearl : jade); e.position.set(0.02 + sx * 0.39 * Math.cos(0.22), 1.2 + sx * 0.39 * Math.sin(0.22), 0.02); headG.add(e); }
+    const by = new THREE.Group(); by.position.set(0.4, 1.28, 0.04); headG.add(by);
+    const leaf = mesh(new THREE.ConeGeometry(0.07, 0.12, 4), gold); leaf.rotation.x = Math.PI; leaf.position.y = -0.04; by.add(leaf);
+    for (let k = 0; k < 3; k++) {
+      const g = new THREE.Group(); g.position.set((k - 1) * 0.06, -0.08, 0); by.add(g);
+      const ln = box(0.012, 0.3, 0.012, gold, 0.005); ln.position.y = -0.15; g.add(ln);
+      [pearl, pinkF, jade].forEach((m, j) => { const b = mesh(new THREE.SphereGeometry(0.03, 8, 6), m); b.position.y = -0.1 - j * 0.1; g.add(b); });
+      buyao.push(g);
+    }
+  }
+  if (!C.hanfu) for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.1; bowG.add(w_); }
   bowG.add(box(0.08, 0.08, 0.08, bow, 0.02));
   const strands = [];
   for (let i = 0; i < 4; i++) { const s_ = box(0.08, 0.4, 0.08, hairHi, 0.03); s_.position.set(-0.25 + i * 0.16, 0.95, -0.2); headG.add(s_); strands.push(s_); }
@@ -709,6 +740,7 @@ export function makeBraidGirl(C = GIRL_GOLD) {
       if (o.hug) { const k = o.hug, hx = C.hanfu ? -0.62 : -1.15, hz = C.hanfu ? 0.55 : 0.25; arms.forEach((a, i) => a.rotation.set(hx * k + 0.04 * Math.sin(t * 2), (i ? -0.55 : 0.55) * k, lerp(a.rotation.z, (i ? hz : -hz), k))); }
       headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), (o.headTilt || 0) + 0.06 * Math.sin(t * 1.1));
       bowG.rotation.y = 0.15 * Math.sin(t * 3);
+      buyao.forEach((g, i) => { g.rotation.z = 0.25 * Math.sin(t * 3.2 + i) + (o.hop ? 0.35 * Math.sin(t * 6) : 0); g.rotation.x = 0.15 * Math.sin(t * 2.6 + i * 1.3); });
       // 麻花辫: 平时轻轻晃, 跳/跑时一甩一甩, 被风吹时往后飘
       const swing = (o.hop ? 0.5 : 0) + (o.blow ? 0.5 : 0) + 0.08;
       braids.forEach((b, i) => {

@@ -301,7 +301,7 @@ function drawDanmaku(gt) {
 const drop = (lt, h = 5) => (1 - bounce(lt / 0.7)) * h;
 // 猫在嫦娥怀里 (横抱在胸前, 头朝向镜头那侧)
 function armsPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(-0.12, 1.5, 0.78)); }
-function headPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(0, 3.22, 0.02)); }
+function headPos() { chang.root.updateMatrixWorld(true); return chang.root.localToWorld(V(0, 3.62, -0.08)); }
 function placeCat(p, yaw, s) { cat.root.position.copy(p); cat.root.rotation.set(0, yaw, 0); cat.root.scale.setScalar(s); }
 function catInArms(yawOff = 0) { placeCat(armsPos(), chang.root.rotation.y + Math.PI / 2 + yawOff, 0.5); }
 
@@ -351,7 +351,7 @@ function setup(name, lt, dur, gt) {
       earth.visible = false;
       L(() => { if (lt > 0.3 && lt < 1.0) { const [x, y] = proj(cat.root, [0, 2.2, 0]); pop('不要抱！', x + 40, y, 64, ORANGE, lt - 0.3); } });
       L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pill('头顶 VIP 座位', x, y, 42, PINK, '#fff', lt - 1.6); });
-      camPos = [-200, Y + 2.1, 10.5]; camTgt = [-200, Y + 2.0, 0];
+      camPos = [-200, Y + 2.7, 11.0]; camTgt = [-200, Y + 2.6, 0];
       break;
     }
     case 'pound': {   // 猫坐在石桌上, 看着你, 把药碗慢慢推下去 (月球重力小, 掉得像慢动作)
@@ -465,7 +465,7 @@ function setup(name, lt, dur, gt) {
       catInArms(); cat.update(gt, { eyes: 'happy', knead: 0.5, yaw: -1.0, tilt: 0.15 });
       rabbit.position.set(1.35, 0, 0.8); rabbit.rotation.y = -0.45; updRabbit(gt, { hop: 0.25 });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.4 + i / 16) % 1; h.position.set(Math.sin(i * 2.1) * 2.2, 0.5 + u * 4.5, 0.4 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 2.2, 11.5]; camTgt = [0, 2.4, 0];
+      camPos = [0, 2.0, 11.5]; camTgt = [0, 2.75, 0];
       break;
     }
   }
