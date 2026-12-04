@@ -559,9 +559,14 @@ function drawBraidGirlFace(g, s, C) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   g.fillStyle = 'rgba(246,128,150,0.55)';
   for (const x of [52, 248]) { g.beginPath(); g.ellipse(x, 190, 30, 15, 0, 0, 7); g.fill(); }
-  // 鼻尖小雀斑
-  g.fillStyle = 'rgba(205,130,90,0.55)';
-  for (const [x, y] of [[118, 178], [128, 186], [172, 178], [182, 186], [108, 188], [192, 188]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  if (!C.hanfu) {   // 鼻尖小雀斑
+    g.fillStyle = 'rgba(205,130,90,0.55)';
+    for (const [x, y] of [[118, 178], [128, 186], [172, 178], [182, 186], [108, 188], [192, 188]]) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  } else {          // 额头花钿 (红色小花)
+    g.fillStyle = '#e0354f';
+    for (let k = 0; k < 3; k++) { g.save(); g.translate(150, 44); g.rotate((k - 1) * 0.55); g.beginPath(); g.ellipse(0, -10, 5, 11, 0, 0, 7); g.fill(); g.restore(); }
+    g.beginPath(); g.arc(150, 50, 4, 0, 7); g.fill();
+  }
   for (const [ex, sx] of [[95, -1], [205, 1]]) {
     const ey = 140;
     if (s.blink || s.happy) {
@@ -583,12 +588,14 @@ function drawBraidGirlFace(g, s, C) {
     g.beginPath(); g.moveTo(ex + sx * 26, ey - 28); g.lineTo(ex + sx * 40, ey - 40); g.stroke();
     g.beginPath(); g.moveTo(ex + sx * 30, ey - 18); g.lineTo(ex + sx * 44, ey - 24); g.stroke();
   }
-  g.strokeStyle = C.brow; g.lineWidth = 6; g.lineCap = 'round';
-  if (s.sad) for (const [ex, sx] of [[95, -1], [205, 1]]) { g.beginPath(); g.moveTo(ex + sx * 22, 84); g.lineTo(ex - sx * 20, 70); g.stroke(); }
+  g.strokeStyle = C.brow; g.lineWidth = C.hanfu ? 5 : 6; g.lineCap = 'round';
+  if (C.hanfu && !s.sad && !s.shock) for (const [ex, sx] of [[95, -1], [205, 1]]) { g.beginPath(); g.moveTo(ex - sx * 22, 84); g.quadraticCurveTo(ex, 70, ex + sx * 30, 80); g.stroke(); }   // 柳叶眉
+  else if (s.sad) for (const [ex, sx] of [[95, -1], [205, 1]]) { g.beginPath(); g.moveTo(ex + sx * 22, 84); g.lineTo(ex - sx * 20, 70); g.stroke(); }
   else for (const ex of [95, 205]) { g.beginPath(); g.moveTo(ex - 22, s.shock ? 70 : 80); g.quadraticCurveTo(ex, s.shock ? 60 : 72, ex + 22, s.shock ? 70 : 80); g.stroke(); }
   if (s.sad) { g.strokeStyle = '#d2556f'; g.lineWidth = 6; g.beginPath(); g.arc(150, 228, 16, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke(); }
   else if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(150, 226, 13, 17, 0, 0, 7); g.fill(); }
   else if (s.happy || s.laugh) { g.fillStyle = '#d2556f'; g.beginPath(); g.arc(150, 204, 22, 0, Math.PI); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(134, 204, 32, 6); }
+  else if (C.hanfu) { g.fillStyle = '#d8394f'; g.beginPath(); g.ellipse(150, 212, 13, 7, 0, 0, Math.PI); g.fill(); g.beginPath(); g.ellipse(144, 211, 7, 4, 0, Math.PI, 7); g.ellipse(156, 211, 7, 4, 0, Math.PI, 7); g.fill(); }
   else { g.strokeStyle = '#d2556f'; g.lineWidth = 7; g.beginPath(); g.arc(150, 206, 20, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
 }
 
@@ -596,7 +603,8 @@ export const GIRL_GOLD = { dress: '#fff4e0', dressDk: '#f0a830', sleeve: '#ffd86
 // 银发主人: 银白麻花辫, 冰蓝连衣裙 + 蓝灰边, 紫蓝色眼睛
 export const GIRL_SILVER = { dress: '#e3ecff', dressDk: '#8fa6d6', sleeve: '#c9d8f6', hair: '#d9dfea', hairHi: '#ffffff', hairDk: '#a9b2c6', iris: ['#5a4fb8', '#9fa8f0'], brow: '#8e96a8', glow: 0.18 };
 // 嫦娥: 银白麻花辫 + 白色古装长裙 (交领、宽袖、腰封、纱质外裙、宫绦)
-export const GIRL_CHANGE = { ...GIRL_SILVER, dress: '#f7f9ff', dressDk: '#a9b9e8', sleeve: '#eef2ff', gauze: '#ffffff', sash: '#f6a8c4', hanfu: true };
+export const GIRL_CHANGE = { ...GIRL_SILVER, hair: '#2b2230', hairHi: '#3e3247', hairDk: '#1d1721', iris: ['#2a1a1a', '#6b4434'], brow: '#2b2230', glow: 0.04,
+  dress: '#fbfbff', dressDk: '#f3a6c2', sleeve: '#f3f6ff', gauze: '#ffeef6', sash: '#9fd0f2', hanfu: true };
 export function makeBraidGirl(C = GIRL_GOLD) {
   const root = new THREE.Group();
   const dress = std(C.dress), dressDk = std(C.dressDk), skin = std('#f9d8c2');
@@ -664,7 +672,10 @@ export function makeBraidGirl(C = GIRL_GOLD) {
   face.position.set(0, 0.4, 0.385); headG.add(face);
   // 头发: 头顶 + 中分刘海 + 两侧 + 后脑
   const top = box(0.94, 0.26, 0.86, hair, 0.1); top.position.y = 0.86; headG.add(top);
-  for (let i = 0; i < 4; i++) { const bg_ = box(0.22, 0.18 + (i % 2) * 0.05, 0.1, i % 2 ? hairHi : hair, 0.04); bg_.position.set(-0.33 + i * 0.22, 0.72 - (i % 2) * 0.02, 0.4); bg_.rotation.z = (i < 2 ? 0.12 : -0.12); headG.add(bg_); }
+  if (C.hanfu) for (const sx of [-1, 1]) {   // 古风中分: 两片头发从发顶分开梳向两鬓
+    const pt = box(0.48, 0.17, 0.1, sx < 0 ? hair : hairHi, 0.05); pt.position.set(sx * 0.23, 0.79, 0.4); pt.rotation.z = -sx * 0.32; headG.add(pt);
+  }
+  else   for (let i = 0; i < 4; i++) { const bg_ = box(0.22, 0.18 + (i % 2) * 0.05, 0.1, i % 2 ? hairHi : hair, 0.04); bg_.position.set(-0.33 + i * 0.22, 0.72 - (i % 2) * 0.02, 0.4); bg_.rotation.z = (i < 2 ? 0.12 : -0.12); headG.add(bg_); }
   for (const sx of [-1, 1]) { const s_ = box(0.14, 0.7, 0.56, hair, 0.06); s_.position.set(sx * 0.48, 0.5, -0.04); headG.add(s_); }
   const backHair = box(0.94, 0.86, 0.22, hair, 0.08); backHair.position.set(0, 0.48, -0.38); headG.add(backHair);
   // 两条麻花辫: 从耳朵后面垂到胸前, 一节一节左右交错 + 粉色发绳 + 辫梢
