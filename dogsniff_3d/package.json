@@ -1,0 +1,6 @@
+{
+  "name": "dogsniff-3d",
+  "private": true,
+  "description": "狗狗见面为什么要闻屁股 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
