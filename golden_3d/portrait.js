@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 出两张角色单人图: node portrait.js  -> output/dog.png, output/girl.png
+// 出角色单人图: node portrait.js [gold|silver ...]  -> output/dog.png, girl.png (金色) / dog_silver.png, girl_silver.png (银色)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = __dirname, TYPES = { '.html': 'text/html', '.js': 'text/javascript' };
@@ -12,9 +12,10 @@ const ROOT = __dirname, TYPES = { '.html': 'text/html', '.js': 'text/javascript'
   page.on('pageerror', e => console.log('[pageerror]', e.message));
   await page.goto(`http://localhost:${srv.address().port}/web/portrait.html`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
-  for (const who of ['dog', 'girl']) {
-    const url = await page.evaluate(w => window.shot(w), who);
-    fs.writeFileSync(path.join(ROOT, 'output', `${who}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(who, 'ok');
+  const sets = process.argv.slice(2).length ? process.argv.slice(2) : ['gold', 'silver'];
+  for (const set of sets) for (const who of ['dog', 'girl']) {
+    const url = await page.evaluate(([w, s]) => window.shot(w, s), [who, set]);
+    fs.writeFileSync(path.join(ROOT, 'output', `${who}${set === 'gold' ? '' : '_' + set}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(set, who, 'ok');
   }
   await browser.close(); srv.close();
 })();
