@@ -367,7 +367,7 @@ function setup(name, lt, dur, gt) {
       }
       bigMoon.visible = true; bigMoon.position.set(-197.5, 12 + Y * 0.6, -30); bigMoon.scale.setScalar(4.5);
       earth.visible = false;
-      L(() => { if (lt > 0.3 && lt < 1.0) { const [x, y] = proj(cat.root, [0, 2.2, 0]); pop('不要抱！', x + 40, y, 64, ORANGE, lt - 0.3); } });
+      L(() => { if (lt > 0.3 && lt < 1.0) { const [x, y] = proj(cat.root, [0, 2.2, 0]); pop('不要抱！', x + 250, y - 60, 64, ORANGE, lt - 0.3); } });
       L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pill('头顶 VIP 座位', x, y, 42, PINK, INK, lt - 1.6); });
       camPos = [-200, Y + 2.7, 11.0]; camTgt = [-200, Y + 2.6, 0];
       break;
@@ -545,14 +545,15 @@ window.renderAt = (gt) => {
     txt('评论区告诉我 ↓', 540, 1612, 50, ROSE);
     ctx.globalAlpha = 1;
   }
-  if (name === 'fly') {   // 开头不停顿: 顶部一条小标题直接点题, 第一段结束前淡出
-    const a = smooth(lt / 0.3) * (1 - smooth((lt - dur + 0.6) / 0.5));
-    if (a > 0) { ctx.globalAlpha = a; ctx.font = `50px ${FONT}`; const t1 = '假如嫦娥抱的', t2 = '不是玉兔，而是猫';
+  if (!(name === 'fly' && lt < 1.25)) drawHUD(sc, ls, sc[8]);
+  if (name === 'fly') {   // 开头不停顿: 题目先在中间大大弹出, 1 秒内缩到顶部变成小标题, 剧情同时进行; 第一段结束前淡出
+    const a = smooth(lt / 0.2) * (1 - smooth((lt - dur + 0.6) / 0.5)), k = smooth((lt - 0.8) / 0.45);
+    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.translate(540, lerp(560, 166, k)); const sc_ = lerp(1.3, 1, k) * (0.6 + 0.4 * back(lt / 0.3, 1.2)); ctx.scale(sc_, sc_);
+      ctx.font = `50px ${FONT}`; const t1 = '假如嫦娥抱的', t2 = '不是玉兔，而是猫';
       const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width, w = w1 + w2 + 70;
-      shadowed(() => { ctx.fillStyle = 'rgba(255,252,246,0.95)'; ctx.beginPath(); ctx.roundRect(540 - w / 2, 120, w, 92, 46); ctx.fill(); });
-      txt(t1, 540 - w / 2 + 35, 168, 50, INK, null, 0, 'left'); txt(t2, 540 - w / 2 + 35 + w1, 168, 50, ROSE, null, 0, 'left'); ctx.globalAlpha = 1; }
+      shadowed(() => { ctx.fillStyle = 'rgba(255,252,246,0.96)'; ctx.beginPath(); ctx.roundRect(-w / 2, -46, w, 92, 46); ctx.fill(); });
+      txt(t1, -w / 2 + 35, 2, 50, INK, null, 0, 'left'); txt(t2, -w / 2 + 35 + w1, 2, 50, ROSE, null, 0, 'left'); ctx.restore(); }
   }
-  drawHUD(sc, ls, sc[8]);
   drawCaption(sc, lt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
