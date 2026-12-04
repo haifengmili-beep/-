@@ -520,7 +520,7 @@ function setup(name, lt, dur, gt) {
     }
     case 'party': {   // 高潮: 六只狗排成一圈, 屁股连连看
       circleSniff(dogs, 0, 0.3, 1.85, lt * 0.75, 0.8, gt);
-      place(girlA, -2.6, -2.2, 0.5); place(girlB, 2.6, -2.2, -0.5);
+      place(girlA, -0.62, 0.3, 0.4 + lt * 0.5); place(girlB, 0.62, 0.3, -0.4 + lt * 0.5);
       girlA.update(gt, { cheer: true, laugh: true }); girlB.update(gt + 1, { cheer: true, laugh: true });
       const a = 0.3 + lt * 0.5;
       camPos = [11.5 * Math.sin(a), lerp(9.0, 6.8, lt / dur), 11.5 * Math.cos(a) + 0.3]; camTgt = [0, 0.7, 0.3]; camera.fov = 40;

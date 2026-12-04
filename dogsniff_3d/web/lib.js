@@ -256,7 +256,20 @@ export function makeDog(P) {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (两种造型)
-export const GIRL_A = { hair: '#6b4134', hairHi: '#85533f', dress: '#3fb0a0', dressDk: '#2f9384', collar: '#ffffff', eye: '#7a4a3a', shoe: '#f27aa0', bow: '#ff7aa6', brow: '#6b4134' };
+// 低麻花辫主人 (参考用户截图): 棕色低麻花辫 + 粉色发圈 + 小雏菊发卡, 黄色波点开衫 + 白门襟粉扣子, 粉色格纹裙, 白长袜粉边, 棕鞋
+export const GIRL_A = { hair: '#6e3b22', hairHi: '#86492a', dress: '#f3dc9e', dressDk: '#ee8fae', collar: '#ffffff', eye: '#7a4a3a', shoe: '#6e3b22', bow: '#ec6f96', brow: '#6e3b22',
+  braids: true, low: true, flower: true, dots: true, plaid: true, placket: true, cuffs: true, sock: '#fbeef2', sockTrim: '#ec6f96', sockH: 0.42 };
+const dotTex = canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#f3dc9e'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#f59ab8' : '#ffffff'; g.beginPath(); g.ellipse(x * 32 + 16 + (y % 2) * 16, y * 32 + 16, 5, 7, 0, 0, 7); g.fill(); }
+});
+dotTex.wrapS = dotTex.wrapT = THREE.RepeatWrapping;
+const plaidTex = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#f4a3bd'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(236,111,150,0.55)'; for (let x = 0; x < w; x += 64) g.fillRect(x + 20, 0, 22, h); for (let y = 0; y < h; y += 32) g.fillRect(0, y + 8, w, 10);
+  g.fillStyle = 'rgba(255,255,255,0.8)'; for (let x = 0; x < w; x += 64) g.fillRect(x + 50, 0, 4, h); for (let y = 0; y < h; y += 32) g.fillRect(0, y + 24, w, 3);
+});
+plaidTex.wrapS = THREE.RepeatWrapping; plaidTex.repeat.set(2, 1);
 export const GIRL_B = { hair: '#b9b8c6', hairHi: '#dddce6', dress: '#fbf6f4', dressDk: '#b9b8c6', collar: '#b9b8c6', eye: '#6b5fc7', shoe: '#ef5f8a', bow: '#ef4f7f',
   brow: '#8e8d9c', braids: true, freckles: true, buttons: true, sock: '#b9b8c6' };
 
@@ -297,28 +310,32 @@ function drawGirlFace(g, s, P) {
 
 export function makePerson(P = GIRL_A) {
   const root = new THREE.Group();
-  const dress = std(P.dress), dressDk = std(P.dressDk), skin = std('#f7d3bd'), hair = std(P.hair), hairHi = std(P.hairHi);
+  const dress = P.dots ? std('#ffffff', { map: dotTex }) : std(P.dress), dressDk = std(P.dressDk), skin = std('#f7d3bd'), hair = std(P.hair), hairHi = std(P.hairHi);
   const white = std(P.collar), shoe = std(P.shoe), bow = std(P.bow);
   const legs = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.17, 0.86, 0); root.add(piv);
     const l = box(0.2, 0.78, 0.22, skin, 0.06); l.position.y = -0.4; piv.add(l);
-    if (P.sock) { const so = box(0.22, 0.18, 0.24, P.sock, 0.05); so.position.y = -0.68; piv.add(so); }
+    if (P.sock) { const sh_ = P.sockH || 0.18; const so = box(0.22, sh_, 0.24, P.sock, 0.05); so.position.y = -0.77 + sh_ / 2; piv.add(so);
+      if (P.sockTrim) { const tr = box(0.235, 0.06, 0.255, P.sockTrim, 0.02); tr.position.y = -0.77 + sh_; piv.add(tr); } }
     const sh = box(0.26, 0.14, 0.34, shoe, 0.05); sh.position.set(0, -0.79, 0.05); piv.add(sh);
     legs.push(piv);
   }
-  const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, 8, 1), dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
+  const skirt = mesh(new THREE.CylinderGeometry(0.42, 0.72, 0.8, P.plaid ? 12 : 8, 1), P.plaid ? std('#ffffff', { map: plaidTex }) : dress); skirt.rotation.y = Math.PI / 8; skirt.position.y = 1.15; root.add(skirt);
   const belt = mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.1, 8, 1), dressDk); belt.rotation.y = Math.PI / 8; belt.position.y = 1.56; root.add(belt);
   const hem = mesh(new THREE.CylinderGeometry(0.725, 0.73, 0.06, 8, 1), dressDk); hem.rotation.y = Math.PI / 8; hem.position.y = 0.78; hem.visible = !!P.buttons; root.add(hem);
   const torso = box(0.78, 0.62, 0.46, dress, 0.12); torso.position.y = 1.9; root.add(torso);
   for (const sx of [-1, 1]) { const c = box(0.26, 0.1, 0.06, white, 0.03); c.position.set(sx * 0.13, 2.18, 0.23); c.rotation.z = -sx * 0.35; root.add(c); }
+  if (P.placket) { const pk = box(0.2, 0.58, 0.04, P.collar, 0.02); pk.position.set(0, 1.9, 0.235); root.add(pk);
+    for (const y of [2.06, 1.9, 1.74]) { const b = box(0.06, 0.06, 0.04, P.bow, 0.02); b.position.set(0.14, y, 0.245); root.add(b); } }
   if (P.buttons) for (const y of [1.95, 1.75]) { const b = box(0.07, 0.07, 0.04, P.dressDk, 0.02); b.position.set(0, y, 0.24); root.add(b); }
   const neck = box(0.18, 0.14, 0.16, skin, 0.04); neck.position.y = 2.25; root.add(neck);
   const arms = [], hands = [];
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(sx * 0.48, 2.12, 0); root.add(piv);
     const sl = box(0.28, 0.28, 0.3, dress, 0.1); sl.position.y = -0.08; piv.add(sl);
-    const a = box(0.16, 0.62, 0.18, skin, 0.06); a.position.y = -0.48; piv.add(a);
+    const a = box(P.cuffs ? 0.2 : 0.16, 0.62, P.cuffs ? 0.22 : 0.18, P.cuffs ? dress : skin, 0.06); a.position.y = -0.48; piv.add(a);
+    if (P.cuffs) { const cf = box(0.24, 0.1, 0.26, P.collar, 0.03); cf.position.y = -0.76; piv.add(cf); }
     const hnd = box(0.18, 0.16, 0.2, skin, 0.06); hnd.position.y = -0.84; piv.add(hnd);
     arms.push(piv); hands.push(hnd);
   }
@@ -334,10 +351,11 @@ export function makePerson(P = GIRL_A) {
     for (let i = 0; i < 5; i++) { const b_ = box(0.2, 0.2, 0.14, i % 2 ? hairHi : hair, 0.07); b_.position.set(-0.38 + i * 0.19, 0.72 - (i % 2) * 0.03, 0.39); headG.add(b_); }
     for (const sx of [-1, 1]) {
       const s_ = box(0.14, 0.7, 0.5, hair, 0.06); s_.position.set(sx * 0.48, 0.5, -0.04); headG.add(s_); side.push(s_);
-      const br = new THREE.Group(); br.position.set(sx * 0.5, 0.2, 0.05); headG.add(br); swing.push(br);
+      const br = new THREE.Group(); br.position.set(sx * 0.5, P.low ? -0.05 : 0.2, P.low ? -0.12 : 0.05); headG.add(br); swing.push(br);
       for (let k = 0; k < 7; k++) { const b_ = box(0.17, 0.17, 0.17, k % 2 ? hairHi : hair, 0.07); b_.position.set(sx * 0.02 * k, -0.15 * k, 0); br.add(b_); }
       const bb = new THREE.Group(); bb.position.set(sx * 0.14, -1.08, 0.02); br.add(bb);
-      for (const s2 of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), bow); w_.rotation.z = s2 * Math.PI / 2; w_.position.x = s2 * 0.07; bb.add(w_); }
+      if (P.low) { const tie = box(0.21, 0.07, 0.21, P.bow, 0.03); tie.position.set(sx * 0.11, -0.84, 0); br.add(tie); const end = box(0.15, 0.2, 0.15, hair, 0.06); end.position.set(sx * 0.13, -1.0, 0); br.add(end); }
+      else for (const s2 of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.07, 0.14, 4), bow); w_.rotation.z = s2 * Math.PI / 2; w_.position.x = s2 * 0.07; bb.add(w_); }
     }
     const back_ = box(0.9, 0.7, 0.2, hair, 0.08); back_.position.set(0, 0.5, -0.38); headG.add(back_);
   } else {
@@ -350,6 +368,11 @@ export function makePerson(P = GIRL_A) {
   if (P.braids) { bowG.position.set(-0.36, 1.02, 0.12); bowG.rotation.z = 0.35; bowG.scale.setScalar(1.25); } else { bowG.position.set(0.3, 0.98, 0.18); bowG.rotation.z = -0.3; }
   for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.22, 4), bow); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.1; bowG.add(w_); }
   bowG.add(box(0.08, 0.08, 0.08, bow, 0.02));
+  if (P.flower) {   // 小雏菊发卡代替蝴蝶结
+    bowG.clear(); bowG.position.set(0.3, 0.86, 0.42); bowG.rotation.set(0, 0, 0.2); bowG.scale.setScalar(1);
+    for (let i = 0; i < 5; i++) { const pg = new THREE.Group(); pg.rotation.z = i * 2 * Math.PI / 5; bowG.add(pg); const pe = box(0.07, 0.12, 0.03, '#ffffff', 0.03); pe.position.y = 0.075; pg.add(pe); }
+    const c = box(0.06, 0.06, 0.05, '#f2c14e', 0.02); c.position.z = 0.02; bowG.add(c);
+  }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { blink: false, shock: false, look: 0, laugh: false, awk: false, sweat: false };
   const tmp = new THREE.Vector3();
