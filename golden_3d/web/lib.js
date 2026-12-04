@@ -76,9 +76,13 @@ export function makeSparkles(n, boxSize, color, size, seed, rise = 0.12) {
 }
 
 // ------------------------------------------------------------------ 粉色方块猫
-export const CAT = { head: '#fde0e9', body: '#fbd3e0', ear: '#f294b5', earIn: '#ffe1ea', paw: '#fde0e9', tail: '#f9c3d5', tip: '#f094b4' };
+export const CAT = { head: '#fde0e9', body: '#fbd3e0', ear: '#f294b5', earIn: '#ffe1ea', paw: '#fde0e9', tail: '#f9c3d5', tip: '#f094b4', muzzle: '#f5b39c', fish: ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a'], glow: 0.14 };
+// 金色猫: 蜂蜜金身体 + 奶油色耳内/嘴套, 小鱼换成白/粉/蓝/深金
+export const CAT_GOLD = { head: '#f9d77a', body: '#f4c860', ear: '#e09a2a', earIn: '#fff0c4', paw: '#f9d77a', tail: '#efbb4c', tip: '#d98f22', muzzle: '#fff0cc', fish: ['#ffffff', '#ff8fb0', '#8fc4f2', '#d98a1e'], glow: 0.16 };
+// 银色猫: 银白身体 + 蓝灰耳朵/尾巴尖, 小鱼是白/浅蓝/粉/深银
+export const CAT_SILVER = { head: '#e3e8f1', body: '#cfd7e5', ear: '#a3aec4', earIn: '#ffffff', paw: '#e3e8f1', tail: '#c0c9da', tip: '#97a2ba', muzzle: '#ffffff', fish: ['#ffffff', '#8fb8f0', '#f6a0bd', '#8d98b0'], glow: 0.18 };
 
-export function drawFace(g, s) {
+export function drawFace(g, s, P = CAT) {
   const w = 520, h = 440; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(238,92,138,0.75)';
@@ -106,7 +110,7 @@ export function drawFace(g, s) {
     }
   }
   // 鼻子 + 嘴套 + 嘴
-  g.fillStyle = '#f5b39c'; g.beginPath(); g.roundRect(198, 300, 124, 74, 10); g.fill();
+  g.fillStyle = P.muzzle; g.beginPath(); g.roundRect(198, 300, 124, 74, 10); g.fill();
   g.fillStyle = '#ea6e93'; g.beginPath(); g.roundRect(226, 290, 68, 34, 8); g.fill();
   g.strokeStyle = '#a3466c'; g.lineWidth = 7; g.lineCap = 'round';
   if (s.mouth === 'w') { g.beginPath(); g.moveTo(228, 344); g.lineTo(244, 356); g.lineTo(260, 344); g.lineTo(276, 356); g.lineTo(292, 344); g.stroke(); }
@@ -115,9 +119,9 @@ export function drawFace(g, s) {
 }
 
 // 身体花纹: 小鱼 (深粉/白/浅蓝, 方向各不相同)
-const speckTex = canvasTex(256, 256, (g, w, h) => {
+const fishTex = CAT => { const speckTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = CAT.body; g.fillRect(0, 0, w, h);
-  const r = rng(5), cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a'];
+  const r = rng(5), cols = CAT.fish;
   const fish = (x, y, s, a, c) => {
     g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
     g.fillStyle = c;
@@ -137,10 +141,9 @@ const speckTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 4, 0, 7); g.stroke(); }
 });
-speckTex.wrapS = speckTex.wrapT = THREE.RepeatWrapping;
+speckTex.wrapS = speckTex.wrapT = THREE.RepeatWrapping; return speckTex; };
 
-const tailMat = std(CAT.tail), tipMat = std(CAT.tip);
-function makeChain(n = 7, segLen = 0.2, w = 0.16) {
+function makeChain(tailMat, tipMat, n = 7, segLen = 0.2, w = 0.16) {
   const root = new THREE.Group(); let p = root; const segs = [];
   for (let i = 0; i < n; i++) {
     const s = new THREE.Group(); s.position.y = i === 0 ? 0 : segLen;
@@ -151,10 +154,11 @@ function makeChain(n = 7, segLen = 0.2, w = 0.16) {
   return { root, segs };
 }
 
-export function makeCat() {
+export function makeCat(CAT_ = CAT) {
+  const CAT = CAT_, speckTex = fishTex(CAT), tailMat = std(CAT.tail), tipMat = std(CAT.tip);
   const root = new THREE.Group();
   const bodyMat = std('#ffffff', { map: speckTex });
-  const headMat = std(CAT.head, { emissive: new THREE.Color(CAT.head), emissiveIntensity: 0.14 });
+  const headMat = std(CAT.head, { emissive: new THREE.Color(CAT.head), emissiveIntensity: CAT.glow });
   const earMat = std(CAT.ear), earInMat = std(CAT.earIn), pawMat = std(CAT.paw, { map: speckTex });
   const bodyPivot = new THREE.Group(); root.add(bodyPivot);
   const body = mesh(rbox(1.0, 0.82, 1.45, 0.08), bodyMat); body.position.set(0, 0.47, -0.5); bodyPivot.add(body);
@@ -167,7 +171,7 @@ export function makeCat() {
   }
   // 尾巴池: 最多 120 条
   const tailBase = new THREE.Group(); tailBase.position.set(0, 0.72, -1.18); bodyPivot.add(tailBase);
-  const chains = []; for (let i = 0; i < 120; i++) { const c = makeChain(); tailBase.add(c.root); chains.push(c); }
+  const chains = []; for (let i = 0; i < 120; i++) { const c = makeChain(tailMat, tipMat); tailBase.add(c.root); chains.push(c); }
   const knot = mesh(new THREE.TorusKnotGeometry(0.42, 0.14, 160, 20, 2, 5), std(CAT.tail));
   knot.position.set(0.55, 0.05, -0.75); tailBase.add(knot);
   // 头 (脖子处可扭头/歪头)
@@ -242,7 +246,7 @@ export function makeCat() {
       Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'w', shine: (t % 1.8) < 0.9 ? 1 : 0 });
       st.open = 1;
       if (st.eyes === 'normal' && (t % 2.7) < 0.12) st.open = Math.abs((t % 2.7) - 0.06) / 0.06;
-      drawFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+      drawFace(faceTex.userData.g, st, CAT); faceTex.needsUpdate = true;
     },
   };
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });

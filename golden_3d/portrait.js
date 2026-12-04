@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 出角色单人图: node portrait.js [gold|silver ...]  -> output/dog.png, girl.png (金色) / dog_silver.png, girl_silver.png (银色)
+// 出角色单人图: node portrait.js [gold|silver ...]  -> output/<dog|girl|cat|pair>[_silver].png (金色无后缀; WHO=cat,pair 只出部分)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = __dirname, TYPES = { '.html': 'text/html', '.js': 'text/javascript' };
@@ -13,7 +13,7 @@ const ROOT = __dirname, TYPES = { '.html': 'text/html', '.js': 'text/javascript'
   await page.goto(`http://localhost:${srv.address().port}/web/portrait.html`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
   const sets = process.argv.slice(2).length ? process.argv.slice(2) : ['gold', 'silver'];
-  for (const set of sets) for (const who of ['dog', 'girl']) {
+  for (const set of sets) for (const who of (process.env.WHO || 'dog,girl,cat,pair').split(',')) {
     const url = await page.evaluate(([w, s]) => window.shot(w, s), [who, set]);
     fs.writeFileSync(path.join(ROOT, 'output', `${who}${set === 'gold' ? '' : '_' + set}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(set, who, 'ok');
   }
