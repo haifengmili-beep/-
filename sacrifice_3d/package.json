@@ -1,0 +1,6 @@
+{
+  "name": "sacrifice-3d",
+  "private": true,
+  "description": "假如你能看到主人为你放弃了什么 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
