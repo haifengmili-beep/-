@@ -9,7 +9,9 @@ import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box
          makeCat, makeBraidGirl, CAT_SILVER, GIRL_CHANGE } from './lib.js';
 
 const W = 1080, H = 1920;
-const FONT = '"WenQuanYi Zen Hei", sans-serif';
+// 字体: 霞鹜文楷 (LXGW WenKai, OFL), 只保留本片用到的字 (web/fonts, 用 make_font.sh 生成)
+{ const ff = new FontFace('WenKai', 'url(fonts/LXGWWenKai-Medium-subset.ttf)'); await ff.load(); document.fonts.add(ff); }
+const FONT = '"WenKai", "WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '猫');
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -29,9 +31,8 @@ const SCENES = [
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['地球：救命', '别推！！', '猫：就碰一下', '嫦娥快管管', '玉兔：还是我好吧', '哈哈哈哈哈', '笑死', '天狗：不是我',
-  '吴刚破防了', '这很猫', '+1', '我家猫也推杯子', '前方高能', '地球要掉了', '猫：喵？', '月宫拆迁办'];
-const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#f0782d', GOLD = '#f2a516';
+const INK = '#4a2c5e', PINK = '#e46a8e', MINT = '#3aa889', SKY = '#5b94d8', LAV = '#8a6fd1', ORANGE = '#e98a4a', GOLD = '#f2a516';
+const CREAM = '#fff8ec', GOLDT = '#ffd98a', ROSE = '#d4547e', PANEL = 'rgba(52,30,78,0.55)';
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -236,67 +237,64 @@ function txt(s, x, y, size, fill, stroke = null, sw = 0, align = 'center') {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.strokeText(s, x, y); }
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }
-function pill(s, x, y, size, bg, fg = '#fff', age = 1) {
+function shadowed(fn) { ctx.save(); ctx.shadowColor = 'rgba(40,20,60,0.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; fn(); ctx.restore(); }
+// 标签: 白色圆角卡片 + 左边一个彩色小圆点, 深紫字
+function pill(s, x, y, size, accent = PINK, fg = INK, age = 1) {
   if (age < 0) return;
-  size = Math.max(4, size * back(age / 0.35)); y += 6 * Math.sin(age * 3);
-  ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.1;
-  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - size * 0.78, w, size * 1.56, size * 0.78); ctx.fill();
-  txt(s, x, y + 2, size, fg);
+  const k = back(age / 0.4, 1.2); size = Math.max(4, size * k); y += 4 * Math.sin(age * 2.5);
+  ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.9;
+  x = clamp(x, w / 2 + 16, W - w / 2 - 16);
+  shadowed(() => { ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - size * 0.8, w, size * 1.6, size * 0.8); ctx.fill(); });
+  ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x - w / 2 + size * 0.75, y, size * 0.22, 0, 7); ctx.fill();
+  txt(s, x + size * 0.3, y + 2, size, fg);
 }
-function pop(s, x, y, size, col, age, stroke = '#ffffff') { if (age < 0) return; txt(s, x, y + 5 * Math.sin(age * 4), Math.max(4, size * back(age / 0.3)), col, stroke, 10); }
+// 拟声词: 奶油色字 + 深紫描边
+function pop(s, x, y, size, col, age, stroke = INK) { if (age < 0) return; txt(s, x, y + 4 * Math.sin(age * 3), Math.max(4, size * back(age / 0.35, 1.2)), col === '#ffe14a' ? CREAM : col, stroke, 9); }
 function bubble(s, x, y, size, age, fg = INK) {   // 对话气泡 (带小尾巴)
   if (age < 0) return;
-  const k = back(age / 0.35); size *= k; y += 6 * Math.sin(age * 3);
-  ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.0, hh = size * 1.6;
+  const k = back(age / 0.4, 1.2); size *= k; y += 4 * Math.sin(age * 2.5);
+  ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.2, hh = size * 1.7;
   x = clamp(x, w / 2 + 16, W - w / 2 - 16);
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - hh / 2, w, hh, hh * 0.4); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x - 14 * k, y + hh / 2 - 2); ctx.lineTo(x, y + hh / 2 + 26 * k); ctx.lineTo(x + 16 * k, y + hh / 2 - 2); ctx.fill();
+  shadowed(() => {
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - hh / 2, w, hh, hh * 0.45); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 14 * k, y + hh / 2 - 2); ctx.lineTo(x, y + hh / 2 + 24 * k); ctx.lineTo(x + 16 * k, y + hh / 2 - 2); ctx.fill(); });
   txt(s, x, y + 2, size, fg);
 }
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 function projW(x, y, z) { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 
-function drawHUD(sc, lt, dur) {
+function drawHUD(sc, lt, dur) {   // 左侧仪表盘: 半透明圆角面板
   const [, name, s0, s1, , , job, loss] = sc;
   if (!job) return;
-  const isT = name === 'twist';
+  const isT = name === 'twist', ok = isT && lt > 2.6;
   const v = isT ? (lt < 2.6 ? 99 : 100) : Math.round(lerp(s0, s1, smooth(clamp(lt / (dur * 0.85)))));
-  const x = 34, y = 520;
-  txt(isT && lt > 2.6 ? '温暖值' : '月宫混乱值', x, y, 46, '#fff', INK, 8, 'left');
-  txt(isT && lt > 2.6 ? 'W A R M T H' : 'P A L A C E   C H A O S', x, y + 36, 20, '#fff', INK, 4, 'left');
+  const x = 30, y = 470;
+  ctx.font = `29px ${FONT}`; const pw = Math.max(330, 50 + Math.max(ctx.measureText(`猫的新工作：${job}`).width, ctx.measureText(`月宫损失：${loss}`).width));
+  ctx.fillStyle = PANEL; ctx.beginPath(); ctx.roundRect(x - 6, y - 10, pw, 318, 28); ctx.fill();
+  txt(ok ? '温暖值' : '月宫混乱值', x + 22, y + 34, 40, GOLDT, null, 0, 'left');
   const kick = isT ? Math.max(0, lt - 2.6) : lt;
-  const ns = 104 * (0.7 + 0.3 * back(kick / 0.4));
-  txt(String(v), x, y + 112, ns, isT && lt > 2.6 ? '#ffd6e4' : '#fff', INK, 10, 'left');
+  const ns = 96 * (0.82 + 0.18 * back(kick / 0.45, 1.2));
+  txt(String(v), x + 22, y + 118, ns, ok ? '#ffd0e0' : CREAM, null, 0, 'left');
   ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(String(v)).width;
-  txt('%', x + w + 10, y + 130, 44, '#fff', INK, 8, 'left');
-  [`猫的新工作: ${job}`, `月宫损失: ${loss}`].forEach((l, i) => txt(l, x, y + 190 + i * 42, 32, '#fff', INK, 7, 'left'));
-  const ok = isT && lt > 2.6;
-  ctx.fillStyle = ok ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(x, y + 280, 250, 48, 24); ctx.fill();
-  txt(ok ? '终于抱到了' : '+1 月宫事故', x + 125, y + 305, 30, '#fff');
+  txt('%', x + 30 + w, y + 132, 40, CREAM, null, 0, 'left');
+  [`猫的新工作：${job}`, `月宫损失：${loss}`].forEach((l, i) => txt(l, x + 22, y + 196 + i * 40, 29, CREAM, null, 0, 'left'));
+  ctx.fillStyle = ok ? MINT : ROSE; ctx.beginPath(); ctx.roundRect(x + 22, y + 262, 200, 40, 20); ctx.fill();
+  txt(ok ? '终于抱到了' : '+1 月宫事故', x + 122, y + 283, 26, '#fff');
 }
-function drawCaption(sc, lt) {
+function drawCaption(sc, lt) {   // 底部字幕: 半透明面板, 第一行金色小标题, 第二行奶油色大字, 下面一行英文
   const [, , , , cap, en] = sc; if (!cap) return;
   const lines = cap.split('\n');
-  const y0 = 1560 - (lines.length - 1) * 40;
-  let fs = 66; ctx.font = `${fs}px ${FONT}`;
-  while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
-  lines.forEach((l, i) => { const u = lt - i * 0.12; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#5a2a4a', 14); });
-  let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 18 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
-  if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
-}
-function drawDanmaku(gt) {
-  const start = STARTS[IDX.earth] + 0.8, end = STARTS[IDX.why] + 0.9;
-  if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.6), r = rng(2026);
-  const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 64; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 180, y = 130 + Math.floor(r() * 8) * 50;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
-    const x = W - (gt - t0) * sp;
-    if (x < -500 || x > W || !keep) continue;
-    txt(s, x, y, 38, col, INK, 6, 'left');
-  }
+  const sizes = lines.map((_, i) => (lines.length > 1 && i === 0 ? 52 : 62));
+  sizes.forEach((fs, i) => { ctx.font = `${fs}px ${FONT}`; while (ctx.measureText(lines[i]).width > 960) { fs -= 2; ctx.font = `${fs}px ${FONT}`; } sizes[i] = fs; });
+  let ew = 27; ctx.font = `${ew}px ${FONT}`; while (ew > 18 && ctx.measureText(en).width > 960) { ew--; ctx.font = `${ew}px ${FONT}`; }
+  const gap = 80, top = 1440, hgt = 70 + lines.length * gap + 30;
+  const a = smooth(lt / 0.35);
+  ctx.globalAlpha = a; ctx.fillStyle = PANEL; ctx.beginPath(); ctx.roundRect(40, top, W - 80, hgt, 34); ctx.fill(); ctx.globalAlpha = 1;
+  lines.forEach((l, i) => { const u = smooth((lt - 0.1 - i * 0.25) / 0.4); if (u <= 0) return;
+    ctx.globalAlpha = u; txt(l, 540, top + 66 + i * gap + (1 - u) * 16, sizes[i], lines.length > 1 && i === 0 ? GOLDT : CREAM); ctx.globalAlpha = 1; });
+  const ue = smooth((lt - 0.5) / 0.4);
+  if (ue > 0) { ctx.globalAlpha = ue; txt(en, 540, top + hgt - 38, ew, '#e6dcf7'); ctx.globalAlpha = 1; }
 }
 
 // ------------------------------------------------------------------ 姿势工具
@@ -353,7 +351,7 @@ function setup(name, lt, dur, gt) {
       bigMoon.visible = true; bigMoon.position.set(-197.5, 12 + Y * 0.6, -30); bigMoon.scale.setScalar(4.5);
       earth.visible = false;
       L(() => { if (lt > 0.3 && lt < 1.0) { const [x, y] = proj(cat.root, [0, 2.2, 0]); pop('不要抱！', x + 40, y, 64, ORANGE, lt - 0.3); } });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pill('头顶 VIP 座位', x, y, 42, PINK, '#fff', lt - 1.6); });
+      L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pill('头顶 VIP 座位', x, y, 42, PINK, INK, lt - 1.6); });
       camPos = [-200, Y + 2.7, 11.0]; camTgt = [-200, Y + 2.6, 0];
       break;
     }
@@ -370,8 +368,7 @@ function setup(name, lt, dur, gt) {
       pills.forEach((p, i) => { p.visible = lt > 1.5; const u = clamp((lt - 1.5) / 2.0); p.position.set(bowl.position.x + Math.sin(i * 1.7) * u * 1.2, 0.2 + Math.sin(Math.PI * clamp(u * 1.2)) * (0.6 + 0.3 * (i % 3)), 0.55 + Math.cos(i * 2.3) * u * 0.8); });
       chang.root.position.set(-1.25, 0, -1.3); chang.root.rotation.y = 0.45;
       chang.update(gt, { shock: lt > 1.4, reach: lt > 1.6, headYaw: 0.5 }); updRibbons(gt);
-      L(() => { const [x, y] = proj(bowl, [0, 0.5, 0]); pop('推～', x + 30, y - 40, 60, ORANGE, lt - 0.85); });
-      L(() => pill('月球重力≈地球的1/6 → 掉得像慢动作', 540, 1260, 38, LAV, '#fff', lt - 1.7));
+      L(() => pill('月球重力≈地球的1/6 → 掉得像慢动作', 540, 1260, 38, LAV, INK, lt - 1.7));
       L(() => { const [x, y] = proj(chang.root, [0, 3.7, 0]); bubble('我的仙药！', x, y, 40, lt - 1.6); });
       camPos = [1.0, 2.6, 10.5]; camTgt = [0.8, 1.6, 0.2];
       break;
@@ -387,7 +384,7 @@ function setup(name, lt, dur, gt) {
       chang.root.position.set(-1.7, 0, 0.5); chang.root.rotation.y = 0.5;
       chang.update(gt, { shock: lt > 0.8 && lt < 2.6, laugh: lt >= 2.6, headYaw: 0.4 }); updRibbons(gt);
       L(() => { const [x, y] = projW(1.3, 4.2, -1.4); pop('刺啦刺啦', x, y, 64, ORANGE, lt - 0.4); });
-      L(() => pill('吴刚：我砍了几千年……', 640, 330, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 1.8));
+      L(() => pill('吴刚：我砍了几千年……', 640, 330, 40, LAV, INK, lt - 1.8));
       camPos = [0.1, 2.8, 12.5]; camTgt = [0.1, 2.3, -0.8];
       break;
     }
@@ -398,9 +395,9 @@ function setup(name, lt, dur, gt) {
       placeCat(V(201.0, 8.6, -14.2), -0.5, 1.55);
       cat.update(gt, { eyes: 'sleep', mouth: 'w', yaw: 0.2, tilt: 0.25 });
       cat.bodyPivot.scale.y *= 1 + 0.04 * Math.sin(gt * 2.0);
-      L(() => pop('天狗吃月亮了？！', 540, 1180, 64, '#ffe14a', lt - 0.5, INK));
+      L(() => pop('天狗吃月亮了？！', 540, 1170, 64, CREAM, lt - 0.5, INK));
       L(() => { const [x, y] = proj(cat.root, [0, 2.4, 0]); for (let k = 0; k < 3; k++) { const u = (lt * 0.7 + k / 3) % 1; txt('Z', x + 40 + u * 120, y - u * 200, 50 + 30 * u, `rgba(255,255,255,${1 - u})`, INK, 6); } });
-      L(() => pill('不，是猫在睡觉', 540, 1290, 46, PINK, '#fff', lt - 1.8));
+      L(() => pill('不，是猫在睡觉', 540, 1290, 46, PINK, INK, lt - 1.8));
       camPos = [200, 1.4, 9.5]; camTgt = [200, 6.4, -10];
       break;
     }
@@ -417,9 +414,8 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(cat.root, [0, 0.8, 0]);   // 速度线
         ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
         for (let k = 0; k < 4; k++) { const yy = y - 40 + k * 28, x0 = x - dir * (175 + k * 14); ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 - dir * (90 + 30 * Math.sin(gt * 20 + k)), yy); ctx.stroke(); } });
-      L(() => { for (let k = 0; k < 3; k++) { const u = lt - 0.4 - k * 0.9; if (u > 0 && u < 0.8) txt('咚咚咚', 300 + k * 240, 980 - k * 60, 64 * back(u / 0.25), '#ffe14a', INK, 10); } });
       L(() => { const [x, y] = proj(chang.root, [0, 4.6, 0]); bubble('zzz……又来了', x, y, 38, lt - 1.2); });
-      L(() => pill('凌晨3点：猫的“疯跑时间”', 540, 1375, 40, LAV, '#fff', lt - 1.9));
+      L(() => pill('凌晨3点：猫的“疯跑时间”', 540, 1375, 40, LAV, INK, lt - 1.9));
       camPos = [0.2, 2.6, 11.5]; camTgt = [0, 1.8, 0];
       break;
     }
@@ -428,19 +424,17 @@ function setup(name, lt, dur, gt) {
       const pats = [0.7, 1.4, 2.0, 2.45, 2.8, 3.1, 3.35];
       let wob = 0, paw = 0;
       for (const p of pats) { const u = lt - p; if (u > 0) { wob += Math.exp(-u * 3) * Math.sin(u * 14) * 0.35; } if (u > -0.18 && u < 0.12) paw = Math.max(paw, 1 - Math.abs(u + 0.03) / 0.15); }
-      earth.position.set(-0.55 - wob * 0.6, 3.75 + 0.2 * Math.abs(wob), -1.4); earth.scale.setScalar(1.0); earth.rotation.set(0.3, gt * 0.2 + lt * 0.8, wob * 0.6);
-      cat.root.position.set(0.05, 0, 0.3); cat.root.rotation.y = -1.3; cat.root.scale.setScalar(0.85);
+      earth.position.set(0.15 - wob * 0.6, 3.75 + 0.2 * Math.abs(wob), -1.4); earth.scale.setScalar(1.0); earth.rotation.set(0.3, gt * 0.2 + lt * 0.8, wob * 0.6);
+      cat.root.position.set(0.6, 0, 0.3); cat.root.rotation.y = -1.3; cat.root.scale.setScalar(0.85);
       cat.update(gt, { paw: clamp(paw), yaw: lt > 1.7 && lt < 2.3 ? 0.95 : 0.1, look: lt > 1.7 && lt < 2.3 ? 1 : -0.8, lookY: lt > 1.7 && lt < 2.3 ? 0 : -0.8, pitch: lt > 1.7 && lt < 2.3 ? 0 : -0.45, ears: 0.3 });
       cat.bodyPivot.rotation.x = -0.35;
       L(() => { if (lt < 0.4) return; const [x, y] = proj(earth, [0, 0, 0]); const s = 190 + 14 * Math.sin(gt * 10);
-        ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = 10;
+        ctx.strokeStyle = ROSE; ctx.lineWidth = 9;
         for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.moveTo(x + sx * s, y + sy * s * 0.6); ctx.lineTo(x + sx * s, y + sy * s); ctx.lineTo(x + sx * s * 0.6, y + sy * s); ctx.stroke(); }
-        pill('目标：蓝色大毛线球', x, y - s - 50, 40, '#ff3d6e', '#fff', lt - 0.5); });
-      L(() => { const [x, y] = proj(earth, [0, 0, 0]); bubble('你别过来啊！！', x + 40, y + 280, 44, lt - 1.5, SKY); });
-      L(() => { for (const [k, p] of [[0, 0.7], [1, 1.4], [2, 2.0], [3, 2.45]]) { const u = lt - p; if (u > 0 && u < 0.5) txt('啪!', 300 + k * 160, 1050 - k * 30, 70 * back(u / 0.2), '#ffe14a', INK, 10); } });
+        pill('目标：蓝色大毛线球', x, y - s - 50, 40, ROSE, INK, lt - 0.5); });
       L(() => { if (lt > 1.8 && lt < 2.4) { const [x, y] = proj(cat.root, [0, 2.3, 0]); bubble('就碰一下', x, y, 40, lt - 1.8, ORANGE); } });
-      L(() => bubble('嫦娥（画外）：住手！！', 640, 1390, 46, lt - 3.0, '#ff3d6e'));
-      camPos = [0.4, 2.0, 11.5]; camTgt = [0.05, 2.3, -0.3];
+      L(() => bubble('嫦娥（画外）：住手！！', 640, 1300, 44, lt - 3.0, ROSE));
+      camPos = [0.65, 2.0, 11.5]; camTgt = [0.35, 2.3, -0.3];
       break;
     }
     case 'why': {     // 科普台: 紫色舞台
@@ -449,7 +443,7 @@ function setup(name, lt, dur, gt) {
       cat.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
       cat.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
       ['推东西：试试“猎物”会不会动', '爱待高处：看得远，更安心', '白天狂睡：清晨和黄昏才最精神', '半夜疯跑：精力没用完，在练习打猎', '月亮缺一块：真相是太阳照的角度']
-        .forEach((s, i) => L(() => pill(s, 540, 290 + i * 104, 38, i === 4 ? '#fff4c2' : '#ffffff', INK, lt - 0.3 - i * 0.6)));
+        .forEach((s, i) => L(() => pill(s, 540, 290 + i * 104, 38, [PINK, SKY, ORANGE, LAV, GOLD][i], INK, lt - 0.3 - i * 0.6)));
       camPos = [0, 2.0, 9.4]; camTgt = [0, 1.3, 0];
       break;
     }
@@ -474,8 +468,8 @@ function setup(name, lt, dur, gt) {
       }
       if (lt > 2.6) { warm.intensity = 0.4 * warmK; warm.position.copy(armsPos()).add(V(0, 0.4, 0.8));
         hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 2.6) * 0.35 + i / 16) % 1; h.position.set(-0.3 + Math.sin(i * 2.1) * 1.6 + 0.2 * Math.sin(lt * 2 + i), 1 + u * 3.6, 1.5 + Math.cos(i) * 0.5); h.scale.setScalar((0.32 * Math.sin(Math.PI * u) + 0.01) * warmK); }); }
-      L(() => { const [x, y] = proj(cat.root, [0, 1.8, 0]); if (lt > 2.9) pop('呼噜呼噜～', x + 60, y - 40, 56, ORANGE, lt - 2.9); });
-      L(() => pill('猫的体温约38.5℃，比人暖一点', 540, 1260, 40, '#f08a5d', '#fff', lt - 3.6));
+      L(() => { const [x, y] = proj(cat.root, [0, 1.8, 0]); if (lt > 2.9) pop('呼噜呼噜～', x + 150, y - 150, 54, ORANGE, lt - 2.9); });
+      L(() => pill('猫的体温约38.5℃，比人暖一点', 540, 1260, 40, '#f08a5d', INK, lt - 3.6));
       camPos = [0.4, 2.6, lerp(12.5, 10.0, smooth(lt / dur))]; camTgt = [0.1, 2.3, 1.0];
       break;
     }
@@ -519,23 +513,23 @@ window.renderAt = (gt) => {
   if (name === 'title') {
     const a = back(lt / 0.5);
     ctx.save(); ctx.translate(540, 470); ctx.scale(a, a);
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-400, -145, 800, 290, 36); ctx.fill();
-    txt('假如嫦娥抱的', 0, -55, 76, INK); txt('不是玉兔，而是猫', 0, 52, 84, ORANGE); ctx.restore();
-    txt('会发生什么？', 540, 690, 76, '#fff', INK, 12);
+    shadowed(() => { ctx.fillStyle = 'rgba(255,252,246,0.96)'; ctx.beginPath(); ctx.roundRect(-410, -170, 820, 370, 40); ctx.fill(); });
+    txt('假如嫦娥抱的', 0, -90, 70, INK); txt('不是玉兔，而是猫', 0, 10, 88, ROSE);
+    const u = smooth((lt - 0.6) / 0.5); ctx.globalAlpha = u; txt('会发生什么？', 0, 120 + (1 - u) * 12, 56, LAV); ctx.globalAlpha = 1; ctx.restore();
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
-    txt('有猫的地方', 540, 470, 84, '#ffffff', '#c23f74', 14);
-    txt('就不叫广寒宫', 540, 590, 84, '#ffffff', '#c23f74', 14);
-    ctx.globalAlpha = clamp((lt - 0.9) / 0.4);
-    txt('你家猫让你抱吗？', 540, 1520, 58, INK, '#ffffff', 10);
-    txt('评论区告诉我 ↓', 540, 1615, 58, '#a2285e', '#ffffff', 10);
+    txt('有猫的地方', 540, 460, 88, CREAM, '#9c3d6a', 12);
+    txt('就不叫广寒宫', 540, 580, 88, CREAM, '#9c3d6a', 12);
+    ctx.globalAlpha = clamp((lt - 0.9) / 0.5);
+    shadowed(() => { ctx.fillStyle = 'rgba(255,252,246,0.95)'; ctx.beginPath(); ctx.roundRect(170, 1470, 740, 200, 36); ctx.fill(); });
+    txt('你家猫让你抱吗？', 540, 1530, 56, INK);
+    txt('评论区告诉我 ↓', 540, 1612, 50, ROSE);
     ctx.globalAlpha = 1;
   }
   drawHUD(sc, ls, sc[8]);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
