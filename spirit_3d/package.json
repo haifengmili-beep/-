@@ -1,0 +1,6 @@
+{
+  "name": "spirit-3d",
+  "private": true,
+  "description": "假如你家猫的灵性每分钟升一级 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
