@@ -1,11 +1,12 @@
-// 《妈妈的“不喜欢”》 3D 版 — 猫妈妈和小猫的一辈子. three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
+// 《妈妈的“不喜欢”》 3D 版 — 妈妈和女儿的一辈子. three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles, makeCat } from './lib.js';
+import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles } from './lib.js';
+import { makeGirl } from './girl.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -244,8 +245,8 @@ const station = new THREE.Group(); scene.add(station);
   const pf = box(14, 0.4, 3.2, '#d9cfe8', 0.04); pf.position.set(0, 0.2, 0.6); station.add(pf);
   const edge = box(14, 0.02, 0.18, '#ffd34d', 0.01); edge.position.set(0, 0.41, -0.8); station.add(edge);
   for (const z of [-1.9, -2.9]) { const rl = box(30, 0.06, 0.08, '#8f88a8', 0.01); rl.position.set(0, 0.05, z); station.add(rl); }
-  for (const x of [-4, 4]) { const p = box(0.2, 3.2, 0.2, '#ffffff', 0.04); p.position.set(x, 1.8, 1.8); station.add(p); }
-  const roof = box(10, 0.15, 2.0, '#f39cb4', 0.05); roof.position.set(0, 3.4, 1.2); station.add(roof);
+  for (const x of [-4, 4]) { const p = box(0.2, 4.6, 0.2, '#ffffff', 0.04); p.position.set(x, 2.5, 1.8); station.add(p); }
+  const roof = box(10, 0.15, 2.0, '#f39cb4', 0.05); roof.position.set(0, 4.8, 1.2); station.add(roof);
 }
 const train = new THREE.Group(); station.add(train);
 {
@@ -282,12 +283,12 @@ const rainGeo = new THREE.BufferGeometry(); const rainPos = new Float32Array(RAI
 rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
 const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#eef4ff', transparent: true, opacity: 0.75 }));
 rain.frustumCulled = false; scene.add(rain);
-const rainSeed = []; { const r = rng(77); for (let i = 0; i < RAIN_N; i++) rainSeed.push([(r() - 0.5) * 9, r() * 8, -3 + r() * 9, 7 + r() * 3]); }
+const rainSeed = []; { const r = rng(77); for (let i = 0; i < RAIN_N; i++) rainSeed.push([(r() - 0.5) * 10, r() * 8, -3 + r() * 9, 7 + r() * 3]); }
 function updateRain(t, n, shelter) {
   for (let i = 0; i < RAIN_N; i++) {
-    const [x, y0, z, sp] = rainSeed[i]; let y = ((y0 - t * sp) % 8 + 8) % 8;
+    const [x, y0, z, sp] = rainSeed[i]; let y = ((y0 - t * sp) % 8 + 8) % 8 * 1.2;
     let hide = i >= n;
-    if (shelter && Math.hypot(x - shelter.x, z - shelter.z) < 1.15 && y < shelter.y) hide = true;
+    if (shelter && Math.hypot(x - shelter.x, z - shelter.z) < (shelter.r || 1.15) && y < shelter.y) hide = true;
     if (hide) y = -10;
     rainPos.set([x, y, z, x - 0.05, y + 0.38, z], i * 6);
   }
@@ -296,8 +297,30 @@ function updateRain(t, n, shelter) {
 
 const stage = mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
-const mom = makeCat({ tails: 1, scarf: '#ff8a7a' }); scene.add(mom.root);
-const kid = makeCat({ tails: 1, scarf: '#7fc4f0', bag: '#ffd35c' }); scene.add(kid.root);
+// ------------------------------------------------------------------ 人物: 女儿 (造型 E) + 妈妈 (年轻 / 老了 / 老了穿上那件羽绒服)
+const LOOK_MOM = { hair: 'bob', bangs: 'air', hairC: ['#3e2a2a', '#5e4040'], acc: '#ff8a7a', brow: '#3e2a2a',
+  top: 'cardigan', topC: '#ffb9a6', topDk: '#f39a84', pat: ['dots', ['#ffffff', '#ffe0d6']], trim: '#ffffff',
+  bottom: 'jeans', botC: '#8fa6d8', botDk: '#7088c0', socks: 'none', shoe: 'mary', shoeC: '#8a5a42' };
+const LOOK_OLD = { ...LOOK_MOM, hairC: ['#d9d5de', '#bdb7c6'], brow: '#9a9098', topC: '#c9b3e6', topDk: '#a991d4', pat: ['dots', ['#ffffff', '#e6dcf6']], botC: '#8f8aa6', botDk: '#77728e' };
+const LOOK_OLDJ = { ...LOOK_OLD, top: 'sweat', topC: '#e8475f', topDk: '#c93a50', pat: ['stripe', ['#d63c55']], trim: '#fff3f0' };
+const girl = makeGirl('E'), momY = makeGirl(LOOK_MOM), momO = makeGirl(LOOK_OLD), momJ = makeGirl(LOOK_OLDJ);
+const PEOPLE = [girl, momY, momO, momJ];
+PEOPLE.forEach(p => scene.add(p.root));
+// 老花镜
+for (const p of [momO, momJ]) {
+  const gl = new THREE.Group(); gl.position.set(0, 0.4, 0.4); p.headG.add(gl); const fm = std('#9a6a4c', { roughness: 0.4 });
+  for (const sx of [-1, 1]) for (const [w, h, x, y] of [[0.22, 0.025, 0, 0.11], [0.22, 0.025, 0, -0.11], [0.025, 0.22, -0.11, 0], [0.025, 0.22, 0.11, 0]]) { const b = box(w, h, 0.03, fm, 0.01); b.position.set(sx * 0.145 + x, y, 0); gl.add(b); }
+  const br = box(0.08, 0.025, 0.03, fm, 0.01); br.position.y = 0.05; gl.add(br);
+}
+// 筷子 (右手 arms[1])
+const chop = new Map();
+for (const p of PEOPLE) { const c = new THREE.Group(); c.position.set(0, -0.95, 0.04); p.arms[1].add(c); for (const dx of [-0.03, 0.03]) { const s_ = box(0.025, 0.5, 0.025, '#b0784e', 0.008); s_.position.set(dx, -0.22, 0); c.add(s_); } chop.set(p, c); }
+// 书包 (女儿上学) + 湿掉的半边肩膀 (妈妈 / 女儿)
+const schoolBag = box(0.66, 0.7, 0.26, '#ffd35c', 0.1); schoolBag.position.set(0, 1.85, -0.38); girl.root.add(schoolBag);
+{ const fl = box(0.5, 0.24, 0.05, '#ffa94d', 0.05); fl.position.set(0, -0.12, -0.15); schoolBag.add(fl); }
+const wetM = std('#5a4a7a', { transparent: true, opacity: 0.35, roughness: 0.2 });
+function addWet(p, arm) { const a = box(0.33, 0.8, 0.37, wetM, 0.08); a.position.y = -0.3; arm.add(a); const s_ = box(0.12, 0.7, 0.54, wetM, 0.05); s_.position.set(Math.sign(arm.position.x) * 0.4, 1.95, 0); p.root.add(s_); return [a, s_]; }
+const wets = new Map([[momY, addWet(momY, momY.arms[0])], [girl, addWet(girl, girl.arms[0])]]);
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
 const petals = makeSparkles(50, [14, 9, 10], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
@@ -334,7 +357,6 @@ function pop(s, x, y, size, col, age) { if (age < 0) return; txt(s, x, y, Math.m
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 function projW(x, y, z) { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
-const headTop = (c) => proj(c.headPivot, [0, 1.45, 0.1]);
 
 function drawHUD(sc, lt) {
   const hud = sc[2]; if (!hud) return;
@@ -394,10 +416,11 @@ const ears = (v) => v;
 
 function resetProps(gt) {
   room.visible = false; outdoor.visible = false; station.visible = false; stage.visible = false; table.visible = false;
-  mom.root.visible = kid.root.visible = false; umbrella.visible = false; rain.visible = false; jacketProp.visible = false; parcel.visible = false;
-  phoneG.visible = false; snackBag.visible = false; suitcase.visible = false; pendant.visible = false; wardrobe.visible = true; calendar.visible = false; cushion.visible = false;
+  umbrella.visible = false; rain.visible = false; jacketProp.visible = false; parcel.visible = false;
+  phoneG.visible = false; snackBag.visible = false; suitcase.visible = false; pendant.visible = false; wardrobe.visible = true; calendar.visible = false; cushion.visible = false; cushion.scale.set(1, 1, 1);
   hearts.forEach(h => h.visible = false);
-  for (const c of [mom, kid]) { c.root.position.set(0, 0, 0); c.root.rotation.set(0, 0, 0); c.root.scale.setScalar(1); }
+  PEOPLE.forEach(p => { p.root.visible = false; chop.get(p).visible = false; });
+  schoolBag.visible = false; wets.forEach(w => w.forEach(m => m.visible = false));
   fish.rotation.y = 0;
   fishParts.belly.position.copy(fishParts.bellyHome); fishParts.belly.rotation.set(0, 0, 0); fishParts.belly.visible = true;
   fishParts.head.position.copy(fishParts.headHome); fishParts.head.rotation.set(0, 0, 0);
@@ -411,7 +434,16 @@ function resetProps(gt) {
   steams.forEach(s => { s.visible = true; s.material.uniforms.uTime.value = gt; });
   puddles.forEach(p => { const u = ((gt * 0.9 + p.ph) % 1 + 1) % 1; p.ring.scale.setScalar(0.05 + p.s * u); p.ring.material.opacity = 0.8 * (1 - u); });
 }
-const MOM_SEAT = [-1.6, 0, 0.55], KID_SEAT = [1.5, 0, 0.55];
+// 摆一个人: 位置/朝向/缩放 + 动作; 返回人
+function put(p, t, x, y, z, ry, s, o = {}) {
+  p.root.visible = true; p.update(t, o);
+  const dy = p.root.position.y; p.root.position.set(x, y + dy * s, z); p.root.rotation.set(0, ry, 0); p.root.scale.multiplyScalar(s);
+  return p;
+}
+const headTop = (p) => proj(p.headG, [0, 1.05, 0]);
+const handW = (p, i) => { const v = new THREE.Vector3(0, -0.92, 0); p.arms[i].localToWorld(v); return v; };
+const SEAT_MOM = [-1.75, 0, 0.75], SEAT_KID = [1.75, 0, 0.75];
+table.scale.setScalar(1.3); table.position.z = -0.05;
 
 function setup(name, lt, dur, gt) {
   resetProps(gt);
@@ -419,48 +451,53 @@ function setup(name, lt, dur, gt) {
   switch (name) {
     case 'title': {
       room.visible = true;
-      mom.root.position.set(-0.85, 0, 0.6); mom.root.rotation.y = 0.45;
-      mom.update(gt, { yaw: 0.25 + 0.1 * Math.sin(lt * 1.5), tilt: 0.12, scarf: true, look: 0.6 });
-      kid.root.scale.setScalar(0.55); kid.root.position.set(0.9, 0, 1.0); kid.root.rotation.y = -0.4;
-      kid.update(gt + 0.7, { hop: 1, dropY: (1 - bounce(lt / 0.9)) * 4, yaw: 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), eyes: lt > 1.2 ? 'happy' : 'normal' });
-      camPos = [0, 2.3, 10.5]; camTgt = [0, 1.5, 0.4];
+      put(momY, gt, -0.9, 0, 0.3, 0.35, 1, { headYaw: 0.25, headTilt: 0.08, look: 0.6, mood: lt > 1.6 ? 'soft' : 'normal' });
+      const drop = (1 - bounce(lt / 0.9)) * 4;
+      put(girl, gt + 0.7, 0.85, drop, 0.9, -0.35, 0.62, { wave: lt > 1.0, headYaw: -0.2 });
+      momY.arms[1].rotation.set(-0.5, 0, 0.35);
+      camPos = [0, 2.8, 12.5]; camTgt = [0, 2.0, 0.4];
       break;
     }
-    case 'fish': {   // 小时候: 鱼肚子 → 孩子碗里, 鱼头 → 妈妈碗里
-      room.visible = true; table.visible = true; G.uWarm.value = 0.45;
+    case 'fish': {   // 小时候: 鱼肚子 → 女儿碗里, 鱼头 → 妈妈碗里
+      room.visible = true; table.visible = true; cushion.visible = true; G.uWarm.value = 0.45;
       hemi.color.set('#fff0dc'); sun.color.set('#ffe2c0');
-      mom.root.position.set(...MOM_SEAT); mom.root.rotation.y = 1.0;
-      kid.root.scale.setScalar(0.55); kid.root.position.set(1.4, 0.32, 0.75); cushion.visible = true; kid.root.rotation.y = -1.0;
+      cushion.position.set(1.6, 0.25, 0.85); cushion.scale.set(1, 1.6, 1);
       const kb = clamp((lt - 0.9) / 1.1), kh = clamp((lt - 2.5) / 0.8);
-      flyTo(fishParts.belly, fishParts.bellyHome, bowlTop(bowlKid), kb, 0.6);
-      if (kh > 0) flyTo(fishParts.head, fishParts.headHome, bowlTop(bowlMom), kh, 0.35);
-      const reach = Math.sin(Math.PI * clamp((lt - 0.7) / 1.5)) * 0.9 + Math.sin(Math.PI * kh) * 0.6;
-      const nib = lt > 3.4 ? 1 : 0;
-      mom.update(gt, { reachR: reach, scarf: true, yaw: lt < 3.4 ? -0.35 : -0.15, pitch: nib ? 0.25 + 0.08 * Math.sin(gt * 10) : 0.1,
-        look: lt < 2.2 ? 0.8 : -0.3, eyes: lt > 2.2 && lt < 3.4 ? 'happy' : 'normal', tilt: 0.1 });
+      flyTo(fishParts.belly, fishParts.bellyHome, bowlTop(bowlKid), kb, 0.7);
+      if (kh > 0) flyTo(fishParts.head, fishParts.headHome, bowlTop(bowlMom), kh, 0.4);
+      const nib = lt > 3.4;
+      put(momY, gt, ...SEAT_MOM, 1.05, 1, { sit: 1, headYaw: lt < 3.4 ? -0.45 : -0.2, headPitch: nib ? 0.25 + 0.06 * Math.sin(gt * 9) : 0.08,
+        look: lt < 2.2 ? 0.8 : -0.3, mood: lt > 2.2 && lt < 3.4 ? 'soft' : 'normal' });
+      chop.get(momY).visible = true;
+      const reach = Math.sin(Math.PI * clamp((lt - 0.7) / 1.5)) + Math.sin(Math.PI * kh) * 0.7;
+      momY.arms[1].rotation.set(-0.35 - 0.95 * reach, 0, 0.1);
       const eat = lt > 2.1;
-      kid.update(gt + 1.3, { yaw: 0.45, pitch: eat ? 0.3 + 0.12 * Math.abs(Math.sin(gt * 9)) : 0, eyes: eat ? 'happy' : 'normal', look: -0.6, hop: lt > 2.0 && lt < 2.6 ? 0.6 : 0 });
-      camPos = [0, 2.8, 9.6]; camTgt = [0.0, 1.15, 0.6];
-      L(() => { const [x, y] = headTop(mom); bubble('妈不喜欢吃肉', x + 150, y - 70, x, y, lt - 2.2, 52, '#ffffff', INK, 5); });
+      put(girl, gt + 1.3, 1.6, 0.5, 0.85, -1.05, 0.6, { sit: 1, headYaw: 0.45, headPitch: eat ? 0.3 + 0.12 * Math.abs(Math.sin(gt * 9)) : 0,
+        mood: eat ? 'soft' : 'normal', look: -0.6, kick: true });
+      chop.get(girl).visible = true; girl.arms[1].rotation.set(eat ? -1.0 - 0.2 * Math.abs(Math.sin(gt * 9)) : -0.4, 0, 0.1);
+      camPos = [0, 3.4, 11.4]; camTgt = [0, 1.35, 0.6];
+      L(() => { const [x, y] = headTop(momY); bubble('妈不喜欢吃肉', x + 150, y - 70, x, y, lt - 2.2, 52, '#ffffff', INK, 5); });
       L(() => { const [x, y] = proj(bowlKid, [0, 0.4, 0]); pill('最好吃的鱼肚子', x - 20, y - 70, 36, PINK, '#fff', lt - 2.0); });
       L(() => { const [x, y] = proj(bowlMom, [0, 0.4, 0]); pill('鱼头', x + 10, y - 60, 36, 'rgba(66,38,63,0.8)', '#fff', lt - 3.3); });
       break;
     }
-    case 'rain': {   // 一把伞, 往孩子那边歪; 妈妈半边肩膀湿透
-      outdoor.visible = true; rain.visible = true; umbrella.visible = true;
+    case 'rain': {   // 一把伞, 往女儿那边歪; 妈妈半边肩膀湿透
+      outdoor.visible = true; rain.visible = true; umbrella.visible = true; schoolBag.visible = true;
       setSky('#9aa8dc', '#dfe4f6'); hemi.intensity = 1.35; hemi.color.set('#eef0ff'); sun.intensity = 1.2; groundMat.color.set('#93b88a');
       G.uWarm.value = 0; G.uSoft.value = 0.12;
       const z = lerp(-1.2, 0.6, lt / dur);
-      mom.root.position.set(-0.75, 0, z); kid.root.scale.setScalar(0.7); kid.root.position.set(0.55, 0, z + 0.15);
-      mom.update(gt, { walk: 1, walkHz: 7, scarf: true, wet: true, yaw: lt > 1.6 && lt < 3.4 ? -0.55 : -0.2, look: 0.5, ears: 0.35, eyes: lt > 2.6 && lt < 3.6 ? 'happy' : 'normal' });
-      kid.update(gt + 0.4, { walk: 1, walkHz: 9, bag: true, yaw: 0.3 * Math.sin(lt * 1.2), look: -0.3 });
-      umbrella.position.set(-0.15, 0.9, z + 0.25); umbrella.rotation.set(0.05 * Math.sin(gt * 3), 0, -0.42 + 0.03 * Math.sin(gt * 2));
+      wets.get(momY).forEach(m => m.visible = true);
+      put(momY, gt, -0.85, 0, z, 0, 1, { walk: true, headYaw: lt > 1.6 && lt < 3.4 ? 0.45 : 0.2, look: 0.6, mood: lt > 2.6 && lt < 3.6 ? 'soft' : 'normal', headTilt: 0.1 });
+      momY.arms[1].rotation.set(-0.75, 0, 0.35);
+      put(girl, gt + 0.4, 0.55, 0, z + 0.15, 0, 0.78, { walk: true, headYaw: -0.25 * Math.sin(lt * 1.2), look: -0.3 });
+      const hd = handW(momY, 1);
+      umbrella.scale.setScalar(1.45); umbrella.position.copy(hd); umbrella.rotation.set(0.05 * Math.sin(gt * 3), 0, -0.4 + 0.03 * Math.sin(gt * 2));
       const can = new THREE.Vector3(0, 1.85, 0); umbrella.localToWorld(can);
-      updateRain(gt, RAIN_N, { x: can.x, z: can.z, y: can.y + 0.2 });
-      camPos = [0.3, 2.3, z + 9.6]; camTgt = [0, 1.45, z];
-      L(() => { const [x, y] = headTop(mom); bubble('我不喜欢打伞', x - 20, y - 160, x, y, lt - 2.6, 50); });
-      L(() => { const [x, y] = proj(mom.bodyPivot, [-0.55, 0.7, -0.2]); pill('半边肩膀湿透了', x + 40, y + 120, 38, SKY, '#fff', lt - 3.4); });
-      L(() => { const [x, y] = proj(umbrella, [0.9, 2.1, 0]); pill('伞往孩子那边歪', clamp(x, 260, 820), y - 50, 36, PINK, '#fff', lt - 0.9); });
+      updateRain(gt, RAIN_N, { x: can.x, z: can.z, y: can.y + 0.2, r: 1.7 });
+      camPos = [0.2, 3.0, z + 12.5]; camTgt = [0, 2.1, z];
+      L(() => { const [x, y] = headTop(momY); bubble('我不喜欢打伞', x - 20, y - 60, x, y, lt - 2.6, 50); });
+      L(() => { const [x, y] = proj(momY.arms[0], [0, -0.3, 0]); pill('半边肩膀湿透了', x + 40, y + 140, 38, SKY, '#fff', lt - 3.4); });
+      L(() => { const [x, y] = proj(umbrella, [1.0, 2.1, 0]); pill('伞往女儿那边歪', clamp(x, 260, 820), y - 50, 36, PINK, '#fff', lt - 0.9); });
       break;
     }
     case 'station': {   // 离家: 塞吃的, “我不喜欢送人”, 转身, 一直挥手
@@ -469,121 +506,120 @@ function setup(name, lt, dur, gt) {
       const by = 0.4;
       const go = clamp((lt - 2.6) / 2.6);
       train.position.x = -4.0 + 18 * go * go;
-      mom.root.position.set(-1.0, by, 0.8);
       const turn = smooth((lt - 1.7) / 0.5) * (1 - smooth((lt - 3.0) / 0.5));
-      mom.root.rotation.y = lerp(1.2, -0.2, turn) + (lt > 3.0 ? -0.6 * smooth((lt - 3.0) / 0.5) : 0);
-      const kidGone = lt > 2.5;
-      const kx = lerp(0.9, 1.6, smooth((lt - 1.9) / 0.6));
-      kid.root.scale.setScalar(0.85); kid.root.position.set(kx, by, lerp(0.8, -0.3, smooth((lt - 1.9) / 0.6))); kid.root.rotation.y = lt < 1.9 ? -1.2 : lerp(-1.2, 3.1, smooth((lt - 1.9) / 0.4));
-      if (!kidGone) kid.update(gt + 0.3, { scarf: true, bag: true, yaw: 0.2, look: -0.5, walk: lt > 1.9 ? 1 : 0, eyes: lt > 1.2 && lt < 1.9 ? 'happy' : 'normal' });
-      const give = smooth(clamp(lt / 1.0));
-      const bagP = new THREE.Vector3(lerp(-0.4, 0.45, give), by + 0.3 * Math.sin(Math.PI * give), 0.95);
-      if (lt > 1.9) { const k2 = smooth((lt - 1.9) / 0.6); bagP.set(kx - 0.45, by, lerp(0.95, -0.15, k2)); if (kidGone) snackBag.visible = false; }
-      snackBag.position.copy(bagP); snackBag.scale.setScalar(0.85);
-      suitcase.position.set(kx + 0.55, by + 0.4, kid.root.position.z + 0.2); if (kidGone) suitcase.visible = false;
+      const ry = lerp(0.9, -0.15, turn) + (lt > 3.0 ? 0.3 * smooth((lt - 3.0) / 0.5) : 0);
       const waving = lt > 3.2;
-      mom.update(gt, { scarf: true, reachR: waving ? 1.25 + 0.3 * Math.sin(gt * 9) : (lt < 1.0 ? 0.7 : 0), yaw: turn > 0.5 ? -0.1 : -0.35,
-        ears: turn > 0.5 || waving ? 0.5 : 0, wet_eyes: lt > 2.0 ? clamp((lt - 2.0) / 0.8) : 0, red: lt > 2.2 ? 0.6 : 0, mouth: turn > 0.5 ? 'wobble' : 'w',
-        tears: waving ? clamp((lt - 3.6) / 1.2) * 0.8 : 0, look: turn > 0.5 ? 0 : 0.6, noBlink: turn > 0.5 });
-      camPos = [0.6, 2.5, 10.2]; camTgt = [0.2, 1.6, 0.3];
-      if (lt > 2.0 && lt < 3.2) { const k = smooth((lt - 2.0) / 0.6); camPos = [lerp(0.6, -0.7, k), lerp(2.5, 2.1, k), lerp(10.2, 5.4, k)]; camTgt = [lerp(0.2, -1.0, k), lerp(1.6, 1.7, k), 0.6]; }
-      L(() => { const [x, y] = headTop(mom); bubble('我不喜欢送人，快走吧', clamp(x + 120, 330, 750), y - 80, x, y, lt - 1.1, 46, '#ffffff', INK, 1.4); });
-      L(() => { if (lt > 2.2 && lt < 3.2) pop('其实，眼睛已经红了', 540, 520, 54, PINK, lt - 2.3); });
-      L(() => { const [x, y] = headTop(mom); pill('一直挥到看不见', clamp(x + 140, 300, 780), y - 60, 40, PINK, '#fff', lt - 3.7); });
+      put(momY, gt, -1.1, by, 0.9, ry, 1, { wave: waving, headYaw: turn > 0.5 ? 0 : -0.3, look: turn > 0.5 ? 0 : 0.6, noBlink: turn > 0.5,
+        mood: turn > 0.5 ? 'sad' : 'normal', wet: lt > 2.0 ? clamp((lt - 2.0) / 0.8) : 0, red: lt > 2.2 ? 0.6 : 0, tears: waving ? clamp((lt - 3.6) / 1.2) * 0.8 : 0 });
+      if (lt < 1.0) momY.arms[1].rotation.set(-1.1, 0, 0);
+      const kidGone = lt > 2.5;
+      const kx = lerp(1.0, 1.8, smooth((lt - 1.9) / 0.6)), kz = lerp(0.9, -0.4, smooth((lt - 1.9) / 0.6));
+      if (!kidGone) { put(girl, gt + 0.3, kx, by, kz, lt < 1.9 ? -1.0 : lerp(-1.0, 3.1, smooth((lt - 1.9) / 0.4)), 0.95, { walk: lt > 1.9, headYaw: 0.2, look: -0.5, mood: lt > 1.2 && lt < 1.9 ? 'soft' : 'normal' }); schoolBag.visible = true; }
+      const give = smooth(clamp(lt / 1.0));
+      const bagP = new THREE.Vector3(lerp(-0.3, 0.45, give), by + 0.9 + 0.3 * Math.sin(Math.PI * give), 1.15);
+      if (lt > 1.0 && !kidGone) { const h_ = handW(girl, 0); bagP.set(h_.x, h_.y - 0.55, h_.z); }
+      if (kidGone) snackBag.visible = false;
+      snackBag.position.copy(bagP); snackBag.scale.setScalar(0.9);
+      suitcase.position.set(kx + 0.6, by + 0.4, kz + 0.2); if (kidGone) suitcase.visible = false;
+      camPos = [0.4, 3.2, 13.0]; camTgt = [0.2, 2.2, 0.3];
+      if (lt > 2.0 && lt < 3.2) { const k = smooth((lt - 2.0) / 0.6); camPos = [lerp(0.4, -0.8, k), lerp(3.2, 3.0, k), lerp(13.0, 6.0, k)]; camTgt = [lerp(0.2, -1.1, k), lerp(2.2, 2.9, k), 0.9]; }
+      L(() => { const [x, y] = headTop(momY); bubble('我不喜欢送人，快走吧', clamp(x + 120, 330, 750), y - 60, x, y, lt - 1.1, 46, '#ffffff', INK, 1.4); });
+      L(() => { if (lt > 2.2 && lt < 3.2) pop('其实，眼睛已经红了', 540, 1260, 54, PINK, lt - 2.3); });
+      L(() => { const [x, y] = headTop(momY); pill('一直挥到看不见', clamp(x + 160, 300, 780), y - 40, 40, PINK, '#fff', lt - 3.7); });
       break;
     }
     case 'jacket': {   // 新羽绒服 → “不喜欢这颜色” → 叠好收进柜子, 吊牌没剪
       room.visible = true; parcel.visible = true; jacketProp.visible = true; G.uWarm.value = 0.3;
-      mom.root.position.set(-0.4, 0, 0.9); mom.root.rotation.y = 0.35;
       const rise = back(clamp((lt - 0.2) / 0.6), 1.2), fold = smooth((lt - 2.0) / 0.5), fly = clamp((lt - 2.5) / 0.9);
-      const P0 = new THREE.Vector3(0.9, lerp(0.3, 1.5, rise), 0.95), P1 = new THREE.Vector3(-2.5, 1.32, -2.3);
-      const p = P0.clone().lerp(P1, smooth(fly)); p.y += 0.8 * Math.sin(Math.PI * fly);
+      const P0 = new THREE.Vector3(0.95, lerp(0.4, 2.2, rise), 1.1), P1 = new THREE.Vector3(-2.5, 1.32, -2.3);
+      const p = P0.clone().lerp(P1, smooth(fly)); p.y += 0.9 * Math.sin(Math.PI * fly);
       jacketProp.position.copy(p);
       jacketProp.rotation.set(lerp(0, -Math.PI / 2 + 0.25, fold), 0.3 * Math.sin(gt * 1.5) * (1 - fold), 0);
-      jacketProp.scale.set(lerp(1, 0.8, fold), lerp(1, 0.45, fold), 1);
+      jacketProp.scale.set(lerp(1.2, 0.9, fold), lerp(1.2, 0.5, fold), 1.1);
       tagG.rotation.z = 0.25 * Math.sin(gt * 3.5);
       const love = lt > 0.6 && lt < 1.4;
-      mom.update(gt, { scarf: true, yaw: lt < 1.4 ? 0.4 : (lt < 2.4 ? -0.5 : -0.9), pitch: lt < 1.4 ? -0.15 : 0.05, look: lt < 1.4 ? 0.8 : -0.8,
-        eyes: love ? 'normal' : 'normal', mouth: love ? 'o' : (lt < 2.4 ? 'flat' : 'w'), reachR: lt > 1.9 && lt < 2.7 ? 0.8 : 0, ears: love ? -0.3 : 0 });
-      mom.st.shine = love ? 1 : mom.st.shine;
-      camPos = [0.3, 2.5, 10.4]; camTgt = [-0.2, 1.45, 0.3];
-      if (lt > 3.2) { const k = smooth((lt - 3.2) / 0.8); camPos = [lerp(0.3, -1.5, k), lerp(2.5, 1.8, k), lerp(10.4, 2.6, k)]; camTgt = [lerp(-0.2, -2.5, k), lerp(1.45, 1.2, k), lerp(0.3, -2.3, k)]; }
-      L(() => { if (lt > 0.6 && lt < 1.4) { const [x, y] = proj(jacketProp, [0, 0.8, 0]); pop('好看！', x + 120, y - 40, 60, PINK, lt - 0.6); } });
-      L(() => { const [x, y] = headTop(mom); bubble('我不喜欢这颜色', x + 60, y - 90, x, y, lt - 1.3, 50, '#ffffff', INK, 2.0); });
+      put(momY, gt, -0.35, 0, 0.9, 0.35, 1, { headYaw: lt < 1.4 ? 0.35 : (lt < 2.4 ? -0.45 : -0.8), headPitch: lt < 1.4 ? -0.1 : 0.05, look: lt < 1.4 ? 0.8 : -0.8,
+        mood: love ? 'shock' : (lt < 2.4 ? 'normal' : 'soft') });
+      if (lt > 0.5 && lt < 1.4) { momY.arms[1].rotation.set(-1.2, 0, 0.2); }
+      if (lt > 1.9 && lt < 2.8) { momY.arms[1].rotation.set(-1.3, 0, 0); momY.arms[0].rotation.set(-1.3, 0, 0); }
+      camPos = [0.3, 3.0, 12.6]; camTgt = [-0.2, 2.0, 0.3];
+      if (lt > 3.2) { const k = smooth((lt - 3.2) / 0.8); camPos = [lerp(0.3, -1.5, k), lerp(3.0, 1.9, k), lerp(12.6, 2.8, k)]; camTgt = [lerp(-0.2, -2.5, k), lerp(2.0, 1.2, k), lerp(0.3, -2.3, k)]; }
+      L(() => { if (love) { const [x, y] = proj(jacketProp, [0, 0.9, 0]); pop('好看！', x + 120, y - 40, 60, PINK, lt - 0.6); } });
+      L(() => { const [x, y] = headTop(momY); bubble('我不喜欢这颜色', x + 60, y - 70, x, y, lt - 1.3, 50, '#ffffff', INK, 2.0); });
       L(() => { const [x, y] = proj(tagG, [0, -0.3, 0]); pill('吊牌都没剪', clamp(x + 60, 260, 820), y + 90, 42, PINK, '#fff', lt - 3.5); });
-      L(() => { if (lt > 0.6 && lt < 1.6) { const [x, y] = proj(mom.headPivot, [0.5, 0.9, 0.6]); ctx.globalAlpha = 0.9; txt('✦', x, y, 50, '#fff3a0', INK, 4); ctx.globalAlpha = 1; } });
       break;
     }
     case 'phone': {   // 夜里一个人, 电话 “我不喜欢热闹”, 日历早就圈好了
       room.visible = true; table.visible = true; pendant.visible = true; calendar.visible = true;
-      bowlKid.visible = false; steams[1].visible = false; fish.visible = false;
+      steams[1].visible = false;
       hemi.intensity = 0.55; hemi.color.set('#b7a8ee'); hemi.groundColor.set('#6a4c86'); sun.intensity = 0.35; sun.color.set('#9fb0ff');
       lamp.intensity = 7; glassMat.map = skylineNight; backWall.material.color.set('#d48fb6'); G.uWarm.value = 0.35; G.uVig.value = 0.5;
-      mom.root.position.set(...MOM_SEAT); mom.root.rotation.y = 0.75;
       const onCall = lt < 2.6, lookCal = lt > 2.9;
-      mom.update(gt, { scarf: true, reachL: onCall ? 1.25 : 0, tilt: onCall ? 0.28 : 0.05, yaw: lookCal ? -1.3 : -0.2, pitch: lookCal ? -0.25 : 0.05,
-        ears: onCall ? 0 : 0.65, eyes: 'normal', look: lookCal ? -1 : 0.3, mouth: lt > 1.4 && lt < 2.6 ? 'smile' : (lookCal ? 'wobble' : 'w'), wet_eyes: lookCal ? clamp((lt - 3.2) / 0.8) : 0 });
+      put(momY, gt, ...SEAT_MOM, 0.8, 1, { sit: 1, headYaw: lookCal ? -1.1 : -0.15, headPitch: lookCal ? -0.3 : 0.05, headTilt: onCall ? 0.2 : 0.05,
+        look: lookCal ? -1 : 0.3, mood: lt > 1.4 && lt < 2.6 ? 'normal' : (lookCal ? 'sad' : 'normal'), wet: lookCal ? clamp((lt - 3.2) / 0.8) : 0, noBlink: lookCal });
+      if (onCall) momY.arms[0].rotation.set(-2.25, 0, -0.45);
       phoneG.visible = lt < 2.9;
-      { const pp = onCall ? new THREE.Vector3(-0.6, 0.55, 0.62) : new THREE.Vector3(0.5, -0.2, 0.9); mom.headPivot.localToWorld(pp);
-        if (!onCall) { pp.set(-1.1, 0.64, 1.0); } phoneG.position.copy(pp); phoneG.rotation.set(onCall ? 0 : -Math.PI / 2, onCall ? 0.6 : 0, 0); }
-      camPos = [0.1, 2.6, 9.6]; camTgt = [-0.5, 1.45, 0.3];
-      if (lookCal) { const k = smooth((lt - 2.9) / 0.9); camPos = [lerp(0.1, -0.5, k), lerp(2.6, 2.6, k), lerp(9.6, 1.4, k)]; camTgt = [lerp(-0.5, -0.9, k), lerp(1.45, 2.75, k), lerp(0.3, -3.3, k)]; }
-      L(() => bubble('📱 妈，今年加班，不回去了', 640, 360, 640, 300, lt - 0.2, 42, '#e8f4ff', '#2b4a7a', 1.6));
-      L(() => { const [x, y] = headTop(mom); bubble('没事，我不喜欢热闹', clamp(x + 160, 320, 760), y - 70, x, y, lt - 1.4, 48, '#ffffff', INK, 1.4); });
+      if (onCall) { const h_ = handW(momY, 0); phoneG.position.copy(h_); phoneG.position.y += 0.1; phoneG.rotation.set(0, 0.8, 0); }
+      else { phoneG.position.set(-0.8, 0.95, 0.9); phoneG.rotation.set(-Math.PI / 2, 0, 0.3); }
+      camPos = [0.1, 3.2, 11.5]; camTgt = [-0.6, 1.8, 0.3];
+      if (lookCal) pendant.visible = false;
+      if (lookCal) { const k = smooth((lt - 2.9) / 0.9); camPos = [lerp(0.1, -0.5, k), lerp(3.2, 2.7, k), lerp(11.5, 1.4, k)]; camTgt = [lerp(-0.6, -0.9, k), lerp(1.8, 2.75, k), lerp(0.3, -3.3, k)]; }
+      L(() => bubble('📱 妈，今年加班，不回去了', 640, 700, 640, 640, lt - 0.2, 42, '#e8f4ff', '#2b4a7a', 1.6));
+      L(() => { const [x, y] = headTop(momY); bubble('没事，我不喜欢热闹', clamp(x + 160, 320, 760), y - 60, x, y, lt - 1.4, 48, '#ffffff', INK, 1.4); });
       L(() => { const [x, y] = proj(calendar, [0, -0.7, 0]); pill('日历上早就圈好了', x + 60, y + 30, 42, PINK, '#fff', lt - 3.3); });
-      L(() => { if (lt > 2.6 && lt < 3.2) { const [x, y] = proj(table, [1.75, 1.2, 0.6]); pop('……', x, y, 70, '#fff', lt - 2.6); } });
+      L(() => { if (lt > 2.6 && lt < 3.2) { const [x, y] = proj(bowlKid, [0, 0.8, 0]); pop('……', x, y, 70, '#fff', lt - 2.6); } });
       break;
     }
-    case 'old': {   // 反转: 妈妈老了, 孩子把鱼肚子夹给妈妈 “妈，我不喜欢吃肉”
+    case 'old': {   // 反转: 妈妈老了, 女儿把鱼肚子夹给妈妈 “妈，我不喜欢吃肉”
       room.visible = true; table.visible = true;
-      hemi.color.set('#ffe8d2'); sun.color.set('#ffc890'); sun.intensity = 2.0; setSky('#f7a8a0', '#ffe1c0'); G.uWarm.value = 0.55;
-      mom.root.scale.setScalar(0.86); mom.root.position.set(-1.5, 0, 0.55); mom.root.rotation.y = 1.0;
-      kid.root.position.set(1.6, 0, 0.5); kid.root.rotation.y = -1.0;
-      const momReach = Math.sin(Math.PI * clamp((lt - 1.6) / 1.4)) * 0.75;           // 习惯性地想把鱼肚子夹给孩子
-      const kb = clamp((lt - 2.3) / 1.0);                                              // 孩子先一步, 夹给妈妈
+      hemi.color.set('#ffe8d2'); sun.color.set('#ffc890'); sun.intensity = 2.0; G.uWarm.value = 0.55;
+      const momReach = Math.sin(Math.PI * clamp((lt - 1.6) / 1.4));            // 习惯性地想把鱼肚子夹给女儿
+      const kb = clamp((lt - 2.3) / 1.0);                                       // 女儿先一步, 夹给妈妈
       const lift = clamp((lt - 1.9) / 0.4) * (1 - kb) * 0.08;
-      flyTo(fishParts.belly, fishParts.bellyHome, bowlTop(bowlMom), kb, 0.55); fishParts.belly.position.y += lift;
-      const kh = clamp((lt - 6.0) / 0.9); if (kh > 0) flyTo(fishParts.head, fishParts.headHome, bowlTop(bowlKid), kh, 0.35);
+      flyTo(fishParts.belly, fishParts.bellyHome, bowlTop(bowlMom), kb, 0.6); fishParts.belly.position.y += lift;
+      const kh = clamp((lt - 6.0) / 0.9); if (kh > 0) flyTo(fishParts.head, fishParts.headHome, bowlTop(bowlKid), kh, 0.4);
       const freeze = lt > 3.4 && lt < 5.0, cry = lt >= 5.0;
-      mom.update(freeze ? STARTS[IDX.old] + 3.4 : gt, { age: 1, glasses: true, scarf: true, reachR: freeze ? 0.75 * 0.3 : momReach,
-        yaw: lt < 3.2 ? -0.35 : -0.75, pitch: lt < 3.2 ? 0.12 : -0.05, tilt: cry ? 0.12 + 0.05 * Math.sin(gt * 2) : 0.05,
-        mouth: freeze ? 'o' : (cry ? 'smile' : 'w'), noBlink: freeze, look: lt < 3.2 ? 0.6 : -0.2,
-        wet_eyes: lt > 3.8 ? clamp((lt - 3.8) / 1.0) : 0, red: cry ? clamp((lt - 5.0) / 0.8) : 0, tears: cry ? clamp((lt - 5.4) / 1.4) : 0,
-        eyes: lt > 7.4 ? 'happy' : 'normal', ears: cry ? 0.25 : 0 });
-      kid.update(gt + 0.9, { scarf: true, reachR: Math.sin(Math.PI * kb) * 0.85 + Math.sin(Math.PI * kh) * 0.6, yaw: 0.5, look: 0.8,
-        eyes: lt > 5.4 ? 'happy' : 'normal', mouth: lt > 3.4 ? 'smile' : 'w', pitch: lt > 6.9 ? 0.25 + 0.1 * Math.abs(Math.sin(gt * 8)) : 0 });
+      put(momO, freeze ? STARTS[IDX.old] + 3.4 : gt, SEAT_MOM[0], 0, SEAT_MOM[2], 1.05, 0.95, { sit: 1, age: 1,
+        headYaw: lt < 3.2 ? -0.4 : -0.75, headPitch: lt < 3.2 ? 0.1 : -0.05, headTilt: cry ? 0.1 + 0.04 * Math.sin(gt * 2) : 0.03,
+        mood: freeze ? 'shock' : (lt > 7.2 ? 'soft' : 'normal'), noBlink: freeze, look: lt < 3.2 ? 0.6 : -0.3,
+        wet: lt > 3.8 && lt <= 7.2 ? clamp((lt - 3.8) / 1.0) : 0, red: cry ? clamp((lt - 5.0) / 0.8) : 0, tears: cry ? clamp((lt - 5.4) / 1.4) : 0 });
+      chop.get(momO).visible = true;
+      momO.arms[1].rotation.set(freeze ? -0.9 : -0.35 - 0.8 * momReach, 0, 0.1);
+      if (cry) momO.arms[0].rotation.set(-0.6, 0, 0.2);
+      put(girl, gt + 0.9, SEAT_KID[0], 0, SEAT_KID[2], -1.05, 1, { sit: 1, headYaw: 0.5, look: 0.8, mood: lt > 5.4 ? 'soft' : 'normal',
+        headPitch: lt > 6.9 ? 0.2 + 0.1 * Math.abs(Math.sin(gt * 8)) : 0 });
+      chop.get(girl).visible = true;
+      girl.arms[1].rotation.set(-0.35 - 1.0 * (Math.sin(Math.PI * kb) + Math.sin(Math.PI * kh) * 0.7), 0, 0.1);
       // 镜头: 远景 → 慢慢推到妈妈脸上
-      const hp = new THREE.Vector3(0, 0.45, 0.3); mom.headPivot.localToWorld(hp);
-      const face = new THREE.Vector3(0.85, 0.15, 1.2).normalize();
+      const hp = new THREE.Vector3(0, 0.42, 0.2); momO.headG.localToWorld(hp);
+      const face = new THREE.Vector3(0.75, 0.28, 1.2).normalize();
       const k = smooth((lt - 3.6) / 2.4);
-      const close = hp.clone().add(face.multiplyScalar(4.3));
-      camPos = [lerp(0.0, close.x, k), lerp(3.0, close.y + 0.1, k), lerp(10.4, close.z, k)];
-      camTgt = [lerp(0, hp.x + 0.25, k), lerp(1.2, hp.y - 0.15, k), lerp(0.6, hp.z, k)];
-      if (cry) { hearts.forEach((h, i) => { if (i > 7) return; h.visible = true; const u = (lt * 0.3 + i / 8) % 1; h.position.set(hp.x + Math.sin(i * 2.3) * 1.3, hp.y - 0.6 + u * 2.2, hp.z + Math.cos(i * 1.7) * 0.6); h.scale.setScalar(0.22 * Math.sin(Math.PI * u) * clamp((lt - 5.5)) + 0.001); }); }
+      const close = hp.clone().add(face.multiplyScalar(5.4));
+      camPos = [lerp(0.0, close.x, k), lerp(3.4, close.y + 0.1, k), lerp(11.6, close.z, k)];
+      camTgt = [lerp(0, hp.x + 0.15, k), lerp(1.4, hp.y - 0.35, k), lerp(0.6, hp.z, k)];
+      if (cry) hearts.forEach((h, i) => { if (i > 7) return; h.visible = true; const u = (lt * 0.3 + i / 8) % 1; h.position.set(hp.x + Math.sin(i * 2.3) * 1.3, hp.y - 0.7 + u * 2.2, hp.z + Math.cos(i * 1.7) * 0.6); h.scale.setScalar(0.22 * Math.sin(Math.PI * u) * clamp(lt - 5.5) + 0.001); });
       L(() => { if (lt < 1.5) { const a = clamp(lt / 0.3) * clamp((1.5 - lt) / 0.3); ctx.fillStyle = `rgba(255,248,240,${0.92 * a})`; ctx.fillRect(0, 0, W, H);
         const r = rng(4); for (let i = 0; i < 9; i++) { const yr = 2008 + i * 2, x = 120 + r() * 840, y = (r() * 2200 + lt * 1500) % 2200 - 140;
           ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.save(); ctx.translate(x, y); ctx.rotate((r() - 0.5) * 0.6); ctx.beginPath(); ctx.roundRect(-80, -60, 160, 120, 10); ctx.fill();
           ctx.fillStyle = '#e8475f'; ctx.fillRect(-80, -60, 160, 30); txt(String(yr), 0, 12, 40, INK); ctx.restore(); }
         ctx.globalAlpha = a; txt('很多年以后', 540, 860, 96, INK, '#ffffff', 14); ctx.globalAlpha = 1; } });
-      L(() => { const [x, y] = headTop(kid); bubble('妈，我不喜欢吃肉。', clamp(x - 120, 300, 760), y - 60, x, y, lt - 3.4, 52, '#fff6c8', INK, 1.7); });
+      L(() => { const [x, y] = headTop(girl); bubble('妈，我不喜欢吃肉。', clamp(x - 120, 300, 760), y - 60, x, y, lt - 3.4, 52, '#fff6c8', INK, 1.7); });
       L(() => { const [x, y] = proj(bowlMom, [0, 0.4, 0]); if (k < 0.5) pill('鱼肚子', x, y - 60, 36, PINK, '#fff', lt - 3.2); });
-      L(() => { if (freeze) { const [x, y] = headTop(mom); pop('……', clamp(x, 200, 880), y - 40, 80, INK, lt - 3.6); } });
+      L(() => { if (freeze) { const [x, y] = headTop(momO); pop('……', clamp(x, 200, 880), y - 20, 80, INK, lt - 3.6); } });
       break;
     }
-    case 'reveal': {   // 揭晓: 每一句“不喜欢”背后
+    case 'reveal': {   // 揭晓: 每一句“不喜欢”背后; 女儿抱住妈妈
       stage.visible = true; stage.material.color.set('#ffc7a8'); setSky('#ff9fb6', '#ffe2c0'); G.uWarm.value = 0.4; G.uSoft.value = 0.08;
-      mom.root.scale.setScalar(0.62); mom.root.position.set(-0.75, 0, 0.3); mom.root.rotation.y = 0.45;
-      kid.root.scale.setScalar(0.7); kid.root.position.set(0.8, 0, 0.3); kid.root.rotation.y = -0.45;
-      mom.update(gt, { age: 1, glasses: true, scarf: true, eyes: 'happy', tilt: -0.3 + 0.04 * Math.sin(gt * 1.5), yaw: 0.2, tears: 0.6, red: 0.6 });
-      kid.update(gt, { scarf: true, eyes: 'happy', tilt: 0.25 + 0.04 * Math.sin(gt * 1.5), yaw: -0.3, mouth: 'smile' });
+      put(momO, gt, -0.5, 0, 0.3, 0.55, 0.8, { age: 1, mood: 'soft', headTilt: -0.15 + 0.03 * Math.sin(gt * 1.5), headYaw: 0.2, tears: 0.6, red: 0.6, hug: 0.8 });
+      put(girl, gt, 0.55, 0, 0.35, -0.6, 0.85, { mood: 'soft', headTilt: 0.18 + 0.03 * Math.sin(gt * 1.5), headYaw: -0.25, hug: 1 });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 16) % 1; h.position.set(Math.sin(i * 2.1) * 2.0 + 0.2 * Math.sin(lt * 2 + i), 0.5 + u * 3.6, 0.6 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 2.0, 8.6]; camTgt = [0, 1.75, 0]; camera.fov = 36;
+      camPos = [0, 2.2, 10.5]; camTgt = [0, 2.3, 0]; camera.fov = 36;
       const rows = [['不喜欢吃肉', '想把最好的留给你'], ['不喜欢打伞', '怕你淋雨'], ['不喜欢送人', '怕你看见她哭'], ['不喜欢这颜色', '舍不得穿'], ['不喜欢热闹', '怕你为难']];
       rows.forEach(([a, b], i) => L(() => {
         const age = lt - 0.2 - i * 0.6; if (age < 0) return;
-        const y = 300 + i * 112, s = back(age / 0.35);
+        const y = 220 + i * 104, s = back(age / 0.35);
         ctx.save(); ctx.translate(540, y + 4 * Math.sin(age * 2.5)); ctx.scale(s, s);
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(-470, -44, 940, 88, 44); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(-470, -42, 940, 84, 42); ctx.fill();
         txt(a, -250, 2, 38, '#9a8a96');
         const sk = clamp((age - 0.25) / 0.3); ctx.strokeStyle = '#e8475f'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-370, 2); ctx.lineTo(-370 + 240 * sk, 2); ctx.stroke();
         if (age > 0.4) { txt('→', -60, 2, 40, PINK); txt(b, 200, 2, Math.max(4, 42 * back((age - 0.4) / 0.3)), '#c23f74'); }
@@ -595,31 +631,31 @@ function setup(name, lt, dur, gt) {
       outdoor.visible = true; rain.visible = true; umbrella.visible = true;
       setSky('#ffa8b8', '#ffe6c4'); hemi.color.set('#ffeedd'); sun.color.set('#ffc890'); sun.intensity = 1.9; G.uWarm.value = 0.45;
       const z = lerp(-1.4, 0.4, lt / dur);
-      kid.root.position.set(-0.6, 0, z); kid.root.scale.setScalar(1.0);
-      mom.root.scale.setScalar(0.82); mom.root.position.set(0.7, 0, z + 0.1);
-      mom.update(gt, { walk: 1, walkHz: 6, age: 1, glasses: true, jacket: true, wet_eyes: 0.5, yaw: -0.35, look: -0.6, eyes: lt > 3.0 ? 'happy' : 'normal', mouth: 'smile' });
-      kid.update(gt + 0.5, { walk: 1, walkHz: 6, scarf: true, wet: true, yaw: 0.45, look: 0.7, eyes: lt > 2.8 ? 'happy' : 'normal', mouth: 'smile' });
-      umbrella.position.set(-0.05, 1.0, z + 0.2); umbrella.rotation.set(0.04 * Math.sin(gt * 3), 0, -0.45 + 0.03 * Math.sin(gt * 2));
+      wets.get(girl).forEach(m => m.visible = true);
+      put(girl, gt + 0.5, -0.75, 0, z, 0, 1, { walk: true, headYaw: 0.4, look: 0.7, mood: lt > 2.8 ? 'soft' : 'normal' });
+      girl.arms[1].rotation.set(-0.75, 0, 0.35);
+      put(momJ, gt, 0.75, 0, z + 0.1, 0, 0.92, { walk: true, age: 1, headYaw: -0.35, look: -0.6, mood: lt > 3.0 ? 'soft' : 'normal', wet: 0.5 });
+      const hd = handW(girl, 1);
+      umbrella.scale.setScalar(1.45); umbrella.position.copy(hd); umbrella.rotation.set(0.04 * Math.sin(gt * 3), 0, -0.4 + 0.03 * Math.sin(gt * 2));
       const can = new THREE.Vector3(0, 1.85, 0); umbrella.localToWorld(can);
-      updateRain(gt, 260, { x: can.x, z: can.z, y: can.y + 0.2 });
-      camPos = [-0.2, 2.3, z + 9.6]; camTgt = [0.1, 1.45, z];
-      L(() => { const [x, y] = proj(mom.bodyPivot, [0.5, 0.5, 0.2]); pill('那件羽绒服，吊牌终于剪了', clamp(x + 30, 380, 700), y + 150, 36, CORAL, '#fff', lt - 1.0); });
-      L(() => { const [x, y] = headTop(kid); bubble('我不喜欢打伞~', clamp(x - 60, 260, 800), y - 150, x, y, lt - 2.8, 48, '#fff6c8', INK); });
-      L(() => { const [x, y] = proj(umbrella, [0.9, 2.1, 0]); pill('这次，伞往妈妈那边歪', clamp(x, 300, 780), y - 50, 36, PINK, '#fff', lt - 0.5); });
+      updateRain(gt, 260, { x: can.x, z: can.z, y: can.y + 0.2, r: 1.7 });
+      camPos = [-0.1, 3.0, z + 12.5]; camTgt = [0.1, 2.1, z];
+      L(() => { const [x, y] = proj(momJ.root, [0, 1.6, 0.3]); pill('那件羽绒服，吊牌终于剪了', clamp(x + 30, 380, 700), y + 120, 36, CORAL, '#fff', lt - 1.0); });
+      L(() => { const [x, y] = headTop(girl); bubble('我不喜欢打伞~', clamp(x - 60, 260, 800), y - 60, x, y, lt - 2.8, 48, '#fff6c8', INK); });
+      L(() => { const [x, y] = proj(umbrella, [1.0, 2.1, 0]); pill('这次，伞往妈妈那边歪', clamp(x, 300, 780), y - 50, 36, PINK, '#fff', lt - 0.5); });
       break;
     }
     case 'end': {
       stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0'); G.uWarm.value = 0.2;
-      mom.root.scale.setScalar(0.55); mom.root.position.set(-0.55, 0, 0.3); mom.root.rotation.y = 0.4;
-      kid.root.scale.setScalar(0.62); kid.root.position.set(0.65, 0, 0.3); kid.root.rotation.y = -0.4;
-      mom.update(gt, { age: 1, glasses: true, jacket: true, eyes: 'happy', tilt: -0.25, yaw: 0.25 * Math.sin(lt * 1.2) });
-      kid.update(gt, { scarf: true, eyes: 'happy', tilt: 0.25, yaw: -0.25 * Math.sin(lt * 1.2), hop: 0.4 });
+      put(momJ, gt, -0.55, 0, 0.3, 0.35, 0.68, { age: 1, mood: 'soft', headTilt: -0.12, headYaw: 0.2 * Math.sin(lt * 1.2) });
+      put(girl, gt, 0.6, 0, 0.3, -0.35, 0.72, { mood: 'soft', headTilt: 0.15, wave: true });
+      momJ.arms[1].rotation.set(-0.3, 0, 0.5); 
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 16) % 1; h.position.set(Math.sin(i * 2.1) * 2.0, 0.3 + u * 3.6, 0.6 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 1.7, 9.5]; camTgt = [0, 2.0, 0]; camera.fov = 36;
+      camPos = [0, 1.9, 10.5]; camTgt = [0, 2.3, 0]; camera.fov = 36;
       break;
     }
   }
-  bowlKid.visible = !(name === 'phone'); fish.visible = name !== 'phone';
+  bowlKid.visible = name !== 'phone'; fish.visible = name !== 'phone';
   camera.updateProjectionMatrix();
   return { camPos, camTgt };
 }
