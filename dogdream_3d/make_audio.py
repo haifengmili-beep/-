@@ -93,7 +93,10 @@ def main(path):
     add(glide(400, 900, 0.3), S["bark"] + 2.85, 0.15)         # 主人吓一跳
     for j in range(5):                                        # 科普: 信号 嘀
         k = tt(0.08); add(np.sin(2 * np.pi * 1400 * k) * np.exp(-k * 40), S["why"] + 1.0 + j * 1.3, 0.1)
-    k = tt(0.6); add(np.sin(2 * np.pi * (250 + 600 * k) * k) * np.exp(-k * 5), S["lab"] + 2.85, 0.3)  # 扑 boing
+    for j in range(9):                                        # 梦游跑步 哒哒
+        k = tt(0.06); add(np.sin(2 * np.pi * 160 * k) * np.exp(-k * 60), S["rbd"] + 1.15 + j * 0.2, 0.2)
+    k = tt(0.25); add(np.sin(2 * np.pi * 70 * k) * np.exp(-k * 18) + 0.3 * rng.standard_normal(len(k)) * np.exp(-k * 40), S["rbd"] + 2.9, 0.6)  # 撞墙 咚
+    for j in range(3): add(note(mtof(100 + j * 3), 0.3, "bell", 6), S["rbd"] + 3.05 + j * 0.12, 0.05)  # 眼冒金星
     # 温柔段: 软和弦 + 铃声
     soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (65, 69, 72), (64, 67, 72, 76), (62, 65, 69, 74), (60, 64, 67, 72), (60, 64, 67, 72)]
     for kk, ch in enumerate(soft):

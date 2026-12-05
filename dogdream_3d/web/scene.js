@@ -26,7 +26,7 @@ const SCRIPT = {
   feast: [70, 92, '梦到天上掉骨头\n现实里：吧唧吧唧舔嘴', "Bones raining from the sky? In real life: lip-smacking.", 'REM 快速眼动', '天降骨头'],
   bark: [92, 120, '梦里有个快递盒走过来\n现实：闭着眼睛“汪”了一声', 'A box walks up in the dream. In real life: one sleepy "woof".', 'REM 快速眼动', '保卫家门'],
   why: [0, 0, '为什么会抽？做梦时大脑在喊“跑！”\n脑干会把指令拦下，但拦不严', 'Why the twitching? In REM the brain says "run!" The brainstem blocks it — mostly.', '', ''],
-  lab: [0, 0, '1965年的猫实验：闸门坏掉后\n睡着的猫会起身，演出梦里的扑猎', 'A 1965 cat study: with that gate damaged, sleeping cats got up and acted out hunting.', '', ''],
+  rbd: [0, 0, '少数狗的闸门会失灵\n睡着后真的爬起来跑、咬、撞东西', 'In a few dogs the gate fails (REM sleep behavior disorder): they run, bite or bump into things while asleep.', '', ''],
   tip: [0, 0, '抽几下是正常的，别去摇它\n想叫醒，就轻轻喊它名字', "A few twitches are normal. Don't shake it — just say its name softly.", '', ''],
   you: [120, 126, '有心理学家推测：狗狗梦里最常见的\n可能就是你', 'Some psychologists think the thing dogs dream about most might be you.', 'REM 快速眼动', '你'],
   wake: [0, 0, '醒来的第一件事：找你', 'First thing after waking up: find you.', '', ''],
@@ -147,6 +147,10 @@ function drawClock(t, speed) {
   g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(mA) * 80, 128 - Math.cos(mA) * 80); g.stroke();
   clockTex.needsUpdate = true;
 }
+// 撞墙用的软凳 (只在"梦游"段出现)
+const ottoman = new THREE.Group(); room.add(ottoman);
+{ const o1 = box(1.2, 0.7, 1.0, '#ffb8cf', 0.18); o1.position.y = 0.35; ottoman.add(o1); const o2 = box(1.24, 0.12, 1.04, '#f58db0', 0.05); o2.position.y = 0.72; ottoman.add(o2); }
+ottoman.position.set(3.25, 0, 2.6); ottoman.rotation.y = 0.9;
 // 科普舞台 (紫色) + 大脑 + 脑干闸门
 const stageG = new THREE.Group(); real.add(stageG);
 const stage = mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.4, 48), std('#c7b2f0'), false, true); stage.position.y = -0.2; stageG.add(stage);
@@ -359,7 +363,7 @@ function sleepingDog(gt, o = {}) {
 
 function setup(name, lt, dur, gt) {
   const p = lt / dur;
-  inset = null;
+  inset = null; ottoman.visible = false;
   room.visible = true; stageG.visible = false;
   for (const o of [dog.root, owner.root, dreamDog.root, dreamOwner.root, cat.root, parcel, tennisBall]) o.visible = false;
   real.add(cat.root);
@@ -522,22 +526,21 @@ function setup(name, lt, dur, gt) {
       L(() => pill('幼犬、老年犬：拦得更松，抽得更多', 540, 1290, 40, LAV, '#fff', lt - 3.6));
       break;
     }
-    case 'lab': {     // 1965 猫实验: 闸门坏了, 睡着的猫起身扑猎
-      room.visible = false; stageG.visible = true; stage.material.color.set('#b9c8f2'); setRealSky('#8ea6e8', '#d6e0fa');
-      const up = smooth((lt - 1.6) / 0.4), pounce = clamp((lt - 2.8) / 0.6);
-      cat.root.position.set(0.3 + 1.2 * smooth(pounce), 0.0 + 0.8 * Math.sin(Math.PI * pounce) - (1 - up) * 0.25, 0.3); cat.root.rotation.y = -0.5 + 0.9 * up;
-      cat.root.rotation.z = (1 - up) * 0.0; cat.root.scale.set(1, lerp(0.7, 1, up), 1);
-      cat.update(gt, { eyes: 'happy', dropY: drop(lt), ears: up > 0.5 && pounce < 0.01 ? 0.8 : 0, pitch: up ? 0.15 : 0.3, yaw: 0.25 * up * Math.sin(lt * 3), tails: { mode: 'single' } });
-      brain.position.set(-1.7, 3.3, -0.6); brain.rotation.y = 0.5; brain.scale.setScalar(0.8);
-      gate.position.set(-1.6, 0, 0.9); gate.rotation.set(0, 0.3, 0);
-      gateBar.position.y = 0.4; gateBar.rotation.z = 0.9; gateLight.color.set('#ff3d3d'); gateLight.emissive.set('#ff3d3d');
-      camPos = [0.4, 2.4, 9.0]; camTgt = [0, 1.6, 0];
-      L(() => pill('1965 · 法国 · 猫的睡眠实验', 540, 300, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 0.2));
-      L(() => { const [x, y] = proj(gate, [0, 1.5, 0]); pill('闸门：坏了', x, y - 20, 40, '#e8445a', '#fff', lt - 0.7); });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.1, 0.3]); pop('眼睛还闭着！', Math.min(x, 760), y - 40, 66, PINK, lt - 1.9, -0.06); });
-      L(() => pop('扑！', 820, 760, 130, '#ff3d6e', lt - 2.85, 0.15));
-      L(() => pill('狗也一样：闸门在，才只“抽抽”不“跑掉”', 540, 1290, 38, MINT, '#fff', lt - 3.6));
-      if (lt < 1.6) L(() => { const [x, y] = proj(cat.root, [0, 1.6, 0.3]); zzz(x, y, gt, 3, 50); });
+    case 'rbd': {     // 少数狗闸门失灵 (REM 睡眠行为障碍): 闭着眼爬起来跑, 撞到墙
+      const up = smooth((lt - 0.7) / 0.4), run = clamp((lt - 1.1) / 1.8), bonk = lt > 2.9;
+      const rx = lerp(DOGPOS[0] - 0.2, 2.3, smooth(run)) - (bonk ? 0.5 * back(clamp((lt - 2.9) / 0.35)) : 0);
+      dog.root.position.set(rx, 0, lerp(DOGPOS[2], 1.9, run) - (bonk ? 0.3 * back(clamp((lt - 2.9) / 0.35)) : 0)); dog.root.rotation.y = lerp(0.5, 0.9, smooth((lt - 0.9) / 0.3));
+      dog.root.rotation.z = bonk ? 0.15 * Math.sin((lt - 2.9) * 9) * Math.exp(-(lt - 2.9) * 1.5) : 0;
+      dog.update(gt, { lie: 1 - up, baseY: DOGPOS[1] * (1 - run), eyes: bonk && lt > 3.1 ? 'tear' : 'closed', rem: 1,
+        run: run > 0 && !bonk ? 1 : 0, wag: bonk ? 0.1 : 0.8, earUp: bonk ? 0.5 : 0, tilt: bonk ? 0.25 * Math.sin(lt * 5) : 0 });
+      ottoman.visible = true;
+      camTgt = [lerp(0.3, 1.9, smooth(run)), 1.0, 1.0]; camPos = [camTgt[0] - 0.6, 2.8, 9.4];
+      L(() => pill('少数狗：快速眼动睡眠行为障碍', 540, 300, 38, 'rgba(66,38,63,0.85)', '#fff', lt - 0.2));
+      L(() => pill('脑干闸门：失灵', 540, 390, 40, '#e8445a', '#fff', lt - 0.5));
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.3, 0.3]); if (!bonk) pop('眼睛还闭着！', clamp(x, 260, 820), y - 40, 62, PINK, lt - 1.3, -0.06); });
+      L(() => { if (bonk) { const [x, y] = proj(dog.headPivot, [0, 1.1, 0.5]); pop('咚！', x + 120, y - 60, 120, ORANGE, lt - 2.9, 0.15);
+        for (let k = 0; k < 4; k++) { const a = gt * 4 + k * Math.PI / 2; txt('★', x + Math.cos(a) * 90, y + Math.sin(a) * 30 - 20, 44, '#ffe14a', INK, 6); } } });
+      L(() => pill('大多数狗闸门正常：只会抽几下', 540, 1290, 38, MINT, '#fff', lt - 3.7));
       break;
     }
     case 'tip': {     // 别摇醒 → 轻声叫名字
@@ -587,7 +590,7 @@ function setup(name, lt, dur, gt) {
     }
   }
   if (name !== 'end') brain.visible = gate.visible = true;
-  if (name !== 'lab') { brain.scale.setScalar(1); gateBar.rotation.z = 0; }
+  if (name !== 'rbd') { brain.scale.setScalar(1); gateBar.rotation.z = 0; }
   camera.updateProjectionMatrix();
   return { camPos, camTgt, scene };
 }
