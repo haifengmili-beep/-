@@ -20,7 +20,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makeGirl, kneadState, CAT_GOLD, CAT_CREAM } from './lib.js';
+         makeCat, makeGirl, kneadState, CAT_SAKURA, CAT_CREAM } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -171,7 +171,7 @@ let quilt, quiltTop, blanket, lampShade;
   const fb = box(0.18, 0.95, 2.2, wood, 0.08); fb.position.set(0.66, 0.48, 0); room.add(fb);
   const pillow = box(0.75, 0.24, 1.3, '#ffe3ec', 0.12); pillow.position.set(-2.95, 0.86, 0); room.add(pillow);
   const quiltTex = canvasTex(256, 256, (g) => {
-    g.fillStyle = '#f7a8c4'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#b9d6ee'; g.fillRect(0, 0, 256, 256);
     g.fillStyle = 'rgba(255,255,255,0.85)';
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
       const cx = x * 64 + 32 + (y % 2) * 32, cy = y * 64 + 32;
@@ -206,8 +206,8 @@ const stage = mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.5, 64), std('#f4a3b8')
 const bigPaw = new THREE.Group(); scene.add(bigPaw);
 const scentPts = makeSparkles(70, [1.8, 2.6, 0.6], '#d18cff', 1.3, 21, 0.45); bigPaw.add(scentPts); scentPts.position.set(0, 0.6, 0.6);
 {
-  const furTex = canvasTex(128, 128, (g) => { g.fillStyle = CAT_GOLD.body; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 40; i++) g.fillRect((i * 37) % 128, (i * 53) % 128, 6, 2); });
-  const fur = std('#ffffff', { map: furTex }), pad = std('#f58aa6', { roughness: 0.45 }), padHi = std('#ffb3c6', { roughness: 0.4 });
+  const furTex = canvasTex(128, 128, (g) => { g.fillStyle = CAT_SAKURA.body; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,0.18)'; for (let i = 0; i < 40; i++) g.fillRect((i * 37) % 128, (i * 53) % 128, 6, 2); });
+  const fur = std('#ffffff', { map: furTex }), pad = std('#e4587e', { roughness: 0.45 }), padHi = std('#ffb3c6', { roughness: 0.4 });
   const blk = mesh(rbox(2.0, 2.2, 1.2, 0.3), fur); blk.position.set(0, 1.3, 0); bigPaw.add(blk);
   const leg = mesh(rbox(1.6, 1.8, 1.0, 0.25), fur); leg.position.set(0, 2.9, -0.2); bigPaw.add(leg);
   const main = mesh(rbox(1.0, 0.72, 0.16, 0.12), pad); main.position.set(0, 0.95, 0.62); bigPaw.add(main);
@@ -221,7 +221,7 @@ const scentPts = makeSparkles(70, [1.8, 2.6, 0.6], '#d18cff', 1.3, 21, 0.45); bi
 // 奶滴 (why1)
 const milk = []; for (let i = 0; i < 6; i++) { const d = mesh(new THREE.SphereGeometry(0.06, 12, 8), std('#ffffff', { emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.3 })); scene.add(d); milk.push(d); }
 
-const cat = makeCat(CAT_GOLD); scene.add(cat.root);
+const cat = makeCat(CAT_SAKURA); scene.add(cat.root);
 const mom = makeCat(CAT_CREAM); scene.add(mom.root);
 const girl = makeGirl(); scene.add(girl.root);
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
@@ -253,7 +253,7 @@ function bubble(s, x, y, tx, ty, age, life = 99, o = {}) {
   const size = o.size || 44, lines = s.split('\n');
   ctx.font = `${size}px ${FONT}`;
   const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + size * 1.2, h = lines.length * size * 1.25 + size * 0.7;
-  x = clamp(x, w / 2 + 24, W - w / 2 - 24); y += 5 * Math.sin(age * 4);
+  x = clamp(x, w / 2 + 24, W - w / 2 - 24); y = Math.max(y, h / 2 + 40); y += 5 * Math.sin(age * 4);
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y);
   ctx.fillStyle = o.bg || '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round';
   if (o.think) {
@@ -374,7 +374,7 @@ function setup(name, lt, dur, gt) {
   const K = kn(name, lt);
   switch (name) {
     case 'title': {   // 舞台: 升降镜头从高处落下
-      room.visible = false; stage.visible = true; skyDome.visible = false; stage.material.color.set('#f4a3b8');
+      room.visible = false; stage.visible = true; skyDome.visible = false; stage.material.color.set('#bcd6e8');
       drawRays(gt, '#f3bfd2', '#f8dcb8'); scene.background = rays;
       girl.root.position.set(-1.05, 0, 0.2); girl.root.rotation.y = 0.3; girl.update(gt, { wave: true, mouth: 'laugh' });
       cat.root.position.set(1.0, 0, 0.5); cat.root.rotation.y = -0.35; cat.root.scale.setScalar(0.85);
@@ -549,7 +549,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'end': {     // 粉色舞台: 还原截图构图
-      room.visible = false; stage.visible = true; skyDome.visible = false; stage.material.color.set('#f4a3b8');
+      room.visible = false; stage.visible = true; skyDome.visible = false; stage.material.color.set('#bcd6e8');
       drawRays(gt, '#f3bfd2', '#f8dcb8'); scene.background = rays;
       girl.root.position.set(-0.95, 0, 0.1); girl.root.rotation.y = 0.35; girl.update(gt, { eyes: 'happy', mouth: 'laugh', pet: true, headYaw: 0.25, headTilt: 0.1 });
       cat.root.position.set(0.75, 0, 0.6); cat.root.rotation.y = -0.4; cat.root.scale.setScalar(0.85);
