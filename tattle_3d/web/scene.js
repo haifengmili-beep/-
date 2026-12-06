@@ -311,6 +311,11 @@ function placeDog(x, y, z, ry) { dog.root.visible = true; dog.root.position.set(
 function runCat(a, b, u, ry) { const e = smooth(u); placeCat(lerp(a[0], b[0], e), Math.abs(Math.sin(u * Math.PI * 4)) * 0.12 * (u > 0 && u < 1), lerp(a[2], b[2], e), ry ?? faceTo(b[0] - a[0], b[2] - a[2])); return u > 0 && u < 1; }
 const CS = 0.66, DS = 0.95;   // 猫 / 狗 缩放
 
+const _wv = new THREE.Vector3();
+function wp(obj, p) { obj.updateMatrixWorld(true); _wv.set(...p); obj.localToWorld(_wv); return [_wv.x, _wv.y, _wv.z]; }
+// 以角色自身坐标取景 (随角色朝向/缩放): tgt / cam 都是角色本地坐标
+function frame(obj, tgt, cam, o = {}) { shot(wp(obj, cam), wp(obj, tgt), o); }
+const sub = (lt, cuts) => { let k = 0; while (k < cuts.length && lt >= cuts[k]) k++; return k; };   // 当前是第几个镜头
 function setup(name, lt, dur, gt) {
   room.visible = true; stage.visible = false; sofa.visible = true;
   cat.root.visible = true; dog.root.visible = false; girl.root.visible = false; hearts.forEach(h => h.visible = false);
@@ -325,132 +330,158 @@ function setup(name, lt, dur, gt) {
   setClock(4, 30 + gt * 0.6);
   shot([0.5, 3.0, 9.5], [0, 1.3, -0.5]);
   switch (name) {
-    case 'title': {   // 芋圆从天而降落在地毯上, 叉腰 (仰头) 巡视全家
+    case 'title': {   // 【建立镜头】大摇臂: 从高处俯瞰全家 → 降到猫的高度仰拍, 芋圆从天而降 (英雄式低机位, 给“检察官”登场)
       sitGirl(lt, { phone: true, headPitch: 0.3, look: 0.3 }); phone.visible = true;
       placeDog(1.4, 0, 0.2, -0.5); dog.update(gt, { headYaw: -0.4 });
-      placeCat(0.1, drop(lt), 0.9, 0.15);
-      cat.update(gt, { pitch: lt > 0.8 ? -0.25 : 0, yaw: lt > 1.0 ? 0.6 * Math.sin((lt - 1) * 2.2) : 0, ears: 0, eyes: 'normal', look: Math.sin(lt * 2.2) });
-      const e = smooth(lt / dur);
-      shot(lerp3([0.4, 2.0, 6.6], [0.3, 1.8, 5.6], e), [0.0, 1.3, 0.2], { punch: false, fov: 42, hand: 0.6, shake: lt > 0.55 && lt < 0.8 ? 0.05 : 0 });
+      placeCat(0.1, drop(lt - 0.3), 0.9, 0.15);
+      cat.update(gt, { pitch: lt > 1.1 ? -0.25 : 0, yaw: lt > 1.3 ? 0.6 * Math.sin((lt - 1.3) * 2.2) : 0, eyes: 'normal', look: Math.sin(lt * 2.2) });
+      const e = smooth(lt / 2.4);
+      shot(lerp3([0.6, 6.5, 7.5], [0.5, 0.45, 3.4], e), lerp3([0, 0.6, -0.5], [0.1, 1.3, 0.6], e), { punch: false, fov: lerp(46, 40, e), hand: 0.4, shake: lt > 0.95 && lt < 1.2 ? 0.05 : 0 });
       break;
     }
-    case 'snack': {   // A 豆豆偷吃曲奇, 芋圆在前景看见 → B 跑到主人面前, 爪子指着狗狗喵喵叫
-      sitGirl(lt, { phone: lt < 1.9, headPitch: lt < 1.9 ? 0.3 : 0.25, look: lt > 2.6 ? 0.9 : 0.1, shock: lt > 2.6 && lt < 3.0, headYaw: lt > 2.6 ? 0.35 : 0 }); phone.visible = lt < 1.9;
+    case 'snack': {   // 4 个镜头: 特写·偷吃 → 反应特写·快速推焦 → 侧面跟拍·奔跑 → 猫视角低机位仰拍“法官”, 镜头弧移带出背景里的被告
+      const k = sub(lt, [0.9, 1.5, 2.0]);
+      sitGirl(lt, { phone: k < 3, headPitch: k < 3 ? 0.3 : 0.25, look: lt > 2.8 ? 0.9 : 0.1, shock: lt > 2.8 && lt < 3.2, headYaw: lt > 2.8 ? 0.35 : 0 }); phone.visible = k < 3;
       placeDog(1.45, 0, -0.55, -Math.PI / 2 + 0.2);
-      const caught = lt > 2.6;
+      const caught = lt > 2.8;
       dog.update(gt, { headYaw: caught ? -1.0 : 0.0, lookUp: !caught, look: caught ? -0.8 : 0, tongue: false, excited: !caught });
-      cookies[0].visible = false;
-      stolen.visible = true; stolen.position.copy(dog.root.position).add(new THREE.Vector3(-0.68, 1.12 + 0.02 * Math.sin(gt * 14), -0.05)); stolen.rotation.set(Math.PI / 2, 0, 0.3);
-      if (caught) { stolen.position.set(dog.root.position.x - 0.15, 1.2, dog.root.position.z + 0.62); }
-      const A = lt < 1.4;
-      if (A) { placeCat(-0.9, 0, 1.2, faceTo(2.2, -1.7)); cat.update(gt, { pitch: -0.1, ears: 0, yaw: 0.2 * Math.sin(lt * 3), eyes: lt > 0.6 ? 'normal' : 'half', look: 1, mouth: lt > 0.6 ? 'o' : 'w' }); }
+      cookies[0].visible = false; stolen.visible = true;
+      const sp = wp(dog.raw.headPiv, [0, 0.16 + 0.02 * Math.sin(gt * 14), 0.66]); stolen.position.set(...sp); stolen.rotation.set(Math.PI / 2, 0, 0.3);
+      if (k < 2) { placeCat(-0.9, 0, 1.2, k ? faceTo(1.2, -0.3) : faceTo(2.2, -1.7)); cat.update(gt, { pitch: -0.1, ears: 0, yaw: k ? 0 : 0.2 * Math.sin(lt * 3), eyes: 'normal', look: 1, mouth: k ? 'o' : 'w' }); }
       else {
-        const run = runCat([-0.9, 0, 1.2], [-1.45, 0, -1.05], (lt - 1.4) / 0.55, Math.PI);
-        const at = lt > 1.95;
-        cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, paw: at ? 1.3 + 0.15 * Math.sin(gt * 10) : 0, yaw: at ? 1.2 : 0, pitch: -0.3, ears: 0.15, mouth: meowM(lt, at), look: at ? 1 : 0, lookY: -1 });
+        const run = runCat([-0.9, 0, 1.2], [-1.45, 0, -1.05], (lt - 1.5) / 0.5, Math.PI);
+        const at = lt > 2.05;
+        cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, paw: at ? 1.3 + 0.15 * Math.sin(gt * 10) : 0, yaw: at ? 1.1 : 0, pitch: -0.4, ears: 0.15, mouth: meowM(lt, at), look: at ? 1 : 0, lookY: -1 });
       }
-      if (A) shot(lerp3([-2.6, 2.3, 4.8], [-2.3, 2.2, 4.3], lt / 1.4), [0.5, 0.9, -0.4], { fov: 40, dof: [1.0, 0.9, -0.5], ap: 0.0015 });
-      else shot(lerp3([1.9, 2.6, 3.9], [1.6, 2.5, 3.4], smooth((lt - 1.4) / 2.4)), [-0.9, 1.3, -1.3], { fov: 44, punch: lt < 1.5 });
-      L(() => { if (A) { const [x, y] = proj(cat.root, [0, 2.2, 0.4]); pop('！', x, y, 120, RED, lt - 0.6); } });
-      L(() => { if (A) { const [x, y] = proj(dog.root, [0, 1.6, 0]); pill('嘎吱嘎吱', x, y - 30, 34, 'rgba(255,255,255,0.92)', INK, lt - 0.2); } });
-      L(() => { if (!A) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('喵喵喵！他偷吃！', x + 40, y - 70, 46, lt - 1.95, -1); } });
-      L(() => { if (caught) { const [x, y] = proj(dog.root, [0, 1.8, 0]); pop('？！', x, y, 80, LAV, lt - 2.6); } });
+      if (k === 0) frame(dog.root, [0, 1.15, 0.7], lerp3([2.6, 1.5, 1.5], [2.2, 1.45, 1.3], lt / 0.9), { fov: 34, dof: wp(dog.root, [0, 1.1, 0.8]), ap: 0.003, hand: 0.5 });
+      else if (k === 1) frame(cat.root, [0, 1.2, 0.5], [0.6, 1.5, 5.6], { fov: lerp(52, 36, smooth((lt - 0.95) / 0.18)), punch: false, hand: 0.3 });   // snap zoom
+      else if (k === 2) { const c = cat.root.position; shot([c.x + 1.9, 0.75, c.z + 0.9], [c.x, 0.55, c.z], { fov: 42, punch: false, hand: 0.6 }); }
+      else { const g = wp(girl.root, [0, 2.6, 0]), u = smooth((lt - 2.0) / 1.8); shot([-1.45 + lerp(0.5, 1.3, u), 0.55, -1.05 + 1.7], g, { fov: 48, punch: false, hand: 0.5, dof: g, ap: 0.001 }); }
+      L(() => { if (k === 0) { const [x, y] = proj(dog.root, [0, 1.6, 0.6]); pill('嘎吱嘎吱', x, y - 60, 40, 'rgba(255,255,255,0.92)', INK, lt - 0.2); } });
+      L(() => { if (k === 1) pop('！', 760, 560, 180, RED, lt - 1.0); });
+      L(() => { if (k === 3) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('喵喵喵！他偷吃！', Math.min(x + 60, 760), Math.min(y - 120, 1100), 46, lt - 2.05, -1); } });
+      L(() => { if (caught) { const [x, y] = proj(dog.root, [0, 1.8, 0]); pop('？！', Math.min(x, 980), y, 80, LAV, lt - 2.8); } });
       break;
     }
-    case 'bowl': {    // 主人视角俯拍: 芋圆坐在碗前, 碗里一圈粮, 只露出中间一小块碗底 → 冲镜头大叫
-      placeCat(-3.0, drop(lt), -0.35, 0.1);
-      const yelling = lt > 0.9;
-      cat.update(gt, { pitch: yelling ? -0.55 : 0.4, yaw: yelling ? 0.05 * Math.sin(gt * 8) : 0.15 * Math.sin(lt * 2), ears: yelling ? 0.2 : 0, mouth: meowM(lt, yelling), eyes: 'normal', lookY: yelling ? -1 : 1, paw: yelling && lt > 1.6 ? 0.9 + 0.3 * Math.sin(gt * 9) : 0, hop: yelling ? 0.25 : 0 });
-      shot(lerp3([-2.6, 3.4, 4.4], [-2.7, 3.1, 3.8], smooth(lt / dur)), [-3.0, 0.7, 0.2], { fov: 42, hand: 1.0 });
-      L(() => { if (yelling) { const [x, y] = proj(cat.root, [0, 2.6, 0]); yell('碗！见！底！了！', x + 60, y - 40, 58, lt - 0.9, { rot: -0.05 }); } });
-      L(() => { const [x, y] = proj(bowl, [0, 0.3, 0]); pill('↓ 其实还有大半碗', x + 120, y + 130, 38, 'rgba(66,38,63,0.85)', '#fff', lt - 1.8); });
+    case 'bowl': {    // 2 个镜头: 正俯拍“证物” (碗底) 慢推 → 主人视角高机位俯拍, 芋圆仰头控诉, 推焦 + 荷兰角
+      const k = sub(lt, [1.2]);
+      placeCat(-3.0, drop(lt - 0.35), -0.35, 0.1);
+      const yelling = lt > 1.2;
+      cat.update(gt, { pitch: yelling ? -0.55 : 0.4, yaw: yelling ? 0.05 * Math.sin(gt * 8) : 0.15 * Math.sin(lt * 2), ears: yelling ? 0.2 : 0, mouth: meowM(lt, yelling), eyes: 'normal', lookY: yelling ? -1 : 1, paw: yelling && lt > 1.9 ? 0.9 + 0.3 * Math.sin(gt * 9) : 0, hop: yelling ? 0.25 : 0 });
+      if (k === 0) shot([-3.0, lerp(2.9, 2.2, smooth(lt / 1.2)), 1.25], [-3.0, 0.2, 0.7], { fov: 40, hand: 0.3 });
+      else { const h = wp(cat.root, [0, 1.25, 0.4]); shot(lerp3([-2.75, 3.4, 3.4], [-2.8, 3.1, 2.8], smooth((lt - 1.2) / 2)), h, { fov: lerp(46, 36, smooth((lt - 1.2) / 0.25)), roll: 0.06, punch: false, hand: 1.0 }); }
+      L(() => { if (k === 0) { const [x, y] = proj(bowl, [0, 0.25, 0]); pill('证物：碗底', x, y - 260, 44, RED, '#fff', lt - 0.4); } });
+      L(() => { if (yelling) { const [x, y] = proj(cat.root, [0, 2.6, 0]); yell('碗！见！底！了！', Math.min(x + 60, 720), y - 40, 58, lt - 1.25, { rot: -0.05 }); } });
+      L(() => { if (k === 1) { const [x, y] = proj(bowl, [0, 0.3, 0]); pill('↓ 其实还有大半碗', Math.min(x + 120, 760), y + 120, 38, 'rgba(66,38,63,0.85)', '#fff', lt - 2.0); } });
       break;
     }
-    case 'bed': {     // 豆豆蜷在猫窝里打呼, 芋圆站在旁边, 回头冲镜头 "喵！！"
-      placeDog(2.5, 0.22, -0.6, -0.6); dog.update(gt * 0.6, { lie: 1, closed: true, tongue: false, headYaw: 0.1 });
-      dog.root.scale.setScalar(DS); dog.raw.bodyPivot.scale.y *= 1 + 0.03 * Math.sin(gt * 2);
-      placeCat(1.15, drop(lt), 0.55, faceTo(1.3, -1.1));
-      const turn = smooth((lt - 1.0) / 0.35);
-      cat.update(gt, { yaw: lerp(0, -1.5, turn), pitch: lerp(0.15, -0.15, turn), ears: lerp(0.2, 0.75, turn), mouth: meowM(lt, lt > 1.35), eyes: lt < 1.0 ? 'half' : 'normal', look: lerp(0.5, -0.3, turn), paw: lt > 1.6 ? 1.1 + 0.2 * Math.sin(gt * 9) : 0 });
-      shot(lerp3([0.2, 2.4, 6.2], [0.5, 2.3, 5.5], smooth(lt / dur)), [1.8, 0.8, -0.2], { fov: 42 });
-      L(() => { const [x, y] = proj(dog.root, [0, 1.4, 0]); ['Z', 'z', 'Z'].forEach((s, i) => { const u = (gt * 0.6 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt(s, x + 30 + u * 80, y - u * 130, 44 + i * 10, '#ffffff', LAV, 8); ctx.globalAlpha = 1; }); });
-      L(() => { if (lt > 1.35) { const [x, y] = proj(cat.root, [0, 2.4, 0]); yell('这是我的窝！！', x + 30, y - 60, 54, lt - 1.35, { rot: 0.04 }); } });
-      L(() => { if (lt > 1.6) { const [x, y] = proj(cat.root, [0.4, 2.0, 0]); anger(x + 120, y - 10, 1.2, lt - 1.6); } });
+    case 'bed': {     // 2 个镜头: 对称正面固定中景 (安静, 豆豆打呼) → 芋圆猛回头, 近景快速推 + 荷兰角
+      const k = sub(lt, [1.3]);
+      placeDog(2.5, 0.22, -0.6, -0.4); dog.update(gt * 0.6, { lie: 1, closed: true, tongue: false, headYaw: 0.1 });
+      dog.raw.bodyPivot.scale.y *= 1 + 0.03 * Math.sin(gt * 2);
+      placeCat(1.3, drop(lt - 0.2), 0.25, faceTo(1.2, -0.85));
+      const turn = smooth((lt - 1.3) / 0.25);
+      cat.update(gt, { yaw: lerp(0, -1.3, turn), pitch: lerp(0.15, -0.15, turn), ears: lerp(0.2, 0.8, turn), mouth: meowM(lt, lt > 1.55), eyes: lt < 1.3 ? 'half' : 'normal', look: lerp(0.5, -0.3, turn), paw: lt > 1.9 ? 1.1 + 0.2 * Math.sin(gt * 9) : 0 });
+      if (k === 0) shot([2.05, 1.5, 4.3], [2.05, 0.7, -0.5], { fov: 38, hand: 0.15 });
+      else { const c = cat.root.position; shot(lerp3([c.x - 0.1, 1.0, c.z + 2.3], [c.x - 0.1, 0.95, c.z + 1.9], smooth((lt - 1.3) / 1.9)), [c.x + 0.05, 0.85, c.z], { fov: lerp(44, 34, smooth((lt - 1.3) / 0.2)), roll: -0.09, punch: false, hand: 0.6 }); }
+      L(() => { if (k === 0) { const [x, y] = proj(dog.root, [0, 1.4, 0]); ['Z', 'z', 'Z'].forEach((s, i) => { const u = (gt * 0.6 + i / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt(s, x + 30 + u * 80, y - u * 130, 44 + i * 10, '#ffffff', LAV, 8); ctx.globalAlpha = 1; }); } });
+      L(() => { if (k === 1) { yell('这是我的窝！！', 560, 600, 60, lt - 1.55, { rot: 0.04 }); anger(840, 820, 1.4, lt - 1.9); } });
       break;
     }
-    case 'look': {    // 豆豆坐着, 只是看了芋圆一眼 → 芋圆飞机耳, 跑到主人脚边 "他看我！"
-      standGirl(-1.55, -0.6, 0.15, lt, { look: lt > 1.6 ? 0.8 : 0.2, headYaw: lt > 1.6 ? 0.45 : 0, headTilt: lt > 1.6 ? -0.15 : 0, shock: lt > 1.6 && lt < 1.9 });
-      placeDog(1.6, 0, 0.6, -1.4);
-      dog.update(gt, { headYaw: lt < 1.6 ? 0 : 0.25, look: -0.6, tilt: lt > 2.0 ? 0.35 : 0, tongue: lt > 2.0 });
-      const run = runCat([0.25, 0, 0.75], [-0.9, 0, -0.05], (lt - 0.8) / 0.5, lt < 0.8 ? faceTo(1, 0) : undefined);
-      if (lt >= 1.3) cat.root.rotation.y = faceTo(1, 0.15);
-      cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, ears: lt > 0.35 ? 0.9 : 0, eyes: lt > 0.35 && lt < 0.8 ? 'half' : 'normal', mouth: meowM(lt, lt > 1.3), yaw: lt > 1.3 ? -0.9 : 0, pitch: lt > 1.3 ? -0.25 : 0, look: lt > 1.3 ? -1 : 1, tilt: lt > 1.3 ? -0.2 : 0 });
-      shot(lerp3([0.1, 2.2, 7.4], [0.0, 2.1, 6.6], smooth(lt / dur)), [-0.1, 1.2, -0.1], { fov: 42 });
-      L(() => { if (lt < 1.3) { const [x0, y0] = proj(dog.root, [0, 1.25, 0.5]), [x1, y1] = proj(cat.root, [0, 1.3, 0.5]);
-        ctx.save(); ctx.setLineDash([16, 14]); ctx.lineDashOffset = -gt * 60; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.globalAlpha = clamp(lt / 0.2);
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); pill('盯——', (x0 + x1) / 2, (y0 + y1) / 2 - 60, 36, 'rgba(66,38,63,0.85)', '#fff', lt - 0.1); } });
-      L(() => { if (lt > 1.3) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('他看我！他看我！', x + 70, y - 70, 46, lt - 1.3, -1); } });
-      L(() => { if (lt > 2.0) { const [x, y] = proj(dog.root, [0, 1.8, 0]); pop('？', x, y, 90, LAV, lt - 2.0); } });
+    case 'look': {    // 西部片对峙: 豆豆眼睛大特写 ↔ 芋圆眼睛大特写 (正反打) → 全景: 芋圆冲到主人脚边 "他看我！"
+      const k = sub(lt, [0.5, 1.0]);
+      standGirl(-1.55, -0.6, 0.15, lt, { look: lt > 1.7 ? 0.8 : 0.2, headYaw: lt > 1.7 ? 0.45 : 0, headTilt: lt > 1.7 ? -0.15 : 0, shock: lt > 1.7 && lt < 2.0 });
+      placeDog(2.0, 0, 0.45, -1.45);
+      dog.update(gt, { headYaw: 0, look: -0.6, tilt: lt > 2.1 ? 0.35 : 0, tongue: lt > 2.1 });
+      const run = runCat([0.0, 0, 0.7], [-0.9, 0, -0.05], (lt - 1.05) / 0.45, lt < 1.05 ? faceTo(1, 0) : undefined);
+      if (lt >= 1.5) cat.root.rotation.y = faceTo(1, 0.15);
+      cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, ears: lt > 0.75 ? 0.9 : 0, eyes: lt > 0.75 && lt < 1.0 ? 'half' : 'normal', mouth: meowM(lt, lt > 1.5), yaw: lt > 1.5 ? -0.9 : 0, pitch: lt > 1.5 ? -0.25 : 0, look: lt > 1.5 ? -1 : 0, tilt: lt > 1.5 ? -0.2 : 0 });
+      if (k === 0) frame(dog.root, [0, 1.25, 0.6], lerp3([-0.9, 1.5, 4.2], [-0.9, 1.5, 3.8], lt / 0.5), { fov: 32, hand: 0.15 });
+      else if (k === 1) frame(cat.root, [0, 1.25, 0.6], lerp3([-1.7, 1.5, 3.5], [-1.6, 1.5, 3.2], (lt - 0.5) / 0.5), { fov: 34, hand: 0.15, punch: false });
+      else shot(lerp3([0.5, 2.2, 7.9], [0.4, 2.1, 7.1], smooth((lt - 1) / 2)), [0.3, 1.2, -0.1], { fov: 42, punch: false });
+      L(() => { if (k === 0) pill('盯——', 540, 1180, 48, 'rgba(66,38,63,0.85)', '#fff', lt - 0.1); });
+      L(() => { if (k === 1) pop('……', 540, 1180, 90, '#ffffff', lt - 0.6); });
+      L(() => { if (lt > 1.5) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('他看我！他看我！', x + 70, y - 70, 46, lt - 1.5, -1); } });
+      L(() => { if (lt > 2.1) { const [x, y] = proj(dog.root, [0, 1.8, 0]); pop('？', x, y, 90, LAV, lt - 2.1); } });
       break;
     }
-    case 'phone': {   // A 主人刷手机, 屏幕里是别人家的橘猫; 芋圆在旁边偷看, 震惊 → B 芋圆去找豆豆, 指着主人告状
+    case 'phone': {   // 2 个镜头: 中近景 (主人笑着刷手机 + 手机画面插入), 芋圆从画框边探进来 → 宠物高度低机位双人镜头, 焦点从芋圆转到背景里毫不知情的主人 (反讽)
+      const k = sub(lt, [1.5]);
       sitGirl(lt, { phone: true, headPitch: 0.3, look: 0.1, joy: true }); phone.visible = true;
-      const A = lt < 1.5;
-      if (A) {
-        placeCat(-0.75, 0.62, -2.15, -1.3);
-        cat.update(gt, { pitch: 0.15, yaw: -0.2, ears: lt > 0.7 ? 0.8 : 0, mouth: lt > 0.7 ? 'o' : 'w', eyes: 'normal', look: -1, lookY: 0.5 });
+      if (k === 0) {
+        const peek = smooth((lt - 0.4) / 0.35);
+        placeCat(lerp(-0.1, -0.75, peek), 0.62, -2.15, -1.3);
+        cat.update(gt, { pitch: 0.15, yaw: -0.2, ears: lt > 0.8 ? 0.8 : 0, mouth: lt > 0.8 ? 'o' : 'w', eyes: 'normal', look: -1, lookY: 0.5 });
         placeDog(1.3, 0, 0.6, -0.9); dog.update(gt, {});
-        shot(lerp3([0.9, 2.6, 2.4], [0.7, 2.55, 2.0], lt / 1.5), [-1.3, 1.6, -2.2], { fov: 40, hand: 0.6 });
+        shot(lerp3([0.6, 2.5, 2.0], [0.45, 2.45, 1.6], lt / 1.5), [-1.35, 1.6, -2.2], { fov: 40, hand: 0.5 });
       } else {
-        placeDog(1.15, 0, 0.55, -1.7);
-        const run = runCat([-0.6, 0, -0.9], [-0.05, 0, 0.75], (lt - 1.5) / 0.45);
-        if (!run) cat.root.rotation.y = faceTo(1, -0.1);
+        placeDog(1.2, 0, 0.1, -1.35);
+        const run = runCat([-0.6, 0, -0.9], [-0.1, 0, 0.45], (lt - 1.5) / 0.45);
+        if (!run) cat.root.rotation.y = faceTo(1, 0.4);
         const at = lt > 1.95;
-        cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, paw: at ? 1.25 + 0.15 * Math.sin(gt * 10) : 0, mouth: meowM(lt, at), yaw: at ? 0.6 * Math.sin((lt - 2) * 2.5) : 0, ears: 0.4, look: 0.5 });
+        cat.update(gt * (run ? 1.6 : 1), { walk: run ? 1 : 0, paw: at ? 1.25 + 0.15 * Math.sin(gt * 10) : 0, mouth: meowM(lt, at && lt < 2.9), yaw: at ? 0.6 * Math.sin((lt - 2) * 2.5) : 0, ears: 0.4, look: 0.5 });
         dog.update(gt, { headYaw: 0.1, tilt: lt > 2.3 ? 0.4 * Math.sin((lt - 2.3) * 3) : 0, look: 0.6 });
-        shot(lerp3([2.8, 2.1, 5.8], [2.4, 2.0, 5.1], smooth((lt - 1.5) / 1.9)), [0.1, 1.1, -0.4], { fov: 44, dof: [0.5, 0.9, 0.6], ap: 0.0015, punch: lt < 1.6 });
+        const rack = smooth((lt - 2.75) / 0.4), gh = wp(girl.root, [0, 2.8, 0.3]);
+        shot(lerp3([1.9, 0.75, 3.4], [1.7, 0.75, 3.1], smooth((lt - 1.5) / 1.9)), lerp3([0.2, 0.8, 0.3], [-0.5, 1.2, -0.6], rack), { fov: 40, dof: lerp3([-0.1, 0.7, 0.45], gh, rack), ap: 0.003, punch: false, hand: 0.5 });
       }
-      L(() => { if (A) {   // 手机屏幕特写 (2D 插画)
-        const a = back(clamp((lt - 0.2) / 0.35)); if (a <= 0) return;
+      L(() => { if (k === 0) {   // 手机画面插入 (2D)
+        const a = back(clamp((lt - 0.1) / 0.35)); if (a <= 0) return;
         ctx.save(); ctx.translate(760, 700); ctx.rotate(0.06); ctx.scale(a, a);
         ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(-150, -260, 300, 520, 40); ctx.fill();
         ctx.fillStyle = '#fff3e0'; ctx.beginPath(); ctx.roundRect(-134, -240, 268, 480, 28); ctx.fill();
-        ctx.fillStyle = '#f5a54a'; ctx.beginPath(); ctx.roundRect(-90, -120, 180, 150, 22); ctx.fill();   // 橘猫头
+        ctx.fillStyle = '#f5a54a'; ctx.beginPath(); ctx.roundRect(-90, -120, 180, 150, 22); ctx.fill();
         for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 85, -100); ctx.lineTo(sx * 70, -175); ctx.lineTo(sx * 25, -118); ctx.fill(); }
         ctx.fillStyle = '#2b1c1c'; for (const sx of [-1, 1]) ctx.fillRect(sx * 42 - 16, -80, 32, 40);
         ctx.fillStyle = '#fff'; for (const sx of [-1, 1]) ctx.fillRect(sx * 42 - 12, -76, 12, 12);
         ctx.fillStyle = '#ff8fab'; ctx.fillRect(-12, -30, 24, 14);
         ctx.fillStyle = '#f5a54a'; ctx.beginPath(); ctx.roundRect(-70, 30, 140, 80, 20); ctx.fill();
         txt('别人家的猫', 0, 160, 34, INK); txt('♥ 10w+', 0, 206, 30, RED); ctx.restore();
-        const [x, y] = proj(cat.root, [0, 2.3, 0]); pop('！！', x - 20, y - 30, 100, RED, lt - 0.7);
+        const [x, y] = proj(cat.root, [0, 2.3, 0]); pop('！！', x - 20, y - 30, 100, RED, lt - 0.8);
       } });
-      L(() => { if (!A) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('喵！她在看别的猫！', x - 40, y - 70, 44, lt - 1.95, 1); } });
-      L(() => { if (lt > 2.4) { const [x, y] = proj(dog.root, [0, 1.8, 0]); pop('……关我啥事', x - 60, y - 10, 44, LAV, lt - 2.4); } });
+      L(() => { if (k === 1 && lt < 2.9) { const [x, y] = proj(cat.root, [0, 2.2, 0]); bubble('喵！她在看别的猫！', clamp(x, 330, 750), y - 90, 44, lt - 1.95, 1); } });
+      L(() => { if (lt > 2.4) { const [x, y] = proj(dog.root, [0, 1.6, 0]); pop('……关我啥事', clamp(x, 300, 800), y - 10, 44, LAV, lt - 2.4); } });
+      L(() => { if (lt > 2.9) pill('主人：哈哈哈好可爱～（完全没发现）', 540, 600, 36, 'rgba(255,255,255,0.94)', INK, lt - 2.9); });
       break;
     }
-    case 'late': {    // 门开了, 主人蹑手蹑脚进来; 芋圆蹲在门口一顿输出
+    case 'late': {    // 2 个镜头: 猫背影低机位对着门, 门开了逆光 (等了很久的人回来了) → 反打: 过主人肩膀俯拍, 芋圆仰头一顿输出
+      const k = sub(lt, [1.3]);
       setClock(9, 10);
-      const open = smooth(lt / 0.5);
+      const open = smooth((lt - 0.15) / 0.5);
       door.userData.leaf.rotation.y = -1.6 * open;
-      const w = clamp((lt - 0.2) / 1.0);
-      standGirl(lerp(-4.3, -3.95, w), lerp(-3.4, -2.2, w), 0.2, lt, { walk: w < 1, headTilt: lt > 1.2 ? -0.2 : 0, nod: lt > 1.4, look: 0.2, shock: lt > 1.0 && lt < 1.4, headPitch: lt > 1.2 ? 0.3 : 0 });
-      if (lt > 1.2) girl.arms[0].rotation.set(-1.9, 0, 0.6);   // 不好意思地挠头
-      placeCat(-3.0, drop(lt + 0.4), -1.15, faceTo(-1, -0.6));
-      cat.update(gt, { mouth: meowM(lt, lt > 0.6), pitch: -0.4, ears: 0.3, eyes: 'normal', hop: lt > 0.6 ? 0.5 : 0, paw: lt > 1.8 ? 1.0 + 0.3 * Math.sin(gt * 11) : 0, yaw: 0.15 * Math.sin(gt * 6) });
-      shot(lerp3([-0.9, 2.5, 4.4], [-1.2, 2.4, 3.8], smooth(lt / dur)), [-3.5, 1.3, -1.6], { fov: 42 });
+      const w = clamp((lt - 0.4) / 0.9);
+      standGirl(lerp(-4.3, -3.85, w), lerp(-3.5, -2.3, w), 0.25, lt, { walk: w < 1, headTilt: lt > 1.3 ? -0.2 : 0, nod: lt > 1.5, look: 0.2, shock: lt > 1.1 && lt < 1.5, headPitch: lt > 1.3 ? 0.35 : 0 });
+      if (lt > 1.3) girl.arms[0].rotation.set(-1.9, 0, 0.6);
+      placeCat(-3.25, 0, -1.25, faceTo(-0.6, -1.1));
+      cat.update(gt, { mouth: meowM(lt, lt > 1.3), pitch: k ? -0.55 : -0.2, ears: k ? 0.3 : 0, eyes: 'normal', hop: k ? 0.5 : 0, paw: lt > 1.9 ? 1.0 + 0.3 * Math.sin(gt * 11) : 0, yaw: k ? 0.15 * Math.sin(gt * 6) : 0 });
+      bloom.strength = k ? 0.18 : 0.18 + 0.5 * open;
+      if (k === 0) shot(lerp3([-1.8, 0.6, 1.9], [-2.0, 0.6, 1.5], lt / 1.3), [-4.25, 1.4, -3.2], { fov: 38, hand: 0.3, dof: [-4.2, 1.4, -3.2], ap: 0.0012 });
+      else { const c = wp(cat.root, [0, 1.0, 0.2]); shot(lerp3([-2.5, 3.4, -3.1], [-2.6, 3.2, -2.9], smooth((lt - 1.3) / 1.9)), c, { fov: 46, punch: false, hand: 0.7 }); }
       L(() => pill('21:10 · 晚归 10 分钟', W - 220, 240, 40, RED, '#fff', lt - 0.3));
+      L(() => { if (k === 0 && lt > 0.7) pop('……终于回来了', 540, 560, 50, '#ffffff', lt - 0.7); });
       const words = ['喵！', '喵喵喵！', '去哪了！', '几点了！', '喵——！', '饿死了！'];
-      words.forEach((s, i) => L(() => { const [x, y] = proj(cat.root, [0, 2.2, 0]); const a = lt - 0.6 - i * 0.35; if (a > 0 && a < 1.8) { ctx.globalAlpha = clamp((1.8 - a) / 0.3); bubble(s, x + [120, -120, 200, -90, 150, 230][i], y - 40 - (i % 3) * 90, 40, a, i % 2 ? 1 : -1); ctx.globalAlpha = 1; } }));
+      words.forEach((s, i) => L(() => { if (k !== 1) return; const [x, y] = proj(cat.root, [0, 2.0, 0]); const a = lt - 1.35 - i * 0.27; if (a > 0) bubble(s, clamp(x + [150, -170, 210, -130, 120, -200][i], 200, 880), y - 60 - (i % 3) * 110, 42, a, i % 2 ? 1 : -1); }));
       break;
     }
-    case 'storm': {   // 高潮: 芋圆蹲在主人面前一口气全告了, 气泡满屏, 震屏; 主人眼睛都直了, 豆豆捂住耳朵趴下
+    case 'storm': {   // 高潮蒙太奇: 每 0.4 秒一刀, 近景/特写在猫 · 主人 · 狗之间来回切, 荷兰角越来越大 → 最后猛拉成全景, 满屏气泡
+      const k = sub(lt, [0.45, 0.85, 1.25, 1.6, 1.95, 2.3, 2.65, 2.9]);
       sitGirl(lt, { shock: true, headPitch: 0.2, look: 0.3 * Math.sin(gt * 9) });
       placeDog(0.9, 0, 0.6, -0.6); dog.update(gt, { lie: 1, closed: true, tongue: false });
       dog.raw.ears.forEach((e, i) => e.rotation.z = (i ? -1 : 1) * 0.9);
-      placeCat(-1.4, 0, -1.05, Math.PI + 0.05 * Math.sin(gt * 7));
+      placeCat(-1.1, 0, -0.85, faceTo(0.35, 1) + 0.05 * Math.sin(gt * 7));
       cat.update(gt * 1.4, { mouth: meowM(lt * 1.6), pitch: -0.35, ears: 0.2, hop: 0.6, paw: 1.0 + 0.4 * Math.sin(gt * 13), yaw: 0.3 * Math.sin(gt * 5), look: Math.sin(gt * 4), lookY: -1 });
-      const k = smooth(lt / dur);
-      shot(lerp3([1.4, 2.6, 3.6], [0.8, 2.4, 2.7], k), [-1.4, 1.5, -1.6], { fov: 46, shake: 0.02 + 0.04 * k, roll: 0.03 * Math.sin(lt * 5) });
+      const sh = 0.015 + 0.03 * smooth(lt / dur), o = { punch: false, hand: 0.8, shake: sh };
+      const cuts = [
+        () => frame(cat.root, [0, 1.2, 0.5], [2.4, 1.5, 5.0], { ...o, fov: 36, roll: 0.08 }),
+        () => frame(girl.root, [0, 2.85, 0.3], [0.5, 2.9, 2.4], { ...o, fov: 30, roll: -0.08 }),
+        () => frame(cat.root, [0, 1.2, 0.5], [-2.4, 0.8, 4.8], { ...o, fov: 36, roll: -0.12 }),
+        () => frame(dog.root, [0, 0.9, 0.5], [0.9, 1.6, 4.2], { ...o, fov: 34, roll: 0.1 }),
+        () => frame(cat.root, [0, 1.1, 0.6], [0.6, 1.1, 4.6], { ...o, fov: 34, roll: 0.15 }),
+        () => frame(girl.root, [0, 2.9, 0.4], [0.2, 2.95, 1.6], { ...o, fov: 28, roll: -0.15 }),
+        () => frame(cat.root, [0, 1.2, 0.5], [1.8, 3.4, 4.4], { ...o, fov: 36, roll: 0.18 }),
+        () => frame(girl.root, [0, 2.85, 0.3], [-0.6, 2.7, 2.2], { ...o, fov: 32, roll: -0.18 }),
+        () => { const z = smooth((lt - 2.9) / 0.25); shot(lerp3([-0.8, 1.0, 1.4], [1.2, 2.8, 4.6], z), [-1.2, 1.4, -1.3], { ...o, fov: lerp(30, 48, z), shake: 0.05 }); },
+      ];
+      cuts[k]();
       const list = ['他看我！', '碗空了！', '鸟在笑我！', '门关着！', '下雨了！', '狗狗放屁！', '你不理我！', '沙发是我的！', '水不新鲜！', '窗外有猫！', '你出门了！', '喵喵喵喵！'];
       const pos = [[300, 600], [780, 560], [520, 420], [230, 820], [840, 800], [560, 700], [300, 1020], [800, 1030], [520, 940], [240, 1230], [820, 1240], [540, 1150]];
       list.forEach((s, i) => L(() => { const a = lt - 0.15 - i * 0.2; if (a > 0) yell(s, pos[i][0], pos[i][1], 44, a, { rot: (i % 3 - 1) * 0.08, bg: ['#fff36b', '#ffffff', '#ffd3e0', '#d8ccff'][i % 4] }); }));
@@ -462,7 +493,7 @@ function setup(name, lt, dur, gt) {
       kneelGirl(0.95, -0.2, -0.5, lt, { look: -0.6, joy: lt > 2.5, nod: true, headYaw: -0.25 });
       placeCat(-0.95, drop(lt), 0.15, 0.7);
       cat.update(gt, { mouth: meowM(lt, lt > 0.8 && (lt % 1.4) < 0.8), yaw: 0.35, pitch: -0.2, eyes: lt > 3.2 ? 'happy' : 'normal', look: 0.8 });
-      shot(lerp3([0.0, 1.8, 7.8], [0.0, 1.9, 7.0], smooth(lt / dur)), [0.0, 1.2, 0.0], { fov: 40 });
+      { const a = lerp(-0.3, 0.25, smooth(lt / dur)); shot([7.4 * Math.sin(a), 1.9, 7.4 * Math.cos(a)], [0.0, 1.2, 0.0], { fov: 40, hand: 0.3 }); }
       L(() => { if (lt > 0.8) { const [x, y] = proj(cat.root, [0.4, 1.6, 0.5]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.lineCap = 'round';
         for (let i = 0; i < 3; i++) { const u = (gt * 1.2 + i / 3) % 1; ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(x, y, 40 + u * 120, -0.6, 0.6); ctx.stroke(); } ctx.globalAlpha = 1; } });
       ['成年猫之间很少用“喵”交流', '“喵”主要是说给人听的', '它会记住：哪种叫声你回应最快', '你越回应，它就越爱“说”']
@@ -480,7 +511,7 @@ function setup(name, lt, dur, gt) {
       placeDog(-1.05, 0, 0.35, 1.3); dog.update(gt * 0.6, { lie: 1, closed: lt > 1.0, tongue: false });
       motes.visible = true; motes.position.set(0.2, 0, 0.4);
       hearts.forEach((h, i) => { if (i > 6) return; h.visible = smile; const u = ((lt - 2.8) * 0.35 + i / 7) % 1; h.position.set(0.2 + Math.sin(i * 2.1) * 1.3, 1.6 + u * 2.4, 0.4 + Math.cos(i) * 0.4); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
-      shot(lerp3([0.6, 3.1, 7.6], [0.4, 2.8, 6.6], smooth(lt / dur)), [0.2, 1.0, 0.3], { fov: 38, hand: 0.4, dof: [0.3, 1.0, 0.5], ap: 0.0015, sunOff: [6, 4, 3] });
+      { const e = smooth(lt / dur); shot(lerp3([0.7, 2.6, 7.8], [0.45, 2.0, 4.2], e), lerp3([0.3, 1.0, 0.3], [0.25, 1.3, 0.2], e), { fov: 38, hand: 0.25, punch: false, dof: [0.25, 1.3, 0.2], ap: 0.0012, sunOff: [6, 4, 3] }); }
       L(() => { if (lt > 2.0) { ctx.globalAlpha = clamp((lt - 2.0) / 0.5); txt('呼噜……呼噜……', 540, 1240, 54, '#ffffff', '#b0567d', 10); ctx.globalAlpha = 1; } });
       L(() => pill('只是安静地，陪着你', 540, 520, 46, 'rgba(255,255,255,0.94)', PINK, lt - 3.0));
       break;
@@ -492,7 +523,7 @@ function setup(name, lt, dur, gt) {
       cat.update(gt, { hop: 0.5, eyes: 'happy', yaw: 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       placeDog(1.45, 0, -0.1, -0.5); dog.update(gt, { hop: true, happy: true, excited: true });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 14) % 1; h.position.set(Math.sin(i * 2.3) * 2.4, 0.3 + u * 4.0, -0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      { const e = smooth(lt / dur); shot([0, lerp(2.2, 2.6, e), 9.0], [0, lerp(2.4, 2.7, e), 0], { hand: 0.4 }); }
+      { const e = smooth(lt / dur); shot([0, lerp(1.6, 3.0, e), lerp(7.0, 9.6, e)], [0, lerp(2.2, 2.7, e), 0], { hand: 0.3 }); }
       break;
     }
   }
