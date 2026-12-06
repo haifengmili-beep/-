@@ -127,7 +127,11 @@ let table;
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
 // 毛巾 (温柔段) + 零食骨头
-const towel = box(1.0, 0.1, 0.9, '#ffd45a', 0.05); scene.add(towel);
+const towel = new THREE.Group(); scene.add(towel);   // 搭在狗背上的毛巾: 顶面 + 两边垂下 + 白条纹
+{ const top = box(0.95, 0.07, 0.8, '#ffd45a', 0.03); towel.add(top);
+  for (const sx of [-1, 1]) { const f = box(0.07, 0.34, 0.8, '#ffd45a', 0.03); f.position.set(sx * 0.49, -0.15, 0); f.rotation.z = sx * 0.12; towel.add(f); }
+  for (const z of [-0.3, 0.3]) { const st = box(0.97, 0.075, 0.08, '#ffffff', 0.02); st.position.z = z; towel.add(st); }
+  const tag = box(0.14, 0.02, 0.14, '#ff8fb6', 0.01); tag.position.set(0.3, 0.045, 0.2); towel.add(tag); }
 const treat = new THREE.Group(); { const b = box(0.24, 0.07, 0.07, '#f6e2c2', 0.03); treat.add(b); for (const x of [-0.13, 0.13]) for (const y of [-0.04, 0.04]) { const c = box(0.08, 0.08, 0.08, '#f6e2c2', 0.035); c.position.set(x, y, 0); treat.add(c); } }
 
 const dog = makeDog(); scene.add(dog.root);
@@ -464,14 +468,26 @@ function setup(name, lt, dur, gt) {
       camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
       break;
     }
-    case 'step1': {   // 毛巾
-      GENTLE();
+    case 'step1': {   // 毛巾: 主人跪在狗旁边, 两只手按着毛巾来回擦
       dryer.root.visible = false;
-      girl.update(gt, { armL: [-1.25, 0.15 + 0.15 * Math.sin(lt * 9)], armR: [-1.25, -0.15 - 0.15 * Math.sin(lt * 9)], smile: true, headPitch: 0.15, headYaw: 0.1 });
-      towel.visible = true; towel.position.set(0.02 + 0.15 * Math.sin(lt * 9), 0.74, 0.45); towel.rotation.set(0, -0.25, 0.08 * Math.sin(lt * 9));
-      dog.update(gt, { dropY: drop(lt), wet: lerp(0.9, 0.45, smooth(lt / 3)), puff: 0.05, eyes: 'happy', mouth: 'tongue', tail: 'wag', tilt: 0.1 * Math.sin(lt * 9) });
-      const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.35, -0.4)); if (lt < 1.8) drip(c, gt);
-      L(() => pop('擦擦擦～', 760, 700, 70, ORANGE, lt - 0.4));
+      dog.root.position.set(0.15, 0, 0.35); dog.root.rotation.y = 1.35;
+      dog.update(gt, { dropY: drop(lt), wet: lerp(0.9, 0.45, smooth((lt - 0.6) / 2.6)), puff: 0.05, eyes: lt > 0.8 ? 'happy' : 'normal', mouth: lt > 0.8 ? 'tongue' : 'closed', tail: 'wag', tilt: lt > 0.8 ? 0.08 * Math.sin(lt * 8) : 0, yaw: -0.85 });
+      const rub = lt > 0.6 ? Math.sin(lt * 8) : 0, k = smooth((lt - 0.2) / 0.4);
+      girl.root.position.set(-0.25, 0, -0.62); girl.root.rotation.y = 0.05;
+      girl.update(gt, { kneel: 1, armL: [lerp(0, -1.2, k) + 0.1 * rub, lerp(-0.1, 0.42, k) + 0.12 * rub], armR: [lerp(0, -1.2, k) - 0.1 * rub, lerp(0.1, -0.42, k) + 0.12 * rub],
+        smile: true, headPitch: 0.3, headYaw: 0.15 });
+      // 毛巾跟着两只手走, 但贴在狗背上
+      towel.visible = lt > 0.45;
+      const back_ = new THREE.Vector3(0, 0.72 + 0.36 + 0.035, -0.4); dog.inner.localToWorld(back_);
+      const hm = new THREE.Vector3(), h2 = new THREE.Vector3();
+      girl.root.updateMatrixWorld(true); girl.hands[0].getWorldPosition(hm); girl.hands[1].getWorldPosition(h2); hm.add(h2).multiplyScalar(0.5);
+      const ty = back_.y + (1 - smooth((lt - 0.45) / 0.3)) * 1.5;   // 毛巾从上面落下来盖住
+      towel.position.set(lerp(back_.x, hm.x, 0.6), Math.max(ty, hm.y - 0.12), lerp(back_.z, hm.z, 0.6));
+      towel.scale.setScalar(0.95); towel.rotation.set(0.05 * rub, 1.35 + 0.12 * rub, 0.06 * rub);
+      const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.35, -0.4)); if (lt < 2.0) drip(c, gt);
+      L(() => pop('擦擦擦～', 760, 640, 70, ORANGE, lt - 0.7));
+      L(() => { const [x, y] = proj(towel, [0, 0.1, 0]); pill('毛巾吸水', x - 170, y + 190, 40, SKY, '#fff', lt - 1.3); });
+      camPos = [-0.15, 3.0, 8.8]; camTgt = [-0.4, 0.95, 0.0];
       break;
     }
     case 'step2': {   // 先闻闻吹风机, 再给零食, 最后开最小档

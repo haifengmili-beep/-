@@ -271,12 +271,16 @@ export function makeTwinGirl() {
   const top = std('#ffffff', { map: starTexS }), cream = std('#f3e3d6'), skin = std('#f2c2a4'), hair = std('#3e1c20'), hairHi = std('#55282c');
   const white = std('#f6eeee'), tie = std('#f2c040'), sole = std('#7fb6ec');
   // 腿 + 袜子 + 鞋
+  // 腿: 膝盖处可弯 (跪下时小腿往后平放)
+  const shins = [];
   for (const sx of [-1, 1]) {
     const l = box(0.22, 0.5, 0.24, skin, 0.06); l.position.set(sx * 0.17, 0.82, 0); root.add(l);
-    const so = box(0.24, 0.42, 0.26, white, 0.06); so.position.set(sx * 0.17, 0.36, 0); root.add(so);
-    const band = box(0.26, 0.06, 0.28, tie, 0.03); band.position.set(sx * 0.17, 0.57, 0); root.add(band);
-    const sh = box(0.28, 0.14, 0.38, white, 0.05); sh.position.set(sx * 0.17, 0.1, 0.05); root.add(sh);
-    const sl = box(0.29, 0.04, 0.39, sole, 0.02); sl.position.set(sx * 0.17, 0.02, 0.05); root.add(sl);
+    const knee = new THREE.Group(); knee.position.set(sx * 0.17, 0.57, 0); root.add(knee);
+    const so = box(0.24, 0.42, 0.26, white, 0.06); so.position.set(0, -0.21, 0); knee.add(so);
+    const band = box(0.26, 0.06, 0.28, tie, 0.03); band.position.set(0, 0, 0); knee.add(band);
+    const sh = box(0.28, 0.14, 0.38, white, 0.05); sh.position.set(0, -0.47, 0.05); knee.add(sh);
+    const sl = box(0.29, 0.04, 0.39, sole, 0.02); sl.position.set(0, -0.55, 0.05); knee.add(sl);
+    shins.push(knee);
   }
   const shorts = box(0.7, 0.34, 0.44, cream, 0.08); shorts.position.y = 1.2; root.add(shorts);
   const hem = box(0.84, 0.12, 0.52, cream, 0.05); hem.position.y = 1.4; root.add(hem);
@@ -325,7 +329,9 @@ export function makeTwinGirl() {
     // o: armL/armR: [x, z] 手臂转角, headYaw, shock, smile, worried, blow 0..1 (风吹头发)
     update(t, o = {}) {
       root.visible = true;
-      root.position.y = (o.y || 0) + 0.015 * Math.sin(t * 2.4);
+      const kneel = o.kneel || 0;   // 0 站 .. 1 跪坐
+      root.position.y = (o.y || 0) + 0.015 * Math.sin(t * 2.4) - 0.47 * kneel;
+      shins.forEach(k => { k.rotation.x = 1.57 * kneel; });
       root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
       Object.assign(st, { shock: !!o.shock, smile: !!o.smile, worried: !!o.worried, look: o.look ?? 0.5 * Math.sin(t * 0.7) });
       st.blink = (t % 2.9) < 0.11 && !o.shock;
