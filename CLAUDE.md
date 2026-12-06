@@ -5,6 +5,13 @@
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
+**造型 E（用户指定，当前默认）**：主人 `girl.js` 的 `makeGirl('E')`（长卷发 + 粉色棒球帽 · 天空蓝爱心大T + 牛仔短裤），
+猫 `pets.js` 的 `makeCatFor('E')`（同款棒球帽 + 天空蓝爱心领巾）。最新参考：`bath_3d/`（分镜见 `SHOTLIST.md`）。
+**导演/编剧思维**：先写分镜脚本（戏剧问题、伏笔→回收、戏剧反讽、贯穿全片的母题机位做首尾呼应）；
+每段 2–4 个镜头硬切（切在动作点），景别要有变化（低机位、特写、俯拍、反应镜头、慢动作）；
+笑点/惊吓用急推 + 音乐急停；高潮前抽空音乐只留心跳；高潮 → 科普用硬切静音；安静/煽情镜头锁机位只慢推。
+竖屏画面很窄：室内镜头用更大的 fov（40–50），角色前后纵深排布而不是左右并排。
+
 ## 3D 风格与制作流程
 - three.js（`web/scene.js` 场景 + `web/lib.js` 角色）在无头 Chromium 里逐帧渲染（`render.js`，
   `window.renderAt(t)` 决定性出一帧），再用 ffmpeg 合成；`build.sh` 一键：配乐 → 4 进程并行渲染 → 编码。

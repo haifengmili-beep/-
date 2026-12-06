@@ -1,0 +1,6 @@
+{
+  "name": "bath-3d",
+  "private": true,
+  "description": "假如小猫以为你洗澡是溺水了 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
