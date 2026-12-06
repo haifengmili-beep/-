@@ -1,0 +1,6 @@
+{
+  "name": "naughty-3d",
+  "private": true,
+  "description": "假如你家猫的坏事每天翻一倍 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
