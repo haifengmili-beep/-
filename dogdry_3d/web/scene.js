@@ -203,7 +203,7 @@ function drawCaption(sc, lt) {
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
-  const start = STARTS[IDX.lv5], end = STARTS[IDX.why] + 0.8;
+  const start = STARTS[IDX.lv5], end = STARTS[IDX.why];
   if (gt < start || gt > end) return;
   const dens = clamp((gt - start) / 1.6), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
