@@ -5,7 +5,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson } from './lib.js';
+         } from './lib.js';
+import { makeGirl } from './girl.js';
+import { makeCatFor } from './pets.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -107,8 +109,8 @@ function drawSky(t) {
 }
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
-const cat = makeCat(); scene.add(cat.root);
-const person = makePerson(); scene.add(person.root);
+const catE = makeCatFor('E'), cat = catE.raw; scene.add(cat.root);   // 造型 E: 同款棒球帽 + 爱心领巾
+const person = makeGirl('E'); scene.add(person.root);   // 造型 E: 长卷发 + 粉色棒球帽 + 爱心大T + 牛仔短裤
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
 const petals = makeSparkles(50, [14, 9, 10], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
@@ -238,7 +240,7 @@ function setup(name, lt, dur, gt) {
   switch (name) {
     case 'title': {
       cat.root.position.set(0.75, 0, 0.6); cat.root.rotation.y = -0.6;
-      cat.update(gt, { eyes: 'half', pitch: -0.25, yaw: -0.3 + 0.1 * Math.sin(lt * 2), tilt: 0.1 * Math.sin(lt * 2.6) });
+      catE.update(gt, { eyes: 'half', pitch: -0.25, yaw: -0.3 + 0.1 * Math.sin(lt * 2), tilt: 0.1 * Math.sin(lt * 2.6) });
       person.root.position.set(-0.95, 0, 0.2); person.root.rotation.y = 0.45; person.update(lt, { wave: true });
       L(() => { const [x, y] = headPt(); pop('哼～', clamp(x + 120, 0, 960), y - 40, 64, ICE, lt - 1.0); });
       camPos = [0, 2.6, 13]; camTgt = [0, 1.6, 0]; camera.fov = 32;
@@ -247,7 +249,7 @@ function setup(name, lt, dur, gt) {
     case 'call': {     // 主人叫它, 它坐在沙发上不回头, 只转了转耳朵
       cat.root.position.set(-0.35, 1.05, -2.35); cat.root.rotation.y = -0.6; cat.root.scale.setScalar(0.85);
       const ear = smooth((lt - 1.0) / 0.3) * (1 - smooth((lt - 2.6) / 0.4));
-      cat.update(gt, { dropY: drop(lt), eyes: 'half', pitch: -0.2, yaw: -0.25 + 0.15 * ear, earYaw: 0.9 * ear, ears: 0 });
+      catE.update(gt, { dropY: drop(lt), eyes: 'half', pitch: -0.2, yaw: -0.25 + 0.15 * ear, earYaw: 0.9 * ear, ears: 0 });
       person.root.position.set(1.35, 0, 0.5); person.root.rotation.y = -0.85; person.update(lt, { wave: lt < 1.6 });
       camPos = [0.2, 2.6, 8.6]; camTgt = [-0.1, 1.4, -0.9];
       L(() => { const [x, y] = proj(person.root, [0, 3.3, 0]); bubble('咪咪～', clamp(x + 40, 200, 860), y - 20, 44, '#ffffff', PINK, lt - 0.3); });
@@ -257,7 +259,7 @@ function setup(name, lt, dur, gt) {
     }
     case 'back': {     // 背对着主人坐
       cat.root.position.set(0.75, 0, 0.6); cat.root.rotation.y = Math.PI / 2 - 0.15;
-      cat.update(gt, { dropY: drop(lt), eyes: 'half', yaw: 0.3 + 0.1 * Math.sin(lt * 1.5), pitch: -0.15, tails: { mode: 'single' } });
+      catE.update(gt, { dropY: drop(lt), eyes: 'half', yaw: 0.3 + 0.1 * Math.sin(lt * 1.5), pitch: -0.15, tails: { mode: 'single' } });
       person.root.position.set(-1.0, 0, 0.3); person.root.rotation.y = 1.0; person.update(lt, { reach: lt > 0.6 && lt < 1.6 });
       camPos = [0.3, 2.3, 10]; camTgt = [0, 1.2, 0];
       L(() => { const [x, y] = proj(cat.root, [0, 0.8, -1.1]); if (lt > 0.5) pill('后背 → 给你', x, y + 120, 38, LAV, '#fff', lt - 0.6); });
@@ -267,7 +269,7 @@ function setup(name, lt, dur, gt) {
     case 'blink': {    // 特写: 盯着你, 慢慢眨眼 (两次)
       cat.root.position.set(0, 0, 0.6);
       const b = Math.max(slowBlink(lt, 0.9), slowBlink(lt, 2.2, 0.45, 0.25, 0.45));
-      cat.update(gt, { dropY: drop(lt), blink: b, pitch: 0.05, yaw: 0.05 * Math.sin(lt), tilt: 0.12 * Math.sin(lt * 0.8) });
+      catE.update(gt, { dropY: drop(lt), blink: b, pitch: 0.05, yaw: 0.05 * Math.sin(lt), tilt: 0.12 * Math.sin(lt * 0.8) });
       if (lt > 2.0) showHearts(lt - 2.0, 0, 1.4, 1.0, 1.2, 8, 0.22);
       camPos = [0.2, 1.6, 6.6]; camTgt = [0, 1.2, 0.6]; camera.fov = 34;
       L(() => pop('慢～～眨～～眼', 540, 470, 64, LAV, lt - 0.95));
@@ -277,7 +279,7 @@ function setup(name, lt, dur, gt) {
     case 'tailup': {   // 尾巴竖直从你身边走过
       const w = smooth(lt / 3.2);
       cat.root.position.set(lerp(2.0, -0.2, w), 0, 0.9); cat.root.rotation.y = -Math.PI / 2 + 0.35;
-      cat.update(gt, { walk: 1, yaw: 0.35, look: 0.6, tails: { mode: 'fan', n: 1, a0: 0, a1: 0, lean: 0.05, amp: 0.06, hz: 1.4, curl: -0.28 } });
+      catE.update(gt, { walk: 1, yaw: 0.35, look: 0.6, tails: { mode: 'fan', n: 1, a0: 0, a1: 0, lean: 0.05, amp: 0.06, hz: 1.4, curl: -0.28 } });
       person.root.position.set(-0.9, 0, -0.2); person.root.rotation.y = 0.5; person.update(lt, { wave: lt > 1.0 });
       camPos = [0.4, 2.2, 10]; camTgt = [0.3, 1.3, 0];
       L(() => { const [x, y] = proj(cat.chains[0].segs[6], [0, 0.2, 0]); if (lt > 0.4) pill('尾巴竖成问号', x, y - 70, 38, SKY, '#fff', lt - 0.4); });
@@ -288,7 +290,7 @@ function setup(name, lt, dur, gt) {
       person.root.position.set(-0.2, 0, -0.1); person.root.rotation.y = 0.25; person.update(lt, { headYaw: 0.3 });
       const s = Math.sin(lt * 2.6);
       cat.root.position.set(0.1 + 0.45 * s, 0, 0.62); cat.root.rotation.y = -Math.PI / 2 + 0.25 * Math.cos(lt * 2.6) + (Math.cos(lt * 2.6) > 0 ? 0 : 0);
-      cat.update(gt, { dropY: drop(lt), eyes: 'happy', walk: 0.6, tilt: 0.45 * Math.cos(lt * 2.6), yaw: -0.5, pitch: 0.1,
+      catE.update(gt, { dropY: drop(lt), eyes: 'happy', walk: 0.6, tilt: 0.45 * Math.cos(lt * 2.6), yaw: -0.5, pitch: 0.1,
         tails: { mode: 'fan', n: 1, a0: 0, a1: 0, lean: 0.1, amp: 0.15, hz: 1.2, curl: -0.25 } });
       showHearts(lt, 0, 0.6, 0.6, 0.9, 6, 0.2);
       camPos = [0.3, 2.6, 8.6]; camTgt = [0, 1.1, 0.1];
@@ -308,7 +310,7 @@ function setup(name, lt, dur, gt) {
       person.update(lt, { reach });
       const away = smooth((lt - 0.8) / 0.4) * (1 - smooth((lt - 2.1) / 0.6));
       cat.root.position.set(lerp(0.55, 1.15, away), 0, 0.6); cat.root.rotation.y = -Math.PI / 2 + 0.55;
-      cat.update(gt, { dropY: drop(lt), hop: away > 0.1 && away < 0.9 ? 1 : 0, ears: 0.8 * away, eyes: away > 0.5 ? 'half' : 'normal', yaw: 0.2, look: -0.5 });
+      catE.update(gt, { dropY: drop(lt), hop: away > 0.1 && away < 0.9 ? 1 : 0, ears: 0.8 * away, eyes: away > 0.5 ? 'half' : 'normal', yaw: 0.2, look: -0.5 });
       cat.bodyPivot.rotation.z = 0; cat.bodyPivot.rotation.x = -0.12 * away;
       camPos = [0.2, 2.2, 9.2]; camTgt = [0.1, 1.1, 0];
       L(() => {
@@ -326,7 +328,7 @@ function setup(name, lt, dur, gt) {
       const a = roll * (Math.PI / 2 + 0.15) + wig;
       cat.root.position.set(0.5, lerp(0, 0.62, roll), 0.5); cat.root.rotation.set(0, -0.35 - 0.6 * roll, a);
       const grab = lt > 2.3;
-      cat.update(gt, { dropY: lt < 0.5 ? drop(lt + 0.2) : 0, eyes: grab ? 'normal' : 'happy', walk: roll * (grab ? 2.2 : 0.8), tilt: -0.2, yaw: 0.3,
+      catE.update(gt, { dropY: lt < 0.5 ? drop(lt + 0.2) : 0, eyes: grab ? 'normal' : 'happy', walk: roll * (grab ? 2.2 : 0.8), tilt: -0.2, yaw: 0.3,
         mouth: grab ? 'o' : 'w', tails: { mode: 'fan', n: 1, a0: 0, a1: 0, lean: -0.5, amp: grab ? 0.6 : 0.25, hz: grab ? 3 : 1.2, curl: 0.05 } });
       person.root.position.set(-1.0, 0, -0.1); person.root.rotation.y = 0.9;
       person.update(lt, { reach: lt > 1.3, shock: grab });
@@ -340,7 +342,7 @@ function setup(name, lt, dur, gt) {
     case 'why': {
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
       cat.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
-      cat.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
+      catE.update(gt, { dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
       ['祖先：独来独往的野猫', '不靠黏人表达喜欢', '靠耳朵、尾巴、眨眼说话', '高冷 ≠ 不爱']
         .forEach((s, i) => L(() => pill(s, 540, 290 + i * 116, 40, i === 3 ? PINK : '#ffffff', i === 3 ? '#fff' : INK, lt - 0.3 - i * 0.7)));
       camPos = [0, 2.1, 9.2]; camTgt = [0, 1.3, 0]; camera.fov = 30;
@@ -353,7 +355,7 @@ function setup(name, lt, dur, gt) {
       const w = smooth((lt - 2.7) / 1.5);
       cat.root.position.set(lerp(1.1, 0.05, w), 0, lerp(0.8, 0.55, w)); cat.root.rotation.y = -Math.PI / 2 + 0.55;
       const b = slowBlink(lt, 1.5);
-      cat.update(gt, { blink: w > 0.05 ? undefined : b, eyes: w > 0.05 ? 'happy' : 'normal', walk: w > 0.02 && w < 0.98 ? 1 : 0, yaw: 0.25, pitch: -0.2 * w,
+      catE.update(gt, { blink: w > 0.05 ? undefined : b, eyes: w > 0.05 ? 'happy' : 'normal', walk: w > 0.02 && w < 0.98 ? 1 : 0, yaw: 0.25, pitch: -0.2 * w,
         tails: { mode: 'fan', n: 1, a0: 0, a1: 0, lean: 0.05, amp: 0.08, hz: 1.4, curl: -0.28 } });
       if (lt > 3.0) showHearts(lt - 3.0, -0.3, 1.0, 0.3, 1.5, 14, 0.35);
       camPos = [0.2, 2.1, 8.2]; camTgt = [0.1, 1.3, 0];
@@ -365,7 +367,7 @@ function setup(name, lt, dur, gt) {
     case 'end': {
       room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0');
       cat.root.scale.setScalar(0.75); cat.root.rotation.y = 0.3 * Math.sin(lt * 1.2);
-      cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
+      catE.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       showHearts(lt, 0, 0.8, 0.5, 1.6, 12, 0.3);
       camPos = [0, 1.8, 10]; camTgt = [0, 2.4, 0]; camera.fov = 30;
       break;
