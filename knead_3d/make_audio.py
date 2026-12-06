@@ -63,7 +63,16 @@ def main(path):
             d = tt(0.12); f = 220 * np.exp(-d * 9) + 90
             sig = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-d * 28)
             v = 0.32 if name in ("min1",) else 0.16 if name not in ("turn", "why1") else 0.11
-            add(sig, t0, v); k += 1
+            add(sig, t0, v)
+            if name == "min10":   # 哆来咪发唆啦西哆: 每踩一下一个音
+                add(note(mtof([72, 74, 76, 77, 79, 81, 83, 84][k % 8]), 0.35, "bell", 7), t0, 0.16)
+            k += 1
+    for name, dt in [("title", 1.3), ("min1", 0.95), ("min1", 2.1), ("min10", 1.9), ("hour1", 0.7), ("hour1", 2.0), ("day1", 0.9),
+                     ("day1", 2.3), ("year1", 0.8), ("year1", 2.3), ("why1", 0.7), ("why1", 2.6), ("tip", 0.2), ("tip", 1.9),
+                     ("turn", 1.6), ("turn", 3.7), ("end", 1.4)]:   # 对话气泡弹出: 啵
+        k = tt(0.09); add(np.sin(2 * np.pi * (500 + 1400 * k / 0.09) * k) * np.exp(-k * 30), STARTS[name] + dt, 0.12 if STARTS[name] + dt < calm else 0.06)
+    k = tt(0.25); add(np.sin(2 * np.pi * 1300 * k) * np.exp(-k * 8) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 18 * k))), STARTS["why2"] + 3.0, 0.0)
+    k = tt(0.2); add(np.sin(2 * np.pi * (140 * np.exp(-k * 10)) * k) * np.exp(-k * 18), STARTS["why2"] + 3.0, 0.4)   # 盖章 咚
     # 猫从天而降落地 boing
     k = tt(0.5); add(np.sin(2 * np.pi * (180 + 400 * k) * k) * np.exp(-k * 7), STARTS["min1"] + 0.85, 0.25)
     # 呼噜声: 低频噪声, 跟着呼吸一进一出

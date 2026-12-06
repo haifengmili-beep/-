@@ -90,7 +90,12 @@ export function drawFace(g, s, P) {
   for (const [ex, sx] of [[150, -1], [370, 1]]) {
     const ey = 190, lx = s.look * 14, ly = s.lookY * 10;
     g.strokeStyle = ink; g.lineCap = 'square'; g.lineJoin = 'miter'; g.lineWidth = 22;
-    if (s.eyes === 'happy') { g.beginPath(); g.moveTo(ex - 52, ey + 30); g.lineTo(ex, ey - 22); g.lineTo(ex + 52, ey + 30); g.stroke(); continue; }
+    if (s.eyes === 'happy' || (s.eyes === 'wink' && sx < 0)) { g.beginPath(); g.moveTo(ex - 52, ey + 30); g.lineTo(ex, ey - 22); g.lineTo(ex + 52, ey + 30); g.stroke(); continue; }
+    if (s.eyes === 'heart') {   // 爱心眼, 一跳一跳
+      const k = 1 + 0.12 * Math.abs(Math.sin(s.t * 6)); g.save(); g.translate(ex, ey); g.scale(k, k);
+      g.fillStyle = '#ff4f86'; g.beginPath(); g.moveTo(0, 58); g.bezierCurveTo(-90, 0, -50, -70, 0, -26); g.bezierCurveTo(50, -70, 90, 0, 0, 58); g.fill();
+      g.fillStyle = '#ffffff'; g.fillRect(-36, -30, 18, 18); g.restore(); continue;
+    }
     if (s.eyes === 'sleep') { g.lineCap = 'round'; g.lineWidth = 16; g.beginPath(); g.arc(ex, ey - 10, 50, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); continue; }
     if (s.eyes === 'squint') {   // > <
       g.beginPath(); g.moveTo(ex - sx * 46, ey - 40); g.lineTo(ex + sx * 40, ey); g.lineTo(ex - sx * 46, ey + 40); g.stroke(); continue;
@@ -113,6 +118,8 @@ export function drawFace(g, s, P) {
   if (s.mouth === 'w') { g.beginPath(); g.moveTo(228, 344); g.lineTo(244, 356); g.lineTo(260, 344); g.lineTo(276, 356); g.lineTo(292, 344); g.stroke(); }
   else if (s.mouth === 'o') { g.fillStyle = '#a3466c'; g.beginPath(); g.roundRect(240, 336, 40, 34, 10); g.fill(); }
   else if (s.mouth === 'open') { g.fillStyle = '#a3466c'; g.beginPath(); g.roundRect(232, 336, 56, 30, [4, 4, 22, 22]); g.fill(); g.fillStyle = '#ff8fa8'; g.beginPath(); g.roundRect(246, 352, 28, 14, 7); g.fill(); }
+  else if (s.mouth === 'blep') { g.fillStyle = '#ff7f9f'; g.beginPath(); g.roundRect(250, 348, 22, 30, [2, 2, 11, 11]); g.fill();
+    g.beginPath(); g.moveTo(228, 344); g.lineTo(244, 356); g.lineTo(260, 344); g.lineTo(276, 356); g.lineTo(292, 344); g.stroke(); }
   else if (s.mouth === 'flat') { g.beginPath(); g.moveTo(236, 350); g.lineTo(284, 350); g.stroke(); }
 }
 
@@ -227,7 +234,7 @@ export function makeCat(P = CAT_GOLD) {
       tailBase.rotation.set(-0.25 - 1.0 * lie, 0, lie * 0.9);
       const hop = o.hop || 0;
       bodyPivot.position.y = hop * Math.abs(Math.sin(t * Math.PI * 1.6)) * 0.35 + (o.dropY || 0) - 0.2 * lie;
-      Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'w', shine: (t % 1.8) < 0.9 ? 1 : 0 });
+      Object.assign(st, { t, eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'w', shine: (t % 1.8) < 0.9 ? 1 : 0 });
       st.open = 1;
       if (st.eyes === 'normal' && (t % 2.7) < 0.12) st.open = Math.abs((t % 2.7) - 0.06) / 0.06;
       drawFace(faceTex.userData.g, st, P); faceTex.needsUpdate = true;
