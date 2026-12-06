@@ -1,0 +1,6 @@
+{
+  "name": "cat-life-3d",
+  "private": true,
+  "description": "假如你家猫每分钟长大一岁 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
