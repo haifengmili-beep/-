@@ -6,7 +6,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DURS = [("title", 3.0), ("bath", 3.4), ("lv1", 3.2), ("lv2", 3.2), ("lv3", 3.2), ("lv4", 3.4), ("lv5", 3.8),
-        ("why", 4.6), ("gentle", 5.2), ("end", 3.6)]
+        ("why", 3.2), ("ear", 3.8), ("face", 3.4), ("heat", 3.6), ("hold", 3.4), ("wet", 3.6),
+        ("step1", 3.6), ("step2", 3.8), ("step3", 3.6), ("step4", 3.8), ("end", 3.6)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -51,7 +52,7 @@ def main(path):
         if step % 2 == 0:
             add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t + beat, 0.04)
         t += beat; step += 1
-    for name in ["bath", "lv1", "lv2", "lv3", "lv4", "lv5", "why", "gentle", "end"]:  # 切场景 叮
+    for name in [n for n, _ in DURS[1:]]:  # 切场景 叮
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
     # 甩水: 一串水花声
     for j in range(14):
@@ -66,7 +67,20 @@ def main(path):
     add(dryer(0.4, 2.8, 1), STARTS["lv1"], 0.05)
     for name, lvl in [("lv2", 2), ("lv3", 3), ("lv4", 4), ("lv5", 5)]:
         add(dryer(0.0, dict(DURS)[name], lvl), STARTS[name], 0.045 + lvl * 0.012)
-    add(dryer(0.0, 3.6, 1), STARTS["gentle"] + 1.6, 0.035)
+    add(dryer(0.0, 3.4, 2), STARTS["ear"] + 0.3, 0.03)
+    add(dryer(0.0, 3.4, 3), STARTS["face"], 0.03)
+    add(dryer(0.0, 3.6, 3), STARTS["heat"], 0.025)
+    add(dryer(0.0, 1.2, 1), STARTS["step2"] + 2.6, 0.03)
+    add(dryer(0.0, 3.6, 1), STARTS["step3"], 0.03)
+    add(dryer(0.0, 3.8, 1), STARTS["step4"], 0.03)
+    # 原因④: 小狗呜呜两声; 毛巾 擦擦擦
+    for j in range(2):
+        k = tt(0.45); add(np.sin(2 * np.pi * np.cumsum(900 - 300 * k) / SR) * np.sin(np.pi * k / 0.45), STARTS["hold"] + 0.6 + j * 0.8, 0.08)
+    for j in range(10):
+        k = tt(0.12); add(lowpass(rng.standard_normal(len(k)), 3) * np.sin(np.pi * k / 0.12), STARTS["step1"] + 0.3 + j * 0.33, 0.12)
+    # 温音提示: 每招一个小铃
+    for name in ["step1", "step2", "step3", "step4"]:
+        add(note(mtof(91), 0.8, "sin"), STARTS[name] + 0.3, 0.05)
     # 汪汪 (第3档冲风咬)
     for j in range(5):
         k = tt(0.16); f = 520 - 900 * k
@@ -79,9 +93,12 @@ def main(path):
     k = tt(2.2); add(np.sin(2 * np.pi * 660 * k + 3 * np.sin(2 * np.pi * 9 * k)) * np.exp(-k * 1.2), STARTS["lv5"] + 1.7, 0.04)
     # 温柔和弦 (解释 + 反转) + 结尾小铃
     soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (60, 64, 67, 72)]
-    for kk, ch in enumerate(soft):
-        for jj, m in enumerate(ch):
+    kk = 0
+    while calm + kk * 1.9 < TOTAL - 0.5:   # 温柔和弦一直铺到结尾
+        for jj, m in enumerate(soft[kk % len(soft)]):
             add(note(mtof(m), 3.0, "sin"), calm + kk * 1.9 + jj * 0.12, 0.09)
+        if kk % 2 == 0: add(note(mtof(soft[kk % len(soft)][-1] + 12), 1.0, "sin"), calm + kk * 1.9 + 0.95, 0.04)
+        kk += 1
     for j, m in enumerate([84, 88, 91, 96]):
         add(note(mtof(m), 1.2, "sin"), STARTS["end"] + 0.2 + j * 0.18, 0.06)
     fade, end = int(1.0 * SR), int(TOTAL * SR)

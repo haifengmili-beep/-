@@ -22,8 +22,16 @@ const SCENES = [
   [3.2, 'lv3', 3, '第3档：毛炸开了\n冲着风乱咬，看着像生气', 'Level 3: The fur explodes. Snapping at the air. Looks angry...', '咬风', '炸成球', '+1 档'],
   [3.4, 'lv4', 4, '第4档：满屋狂奔\n洗完澡的“疯跑”时间', 'Level 4: Zoomies! The classic post-bath sprint.', '满屋狂奔', '蓬到飞起', '+1 档'],
   [3.8, 'lv5', 5, '第5档·最大档：躲进桌子底下\n飞机耳、夹尾巴、发抖', 'Level 5, MAX: Hiding under the table. Ears back, tail tucked, trembling.', '躲起来了', '满屋飞', '最大档！'],
-  [4.6, 'why', -1, '狗狗吹毛时“发脾气”\n多半是害怕和不舒服，不是生气', "When a dog 'throws a fit' at the dryer, it's usually fear and discomfort, not anger.", '', '', ''],
-  [5.2, 'gentle', 1, '先擦干、小风温风、从背上开始吹\n边吹边夸，它会慢慢接受', 'Towel first, low and warm, start at the back, praise and treats as you go.', '好舒服', '蓬松香香', '温柔模式'],
+  [3.2, 'why', -1, '狗狗吹毛时“发脾气”\n多半是害怕和不舒服，不是生气', "When a dog 'throws a fit' at the dryer, it's usually fear and discomfort, not anger.", '', '', ''],
+  [3.8, 'ear', -1, '原因①：耳朵太灵\n狗能听到比人高得多的声音', 'Reason 1: Sensitive ears. Dogs hear much higher pitches than we do.', '', '', ''],
+  [3.4, 'face', -1, '原因②：风直吹脸\n眼睛、耳朵、鼻子最敏感', 'Reason 2: Wind straight in the face. Eyes, ears and nose are the most sensitive spots.', '', '', ''],
+  [3.6, 'heat', -1, '原因③：风太热\n狗的皮肤比人薄，更容易被烫到', "Reason 3: Too hot. A dog's skin is thinner than ours and burns more easily.", '', '', ''],
+  [3.4, 'hold', -1, '原因④：被按住动不了\n想躲躲不开，只会更慌', 'Reason 4: Held down. No way to escape makes it even more scared.', '', '', ''],
+  [3.6, 'wet', -1, '那干脆不吹了？不行！\n毛根一直湿着，容易闷出皮肤病', "Then skip the dryer? No! Damp fur at the roots can lead to skin problems.", '', '', ''],
+  [3.6, 'step1', 0, '第1招：先用毛巾吸干\n吸得越干，吹的时间越短', 'Tip 1: Towel off first. The drier the fur, the shorter the blow-dry.', '被擦得好舒服', '半干', '温柔模式'],
+  [3.8, 'step2', 0, '第2招：先让它认识吹风机\n关着闻一闻、给零食，再开最小档', "Tip 2: Introduce the dryer. Let it sniff it switched off, give a treat, then start on low.", '好奇闻闻', '半干', '温柔模式'],
+  [3.6, 'step3', 1, '第3招：小风温风，先吹背和屁股\n最后吹头，脸用毛巾擦', 'Tip 3: Low and warm. Start at the back and rump, do the head last, towel the face.', '放松', '七分干', '温柔模式'],
+  [3.8, 'step4', 1, '第4招：风口一直移动，边吹边夸\n它发抖、想躲，就先停一停', 'Tip 4: Keep the nozzle moving and praise it. If it trembles or tries to hide, take a break.', '好舒服', '蓬松香香', '温柔模式'],
   [3.6, 'end', -1, '', '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
@@ -125,6 +133,7 @@ const treat = new THREE.Group(); { const b = box(0.24, 0.07, 0.07, '#f6e2c2', 0.
 const dog = makeDog(); scene.add(dog.root);
 const girl = makeTwinGirl(); scene.add(girl.root);
 const dryer = makeDryer(); girl.hands[1].add(dryer.root); dryer.root.rotation.x = Math.PI / 2;
+const dryer2 = makeDryer(); scene.add(dryer2.root);
 girl.hands[0].add(treat); treat.position.set(0, -0.05, 0.12); treat.rotation.x = Math.PI / 2;
 
 // 水滴 / 飞毛
@@ -234,10 +243,21 @@ function spray(center, lt, amt, gt) {   // 甩水: 水滴从身上往四周飞
   });
 }
 
+function drip(center, gt) {   // 身上往下滴水
+  drops.forEach((m, i) => {
+    if (i >= 24) return;
+    const u = m.userData, period = 0.7, tau = (gt + u.ph * period) % period;
+    m.visible = true;
+    m.position.set(center.x + Math.cos(u.a) * 0.35 * u.s, center.y - 2.2 * tau * tau * 4, center.z + Math.sin(u.a) * 0.45 * u.s);
+    m.scale.setScalar(0.7 * u.s);
+    if (m.position.y < 0.03) m.visible = false;
+  });
+}
+
 function setup(name, lt, dur, gt) {
   room.visible = true; stage.visible = false; dog.root.visible = false; girl.root.visible = false;
   hearts.forEach(h => h.visible = false); drops.forEach(d => d.visible = false); furBits.forEach(f => f.visible = false);
-  towel.visible = false; treat.visible = false; dryer.root.visible = true; foam.visible = true;
+  towel.visible = false; treat.visible = false; dryer.root.visible = true; dryer2.root.visible = false; foam.visible = true;
   dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(DS);
   girl.root.position.set(0, 0, 0); girl.root.rotation.set(0, 0, 0);
   camera.fov = 30; hemi.intensity = 1.5; hemi.color.set('#fff2f6'); sun.intensity = 2.3;
@@ -250,6 +270,13 @@ function setup(name, lt, dur, gt) {
   const GIRL = () => { girl.root.position.set(-1.3, 0, 0.2); girl.root.rotation.y = 0.75; };
   const DOGP = () => { dog.root.position.set(0.55, 0, 0.75); dog.root.rotation.y = -0.45; };
   const aimArm = (lvl, extra = 0) => [-1.05 - 0.03 * Math.sin(gt * 2) + extra, 0.12 + (lvl ? 0.006 * lvl * Math.sin(gt * 40) : 0)];
+  const STAGE = (c, a, b) => { room.visible = false; foam.visible = false; stage.visible = true; stage.material.color.set(c); setSky(a, b); };
+  const aimDryer2 = (lvl, pos, tgt, warm = false) => { dryer2.update(gt, lvl, 2.2, warm); dryer2.root.position.set(...pos); dryer2.root.lookAt(tgt[0], tgt[1] - 0.46, tgt[2]); wind = lvl; };
+  const GENTLE = () => {
+    girl.root.position.set(-1.35, 0, -0.35); girl.root.rotation.y = 0.75;
+    dog.root.position.set(0.2, 0, 0.75); dog.root.rotation.y = 0.35;
+    camPos = [-0.2, 2.2, 11.2]; camTgt = [-0.7, 1.35, 0.3];
+  };
   switch (name) {
     case 'title': {
       GIRL(); girl.root.position.x = -1.0; girl.root.rotation.y = 0.4;
@@ -355,38 +382,137 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'why': {
-      room.visible = false; foam.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
       dog.root.scale.setScalar(0.95); dog.root.rotation.y = 0.35 * Math.sin(lt * 0.7);
-      const calm = smooth((lt - 2.4) / 1.2);
-      dog.update(gt, { dropY: drop(lt), puff: lerp(0.6, 0.35, calm), eyes: 'normal', brows: calm > 0.5 ? null : 'worried', ears: lerp(0.7, 0.1, calm), tail: calm > 0.5 ? 'wag' : 'low',
-        yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.12 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3), mouth: calm > 0.5 ? 'tongue' : 'closed' });
-      L(() => pill('不是生气，是害怕', 540, 250, 58, PINK, '#fff', lt - 0.1));
-      ['耳朵很灵：吹风机对它来说很吵', '风直吹脸：像被突然袭击', '风太热：皮肤会难受', '被按住：想躲也躲不掉']
-        .forEach((s, i) => L(() => pill(s, 540, 390 + i * 110, 44, '#ffffff', INK, lt - 0.7 - i * 0.55)));
+      dog.update(gt, { dropY: drop(lt), puff: 0.6, eyes: 'normal', brows: 'worried', ears: 0.6, tail: 'low', tremble: 0.4,
+        yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.12 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3), mouth: 'closed' });
+      L(() => pill('不是生气，是害怕', 540, 300, 64, PINK, '#fff', lt - 0.1));
+      L(() => pop('为什么会怕？', 540, 470, 72, LAV, lt - 1.2));
       camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
       break;
     }
-    case 'gentle': {  // 反转: 毛巾 → 小风温风从背上吹 → 零食 → 狗狗眯眼享受
-      const ph2 = lt > 1.6;
-      girl.root.position.set(-1.35, 0, -0.35); girl.root.rotation.y = 0.75;
-      DOGP(); dog.root.position.set(0.2, 0, 0.75); dog.root.rotation.y = 0.35;
-      if (!ph2) {
-        dryer.root.visible = false;
-        girl.update(gt, { armL: [-1.25, 0.15 + 0.15 * Math.sin(lt * 9)], armR: [-1.25, -0.15 - 0.15 * Math.sin(lt * 9)], smile: true, headPitch: 0.15, headYaw: 0.1 });
-        towel.visible = true; towel.position.set(0.02 + 0.15 * Math.sin(lt * 9), 0.72 * DS / 0.72 + 0.02, 0.45); towel.rotation.set(0, -0.25, 0.08 * Math.sin(lt * 9));
-        dog.update(gt, { dropY: drop(lt), wet: 0.5, puff: 0.1, eyes: 'happy', mouth: 'tongue', tail: 'wag' });
-      } else {
-        const k = smooth((lt - 1.6) / 0.4);
-        girl.update(gt, { armR: [-0.72 - 0.06 * Math.sin(gt * 2.2), 0.1], armL: [-1.1 * k, -0.25], smile: true, headYaw: 0.15 });
-        treat.visible = lt > 2.6;
-        dryer.update(gt, 1, 1.6, true); wind = 1;
-        dog.update(gt, { wet: 0, puff: lerp(0.15, 0.42, smooth((lt - 1.6) / 2.5)), eyes: 'happy', mouth: 'tongue', tail: 'wag', yaw: lt > 2.7 ? -0.7 : -0.1, pitch: lt > 2.7 ? 0.1 : 0, tilt: 0.1 * Math.sin(lt * 2), flap: 0.12 });
-        hemi.color.set('#ffe6d6');
-        hearts.forEach((h, i) => { if (lt < 3.0) return; h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(0.3 + Math.sin(i * 2.1) * 1.4 + 0.2 * Math.sin(lt * 2 + i), 0.9 + u * 3.0, 0.6 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
-      }
-      camPos = [-0.2, 2.2, 11.2]; camTgt = [-0.7, 1.35, 0.3];
-      ['① 先用毛巾吸干', '② 小风 + 温风，离远一点', '③ 先吹背，最后吹头', '④ 边吹边夸，给点零食']
-        .forEach((s, i) => L(() => pill(s, 700, 240 + i * 84, 36, i === 3 ? MINT : '#ffffff', i === 3 ? '#fff' : INK, lt - [0.2, 1.7, 2.3, 2.9][i])));
+    case 'ear': {     // 听力范围对比 + 声波
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
+      aimDryer2(lt > 0.3 ? 2 : 0, [-1.1, 0.95, 0.9], [0.2, 1.25, 0.2]);
+      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.35; dog.root.rotation.y = -0.35;
+      const flinch = Math.max(0, Math.sin(lt * 7)) ** 6;
+      dog.update(gt, { dropY: drop(lt), puff: 0.4, eyes: flinch > 0.5 ? 'squint' : 'normal', brows: 'worried', look: -0.8, ears: 0.3 * flinch, flap: 0.6 * flinch, tilt: 0.25, mouth: 'closed', tail: 'low' });
+      L(() => { if (lt < 0.3) return; const [x, y] = proj(dryer2.root, [0, 0.46, 0.45]); soundLines(x + 20, y, gt, 4, '#ffffff'); });
+      L(() => {   // 两条长度对比条
+        const k1 = smooth((lt - 0.5) / 0.5), k2 = smooth((lt - 1.1) / 0.9);
+        for (const [lab, val, k, y, col, len] of [['人', '约2万赫兹', k1, 290, '#8a7aa8', 380], ['狗', '约4.5万赫兹', k2, 390, PINK, 820]]) {
+          if (lt < (y < 300 ? 0.5 : 1.1)) continue;
+          txt(lab, 90, y, 52, '#fff', INK, 10);
+          ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.roundRect(140, y - 26, 860, 52, 26); ctx.fill();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(140, y - 26, Math.max(52, len * k), 52, 26); ctx.fill();
+          txt(val, 140 + Math.max(52, len * k) - 20, y + 2, 34, '#fff', null, 0, 'right');
+        }
+      });
+      L(() => pill('嗡嗡声在它耳朵里，可能更吵', 540, 560, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.2));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      break;
+    }
+    case 'face': {    // 对着脸吹 = ✕
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
+      aimDryer2(3, [-1.05, 1.05, 1.2], [0.3, 1.35, 0.6]);
+      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.35; dog.root.rotation.y = -0.55;
+      dog.update(gt, { dropY: drop(lt), puff: 0.55, eyes: 'squint', brows: 'worried', yaw: 0.5 * smooth((lt - 0.8) / 0.3), flap: 0.9, ears: 0.3, mouth: 'closed', tail: 'low' });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 0.45, 0.6]); if (lt > 0.5) { ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(x, y, 150 + 10 * Math.sin(gt * 8), 0, 7); ctx.stroke(); } });
+      L(() => pill('✕ 别对着脸吹', 540, 330, 56, '#ff3d6e', '#fff', lt - 1.2));
+      L(() => pill('脸部用毛巾擦干就好', 540, 450, 42, '#ffffff', INK, lt - 1.9));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      break;
+    }
+    case 'heat': {    // 温度计往上涨
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
+      aimDryer2(3, [-1.15, 0.95, 0.8], [0.2, 0.8, -0.2], true);
+      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.2; dog.root.rotation.y = 0.35;
+      dog.update(gt, { dropY: drop(lt), puff: 0.4, eyes: 'squint', brows: 'worried', mouth: 'tongue', yaw: 0.3, tail: 'low', tremble: 0.3 });
+      L(() => {
+        const k = smooth((lt - 0.4) / 1.4), x = 930, y0 = 880, y1 = 330;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x - 34, y1 - 30, 68, y0 - y1 + 60, 34); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y0 + 30, 58, 0, 7); ctx.fill();
+        const col = k > 0.6 ? '#ff3d4e' : '#ff9a4d';
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y0 + 30, 44, 0, 7); ctx.fill();
+        const top = lerp(y0 - 40, y1, k); ctx.beginPath(); ctx.roundRect(x - 18, top, 36, y0 - top + 20, 18); ctx.fill();
+        if (k > 0.85) pop('烫！', x - 140, y1 + 20, 80, '#ff3d4e', lt - 1.7);
+      });
+      L(() => pill('手放风口试温度', 430, 330, 44, '#ffffff', INK, lt - 1.9));
+      L(() => pill('离皮肤 20～30 厘米', 430, 440, 44, ORANGE, '#fff', lt - 2.4));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      break;
+    }
+    case 'hold': {    // 被抱住按着, 腿在空中乱蹬
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
+      girl.root.position.set(-0.1, 0, -0.75); girl.root.rotation.y = 0.15; dryer.root.visible = false;
+      girl.update(gt, { armL: [-1.15, 0.25], armR: [-1.15, -0.25], worried: true, headPitch: 0.25 });
+      dog.root.scale.setScalar(0.8); dog.root.position.set(0.05, 0, 0.35); dog.root.rotation.y = 0.2 * Math.sin(lt * 9);
+      dog.update(gt, { dropY: drop(lt), puff: 0.5, eyes: 'wide', brows: 'worried', ears: 0.9, run: 1, tremble: 1, tail: 'tuck', yaw: 0.5 * Math.sin(lt * 6), mouth: 'closed' });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.4, 0]); pop('放开我！', x + 230, y + 40, 66, PINK, lt - 0.6); });
+      L(() => pill('别硬按，给它留条退路', 540, 330, 50, MINT, '#fff', lt - 1.8));
+      camPos = [0, 2.2, 11]; camTgt = [0, 2.2, 0];
+      break;
+    }
+    case 'wet': {     // 湿哒哒的狗 + 往下滴水
+      STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
+      dog.root.scale.setScalar(0.95); dog.root.rotation.y = 0.3 * Math.sin(lt * 0.8);
+      dog.update(gt, { dropY: drop(lt), wet: 1, eyes: 'normal', brows: 'worried', mouth: 'closed', tail: 'low', look: 0.5 * Math.sin(lt * 1.4) });
+      const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.35, -0.4)); drip(c, gt);
+      L(() => pop('不吹干？', 540, 300, 76, LAV, lt - 0.1));
+      L(() => pill('潮湿 → 湿疹、真菌感染', 540, 430, 46, '#ff3d6e', '#fff', lt - 1.0));
+      L(() => pill('长毛、双层毛的狗尤其要吹透', 540, 540, 40, '#ffffff', INK, lt - 1.8));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      break;
+    }
+    case 'step1': {   // 毛巾
+      GENTLE();
+      dryer.root.visible = false;
+      girl.update(gt, { armL: [-1.25, 0.15 + 0.15 * Math.sin(lt * 9)], armR: [-1.25, -0.15 - 0.15 * Math.sin(lt * 9)], smile: true, headPitch: 0.15, headYaw: 0.1 });
+      towel.visible = true; towel.position.set(0.02 + 0.15 * Math.sin(lt * 9), 0.74, 0.45); towel.rotation.set(0, -0.25, 0.08 * Math.sin(lt * 9));
+      dog.update(gt, { dropY: drop(lt), wet: lerp(0.9, 0.45, smooth(lt / 3)), puff: 0.05, eyes: 'happy', mouth: 'tongue', tail: 'wag', tilt: 0.1 * Math.sin(lt * 9) });
+      const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.35, -0.4)); if (lt < 1.8) drip(c, gt);
+      L(() => pop('擦擦擦～', 760, 700, 70, ORANGE, lt - 0.4));
+      break;
+    }
+    case 'step2': {   // 先闻闻吹风机, 再给零食, 最后开最小档
+      girl.root.position.set(-1.25, 0, 0.05); girl.root.rotation.y = 0.9;
+      const on = lt > 2.6;
+      girl.update(gt, { armR: [-0.45, 0.12], armL: [lt > 1.6 ? -1.0 : 0, lt > 1.6 ? -0.25 : -0.12], smile: true, headPitch: 0.2, headYaw: 0.1 });
+      dryer.update(gt, on ? 1 : 0, 1.0, true); wind = on ? 1 : 0;
+      treat.visible = lt > 1.6;
+      const w = smooth(lt / 1.5);
+      dog.root.position.set(lerp(1.4, 0.2, w), 0, lerp(1.0, 0.8, w)); dog.root.rotation.y = -0.75;
+      const sniff = lt > 1.0 && lt < 1.8;
+      dog.update(gt, { wet: 0.3, puff: 0.1, walk: w < 1 ? 1 : 0, eyes: lt > 1.9 ? 'happy' : 'normal', look: -0.6, pitch: sniff ? 0.35 + 0.05 * Math.sin(gt * 20) : lt > 1.9 ? 0.05 : 0,
+        yaw: lt > 1.9 ? -0.3 : 0, mouth: lt > 1.9 ? 'tongue' : 'closed', tail: lt > 1.9 ? 'wag' : 'low', tilt: lt < 1.0 ? 0.3 : 0 });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.4, 0]); pop('闻闻…', x + 60, y - 40, 60, SKY, lt - 1.0); });
+      L(() => { const [x, y] = proj(girl.hands[0], [0, 0, 0]); pill('零食 +1', Math.max(x + 60, 620), y - 90, 40, MINT, '#fff', lt - 1.7); });
+      L(() => pill('最小档 · 离远一点', 540, 1270, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.7));
+      camPos = [-0.3, 2.1, 10.5]; camTgt = [-0.45, 1.25, 0.4];
+      break;
+    }
+    case 'step3': {   // 温风从背上开始
+      GENTLE();
+      girl.update(gt, { armR: [-0.72 - 0.06 * Math.sin(gt * 2.2), 0.1], smile: true, headYaw: 0.15 });
+      dryer.update(gt, 1, 1.6, true); wind = 1;
+      dog.update(gt, { dropY: drop(lt) * 0.5, wet: 0.2, puff: lerp(0.12, 0.3, smooth(lt / 3)), eyes: 'happy', mouth: 'tongue', tail: 'wag', yaw: -0.1, tilt: 0.1 * Math.sin(lt * 2), flap: 0.1 });
+      hemi.color.set('#ffe6d6');
+      L(() => { const [x, y] = proj(dog.inner, [0, 1.0, -0.6]); pill('背 ✓', x - 40, y - 50, 40, MINT, '#fff', lt - 0.6); });
+      L(() => { const [x, y] = proj(dog.inner, [0, 0.8, -1.1]); pill('屁股 ✓', x - 150, y + 40, 40, MINT, '#fff', lt - 1.2); });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.3, 0.3]); pill('头：最后', x + 90, y - 30, 40, '#ffffff', INK, lt - 1.9); });
+      break;
+    }
+    case 'step4': {   // 风口来回移动 + 零食 + 爱心
+      GENTLE();
+      const sw = Math.sin(lt * 2.6);
+      girl.update(gt, { armR: [-0.72 + 0.1 * sw, 0.1 + 0.22 * sw], armL: [-1.1, -0.25], smile: true, headYaw: 0.15 });
+      treat.visible = true;
+      dryer.update(gt, 1, 1.6, true); wind = 1;
+      dog.update(gt, { wet: 0, puff: lerp(0.3, 0.42, smooth(lt / 2.5)), eyes: 'happy', mouth: 'tongue', tail: 'wag', yaw: lt > 1.2 ? -0.7 : -0.1, pitch: lt > 1.2 ? 0.1 : 0, tilt: 0.1 * Math.sin(lt * 2), flap: 0.12 });
+      hemi.color.set('#ffe6d6');
+      hearts.forEach((h, i) => { if (lt < 0.8) return; h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(0.0 + Math.sin(i * 2.1) * 1.4 + 0.2 * Math.sin(lt * 2 + i), 0.9 + u * 3.0, 0.6 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
+      L(() => pop('好乖好乖～', 760, 640, 66, PINK, lt - 0.6));
+      L(() => pill('发抖、夹尾巴 → 先停下来歇歇', 540, 1270, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 2.0));
       break;
     }
     case 'end': {
