@@ -1,0 +1,6 @@
+{
+  "name": "cat-life-3d",
+  "private": true,
+  "description": "今天你家猫又犯什么错了？— three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
