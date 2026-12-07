@@ -14,6 +14,7 @@ for n, d in DURS:
     S[n] = acc; acc += d
 TOTAL = acc
 SR = 44100
+SPEED = 1.25   # 成片倍速 (画面和配乐一起加快, build.sh 用 atempo 保持音高)
 
 
 def main(path):
@@ -159,6 +160,6 @@ def main(path):
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "output"), exist_ok=True)
-    json.dump({"fps": 30, "dur": round(TOTAL, 2)}, open(os.path.join(HERE, "timeline.json"), "w"))
+    json.dump({"fps": 30, "dur": round(TOTAL, 2), "speed": SPEED}, open(os.path.join(HERE, "timeline.json"), "w"))
     main(os.path.join(HERE, "output", "_audio.wav"))
     print("audio ok", TOTAL)

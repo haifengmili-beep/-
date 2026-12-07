@@ -34,13 +34,13 @@ function serve() {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
     const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true });
-    const N = Math.round(tl.fps * tl.dur);
+    const SP = tl.speed || 1, N = Math.round(tl.fps * tl.dur / SP);
     const s = +(args[0] || 0), e = Math.min(+(args[1] || N), N);
     const t0 = Date.now();
     for (let i = s; i < e; i++) {
       const f = path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`);
       if (fs.existsSync(f)) continue;
-      await save(i / tl.fps, f);
+      await save(i / tl.fps * SP, f);   // speed > 1: 整片按倍速播放
       if (i % 30 === 0) console.log(`frame ${i}/${e}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
   }
