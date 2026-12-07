@@ -1,0 +1,6 @@
+{
+  "name": "lick-3d",
+  "private": true,
+  "description": "猫舔你，是在嫌你脏吗？ — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
