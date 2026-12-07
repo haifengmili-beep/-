@@ -26,6 +26,8 @@ export const PETS = {
   },
 };
 
+PETS.E2 = { ...PETS.E, accent: '#3f7fd6' };   // 狗狗也戴同款蓝帽子
+
 // ---------------- 配饰零件
 function bandana(tex, c, w, h) {
   const m = mesh(new THREE.ConeGeometry(w, h, 3), std('#ffffff', { map: tex, emissive: new THREE.Color(c), emissiveIntensity: 0.15 }));

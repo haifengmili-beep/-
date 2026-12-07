@@ -30,7 +30,11 @@ function serve() {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
-  if (mode === 'portraits') {
+  if (mode === 'pair') {   // node render.js pair E2 dog
+    const dir = path.join(ROOT, 'output', 'portraits'); fs.mkdirSync(dir, { recursive: true });
+    const url = await page.evaluate(([k, p]) => window.renderPair(k, p), [args[0], args[1] || 'dog']);
+    fs.writeFileSync(path.join(dir, `${args[0]}_with_${args[1] || 'dog'}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('ok');
+  } else if (mode === 'portraits') {
     const dir = path.join(ROOT, 'output', 'portraits'); fs.mkdirSync(dir, { recursive: true });
     for (const key of (args[0] || 'D,E,F').split(',')) for (const who of (args[1] || 'girl,cat,dog').split(',')) {
       const url = await page.evaluate(([k, w]) => window.renderPortrait(k, w), [key, who]);

@@ -123,6 +123,29 @@ window.renderAt = (t) => {
 };
 // 单人立绘: 只留一个角色 (主人 / 小猫 / 小狗), 居中, 稍侧一点能看到辫子和配饰
 const WHO = { girl: ['主人', 'g'], cat: ['小猫', 'c'], dog: ['小狗', 'd'] };
+// 合照: 主人 + 小狗 (或小猫) 站在一起, 主人一手挥手一手伸向狗狗, 狗狗抬头看她
+window.renderPair = (key, pet = 'dog', t = 1.3) => {
+  const k = KEYS.indexOf(key), S = sets[k], L = LOOKS[key], P = pet === 'dog' ? S.d : S.c;
+  sets.forEach((s_, i) => { s_.grp.visible = i === k; });
+  const all = [S.g.root, S.c.root, S.d.root], saved = all.map(r => [r.visible, r.position.clone(), r.rotation.y, r.scale.x]);
+  all.forEach(r => { r.visible = r === S.g.root || r === P.root; });
+  S.g.root.position.set(-0.6, 0, 0); S.g.root.rotation.y = 0.15; S.g.root.scale.setScalar(1);
+  P.root.position.set(0.95, 0, 0.55); P.root.rotation.y = -0.6; P.root.scale.setScalar(pet === 'dog' ? 1.05 : 0.8);
+  camera.position.set(0.3 + Math.sin(0.12) * 12, 2.4, Math.cos(0.12) * 12); camera.lookAt(0.3, 1.7, 0);
+  S.g.update(t, { wave: true, reach: true, look: 0.8, headYaw: 0.3 });
+  if (pet === 'dog') S.d.update(t, { excited: true, happy: true, headYaw: -0.35, lookUp: true });
+  else S.c.update(t, { yaw: -0.4, pitch: -0.2, eyes: 'normal', look: -0.6 });
+  sparkle.material.uniforms.uTime.value = t; petals.material.uniforms.uTime.value = t;
+  composer.render(); ctx.drawImage(renderer.domElement, 0, 0);
+  saved.forEach(([v, p, ry, sc], i) => { const r = all[i]; r.visible = v; r.position.copy(p); r.rotation.y = ry; r.scale.setScalar(sc); });
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(70, 70, 940, 220, 36); ctx.fill();
+  ctx.fillStyle = L.hatC || L.acc; ctx.beginPath(); ctx.roundRect(90, 90, 180, 180, 28); ctx.fill();
+  txt(key[0], 180, 180, 110, '#ffffff', null);
+  txt(`${L.name.split(' · ')[0]} · 和${pet === 'dog' ? '狗狗' : '猫猫'}`, 620, 140, 50, INK, null);
+  txt(L.name.split(' · ')[1], 620, 205, 40, '#8a6a84', null);
+  swatches(L, 620, 252, 30);
+  return out.toDataURL('image/png');
+};
 window.renderPortrait = (key, who, t = 1.3) => {
   const k = KEYS.indexOf(key), S = sets[k], L = LOOKS[key], part = S[WHO[who][1]];
   sets.forEach((s_, i) => { s_.grp.visible = i === k; });

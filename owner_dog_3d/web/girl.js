@@ -82,6 +82,9 @@ export const LOOKS = {
        bottom: 'jeans', wide: true, botC: '#d9b38c', botDk: '#b88f68', socks: 'ankle', shoe: 'sneaker', shoeC: '#e8455f' },
 };
 
+// E 的蓝帽子版本: 深一点的海蓝色棒球帽, 和天空蓝爱心T 拉开层次
+LOOKS.E2 = { ...LOOKS.E, name: '长卷发 + 蓝色棒球帽 · 爱心大T + 牛仔短裤', sub: '天空蓝 + 海蓝 + 玫瑰粉', hatC: '#3f7fd6' };
+
 export function makeGirl(look = 'E') {
   const L = typeof look === 'string' ? LOOKS[look] : look;
   const root = new THREE.Group();
