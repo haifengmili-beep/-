@@ -469,6 +469,45 @@ function setup(name, lt, dur, gt) {
   return { camPos, camTgt };
 }
 
+// 自动取景: 主人 + 年糕整个进画面 (字幕区留在下面)
+const FIT = new Set(['lick', 'nap', 'two', 'self', 'nuzzle', 'trust', 'pet', 'pass', 'sleep']);
+const _bb = new THREE.Box3(), _gb = new THREE.Box3(), _c = new THREE.Vector3(), _corner = new THREE.Vector3();
+function visBox(objs) {
+  _bb.makeEmpty();
+  for (const ob of objs) {
+    if (!ob.visible) continue;
+    ob.updateMatrixWorld(true);
+    ob.traverseVisible(o => {
+      if (!o.isMesh) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      _gb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bb.union(_gb);
+    });
+  }
+  return _bb;
+}
+function ndcBounds(box) {
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (let k = 0; k < 8; k++) {
+    _corner.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(camera);
+    x0 = Math.min(x0, _corner.x); x1 = Math.max(x1, _corner.x); y0 = Math.min(y0, _corner.y); y1 = Math.max(y1, _corner.y);
+  }
+  return [x0, x1, y0, y1];
+}
+const FIT_TOP = 0.7, FIT_BOT = -0.5, FIT_X = 0.95;
+function fitShot(camPos, camTgt) {
+  const box = visBox([person.root, cat.root]).clone(); box.getCenter(_c);
+  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt)).normalize();
+  camera.clearViewOffset(); camera.updateProjectionMatrix();
+  let lo = 0.5, hi = 30;
+  for (let it = 0; it < 30; it++) {
+    const d = (lo + hi) / 2;
+    camera.position.copy(_c).addScaledVector(dir, d); camera.lookAt(_c); camera.updateMatrixWorld();
+    const [x0, x1, y0, y1] = ndcBounds(box);
+    if (x1 - x0 <= 2 * FIT_X && y1 - y0 <= FIT_TOP - FIT_BOT) hi = d; else lo = d;
+  }
+  const pos = _c.clone().addScaledVector(dir, hi * 1.05);   // 留一点余量给冲进去的回弹
+  return { camPos: pos.toArray(), camTgt: _c.toArray(), box };
+}
 const SHAKE = { twist: 0.02, yuck: 0.015 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
@@ -478,6 +517,9 @@ window.renderAt = (gt) => {
   labels = [];
   let { camPos, camTgt } = setup(name, st, sdur, gt);
   if (window.CAM) { camPos = window.CAM[0]; camTgt = window.CAM[1]; }
+  let fitBox = null;
+  if (FIT.has(name)) { const f = fitShot(camPos, camTgt); camPos = f.camPos; camTgt = f.camTgt; fitBox = f.box; }
+  camera.clearViewOffset(); camera.updateProjectionMatrix();
   // 镜头: 每个镜头先冲进去回弹, 之后缓慢推近 + 轻微手持晃动
   const push = 1 - 0.05 * (st / sdur) - 0.1 * (1 - back(st / 0.5));
   const sh = (SHAKE[name] || 0) + (name === 'yuck' && st > 0.6 && st < 1.8 ? 0.03 : 0) + (name === 'pass' && st > 1.5 && st < 1.8 ? 0.05 : 0);
@@ -487,6 +529,11 @@ window.renderAt = (gt) => {
   pos.x += amp * Math.sin(st * 0.7 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(st * 1.0 + i * 2) + sh * Math.cos(gt * 47);
   camera.position.copy(pos); camera.lookAt(...camTgt);
   camera.updateMatrixWorld();
+  if (fitBox) {   // 上下平移画框, 让人和猫落在字幕上方的区域中间
+    const [, , y0, y1] = ndcBounds(fitBox);
+    const oy = ((y0 + y1) / 2 - (FIT_TOP + FIT_BOT) / 2) * H / 2;
+    camera.setViewOffset(W, H, 0, -oy, W, H); camera.updateProjectionMatrix();
+  }
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
