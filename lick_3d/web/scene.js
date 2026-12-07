@@ -500,8 +500,8 @@ window.renderAt = (gt) => {
     const a = back(lt / 0.5);
     ctx.save(); ctx.translate(540, 575); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-410, -145, 820, 290, 36); ctx.fill();
-    txt('猫舔你的手', 0, -55, 70, INK); txt('是在嫌你脏吗？', 0, 50, 84, '#ee7a3c'); ctx.restore();
-    txt('真相有点扎心……', 540, 790, 60, '#fff', INK, 12);
+    txt('猫舔你的时候', 0, -55, 70, INK); txt('你觉得幸福吗？', 0, 50, 84, '#ee7a3c'); ctx.restore();
+    txt('它心里在想什么？', 540, 790, 60, '#fff', INK, 12);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
