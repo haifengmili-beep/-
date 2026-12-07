@@ -76,12 +76,12 @@ let table;
     const r = rng(3);
     for (let y = 0; y < h; y += 64) { g.fillStyle = `rgba(150,90,60,${0.15 + r() * 0.15})`; g.fillRect(0, y, w, 4); for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(255,230,200,0.12)'; g.fillRect(r() * w, y + 10 + r() * 40, 80 + r() * 120, 3); } }
   });
-  plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(3, 3);
-  const floor = mesh(new THREE.PlaneGeometry(16, 16), std('#ffffff', { map: plank }), false, true); floor.rotation.x = -Math.PI / 2; room.add(floor);
+  plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(7.5, 7.5);
+  const floor = mesh(new THREE.PlaneGeometry(40, 40), std('#ffffff', { map: plank }), false, true); floor.rotation.x = -Math.PI / 2; room.add(floor);
   const backW = mesh(new THREE.PlaneGeometry(16, 9), std('#f2a3c0'), false, true); backW.position.set(0, 4.5, -3.4); room.add(backW);
   const skirting = box(16, 0.22, 0.08, '#fff3f7', 0.02); skirting.position.set(0, 0.11, -3.36); room.add(skirting);
-  const leftW = mesh(new THREE.PlaneGeometry(10, 9), std('#b99ae6'), false, true); leftW.rotation.y = Math.PI / 2; leftW.position.set(-3.6, 4.5, 1.6); room.add(leftW);
-  const rightW = mesh(new THREE.PlaneGeometry(10, 9), std('#b99ae6'), false, true); rightW.rotation.y = -Math.PI / 2; rightW.position.set(3.8, 4.5, 1.6); room.add(rightW);
+  const leftW = mesh(new THREE.PlaneGeometry(24, 9), std('#b99ae6'), false, true); leftW.rotation.y = Math.PI / 2; leftW.position.set(-3.6, 4.5, 8.6); room.add(leftW);
+  const rightW = mesh(new THREE.PlaneGeometry(24, 9), std('#b99ae6'), false, true); rightW.rotation.y = -Math.PI / 2; rightW.position.set(3.8, 4.5, 8.6); room.add(rightW);
   // 窗 + 马卡龙小城 + 会被风吹的窗帘
   const skyline = canvasTex(512, 384, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8fc6f5'); gr.addColorStop(1, '#d9ecfb'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -257,6 +257,28 @@ function drip(center, gt) {   // 身上往下滴水
   });
 }
 
+// 沿原镜头方向, 求让所有包围盒投影都落进安全区的目标点和距离
+function fitCam(boxes, camPos, camTgt, y0, y1, x0 = 60, x1 = 1020) {
+  const pts = [];
+  for (const [cx, cz, w, h, d] of boxes) for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3(cx + sx * w / 2, sy * h, cz + sz * d / 2));
+  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt)).normalize();
+  const tgt = new THREE.Vector3(); pts.forEach(p => tgt.add(p)); tgt.multiplyScalar(1 / pts.length);
+  let dist = 10; camera.updateProjectionMatrix();
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let it = 0; it < 8; it++) {
+    camera.position.copy(tgt).addScaledVector(dir, dist); camera.lookAt(tgt); camera.updateMatrixWorld();
+    let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    for (const p of pts) { q.copy(p).project(camera); const x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H; mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
+    const s = Math.max((mxx - mnx) / (x1 - x0), (mxy - mny) / (y1 - y0));
+    const wpp = 2 * dist * Math.tan(camera.fov * Math.PI / 360) / H;
+    right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+    tgt.addScaledVector(right, ((mnx + mxx) / 2 - (x0 + x1) / 2) * wpp).addScaledVector(up, -((mny + mxy) / 2 - (y0 + y1) / 2) * wpp);
+    dist *= 0.5 + 0.5 * s;
+  }
+  dist *= 1.07;   // 给慢推和手持晃动留余量
+  return { camPos: tgt.clone().addScaledVector(dir, dist).toArray(), camTgt: tgt.toArray() };
+}
+
 function setup(name, lt, dur, gt) {
   room.visible = true; stage.visible = false; dog.root.visible = false; girl.root.visible = false;
   hearts.forEach(h => h.visible = false); drops.forEach(d => d.visible = false); furBits.forEach(f => f.visible = false);
@@ -275,10 +297,19 @@ function setup(name, lt, dur, gt) {
   const aimArm = (lvl, extra = 0) => [-1.05 - 0.03 * Math.sin(gt * 2) + extra, 0.12 + (lvl ? 0.006 * lvl * Math.sin(gt * 40) : 0)];
   const STAGE = (c, a, b) => { room.visible = false; foam.visible = false; stage.visible = true; stage.material.color.set(c); setSky(a, b); };
   const aimDryer2 = (lvl, pos, tgt, warm = false) => { dryer2.update(gt, lvl, 2.2, warm); dryer2.root.position.set(...pos); dryer2.root.lookAt(tgt[0], tgt[1] - 0.46, tgt[2]); wind = lvl; };
+  // 自动取景: 把主人和狗 (的包围盒) 整个放进安全区 (字幕上方, 顶部文字下方)
+  let fit = null;
+  const GB = (x, z, kneel = false) => [x, z, 1.6, kneel ? 2.75 : 3.3, 1.1];
+  const DB = (x, z, sc = DS, p = 0) => [x, z, (1.9 + 0.6 * p) * sc, (2.35 + 0.4 * p) * sc, (1.9 + 0.6 * p) * sc];
+  const HOLDER = (lvl, warm = false) => {   // 原因段: 主人站左边拿着吹风机
+    girl.root.position.set(-1.15, 0, 0.3); girl.root.rotation.y = 0.85;
+    girl.update(gt, { armR: aimArm(lvl), headYaw: 0.3, worried: lvl >= 3 });
+    dryer.update(gt, lvl, 2.0, warm); wind = lvl;
+  };
   const GENTLE = () => {
     girl.root.position.set(-1.35, 0, -0.35); girl.root.rotation.y = 0.75;
     dog.root.position.set(0.2, 0, 0.75); dog.root.rotation.y = 0.35;
-    camPos = [-0.2, 2.2, 11.2]; camTgt = [-0.7, 1.35, 0.3];
+    camPos = [-0.2, 2.2, 11.2]; camTgt = [-0.7, 1.35, 0.3]; fit = { boxes: [GB(-1.35, -0.35), DB(0.2, 0.75, DS, 0.4)] };
   };
   switch (name) {
     case 'title': {
@@ -300,7 +331,7 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { dropY: drop(lt), wet, shake: sh, eyes: sh > 0.1 ? 'squint' : 'happy', mouth: sh > 0.1 ? 'closed' : 'tongue', flap: sh * 0.8, tail: 'low' });
       const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.8, -0.3));
       spray(c, lt, sh, gt);
-      camPos = [0.1, 2.0, 9.8]; camTgt = [-0.1, 1.1, 0.5];
+      camPos = [0.1, 2.0, 9.8]; camTgt = [-0.1, 1.1, 0.5]; fit = { boxes: [GB(-1.5, 0.2), DB(0.55, 0.75)] };
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('抖抖抖！', x + 60, y - 40, 84, SKY, lt - 1.0); });
       L(() => { const [x, y] = proj(girl.headG, [0, 1.2, 0]); pop('啊！', x, y - 30, 64, PINK, lt - 1.3); });
       L(() => pill('甩一甩 ≈ 甩掉七成的水', 540, 1225, 42, SKY, '#fff', lt - 2.2));
@@ -312,7 +343,7 @@ function setup(name, lt, dur, gt) {
       DOGP();
       const tilt = 0.4 * smooth((lt - 0.9) / 0.3);
       dog.update(gt, { dropY: drop(lt), wet: 0.6, puff: 0.12 * smooth((lt - 0.6) / 2), eyes: 'normal', look: -0.8, tilt, flap: 0.25, yaw: -0.25, mouth: 'closed', tail: 'low' });
-      camPos = [-0.3, 2.2, 11.5]; camTgt = [-0.35, 1.3, 0.4];
+      camPos = [-0.3, 2.2, 11.5]; camTgt = [-0.35, 1.3, 0.4]; fit = { boxes: [GB(-1.3, 0.2), DB(0.55, 0.75)] };
       L(() => { const [x, y] = proj(dryer.root, [0, 0.46, 0.4]); if (lt > 0.4) { soundLines(x + 30, y, gt, 3, '#ffffff'); pop('嗡——', x + 40, y - 110, 64, LAV, lt - 0.45); } });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('？', x + 40, y - 30, 120, ORANGE, lt - 1.1); });
       break;
@@ -326,7 +357,7 @@ function setup(name, lt, dur, gt) {
       const yawn = lt > 1.75 && lt < 2.5;
       dog.update(gt, { wet: 0.45, puff: 0.3, eyes: yawn ? 'squint' : 'normal', brows: 'worried', look: 0.8, yaw: 0.75 * away, pitch: yawn ? -0.25 : 0,
         mouth: yawn ? 'open' : 'closed', lick, flap: 0.5, tail: 'low' });
-      camPos = [0.9, 1.6, 7.2]; camTgt = [0.3, 1.0, 0.6];
+      camPos = [0.6, 1.8, 7.2]; camTgt = [0.3, 1.0, 0.6]; fit = { boxes: [GB(-1.3, 0.2), DB(0.55, 0.75)] };
       L(() => { const [x, y] = proj(dog.headPivot, [0.6, 1.0, 0]); pill('① 扭头', x + 170, y - 60, 44, PINK, '#fff', lt - 0.4); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 0.0, 0.9]); pill('② 舔嘴', x + 200, y + 40, 44, PINK, '#fff', lt - 1.0); arrow(x + 120, y + 40, x + 25, y + 5, PINK, lt - 1.0); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 0.0, 0.9]); pill('③ 打哈欠', x - 170, y + 150, 44, PINK, '#fff', lt - 1.8); });
@@ -340,7 +371,7 @@ function setup(name, lt, dur, gt) {
       const snap = Math.max(0, Math.sin(lt * 9)) ** 2;
       dog.update(gt, { dropY: drop(lt) * 0.6, wet: 0.25, puff: lerp(0.3, 0.78, smooth(lt / 1.2)), eyes: 'squint', brows: 'angry', yaw: -0.3 - 0.25 * snap, pitch: -0.1 * snap,
         mouth: lt > 0.7 ? 'bark' : 'closed', flap: 0.8, hop: lt > 0.7 ? 0.4 : 0, tail: 'low' });
-      camPos = [0.3, 1.9, 9.6]; camTgt = [0.0, 1.1, 0.5];
+      camPos = [0.3, 1.9, 9.6]; camTgt = [0.0, 1.1, 0.5]; fit = { boxes: [GB(-1.3, 0.2), DB(0.55, 0.75, DS, 0.8)] };
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('炸毛！', x + 80, y - 60, 84, ORANGE, lt - 0.5); });
       L(() => { const [x, y] = proj(dog.headPivot, [-0.6, 0.4, 1]); pop('嗷呜！', x - 40, y + 60, 64, PINK, lt - 1.0); });
       L(() => pill('看起来像在生气？', 540, 1225, 46, PINK, '#fff', lt - 1.7));
@@ -354,7 +385,7 @@ function setup(name, lt, dur, gt) {
       girl.root.position.set(-1.6, 0, -0.9); girl.root.rotation.y = Math.atan2(px + 1.6, pz + 0.9) - 0.15;
       girl.update(gt, { armR: aimArm(4), shock: true, headYaw: 0.1 });
       dryer.update(gt, 4); wind = 4;
-      camPos = [0.1, 5.4, 11.5]; camTgt = [-0.35, 0.75, 0.1]; camera.fov = 38;
+      camPos = [0.1, 5.4, 11.5]; camTgt = [-0.35, 0.75, 0.1]; camera.fov = 38; fit = { boxes: [GB(-1.6, -0.9), [0, 0.35, 3.4, 1.9, 3.4]] };
       L(() => {   // 速度线
         const [x, y] = proj(dog.inner, [0, 0.7, -0.6]);
         ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -377,7 +408,7 @@ function setup(name, lt, dur, gt) {
         m.visible = true; m.position.set(lerp(-0.6, 4.0, f), u.y + 0.4 * Math.sin(gt * 3 + u.w) + f * 0.6, u.z + 0.2 * Math.sin(gt * 2 + u.w));
         m.rotation.set(gt * 4 + u.w, gt * 3, 0);
       });
-      camPos = [0.3, 2.1, 11.8]; camTgt = [0.15, 1.35, 0]; camera.fov = 36;
+      camPos = [0.3, 2.1, 11.8]; camTgt = [0.15, 1.35, 0]; camera.fov = 36; fit = { boxes: [GB(-1.4, 0.5), [1.45, -0.6, 1.8, 2.5, 1.4], DB(0.6, 0.9, DS, 1)] };
       L(() => { const [x, y] = proj(dog.headPivot, [0.62, 0.7, 0.2]); pill('飞机耳', x + 150, y - 120, 40, PINK, '#fff', lt - 0.8); arrow(x + 110, y - 90, x + 12, y - 8, PINK, lt - 0.8); });
       L(() => { const [x, y] = proj(dog.tail, [0, 0.2, 0]); pill('夹尾巴', x + 170, y + 120, 40, PINK, '#fff', lt - 1.3); arrow(x + 120, y + 90, x + 15, y + 10, PINK, lt - 1.3); });
       L(() => { const [x, y] = proj(dog.inner, [0, 0.2, 0.2]); pill('发抖', x - 210, y + 120, 40, PINK, '#fff', lt - 1.8); });
@@ -396,11 +427,11 @@ function setup(name, lt, dur, gt) {
     }
     case 'ear': {     // 听力范围对比 + 声波
       STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
-      aimDryer2(lt > 0.3 ? 2 : 0, [-1.1, 0.95, 0.9], [0.2, 1.25, 0.2]);
-      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.35; dog.root.rotation.y = -0.35;
+      HOLDER(lt > 0.3 ? 2 : 0);
+      dog.root.position.set(0.5, 0, 0.75); dog.root.rotation.y = -0.4;
       const flinch = Math.max(0, Math.sin(lt * 7)) ** 6;
       dog.update(gt, { dropY: drop(lt), puff: 0.4, eyes: flinch > 0.5 ? 'squint' : 'normal', brows: 'worried', look: -0.8, ears: 0.3 * flinch, flap: 0.6 * flinch, tilt: 0.25, mouth: 'closed', tail: 'low' });
-      L(() => { if (lt < 0.3) return; const [x, y] = proj(dryer2.root, [0, 0.46, 0.45]); soundLines(x + 20, y, gt, 4, '#ffffff'); });
+      L(() => { if (lt < 0.3) return; const [x, y] = proj(dryer.root, [0, 0.46, 0.45]); soundLines(x + 20, y, gt, 4, '#ffffff'); });
       L(() => {   // 两条长度对比条
         const k1 = smooth((lt - 0.5) / 0.5), k2 = smooth((lt - 1.1) / 0.9);
         for (const [lab, val, k, y, col, len] of [['人', '约2万赫兹', k1, 290, '#8a7aa8', 380], ['狗', '约4.5万赫兹', k2, 390, PINK, 820]]) {
@@ -412,37 +443,37 @@ function setup(name, lt, dur, gt) {
         }
       });
       L(() => pill('嗡嗡声在它耳朵里，可能更吵', 540, 560, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.2));
-      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0]; fit = { boxes: [GB(-1.15, 0.3), DB(0.5, 0.75)], y0: 640 };
       break;
     }
     case 'face': {    // 对着脸吹 = ✕
       STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
-      aimDryer2(3, [-1.05, 1.05, 1.2], [0.3, 1.35, 0.6]);
-      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.35; dog.root.rotation.y = -0.55;
+      HOLDER(3);
+      dog.root.position.set(0.5, 0, 0.75); dog.root.rotation.y = -0.55;
       dog.update(gt, { dropY: drop(lt), puff: 0.55, eyes: 'squint', brows: 'worried', yaw: 0.5 * smooth((lt - 0.8) / 0.3), flap: 0.9, ears: 0.3, mouth: 'closed', tail: 'low' });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 0.45, 0.6]); if (lt > 0.5) { ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(x, y, 150 + 10 * Math.sin(gt * 8), 0, 7); ctx.stroke(); } });
       L(() => pill('✕ 别对着脸吹', 540, 330, 56, '#ff3d6e', '#fff', lt - 1.2));
       L(() => pill('脸部用毛巾擦干就好', 540, 450, 42, '#ffffff', INK, lt - 1.9));
-      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0]; fit = { boxes: [GB(-1.15, 0.3), DB(0.5, 0.75)], y0: 540 };
       break;
     }
     case 'heat': {    // 温度计往上涨
       STAGE('#c7b2f0', '#a98ae0', '#d8c6f6');
-      aimDryer2(3, [-1.15, 0.95, 0.8], [0.2, 0.8, -0.2], true);
-      dog.root.scale.setScalar(0.95); dog.root.position.x = 0.2; dog.root.rotation.y = 0.35;
+      HOLDER(3, true);
+      dog.root.position.set(0.5, 0, 0.75); dog.root.rotation.y = 0.5;
       dog.update(gt, { dropY: drop(lt), puff: 0.4, eyes: 'squint', brows: 'worried', mouth: 'tongue', yaw: 0.3, tail: 'low', tremble: 0.3 });
       L(() => {
-        const k = smooth((lt - 0.4) / 1.4), x = 930, y0 = 880, y1 = 330;
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x - 34, y1 - 30, 68, y0 - y1 + 60, 34); ctx.fill();
-        ctx.beginPath(); ctx.arc(x, y0 + 30, 58, 0, 7); ctx.fill();
+        const k = smooth((lt - 0.4) / 1.4), y = 300, xa = 190, xb = 960;   // 横放的温度计
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(xa - 30, y - 30, xb - xa + 60, 60, 30); ctx.fill();
+        ctx.beginPath(); ctx.arc(xa - 40, y, 56, 0, 7); ctx.fill();
         const col = k > 0.6 ? '#ff3d4e' : '#ff9a4d';
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y0 + 30, 44, 0, 7); ctx.fill();
-        const top = lerp(y0 - 40, y1, k); ctx.beginPath(); ctx.roundRect(x - 18, top, 36, y0 - top + 20, 18); ctx.fill();
-        if (k > 0.85) pop('烫！', x - 140, y1 + 20, 80, '#ff3d4e', lt - 1.7);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xa - 40, y, 42, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(xa - 40, y - 16, (xb - xa + 40) * k + 20, 32, 16); ctx.fill();
+        if (k > 0.85) pop('烫！', xb - 60, y - 70, 70, '#ff3d4e', lt - 1.7);
       });
-      L(() => pill('手放风口试温度', 430, 330, 44, '#ffffff', INK, lt - 1.9));
-      L(() => pill('离皮肤 20～30 厘米', 430, 440, 44, ORANGE, '#fff', lt - 2.4));
-      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0];
+      L(() => pill('手放风口试温度', 540, 430, 44, '#ffffff', INK, lt - 1.9));
+      L(() => pill('离皮肤 20～30 厘米', 540, 540, 44, ORANGE, '#fff', lt - 2.4));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 2.05, 0]; fit = { boxes: [GB(-1.15, 0.3), DB(0.5, 0.75)], y0: 640 };
       break;
     }
     case 'hold': {    // 被抱住按着, 腿在空中乱蹬
@@ -453,7 +484,7 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { dropY: drop(lt), puff: 0.5, eyes: 'wide', brows: 'worried', ears: 0.9, run: 1, tremble: 1, tail: 'tuck', yaw: 0.5 * Math.sin(lt * 6), mouth: 'closed' });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.4, 0]); pop('放开我！', x + 230, y + 40, 66, PINK, lt - 0.6); });
       L(() => pill('别硬按，给它留条退路', 540, 330, 50, MINT, '#fff', lt - 1.8));
-      camPos = [0, 2.2, 11]; camTgt = [0, 2.2, 0];
+      camPos = [0, 2.2, 11]; camTgt = [0, 2.2, 0]; fit = { boxes: [GB(-0.1, -0.75), DB(0.05, 0.35, 0.8)], y0: 420 };
       break;
     }
     case 'wet': {     // 湿哒哒的狗 + 往下滴水
@@ -486,7 +517,7 @@ function setup(name, lt, dur, gt) {
       const c = new THREE.Vector3(); dog.inner.localToWorld(c.set(0, 0.35, -0.4)); if (lt < 2.0) drip(c, gt);
       L(() => pop('擦擦擦～', 760, 640, 70, ORANGE, lt - 0.7));
       L(() => { const [x, y] = proj(towel, [0, 0.1, 0]); pill('毛巾吸水', x - 170, y + 190, 40, SKY, '#fff', lt - 1.3); });
-      camPos = [-0.15, 3.0, 8.8]; camTgt = [-0.4, 0.95, 0.0];
+      camPos = [-0.15, 3.0, 8.8]; camTgt = [-0.4, 0.95, 0.0]; fit = { boxes: [GB(-0.25, -0.62, true), DB(0.15, 0.35)] };
       break;
     }
     case 'step2': {   // 先闻闻吹风机, 再给零食, 最后开最小档
@@ -503,7 +534,7 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.4, 0]); pop('闻闻…', x + 60, y - 40, 60, SKY, lt - 1.0); });
       L(() => { const [x, y] = proj(girl.hands[0], [0, 0, 0]); pill('零食 +1', Math.max(x + 60, 620), y - 90, 40, MINT, '#fff', lt - 1.7); });
       L(() => pill('最小档 · 离远一点', 540, 1225, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.7));
-      camPos = [-0.3, 2.1, 10.5]; camTgt = [-0.45, 1.25, 0.4];
+      camPos = [-0.3, 2.1, 10.5]; camTgt = [-0.45, 1.25, 0.4]; fit = { boxes: [GB(-1.25, 0.05), [0.8, 0.9, 2.6, 1.7, 1.6]] };
       break;
     }
     case 'step3': {   // 温风从背上开始
@@ -537,10 +568,11 @@ function setup(name, lt, dur, gt) {
       dog.root.position.set(0.75, 0, 0.5); dog.root.rotation.y = -0.3; dog.root.scale.setScalar(0.62);
       dog.update(gt, { hop: 0.6, puff: 0.4, eyes: 'happy', mouth: 'tongue', tail: 'wag', yaw: 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 14) % 1; h.position.set(Math.sin(i * 2.1) * 2.0, 0.3 + u * 4.0, 0.4 + Math.cos(i) * 0.6); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [0, 2.1, 12.5]; camTgt = [0, 1.75, 0];
+      camPos = [0, 2.1, 12.5]; camTgt = [0, 1.75, 0]; fit = { boxes: [GB(-0.75, -0.1), DB(0.75, 0.5, 0.62)], y0: 520, y1: 1500 };
       break;
     }
   }
+  if (fit) { const r = fitCam(fit.boxes, camPos, camTgt, fit.y0 ?? 250, fit.y1 ?? 1360); camPos = r.camPos; camTgt = r.camTgt; }
   // 环境被风吹: 窗帘 / 泡泡抖
   curtains.forEach((c, i) => { c.rotation.x = -0.05 - wind * 0.05 * (1 + Math.sin(gt * (3 + wind * 3) + i)); c.rotation.z = 0.04 * Math.sin(gt * 1.3 + i) + wind * 0.03 * Math.sin(gt * 9 + i); });
   camera.updateProjectionMatrix();
