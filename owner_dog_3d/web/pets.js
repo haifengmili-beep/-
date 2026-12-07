@@ -27,6 +27,12 @@ export const PETS = {
 };
 
 PETS.E2 = { ...PETS.E, accent: '#3f7fd6' };   // 狗狗也戴同款蓝帽子
+PETS.F2 = { ...PETS.F, accent: '#a8789a', tag: '#a8789a', collar: '#7a4f63',
+  fish: ['#a8789a', '#ffffff', '#ecd3df', '#c99ab3'], bones: ['#ffffff', '#ecd3df', '#a8789a', '#ffffff'],
+  scarf: ['dots', '#ecd3df', ['#ffffff', '#b8869f']], bowTex: ['#dcbccd', ['#9a6a86', '#ffffff']] };
+PETS.F3 = { ...PETS.F, accent: '#4a7fc8', tag: '#4a7fc8', collar: '#2f4470',
+  fish: ['#4a7fc8', '#ffffff', '#a6c6ea', '#2f4470'], bones: ['#ffffff', '#a6c6ea', '#4a7fc8', '#ffffff'],
+  scarf: ['dots', '#d3e5f8', ['#ffffff', '#5b8fd1']], bowTex: ['#bcd5f1', ['#355f9e', '#ffffff']] };
 
 // ---------------- 配饰零件
 function bandana(tex, c, w, h) {
@@ -42,10 +48,10 @@ function cap(c, w, d) {   // 迷你棒球帽 + 白色爱心标
   const hrt = box(w * 0.09, w * 0.09, 0.02, std(c), 0.01); hrt.position.set(0, w * 0.12, d / 2 + 0.015); hrt.rotation.z = Math.PI / 4; g.add(hrt);
   return g;
 }
-function bow(tex, s) {    // 格纹蝴蝶结
+function bow(tex, s, knot = '#f08fb2') {    // 格纹蝴蝶结
   const g = new THREE.Group(), m = std('#ffffff', { map: tex });
   for (const sx of [-1, 1]) { const w_ = mesh(new THREE.ConeGeometry(0.12, 0.24, 4), m); w_.rotation.z = sx * Math.PI / 2; w_.position.x = sx * 0.11; g.add(w_); }
-  g.add(box(0.09, 0.09, 0.09, std('#f08fb2'), 0.03));
+  g.add(box(0.09, 0.09, 0.09, std(knot), 0.03));
   for (const sx of [-1, 1]) { const tl = box(0.05, 0.16, 0.03, m, 0.01); tl.position.set(sx * 0.05, -0.1, 0); tl.rotation.z = sx * 0.3; g.add(tl); }
   g.scale.setScalar(s); return g;
 }
@@ -67,7 +73,7 @@ export function makeCatFor(key) {
   let head = null;
   if (P.catHead === 'cap') { head = cap(P.accent, 0.62, 0.6); head.position.set(0, 1.02, 0.12); head.rotation.z = -0.12; cat.headPivot.add(head); }
   if (P.catHead === 'star') { head = new THREE.Group(); head.position.set(0.42, 0.86, 0.6); cat.headPivot.add(head); head.add(star(P.accent, 1.5)); const s2 = star('#ffffff', 0.9); s2.position.set(-0.17, 0.1, 0); head.add(s2); }
-  if (P.catHead === 'bow') { head = bow(patTex('plaid', '#ffd3e0', ['#f08fb2', '#ffffff']), 1.5); head.position.set(-0.36, 1.0, 0.36); head.rotation.z = 0.3; cat.headPivot.add(head); }
+  if (P.catHead === 'bow') { const bt = P.bowTex || ['#ffd3e0', ['#f08fb2', '#ffffff']]; head = bow(patTex('plaid', bt[0], bt[1]), 1.5, bt[1][0]); head.position.set(-0.36, 1.0, 0.36); head.rotation.z = 0.3; cat.headPivot.add(head); }
   if (P.catHead === 'headband') {   // 同款樱桃红发箍, 横跨两只耳朵之间
     head = new THREE.Group(); cat.headPivot.add(head);
     const hb = std(P.accent);
@@ -103,8 +109,9 @@ export function makeDogFor(key) {
     }
   }
   if (P.dogHead === 'bows') {        // 两只耳朵上各一个格纹蝴蝶结
-    const tex = patTex('plaid', '#ffd3e0', ['#f08fb2', '#ffffff']);
-    dog.ears.forEach((e, i) => { const b = bow(tex, 0.9); b.position.set((i ? 1 : -1) * 0.06, -0.02, 0.17); e.add(b); });
+    const bt = P.bowTex || ['#ffd3e0', ['#f08fb2', '#ffffff']];
+    const tex = patTex('plaid', bt[0], bt[1]);
+    dog.ears.forEach((e, i) => { const b = bow(tex, 0.9, bt[1][0]); b.position.set((i ? 1 : -1) * 0.06, -0.02, 0.17); e.add(b); });
   }
   if (P.dogHead === 'headband') {     // 同款樱桃红发箍 + 一对小樱桃
     dog.tuft.visible = false;

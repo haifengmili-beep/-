@@ -85,6 +85,14 @@ export const LOOKS = {
 // E 的蓝帽子版本: 深一点的海蓝色棒球帽, 和天空蓝爱心T 拉开层次
 LOOKS.E2 = { ...LOOKS.E, name: '长卷发 + 蓝色棒球帽 · 爱心大T + 牛仔短裤', sub: '天空蓝 + 海蓝 + 玫瑰粉', hatC: '#3f7fd6' };
 
+// F 的换色版: 藕荷色 / 蓝色
+LOOKS.F2 = { ...LOOKS.F, tone: '藕荷色', name: '低麻花辫 · 波点开衫 + 格纹裙', sub: '藕荷色 + 奶白 + 灰紫', acc: '#a8789a',
+  topC: '#ecd3df', topDk: '#d3aec1', pat: ['dots', ['#ffffff', '#b8869f']],
+  botC: '#dcbccd', botDk: '#bf97ad', botPat: ['plaid', ['#9a6a86', '#ffffff']], shoeC: '#7a4f63' };
+LOOKS.F3 = { ...LOOKS.F, tone: '蓝色', name: '低麻花辫 · 波点开衫 + 格纹裙', sub: '雾蓝 + 奶白 + 海军蓝', acc: '#4a7fc8',
+  topC: '#d3e5f8', topDk: '#a6c6ea', pat: ['dots', ['#ffffff', '#5b8fd1']],
+  botC: '#bcd5f1', botDk: '#8fb2de', botPat: ['plaid', ['#355f9e', '#ffffff']], shoeC: '#2f4470' };
+
 export function makeGirl(look = 'E') {
   const L = typeof look === 'string' ? LOOKS[look] : look;
   const root = new THREE.Group();

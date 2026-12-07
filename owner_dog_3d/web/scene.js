@@ -140,9 +140,9 @@ window.renderPair = (key, pet = 'dog', t = 1.3) => {
   saved.forEach(([v, p, ry, sc], i) => { const r = all[i]; r.visible = v; r.position.copy(p); r.rotation.y = ry; r.scale.setScalar(sc); });
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(70, 70, 940, 220, 36); ctx.fill();
   ctx.fillStyle = L.hatC || L.acc; ctx.beginPath(); ctx.roundRect(90, 90, 180, 180, 28); ctx.fill();
-  txt(key[0], 180, 180, 110, '#ffffff', null);
+  txt(L.tone ? key : key[0], 180, 180, L.tone ? 90 : 110, '#ffffff', null);
   txt(`${L.name.split(' · ')[0]} · 和${pet === 'dog' ? '狗狗' : '猫猫'}`, 620, 140, 50, INK, null);
-  txt(L.name.split(' · ')[1], 620, 205, 40, '#8a6a84', null);
+  txt(L.name.split(' · ')[1] + (L.tone ? `（${L.tone}）` : ''), 620, 205, 40, '#8a6a84', null);
   swatches(L, 620, 252, 30);
   return out.toDataURL('image/png');
 };
