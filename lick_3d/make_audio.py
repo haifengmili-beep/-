@@ -5,13 +5,18 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("title", 3.0), ("nap", 2.6), ("lick", 2.9), ("twist", 2.4), ("yuck", 3.8), ("groom", 3.8), ("mutual", 3.6),
-        ("tongue", 4.2), ("two", 4.0), ("self", 3.8), ("nuzzle", 3.4), ("trust", 4.0), ("pet", 3.6), ("pass", 4.2),
-        ("sleep", 4.0), ("end", 4.0)]
-S, acc = {}, 0.0
-for n, d in DURS:
-    S[n] = acc; acc += d
-D = dict(DURS)
+SPEED = 1.25   # 成片倍速 (画面和配乐一起加快, build.sh 用 atempo 保持音高)
+# 段落 (与 web/scene.js 的 SCENES 一致) 及每段里的镜头起点
+SCENES = [("title", 4.5, [("titlelick", 0)]), ("sweet", 7.0, [("nap", 0), ("lick", 3.0)]),
+          ("twist", 7.0, [("twist", 0), ("yuck", 2.3)]), ("groom", 7.5, [("groom", 0), ("mutual", 3.7)]),
+          ("tongue", 7.0, [("tongue", 0)]), ("two", 7.5, [("two", 0), ("self", 4.0)]),
+          ("warm", 7.5, [("nuzzle", 0), ("trust", 2.9)]), ("pass", 7.5, [("pet", 0), ("pass", 3.2)]),
+          ("sleep", 6.5, [("sleep", 0)]), ("end", 5.5, [("end", 0)])]
+S, SC, acc = {}, {}, 0.0
+for n, d, shots in SCENES:
+    SC[n] = acc
+    for sn, o in shots: S[sn] = acc + o
+    acc += d
 TOTAL = acc
 SR = 44100
 
@@ -60,18 +65,18 @@ def main(path):
     # 3) 嫌弃: 滑稽小调 (staccato)
     fun = [57, 60, 64, 63, 62, 60, 57, 56]
     beat, t, k = 60 / 124 / 2, S["yuck"], 0
-    while t < S["groom"] - 0.05:
+    while t < SC["groom"] - 0.05:
         add(note(mtof(fun[k % 8]), beat * 0.9, "sq", 9), t, 0.09)
         if k % 2 == 0: add(note(mtof(fun[k % 8] - 24), beat * 1.6, "tri", 6), t, 0.12)
         if k % 4 == 0: add(kick(), t, 0.25)
         t += beat; k += 1
     # 4) 科普: 欢快, 越来越快
     melody = [72, 76, 79, 76, 81, 79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 67]
-    sci0, sci1 = S["groom"], S["nuzzle"]
+    sci0, sci1 = SC["groom"], SC["warm"]
     t, k = sci0, 0
     while t < sci1 - 0.1:
         u = (t - sci0) / (sci1 - sci0)
-        beat = 60 / (116 + 44 * u) / 2
+        beat = 60 / (108 + 28 * u) / 2
         add(note(mtof(melody[k % 16]), beat * 1.8, "sin"), t, 0.10)
         add(note(mtof(melody[k % 16] + 12), beat * 1.2, "sq"), t, 0.025)
         if k % 4 == 0:
@@ -80,7 +85,7 @@ def main(path):
         if k % 2 == 0: add(hat(), t + beat, 0.04)
         t += beat; k += 1
     # 5) 温柔收尾: 和弦 + 慢旋律
-    calm = S["nuzzle"]
+    calm = SC["warm"]
     soft = [(60, 64, 67, 72), (57, 60, 64, 69), (53, 57, 60, 65), (55, 59, 62, 67)] * 3
     for kk, ch in enumerate(soft):
         tc = calm + kk * 1.9
@@ -93,8 +98,9 @@ def main(path):
         add(note(mtof(m), 1.4, "sin", 2.5), tc, 0.08)
 
     # ---- 音效
-    for name, _ in DURS[1:]:   # 切场景 叮
-        add(note(mtof(96), 0.5, "sin"), S[name], 0.11); add(note(mtof(103), 0.5, "sin"), S[name] + 0.07, 0.09)
+    for name, _, shots in SCENES[1:]:   # 切段落 叮, 段内切镜头 轻轻 嗖
+        add(note(mtof(96), 0.5, "sin"), SC[name], 0.11); add(note(mtof(103), 0.5, "sin"), SC[name] + 0.07, 0.09)
+        for sn, o in shots[1:]: add(sweep(0.25, 8), SC[name] + o - 0.08, 0.12)
 
     def boing(t0, v=0.25):
         k = tt(0.35); add(np.sin(2 * np.pi * np.cumsum(220 + 500 * np.exp(-k * 10)) / SR) * np.exp(-k * 9), t0, v)
@@ -113,6 +119,7 @@ def main(path):
             add_t = (j + 0.5) / hz + phase
             if a <= add_t < b: slurp(add_t - 0.06, v)
             j += 1
+    licks(S["titlelick"] + 0.3, S["nap"], v=0.16)
     licks(S["lick"] + 0.2, S["twist"] + 0.4)
     licks(S["two"] + 0.2, S["self"])
     licks(S["self"] + 0.4, S["nuzzle"])
@@ -124,7 +131,7 @@ def main(path):
         s = lp_noise(d, 60) * (0.5 + 0.5 * np.sin(2 * np.pi * 26 * k)) ** 2
         s *= np.minimum(1, k / 0.4) * np.minimum(1, (d - k) / 0.4)
         add(s, a, v)
-    purr(S["nap"] + 0.8, S["twist"] + 0.3, 0.8)
+    purr(0.3, S["twist"] + 0.3, 0.7)
     purr(S["nuzzle"], TOTAL - 4.0, 0.9)
     # 甩头 嗖嗖, 呸呸
     for j in range(3): add(sweep(0.3, 10), S["yuck"] + 0.6 + j * 0.32, 0.35)
@@ -144,4 +151,6 @@ def main(path):
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "output"), exist_ok=True)
     main(os.path.join(HERE, "output", "_audio.wav"))
+    import json
+    json.dump({"fps": 30, "dur": round(TOTAL, 2), "speed": SPEED}, open(os.path.join(HERE, "timeline.json"), "w"))
     print("audio ok", TOTAL)

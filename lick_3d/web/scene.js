@@ -11,30 +11,38 @@ const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '猫');
 
-// ------------------------------------------------------------------ 时间线
-// [时长, 名字, 舔舔起, 舔舔止, 字幕, 英文, 猫的想法, 主人状态, 红标签]
+// ------------------------------------------------------------------ 时间线 (节奏同《狗狗舔脸》: 每段约 7 秒、1-3 个镜头、章节牌、无弹幕, 成片 1.25 倍速)
+// [时长, 名字, 舔舔起, 舔舔止, 镜头[[起点, 镜头名]], 字幕[[起点, 中文, 英文]], 章节号, 章节名, 猫的想法, 主人状态, 红标签]
 const SCENES = [
-  [3.0, 'title', 0, 0, '', '', '', '', ''],
-  [2.6, 'nap', 0, 0, '阳光午后，主人靠在沙发上打盹\n年糕悄悄跳了上来', 'A sunny afternoon nap. Niangao sneaks up onto the sofa.', '（悄悄地）', '睡着了', '潜入中'],
-  [2.9, 'lick', 0, 12, '你家猫舔你的时候\n是不是觉得超幸福？', 'When your cat licks you, does it feel like pure love?', '我爱你？', '幸福冒泡', '+1 舔舔'],
-  [2.4, 'twist', 12, 12, '但真相可能会让你心碎……', 'But the truth might break your heart...', '……', '？', '反转'],
-  [3.8, 'yuck', 12, 13, '猫舔你，很大一部分原因是……\n它在嫌你脏？！', 'A big part of it: your cat may think you need a wash?!', '你该洗洗了', '心碎', '嫌弃 MAX'],
-  [3.8, 'groom', 0, 0, '猫妈妈从小就这样给小猫舔毛\n舔干净，也让小猫安心', 'Mother cats lick their kittens clean — and calm.', '', '', ''],
-  [3.6, 'mutual', 0, 0, '关系好的猫会互相舔毛\n清洁身体、赶走寄生虫', 'Bonded cats groom each other: cleaning and removing parasites.', '', '', ''],
-  [4.2, 'tongue', 0, 0, '猫舌头上长满朝后的小倒刺\n舔一下，就像用梳子梳一遍', 'Cat tongues are covered in backward-facing spines: every lick is a comb stroke.', '', '', ''],
-  [4.0, 'two', 13, 20, '所以猫舔你时，其实在做两件事', 'So when your cat licks you, it is doing two things.', '自己人 + 清洁', '被打理中', '清洁服务'],
-  [3.8, 'self', 20, 26, '舔完你，又去舔自己的爪子\n“嗯，还是我的毛干净”', "Then it licks its own paw: 'Mine is cleaner.'", '还是我的毛干净', '一脸懵', '自洁模式'],
-  [3.4, 'nuzzle', 26, 26, '但别难过——\n它舔完还会蹭蹭你', "But don't be sad — it rubs against you right after.", '蹭蹭=留下味道', '被标记', '已标记'],
-  [4.0, 'trust', 26, 26, '能被猫当成“自己人”\n本身就是最高级别的信任', 'Being treated as family by a cat is the highest level of trust.', '睡在你身边', '感动', '信任 MAX'],
-  [3.6, 'pet', 26, 27, '摸摸头，舒服得眯起眼\n这就是双向奔赴', 'A head pat, happy squinty eyes. The love goes both ways.', '舒服~', '幸福', '双向奔赴'],
-  [4.2, 'pass', 0, 0, '所以下次它舔你时\n就当收到了一张“猫籍通行证”吧', 'So next time it licks you, call it your Cat Citizenship Pass.', '', '', ''],
-  [4.0, 'sleep', 27, 27, '你家猫会主动舔你吗？\n评论区报个到～', 'Does your cat lick you? Check in below!', 'Zzz…', '陪睡中', '通行证 ✓'],
-  [4.0, 'end', 0, 0, '', '', '', '', ''],
+  [4.5, 'title', 0, 0, [[0, 'lick']], [], 0, '', '', '', ''],
+  [7.0, 'sweet', 0, 12, [[0, 'nap'], [3.0, 'lick']],
+    [[0, '阳光午后，主人靠在沙发上打盹\n年糕悄悄跳上来，舔她的手背', 'A sunny afternoon nap. Niangao hops up and licks her hand.'],
+     [3.6, '你家猫舔你的时候\n是不是觉得超幸福？', 'When your cat licks you, does it feel like pure love?']], 0, '', '我爱你？', '幸福冒泡', '+1 舔舔'],
+  [7.0, 'twist', 12, 13, [[0, 'twist'], [2.3, 'yuck']],
+    [[0, '但真相可能会让你心碎……', 'But the truth might break your heart...'],
+     [2.3, '猫舔你，很大一部分原因是……\n它在嫌你脏？！', 'A big part of it: your cat may think you need a wash?!']], 0, '', '你该洗洗了', '心碎', '嫌弃 MAX'],
+  [7.5, 'groom', 0, 0, [[0, 'groom'], [3.7, 'mutual']],
+    [[0, '猫妈妈从小就这样给小猫舔毛\n猫的祖先也靠互相舔毛保持干净', 'Mother cats lick kittens clean, and cats have long groomed each other.'],
+     [3.7, '清洁身体、赶走寄生虫\n这个习惯，刻在基因里', 'Cleaning fur and removing parasites: it is built into them.']], 1, '舔毛是本能', '', '', ''],
+  [7.0, 'tongue', 0, 0, [[0, 'tongue']],
+    [[0, '猫舌头上长满朝后的小倒刺\n舔一下，就像用梳子梳一遍', 'Cat tongues are covered in backward-facing spines: every lick is a comb stroke.'],
+     [4.0, '这些小倒刺还是中空的\n能把口水带到毛发深处', 'The spines are hollow and carry saliva deep into the fur.']], 2, '舌头像梳子', '', '', ''],
+  [7.5, 'two', 13, 26, [[0, 'two'], [4.0, 'self']],
+    [[0, '猫舔你时，其实在做两件事\n把你当“自己人”，给你做“清洁”', 'Licking you means two things: you are family, and you get groomed.'],
+     [4.0, '舔完你，又去舔自己的爪子\n“嗯，还是我的毛干净”', "Then it licks its own paw: 'Mine is cleaner.'"]], 3, '它在做两件事', '还是我的毛干净', '一脸懵', '清洁服务'],
+  [7.5, 'warm', 26, 26, [[0, 'nuzzle'], [2.9, 'trust']],
+    [[0, '但别难过——\n它舔完还会蹭蹭你', "But don't be sad — it rubs against you right after."],
+     [2.9, '能被猫当成“自己人”\n本身就是最高级别的信任', 'Being treated as family by a cat is the highest level of trust.']], 0, '', '睡在你身边', '感动', '信任 MAX'],
+  [7.5, 'pass', 26, 27, [[0, 'pet'], [3.2, 'pass']],
+    [[0, '主人摸摸头\n年糕舒服地眯起眼睛', 'A head pat, and Niangao squints happily.'],
+     [3.2, '所以下次它舔你时\n就当收到了一张“猫籍通行证”吧', 'So next time it licks you, call it your Cat Citizenship Pass.']], 0, '', '舒服~', '幸福', '通行证 ✓'],
+  [6.5, 'sleep', 27, 27, [[0, 'sleep']],
+    [[0, '你家猫会主动舔你吗？\n评论区报个到～', 'Does your cat lick you? Check in below!']], 0, '', 'Zzz…', '陪睡中', '陪睡中'],
+  [5.5, 'end', 0, 0, [[0, 'end']], [], 0, '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['？？？', '我不信！', '破防了', '原来是嫌我脏', '猫：你该洗手了', '哈哈哈哈哈', '心碎了一地', '我家猫天天舔我',
-  '扎心了', '我洗过手的！', '不听不听', '笑死', '猫：咸咸的', 'awsl', '难怪舔完就走'];
+const NUM = ['', '①', '②', '③'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4';
 const SEAT = 0.75;
 
@@ -190,33 +198,46 @@ function projW(x, y, z) { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 
 function leader(x0, y0, x1, y1, a) { if (a <= 0) return; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 5; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x1, y1, 9, 0, 7); ctx.fill(); }
 
 function drawHUD(sc, lt, dur) {
-  const [, name, s0, s1, , , thought, owner, tag] = sc;
+  const [, name, s0, s1, , , ch, , thought, owner, tag] = sc;
   if (!thought) return;
-  const v = Math.round(lerp(s0, s1, smooth(clamp(lt / (dur * 0.85)))));
-  const x = 34, y = 470;
+  if (ch) { if (lt < 1.9) return; lt -= 1.9; dur -= 1.9; }
+  const v = Math.round(lerp(s0, s1, smooth(clamp(lt / (dur * 0.8)))));
+  const x = 34, y = 300;
   txt('舔舔计数', x, y, 46, '#fff', INK, 8, 'left');
   txt('L I C K   C O U N T E R', x, y + 36, 20, '#fff', INK, 4, 'left');
-  const ns = 104 * (0.7 + 0.3 * back(lt / 0.4));
-  txt(String(v), x, y + 112, ns, '#fff', INK, 10, 'left');
+  const ns = 110 * (0.7 + 0.3 * back(lt / 0.4));
+  txt(String(v), x, y + 114, ns, '#fff', INK, 10, 'left');
   ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(String(v)).width;
-  txt('次', x + w + 10, y + 130, 44, '#fff', INK, 8, 'left');
-  [`猫的想法: ${thought}`, `主人状态: ${owner}`].forEach((l, i) => txt(l, x, y + 190 + i * 42, 32, '#fff', INK, 7, 'left'));
-  const warm = IDX[name] >= IDX.nuzzle;
+  txt('次', x + w + 10, y + 132, 44, '#fff', INK, 8, 'left');
+  [`猫的想法: ${thought}`, `主人状态: ${owner}`].forEach((l, i) => txt(l, x, y + 194 + i * 42, 32, '#fff', INK, 7, 'left'));
+  const warm = IDX[name] >= IDX.warm;
   ctx.font = `30px ${FONT}`; const tw = ctx.measureText(tag).width + 50;
-  const k = back((lt - 0.2) / 0.35); if (lt < 0.2) return;
-  ctx.save(); ctx.translate(x + tw / 2, y + 305); ctx.scale(k, k);
+  if (lt < 0.3) return; const k = back((lt - 0.3) / 0.35);
+  ctx.save(); ctx.translate(x + tw / 2, y + 308); ctx.scale(k, k);
   ctx.fillStyle = warm ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(-tw / 2, -24, tw, 48, 24); ctx.fill();
   txt(tag, 0, 1, 30, '#fff'); ctx.restore();
 }
+// 章节牌: 中间大号, 1.9 秒后淡出 (同一时间只有一个视觉重点)
+function chapter(sc, lt) {
+  const ch = sc[6], key = sc[7]; if (!ch || lt > 1.9) return;
+  const a = back(clamp(lt / 0.4)), fade = 1 - smooth((lt - 1.5) / 0.4);
+  ctx.save(); ctx.globalAlpha = fade; ctx.translate(540, 400); ctx.scale(a, a);
+  ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-320, -110, 640, 220, 40); ctx.fill();
+  ctx.fillStyle = '#e8455f'; ctx.beginPath(); ctx.roundRect(-110, -150, 220, 70, 35); ctx.fill();
+  txt(`真相 ${NUM[ch]}`, 0, -114, 40, '#fff');
+  txt(key, 0, 10, 80, LAV);
+  ctx.restore();
+}
 function drawCaption(sc, lt) {
-  const [, , , , cap, en] = sc; if (!cap) return;
+  const caps = sc[5]; let c = null; for (const k of caps) if (lt >= k[0]) c = k; if (!c) return;
+  lt -= c[0]; const [, cap, en] = c;
   const lines = cap.split('\n');
-  const y0 = 1560 - (lines.length - 1) * 40;
-  let fs = 66; ctx.font = `${fs}px ${FONT}`;
+  const y0 = 1540 - (lines.length - 1) * 40;
+  let fs = 62; ctx.font = `${fs}px ${FONT}`;
   while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
-  lines.forEach((l, i) => { const u = lt - i * 0.15; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 14); });
+  lines.forEach((l, i) => { const u = lt - 0.2 - i * 0.35; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#5a2a48', 14); });
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 18 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
-  if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
+  if (lt > 0.8) { ctx.globalAlpha = clamp((lt - 0.8) / 0.3); txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6); ctx.globalAlpha = 1; }
 }
 function drawDanmaku(gt) {
   const start = STARTS[IDX.twist] + 0.6, end = STARTS[IDX.groom] + 0.6;
@@ -320,7 +341,6 @@ function setup(name, lt, dur, gt) {
         camPos = [-0.1, 1.75, 1.7]; camTgt = [0.3, 1.2, -1.9];
         L(() => pill('① 把你当成“自己人”', 540, 620, 50, PINK, '#fff', lt - 0.8));
         L(() => pill('② 给你做“清洁服务”', 540, 760, 50, SKY, '#fff', lt - 1.6));
-        L(() => pill('（也可能只是你手上咸咸的）', 540, 880, 34, 'rgba(66,38,63,0.75)', '#fff', lt - 2.6));
       }
       break;
     }
@@ -328,7 +348,7 @@ function setup(name, lt, dur, gt) {
       sofaOwner(lt, { sleep: true });
       cat.root.scale.setScalar(K); cat.root.position.set(0.9, SEAT, -1.9); cat.root.rotation.y = -1.0;
       const k = smooth((lt - 0.4) / 0.9);
-      cat.update(lt < 0.4 ? gt : STARTS[IDX.twist] + 0.4, { lick: lt < 0.4 ? 1 : 1 - k, pitch: 0.6 * (1 - k), yaw: 0.1 + 0.8 * k, eyes: k > 0.5 ? 'dot' : 'happy', mouth: k > 0.5 ? 'flat' : 'w', loaf: 1, ears: 0.5 * k });
+      cat.update(lt < 0.4 ? gt : gt - lt + 0.4, { lick: lt < 0.4 ? 1 : 1 - k, pitch: 0.6 * (1 - k), yaw: 0.1 + 0.8 * k, eyes: k > 0.5 ? 'dot' : 'happy', mouth: k > 0.5 ? 'flat' : 'w', loaf: 1, ears: 0.5 * k });
       catTo(new THREE.Vector3(0.35, 0, -1.76));
       cat.headPivot.getWorldPosition(tv); const fd = cat.headPivot.getWorldDirection(new THREE.Vector3());
       const fx = tv.x + fd.x * 1.6 + 0.25, fz = tv.z + fd.z * 1.6;
@@ -345,7 +365,6 @@ function setup(name, lt, dur, gt) {
       { cat.headPivot.getWorldPosition(tv); const fd = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), cat.root.rotation.y);
         camPos = [tv.x + fd.x * 1.5 - 0.15, tv.y + 0.35, tv.z + fd.z * 1.5]; camTgt = [tv.x, tv.y + 0.2, tv.z]; }
       L(() => pop('？？？', 740, 420, 130, LAV, lt - 0.3, 0.1));
-      L(() => pop('呸呸', 820, 830, 70, '#ff3d6e', lt - 0.8, 0.2));
       L(() => pill('（蹭蹭嘴）', 540, 1270, 40, 'rgba(66,38,63,0.75)', '#fff', lt - 2.1));
       break;
     }
@@ -359,7 +378,6 @@ function setup(name, lt, dur, gt) {
         camPos = [0.6, 2.4, 6.2]; camTgt = [0, 0.9, 0];
         L(() => { const [x, y] = proj(mom.headPivot, [0, 1.5, 0]); pill('猫妈妈', x, y, 40, LAV, '#fff', lt - 0.8); });
         L(() => { const [x, y] = proj(cat.headPivot, [0, 1.6, 0]); pill('小猫', x, y, 40, PINK, '#fff', lt - 1.1); });
-        L(() => pop('舔舔舔', 540, 470, 72, PINK, lt - 1.5));
       } else {                  // 两只小猫互相舔, 跳蚤被赶走
         const turn = Math.floor(lt / 0.9) % 2;   // 轮流舔
         cat.root.scale.setScalar(0.6); cat.root.position.set(-0.6, 0, 0.2); cat.root.rotation.y = 0.8;
@@ -374,8 +392,6 @@ function setup(name, lt, dur, gt) {
         camPos = [0, 1.7, 4.4]; camTgt = [0, 0.75, 0];
         L(() => pill('清洁身体', 300, 470, 46, SKY, '#fff', lt - 0.6));
         L(() => pill('赶走跳蚤', 780, 470, 46, MINT, '#fff', lt - 1.2));
-        L(() => pop('跳蚤：溜了溜了', 540, 640, 56, '#7a4a3a', lt - 1.6, -0.06));
-        L(() => pill('刻在基因里的习惯', 540, 1290, 44, LAV, '#fff', lt - 2.4));
       }
       break;
     }
@@ -388,7 +404,6 @@ function setup(name, lt, dur, gt) {
       camPos = [lerp(2.8, 2.0, k), lerp(3.8, 2.9, k), lerp(5.2, 4.0, k)]; camTgt = [0, 0.4, 0.4];
       L(() => { const [x, y] = projW(0.6, 0.55, 0.3); leader(760, 520, x, y, clamp((lt - 0.8) / 0.3)); pill('倒刺都朝喉咙方向长', 640, 470, 42, PINK, '#fff', lt - 0.8); });
       L(() => { const [x, y] = projW(-0.6, 0.55, 1.2); leader(330, 1240, x, y, clamp((lt - 1.8) / 0.3)); pill('像一把小梳子', 330, 1270, 44, SKY, '#fff', lt - 1.8); });
-      L(() => pill('还是中空的，能把口水带到毛里', 540, 640, 36, 'rgba(66,38,63,0.8)', '#fff', lt - 2.7));
       break;
     }
     case 'self': {   // 主人懵, 年糕舔自己的爪子
@@ -457,34 +472,36 @@ function setup(name, lt, dur, gt) {
 const SHAKE = { twist: 0.02, yuck: 0.015 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
-  const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
+  const sc = SCENES[i], dur = sc[0], lt = gt - STARTS[i];
+  const shots = sc[4]; let j = 0; while (j + 1 < shots.length && lt >= shots[j + 1][0]) j++;
+  const name = shots[j][1], st = lt - shots[j][0], sdur = (j + 1 < shots.length ? shots[j + 1][0] : dur) - shots[j][0];
   labels = [];
-  let { camPos, camTgt } = setup(name, lt, dur, gt);
+  let { camPos, camTgt } = setup(name, st, sdur, gt);
   if (window.CAM) { camPos = window.CAM[0]; camTgt = window.CAM[1]; }
-  // 镜头: 冲进去回弹 + 慢推 + 手持晃动
-  const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
-  const sh = (SHAKE[name] || 0) + (name === 'yuck' && lt > 0.6 && lt < 1.8 ? 0.03 : 0) + (name === 'pass' && lt > 1.5 && lt < 1.8 ? 0.05 : 0);
+  // 镜头: 每个镜头先冲进去回弹, 之后缓慢推近 + 轻微手持晃动
+  const push = 1 - 0.05 * (st / sdur) - 0.1 * (1 - back(st / 0.5));
+  const sh = (SHAKE[name] || 0) + (name === 'yuck' && st > 0.6 && st < 1.8 ? 0.03 : 0) + (name === 'pass' && st > 1.5 && st < 1.8 ? 0.05 : 0);
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const amp = 0.06 * dir.length() / 3;
-  pos.x += amp * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
+  const amp = 0.05 * dir.length() / 3;
+  pos.x += amp * Math.sin(st * 0.7 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(st * 1.0 + i * 2) + sh * Math.cos(gt * 47);
   camera.position.copy(pos); camera.lookAt(...camTgt);
   camera.updateMatrixWorld();
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
-  if (name === 'twist') {   // 反转: 画面去色 + 横条
-    const k = clamp((lt - 0.3) / 0.3);
+  if (name === 'twist') {   // 反转: 画面压暗 + 电影黑边
+    const k = clamp((st - 0.3) / 0.3);
     ctx.fillStyle = `rgba(40,20,50,${0.35 * k})`; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#1b1218'; ctx.fillRect(0, 0, W, 150 * k); ctx.fillRect(0, H - 150 * k, W, 150 * k);
   }
-  labels.forEach(f => f());
-  if (name === 'title') {
+  if (!(sc[6] && lt < 1.9) && sc[1] !== 'title') labels.forEach(f => f());
+  if (sc[1] === 'title') {
     const a = back(lt / 0.5);
     ctx.save(); ctx.translate(540, 575); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-410, -145, 820, 290, 36); ctx.fill();
-    txt('假如你家猫舔你的手', 0, -55, 70, INK); txt('它其实在想什么？', 0, 50, 80, '#ee7a3c'); ctx.restore();
-    txt('不是“我爱你”那么简单', 540, 790, 60, '#fff', INK, 12);
+    txt('猫舔你的手', 0, -55, 70, INK); txt('是在嫌你脏吗？', 0, 50, 84, '#ee7a3c'); ctx.restore();
+    txt('真相有点扎心……', 540, 790, 60, '#fff', INK, 12);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
@@ -497,10 +514,11 @@ window.renderAt = (gt) => {
     const hb = 1 + 0.12 * Math.abs(Math.sin(lt * 4));
     ctx.save(); ctx.translate(540, 730); ctx.scale(hb, hb); ctx.drawImage(heartTex.userData.canvas, -70, -70, 140, 140); ctx.restore();
   }
-  drawHUD(sc, lt, dur);
+  chapter(sc, lt);
+  if (name !== 'pass') drawHUD(sc, lt, dur);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  else if (j > 0 && st < 0.12) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - st / 0.12)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
 };
