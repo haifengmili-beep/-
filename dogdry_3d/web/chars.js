@@ -272,10 +272,11 @@ export function makeTwinGirl() {
   const white = std('#f6eeee'), tie = std('#f2c040'), sole = std('#7fb6ec');
   // 腿 + 袜子 + 鞋
   // 腿: 膝盖处可弯 (跪下时小腿往后平放)
-  const shins = [];
+  const shins = [], hips = [];
   for (const sx of [-1, 1]) {
-    const l = box(0.22, 0.5, 0.24, skin, 0.06); l.position.set(sx * 0.17, 0.82, 0); root.add(l);
-    const knee = new THREE.Group(); knee.position.set(sx * 0.17, 0.57, 0); root.add(knee);
+    const hip = new THREE.Group(); hip.position.set(sx * 0.17, 1.07, 0); root.add(hip); hips.push(hip);   // 髋关节: 跑步时摆腿
+    const l = box(0.22, 0.5, 0.24, skin, 0.06); l.position.set(0, -0.25, 0); hip.add(l);
+    const knee = new THREE.Group(); knee.position.set(0, -0.5, 0); hip.add(knee);
     const so = box(0.24, 0.42, 0.26, white, 0.06); so.position.set(0, -0.21, 0); knee.add(so);
     const band = box(0.26, 0.06, 0.28, tie, 0.03); band.position.set(0, 0, 0); knee.add(band);
     const sh = box(0.28, 0.14, 0.38, white, 0.05); sh.position.set(0, -0.47, 0.05); knee.add(sh);
@@ -331,14 +332,17 @@ export function makeTwinGirl() {
       root.visible = true;
       const kneel = o.kneel || 0;   // 0 站 .. 1 跪坐
       root.position.y = (o.y || 0) + 0.015 * Math.sin(t * 2.4) - 0.47 * kneel;
-      shins.forEach(k => { k.rotation.x = 1.57 * kneel; });
+      const run = o.run || 0;   // 跑步: 摆腿、屈膝、身体上下颠
+      hips.forEach((h, i) => { h.rotation.x = run * 0.75 * Math.sin(t * 13 + i * Math.PI); });
+      shins.forEach((k, i) => { k.rotation.x = 1.57 * kneel + run * 0.6 * Math.max(0, Math.sin(t * 13 + i * Math.PI + 1.2)); });
+      root.position.y += run * 0.08 * Math.abs(Math.sin(t * 13));
       root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
       Object.assign(st, { shock: !!o.shock, smile: !!o.smile, worried: !!o.worried, look: o.look ?? 0.5 * Math.sin(t * 0.7) });
       st.blink = (t % 2.9) < 0.11 && !o.shock;
       const key = JSON.stringify(st);
       if (key !== lastFace) { drawTwinFace(faceTex.userData.g, st); faceTex.needsUpdate = true; lastFace = key; }
       const L_ = o.armL || [0, -0.12 - 0.03 * Math.sin(t * 2.4)], R_ = o.armR || [0, 0.12 + 0.03 * Math.sin(t * 2.4)];
-      arms[0].rotation.set(L_[0], 0, L_[1]); arms[1].rotation.set(R_[0], 0, R_[1]);
+      arms[0].rotation.set(L_[0] + (o.armL ? 0 : run * 0.7 * Math.sin(t * 13 + Math.PI)), 0, L_[1]); arms[1].rotation.set(R_[0], 0, R_[1]);
       headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), (o.headTilt || 0) + 0.05 * Math.sin(t * 1.1));
       daisy.rotation.z = 0.2 * Math.sin(t * 2);
       const blow = o.blow || 0;

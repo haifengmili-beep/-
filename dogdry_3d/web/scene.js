@@ -377,23 +377,35 @@ function setup(name, lt, dur, gt) {
       L(() => pill('看起来像在生气？', 540, 1225, 46, PINK, '#fff', lt - 1.7));
       break;
     }
-    case 'lv4': {     // 疯跑: 绕着地毯一圈圈跑, 主人转身追着吹
-      const R = 1.05, th = 0.4 + lt * 3.3, cx = 0.0, cz = 0.35;
-      const px = cx + R * Math.sin(th), pz = cz + R * Math.cos(th);
-      dog.root.position.set(px, 0, pz); dog.root.rotation.y = Math.atan2(Math.cos(th), -Math.sin(th));
+    case 'lv4': {     // 疯跑: 狗绕着整个房间狂奔 (还从桌子底下钻过去), 主人在后面追着吹; 镜头跟拍
+      const om = 2.0, th = 0.6 + lt * om;
+      const ell = (a, b, ang) => [a * Math.sin(ang), 0.85 + b * Math.cos(ang)];
+      const [px, pz] = ell(2.3, 0.7, th);
+      dog.root.position.set(px, 0, pz);
+      dog.root.rotation.y = Math.atan2(2.3 * Math.cos(th), -0.7 * Math.sin(th));
       dog.update(gt, { wet: 0.1, puff: 0.88, eyes: 'normal', look: 0.5, run: 1, mouth: 'tongue', flap: 1, tail: 'wag', yaw: 0.25 });
-      girl.root.position.set(-1.6, 0, -0.9); girl.root.rotation.y = Math.atan2(px + 1.6, pz + 0.9) - 0.15;
-      girl.update(gt, { armR: aimArm(4), shock: true, headYaw: 0.1 });
+      // 主人: 在内圈追, 落后狗一截, 身体一直朝着狗
+      const [gx, gz] = ell(2.1, 0.55, th - 0.85);
+      girl.root.position.set(gx, 0, gz); girl.root.rotation.y = Math.atan2(px - gx, pz - gz);
+      girl.update(gt, { armR: aimArm(4, 0.1), shock: lt < 1.2, worried: lt >= 1.2, run: 1, headYaw: 0, blow: 0.4 });
       dryer.update(gt, 4); wind = 4;
-      camPos = [0.1, 5.4, 11.5]; camTgt = [-0.35, 0.75, 0.1]; camera.fov = 38; fit = { boxes: [GB(-1.6, -0.9), [0, 0.35, 3.4, 1.9, 3.4]] };
+      furBits.forEach((m, i) => {   // 狗身后一路掉毛
+        const u = m.userData; if (i > 20) return;
+        const back = ((gt * 1.5 + u.ph) % 1), [fx, fz] = ell(2.3, 0.7, th - back * 0.9);
+        m.visible = true; m.position.set(fx + 0.3 * Math.sin(u.w), 0.3 + back * 1.2 + 0.2 * Math.sin(gt * 4 + u.w), fz + 0.3 * Math.cos(u.w)); m.rotation.set(gt * 4 + u.w, gt * 3, 0);
+      });
+      camPos = [0.0, 4.8, 10.5]; camTgt = [0, 1.0, 0.6]; camera.fov = 34;
+      const mx = (gx + px) / 2 * 0.35, mz = 0.85;   // 跟拍, 但画面不小于一块固定区域
+      fit = { boxes: [GB(gx, gz), DB(px, pz, DS, 0.9), [mx, mz, 5.2, 0.1, 1.6]] };
       L(() => {   // 速度线
         const [x, y] = proj(dog.inner, [0, 0.7, -0.6]);
         ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-        const [x2, y2] = proj(dog.inner, [0, 0.7, -2.0]);
-        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x + i * 6, y + i * 34); ctx.lineTo(lerp(x, x2, 0.9) + i * 6, lerp(y, y2, 0.9) + i * 34); ctx.stroke(); }
+        const [x2, y2] = proj(dog.inner, [0, 0.7, -2.2]);
+        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x + i * 6, y + i * 30); ctx.lineTo(lerp(x, x2, 0.9) + i * 6, lerp(y, y2, 0.9) + i * 30); ctx.stroke(); }
       });
-      L(() => pop('咻——', 760, 640, 90, SKY, lt - 0.3));
-      L(() => pill('疯跑 = 把紧张和精力甩出去', 540, 1225, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 1.6));
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('咻——', x, y - 30, 76, SKY, lt - 0.3); });
+      L(() => { const [x, y] = proj(girl.headG, [0, 1.2, 0]); pop('别跑！', x, y - 30, 64, PINK, lt - 0.9); });
+      L(() => pill('疯跑 = 把紧张和精力甩出去', 540, 1225, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 1.8));
       break;
     }
     case 'lv5': {     // 最大档: 躲进桌子底下发抖; 主人自己的马尾都被反吹起来
