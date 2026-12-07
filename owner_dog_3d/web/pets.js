@@ -106,12 +106,18 @@ export function makeDogFor(key) {
     const tex = patTex('plaid', '#ffd3e0', ['#f08fb2', '#ffffff']);
     dog.ears.forEach((e, i) => { const b = bow(tex, 0.9); b.position.set((i ? 1 : -1) * 0.06, -0.02, 0.17); e.add(b); });
   }
+  if (P.dogHead === 'headband') {     // 同款樱桃红发箍 + 一对小樱桃
+    dog.tuft.visible = false;
+    const hb = std(P.accent);
+    const band = box(0.94, 0.12, 0.2, hb, 0.04); band.position.set(0, 0.74, 0.16); dog.headPiv.add(band);
+    const ch = makeCherry(1.3); ch.position.set(0.22, 0.8, 0.22); dog.headPiv.add(ch); extras.push(ch); ch.userData.cherry = true;
+  }
   dog.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return {
     root: dog.root, raw: dog,
     update(t, o = {}) {
       dog.update(t, o);
-      extras.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * 0.5 + 0.18 * Math.sin(t * 5 + i); });
+      extras.forEach((g, i) => { g.rotation.z = g.userData.cherry ? 0.25 * Math.sin(t * 4.2) : (i ? -1 : 1) * 0.5 + 0.18 * Math.sin(t * 5 + i); });
     },
   };
 }
