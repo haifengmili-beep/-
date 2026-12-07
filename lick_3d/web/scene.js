@@ -144,7 +144,7 @@ const papillae = [];
 // 跳蚤 (小黑点, 被舔走就跳开)
 const fleas = []; for (let i = 0; i < 8; i++) { const f = box(0.06, 0.05, 0.08, '#5a3a2a', 0.015); scene.add(f); fleas.push(f); }
 
-const cat = makeCat(); scene.add(cat.root);          // 年糕 (小奶猫)
+const cat = makeCat(true); scene.add(cat.root);          // 年糕 (小奶猫)
 const mom = makeCat(); scene.add(mom.root);          // 猫妈妈 / 小伙伴
 const kit2 = makeCat(); scene.add(kit2.root);
 const person = makePerson(); scene.add(person.root);
