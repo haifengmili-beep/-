@@ -1,0 +1,6 @@
+{
+  "name": "dog-lick-3d",
+  "private": true,
+  "description": "为什么狗狗总爱舔你的脸？— three.js 3D 科普",
+  "dependencies": { "three": "0.165.0" }
+}
