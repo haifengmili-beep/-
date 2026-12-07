@@ -1,0 +1,6 @@
+{
+  "name": "forehead-3d",
+  "private": true,
+  "description": "猫用额头贴你是什么意思 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
