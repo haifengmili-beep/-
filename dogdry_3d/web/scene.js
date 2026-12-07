@@ -15,7 +15,6 @@ await document.fonts.load(`80px ${FONT}`, '狗');
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 档位, 字幕, 英文, 狗狗状态, 毛发, 标签]
 const SCENES = [
-  [3.0, 'title', -1, '', '', '', '', ''],
   [3.4, 'bath', 0, '第0档：刚洗完澡，先甩一甩\n一甩能甩掉大约七成的水', 'Level 0: Fresh out of the bath. One big shake flings off about 70% of the water.', '湿漉漉', '贴在身上', '准备吹毛'],
   [3.2, 'lv1', 1, '第1档：嗡——\n脑袋一歪：这是什么声音？', 'Level 1: Whirr... Head tilt. What is that noise?', '好奇', '七分湿', '+1 档'],
   [3.2, 'lv2', 2, '第2档：风吹到脸上\n扭头、舔嘴、打哈欠', 'Level 2: Wind in the face. Looks away, licks its lips, yawns.', '有点紧张', '半干', '+1 档'],
@@ -208,12 +207,12 @@ function drawHUD(sc, lt) {
 function drawCaption(sc, lt) {
   const [, , , cap, en] = sc; if (!cap) return;
   const lines = cap.split('\n');
-  const y0 = 1560 - (lines.length - 1) * 40;
-  let fs = 66; ctx.font = `${fs}px ${FONT}`;
-  while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
-  lines.forEach((l, i) => { const u = lt - i * 0.12; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 14); });
-  let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
-  if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
+  const y0 = 1475 - (lines.length - 1) * 44;   // 字幕: 稍大一点、往上一点
+  let fs = 74; ctx.font = `${fs}px ${FONT}`;
+  while (fs > 44 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1020) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
+  lines.forEach((l, i) => { const u = lt - i * 0.12; if (u > 0) txt(l, 540, y0 + i * 92, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 15); });
+  let ew = 31; ctx.font = `${ew}px ${FONT}`; while (ew > 22 && ctx.measureText(en).width > 1030) { ew--; ctx.font = `${ew}px ${FONT}`; }
+  if (lt > 0.2) txt(en, 540, y0 + lines.length * 92 - 22, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
   const start = STARTS[IDX.lv5], end = STARTS[IDX.why];
@@ -304,7 +303,7 @@ function setup(name, lt, dur, gt) {
       camPos = [0.1, 2.0, 9.8]; camTgt = [-0.1, 1.1, 0.5];
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('抖抖抖！', x + 60, y - 40, 84, SKY, lt - 1.0); });
       L(() => { const [x, y] = proj(girl.headG, [0, 1.2, 0]); pop('啊！', x, y - 30, 64, PINK, lt - 1.3); });
-      L(() => pill('甩一甩 ≈ 甩掉七成的水', 540, 1250, 42, SKY, '#fff', lt - 2.2));
+      L(() => pill('甩一甩 ≈ 甩掉七成的水', 540, 1225, 42, SKY, '#fff', lt - 2.2));
       break;
     }
     case 'lv1': {     // 开机 → 歪头
@@ -331,7 +330,7 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(dog.headPivot, [0.6, 1.0, 0]); pill('① 扭头', x + 170, y - 60, 44, PINK, '#fff', lt - 0.4); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 0.0, 0.9]); pill('② 舔嘴', x + 200, y + 40, 44, PINK, '#fff', lt - 1.0); arrow(x + 120, y + 40, x + 25, y + 5, PINK, lt - 1.0); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 0.0, 0.9]); pill('③ 打哈欠', x - 170, y + 150, 44, PINK, '#fff', lt - 1.8); });
-      L(() => pill('这些都是“我有点紧张”的信号', 540, 1280, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 2.3));
+      L(() => pill('这些都是“我有点紧张”的信号', 540, 1225, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 2.3));
       break;
     }
     case 'lv3': {     // 炸毛 + 冲风乱咬
@@ -344,7 +343,7 @@ function setup(name, lt, dur, gt) {
       camPos = [0.3, 1.9, 9.6]; camTgt = [0.0, 1.1, 0.5];
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('炸毛！', x + 80, y - 60, 84, ORANGE, lt - 0.5); });
       L(() => { const [x, y] = proj(dog.headPivot, [-0.6, 0.4, 1]); pop('嗷呜！', x - 40, y + 60, 64, PINK, lt - 1.0); });
-      L(() => pill('看起来像在生气？', 540, 1280, 46, PINK, '#fff', lt - 1.7));
+      L(() => pill('看起来像在生气？', 540, 1225, 46, PINK, '#fff', lt - 1.7));
       break;
     }
     case 'lv4': {     // 疯跑: 绕着地毯一圈圈跑, 主人转身追着吹
@@ -363,7 +362,7 @@ function setup(name, lt, dur, gt) {
         for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x + i * 6, y + i * 34); ctx.lineTo(lerp(x, x2, 0.9) + i * 6, lerp(y, y2, 0.9) + i * 34); ctx.stroke(); }
       });
       L(() => pop('咻——', 760, 640, 90, SKY, lt - 0.3));
-      L(() => pill('疯跑 = 把紧张和精力甩出去', 540, 1280, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 1.6));
+      L(() => pill('疯跑 = 把紧张和精力甩出去', 540, 1225, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 1.6));
       break;
     }
     case 'lv5': {     // 最大档: 躲进桌子底下发抖; 主人自己的马尾都被反吹起来
@@ -503,7 +502,7 @@ function setup(name, lt, dur, gt) {
         yaw: lt > 1.9 ? -0.3 : 0, mouth: lt > 1.9 ? 'tongue' : 'closed', tail: lt > 1.9 ? 'wag' : 'low', tilt: lt < 1.0 ? 0.3 : 0 });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.4, 0]); pop('闻闻…', x + 60, y - 40, 60, SKY, lt - 1.0); });
       L(() => { const [x, y] = proj(girl.hands[0], [0, 0, 0]); pill('零食 +1', Math.max(x + 60, 620), y - 90, 40, MINT, '#fff', lt - 1.7); });
-      L(() => pill('最小档 · 离远一点', 540, 1270, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.7));
+      L(() => pill('最小档 · 离远一点', 540, 1225, 42, 'rgba(66,38,63,0.85)', '#fff', lt - 2.7));
       camPos = [-0.3, 2.1, 10.5]; camTgt = [-0.45, 1.25, 0.4];
       break;
     }
@@ -528,7 +527,7 @@ function setup(name, lt, dur, gt) {
       hemi.color.set('#ffe6d6');
       hearts.forEach((h, i) => { if (lt < 0.8) return; h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(0.0 + Math.sin(i * 2.1) * 1.4 + 0.2 * Math.sin(lt * 2 + i), 0.9 + u * 3.0, 0.6 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
       L(() => pop('好乖好乖～', 760, 640, 66, PINK, lt - 0.6));
-      L(() => pill('发抖、夹尾巴 → 先停下来歇歇', 540, 1270, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 2.0));
+      L(() => pill('发抖、夹尾巴 → 先停下来歇歇', 540, 1225, 40, 'rgba(66,38,63,0.85)', '#fff', lt - 2.0));
       break;
     }
     case 'end': {

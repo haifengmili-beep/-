@@ -5,7 +5,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("title", 3.0), ("bath", 3.4), ("lv1", 3.2), ("lv2", 3.2), ("lv3", 3.2), ("lv4", 3.4), ("lv5", 3.8),
+DURS = [("bath", 3.4), ("lv1", 3.2), ("lv2", 3.2), ("lv3", 3.2), ("lv4", 3.4), ("lv5", 3.8),
         ("why", 3.2), ("ear", 3.8), ("face", 3.4), ("heat", 3.6), ("hold", 3.4), ("wet", 3.6),
         ("step1", 3.6), ("step2", 3.8), ("step3", 3.6), ("step4", 3.8), ("end", 3.6)]
 STARTS, acc = {}, 0.0
