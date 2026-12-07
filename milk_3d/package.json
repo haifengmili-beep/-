@@ -1,0 +1,6 @@
+{
+  "name": "milk-3d",
+  "private": true,
+  "description": "猫喝牛奶会拉肚子？ — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
