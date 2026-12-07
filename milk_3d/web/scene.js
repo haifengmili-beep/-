@@ -43,8 +43,6 @@ const SCENES = [
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const CHAPTERS = ['', '① 偷喝', '② 翻车', '③ 真相', '④ 实验', '⑤ 结局'];
-const DANMAKU = ['年糕翻车了哈哈哈', '我家猫也这样', '原来猫不能乱喝牛奶', '乳糖不耐受实锤', '心疼年糕', '笑死', '快冲猫砂盆',
-  '学到了', '+1', '我一直给猫喝牛奶…', '年糕：我错了', '前方高能', '肚子：咕噜噜', 'awsl'];
 
 // ------------------------------------------------------------------ renderer + 调色
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -256,7 +254,7 @@ const enzymes = []; for (let i = 0; i < 8; i++) { const s = makeScissor(); scene
 const stageMol = makeLactose(); scene.add(stageMol.g);
 
 // ------------------------------------------------------------------ 角色
-const cat = makeCat(); scene.add(cat.root);
+const cat = makeCat(true); scene.add(cat.root);   // 造型 E: 粉色小棒球帽 + 天蓝小鱼领巾
 const person = makePerson(); scene.add(person.root);
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const milkBubble = mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, roughness: 0.1, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.3 }), false, false); scene.add(milkBubble);
@@ -316,19 +314,6 @@ function drawCaption(sc, lt) {
   lines.forEach((l, i) => { const u = lt - i * 0.12; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 14); });
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
-}
-function drawDanmaku(gt) {
-  const start = STARTS[IDX.dash] + 0.6, end = STARTS[IDX.dive] + 0.6;
-  if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.5), r = rng(2026);
-  const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 70; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 180, y = 230 + Math.floor(r() * 7) * 52;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
-    const x = W - (gt - t0) * sp;
-    if (x < -520 || x > W || !keep) continue;
-    txt(s, x, y, 40, col, INK, 6, 'left');
-  }
 }
 function rumble(x, y, age) {   // 肚子咕噜波纹
   for (let k = 0; k < 3; k++) {
@@ -647,7 +632,7 @@ function setup(name, lt, dur, gt) {
       table.position.set(-1.7, 0, -1.0); glass.g.visible = false; glass2.g.visible = true; glass2.g.position.set(-1.4, TABLE_Y, -0.6); glass2.setLevel(0.85);
       litter.visible = false; cushion.visible = true;
       person.root.position.set(1.0, 0, 0.6); person.root.rotation.y = -0.25;
-      person.update(lt, { sit: true, rub: true, headYaw: -0.2 });
+      person.update(lt, { sit: 1, floor: true, rub: true, headYaw: -0.2, happy: lt > 2.6 });
       person.headG.rotation.x = 0.25;
       const look = ask ? 0 : smooth((lt - 0.8) / 0.4) * (1 - smooth((lt - 1.9) / 0.3));
       cat.root.position.set(1.15, 0.36, 1.45); cat.root.rotation.set(0, -Math.PI / 2 + 0.25, 0); cat.root.scale.setScalar(0.6);
@@ -694,7 +679,8 @@ window.renderAt = (gt) => {
   // 镜头: 冲进去回弹 + 慢推 + 手持晃动
   const push = noPush ? 1 : 1 - 0.05 * (lt / dur) - 0.12 * (1 - back(lt / 0.45));
   const sh = (SHAKE[name] || 0) * (name === 'growl' ? clamp((lt - 0.35) * 3) : 1);
-  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
+  const far = name === 'dive' && lt < 1.3 ? 1 : 1.2;   // 镜头整体再远一点
+  const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt)).multiplyScalar(far);
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
   const amp = noPush ? 0.02 : 0.06 * dir.length() / 6;
   pos.x += amp * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53) * 4; pos.y += amp * 0.5 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47) * 4;
@@ -728,8 +714,6 @@ window.renderAt = (gt) => {
   drawChapter(sc, lt);
   drawHUD(sc, lt, dur);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
-  if (name === 'dash' || name === 'litter') { /* 高潮: 弹幕 */ }
   // 转场: 换章节 = 强白闪 + 叮; 同章节内 = 轻闪
   if (i > 0) {
     const strong = SCENES[i - 1][2] !== sc[2] || name === 'growl';
