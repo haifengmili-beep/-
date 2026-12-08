@@ -102,7 +102,7 @@ function shapeHead(geo, r, jaw = 0) {
   geo.computeVertexNormals(); return geo;
 }
 // 比例: 'chibi' (默认, 参考用户给的抖音视频: 大头 + 短腿 + 粗壮短身, 约 4 头身) | 'tall' (原来的正常 6.5 头身)
-const PROPS = { chibi: { leg: 0.62, head: 1.75, arm: 0.78, body: 1.2, limb: 1.25, torso: 0.8 }, tall: { leg: 1, head: 1, arm: 1, body: 1, limb: 1, torso: 1 } };
+const PROPS = { chibi: { leg: 0.62, head: 1.62, arm: 0.8, body: 1.32, limb: 1.4, torso: 0.8, neck: 0.09 }, tall: { leg: 1, head: 1, arm: 1, body: 1, limb: 1, torso: 1, neck: 0 } };
 function applyProps(root, legs, arms, headG, P) {
   const hipY = legs[0].hip.position.y, drop = (hipY - 0.09) * (1 - P.leg);
   const armSet = new Set(arms.map(a => a.sho)), legSet = new Set(legs.map(l => l.hip));
@@ -111,7 +111,7 @@ function applyProps(root, legs, arms, headG, P) {
     // 上身也压短 (以胯为基准), 再整体下移
     c.position.y = hipY + P.torso * (c.position.y - hipY) - drop; c.position.x *= P.body; c.position.z *= P.body;
     if (c !== headG && !armSet.has(c)) c.scale.y *= P.torso;
-    if (c === headG) { c.scale.setScalar(P.head); c.position.y -= 0.03 * (P.head - 1); }
+    if (c === headG) { c.scale.setScalar(P.head); c.position.y -= P.neck; }   // 头往下压: 脖子几乎看不见
     else if (armSet.has(c)) c.scale.set(P.limb, P.arm, P.limb);
     else { c.scale.x *= P.body; c.scale.z *= P.body; }
   }

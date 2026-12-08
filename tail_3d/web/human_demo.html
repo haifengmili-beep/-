@@ -44,6 +44,9 @@ window.renderAt = (t) => {
   if (mode === 'couple') {}
   else if (mode === 'compare') {
     cam.position.set(0, 2.0, 9.6); cam.lookAt(0, 1.7, 0);
+  } else if (mode === 'bust') {   // 和参考截图一样的取景: 半身正面
+    const hp = human.head.getWorldPosition(new THREE.Vector3()); human.root.rotation.y = 0.12 * Math.sin(t * 0.6);
+    cam.position.set(0, hp.y + 0.3, 3.4); cam.lookAt(0, hp.y + 0.05, 0);
   } else if (mode === 'face') {
     human.root.rotation.y = 0.25 * Math.sin(t * 0.6); const hp = human.head.getWorldPosition(new THREE.Vector3()); const hs = human.head.scale.y; cam.position.set(0, hp.y + 0.28 * hs, 1.5 * hs); cam.lookAt(0, hp.y + 0.22 * hs, 0);
   } else {
@@ -52,7 +55,7 @@ window.renderAt = (t) => {
   renderer.render(scene, cam);
   ctx.drawImage(renderer.domElement, 0, 0);
   ctx.font = `bold 64px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  const title = mode === 'couple' ? '情侣搭配 · 蓝色爱心' : P.get('who') === 'guy' ? '男生 · 脸部特写' : P.get('outfit') === 'E' ? (mode === 'compare' ? '正常人形版 · 连衣裙 vs E款' : '正常人形版 · E款') : { compare: '方块版  vs  正常人形版', face: '正常人形版 · 脸部特写', solo: '正常人形版' }[mode];
+  const title = mode === 'bust' ? '比例对照 · 半身' : mode === 'couple' ? '情侣搭配 · 蓝色爱心' : P.get('who') === 'guy' ? '男生 · 脸部特写' : P.get('outfit') === 'E' ? (mode === 'compare' ? '正常人形版 · 连衣裙 vs E款' : '正常人形版 · E款') : { compare: '方块版  vs  正常人形版', face: '正常人形版 · 脸部特写', solo: '正常人形版' }[mode];
   ctx.lineWidth = 12; ctx.strokeStyle = '#42263f'; ctx.strokeText(title, W / 2, 150); ctx.fillStyle = '#ffe14a'; ctx.fillText(title, W / 2, 150);
   return out.toDataURL('image/jpeg', 0.9);
 };
