@@ -101,6 +101,21 @@ function shapeHead(geo, r, jaw = 0) {
   }
   geo.computeVertexNormals(); return geo;
 }
+// 比例: 'chibi' (默认, 参考用户给的抖音视频: 大头 + 短腿 + 粗壮短身, 约 4 头身) | 'tall' (原来的正常 6.5 头身)
+const PROPS = { chibi: { leg: 0.62, head: 1.75, arm: 0.78, body: 1.2, limb: 1.25, torso: 0.8 }, tall: { leg: 1, head: 1, arm: 1, body: 1, limb: 1, torso: 1 } };
+function applyProps(root, legs, arms, headG, P) {
+  const hipY = legs[0].hip.position.y, drop = (hipY - 0.09) * (1 - P.leg);
+  const armSet = new Set(arms.map(a => a.sho)), legSet = new Set(legs.map(l => l.hip));
+  for (const c of root.children) {
+    if (legSet.has(c)) { c.position.y -= drop; c.position.x *= P.body; c.scale.set(P.limb, P.leg, P.limb); continue; }
+    // 上身也压短 (以胯为基准), 再整体下移
+    c.position.y = hipY + P.torso * (c.position.y - hipY) - drop; c.position.x *= P.body; c.position.z *= P.body;
+    if (c !== headG && !armSet.has(c)) c.scale.y *= P.torso;
+    if (c === headG) { c.scale.setScalar(P.head); c.position.y -= 0.03 * (P.head - 1); }
+    else if (armSet.has(c)) c.scale.set(P.limb, P.arm, P.limb);
+    else { c.scale.x *= P.body; c.scale.z *= P.body; }
+  }
+}
 // 有粗细变化的一节肢体 (车削): prof = [[半径, y], ...] 从上往下
 const limb = (prof, mat) => lathe(prof.slice().reverse().map(([r, y]) => [r, y]), mat, 24);
 
@@ -117,7 +132,8 @@ function heartShirtTex(base) {
 }
 
 // outfit: 'dress' (默认: 青绿连衣裙 + 棕色长直发 + 蝴蝶结) | 'E' (长卷发 + 棒球帽 + 爱心大T + 牛仔短裤 + 小白鞋)
-export function makeHuman({ outfit = 'dress', hat = false } = {}) {
+export function makeHuman({ outfit = 'dress', hat = false, prop = 'chibi' } = {}) {
+  const PR = PROPS[prop];
   const E = outfit === 'E';
   const root = new THREE.Group();
   const skin = std('#f6d2bf', { roughness: 0.65 }), dress = std('#3fb0a0', { roughness: 0.75, side: THREE.DoubleSide }), dressDk = std('#2f9384');
@@ -259,15 +275,16 @@ export function makeHuman({ outfit = 'dress', hat = false } = {}) {
   const strands = [];
   for (let i = 0; i < 5; i++) { const s_ = cap(0.018, 0.22, hair); s_.position.set(-0.12 + i * 0.06, HY + 0.18, -0.05); headG.add(s_); strands.push(s_); }
 
+  applyProps(root, legs, arms, headG, PR);
   root.traverse(o => { if (o.isMesh && o !== face) o.castShadow = true; });
   const st = { blink: false, shock: false, look: 0 };
   return {
-    root,
+    root, head: headG,
     update(t, o = {}) {
       root.visible = true;
       const br = Math.sin(t * 2.4);
       root.position.y = 0.006 * br;
-      torso.scale.set(1 + 0.012 * br, 1, 0.72 * (1 + 0.02 * br));
+      torso.scale.set((1 + 0.012 * br) * PR.body, PR.torso, 0.72 * (1 + 0.02 * br) * PR.body);
       st.blink = (t % 3.3) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.8 * Math.sin(t * 0.7);
       drawFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
       // 重心左右轻轻移动, 一条腿微屈
@@ -299,7 +316,8 @@ export function makeHuman({ outfit = 'dress', hat = false } = {}) {
 // ------------------------------------------------------------------ 男主 (和蓝色 E 款女生是情侣搭配)
 // 白T (胸口一颗粉色爱心, 和女生爱心T呼应) + 牛仔长裤 (女生短裤同色) + 小白鞋 (蓝色条纹, 女生是粉色)
 // 深棕短发: 头顶蓬松 + 斜刘海 + 短鬓角; 脸型下颌更方, 粗眉. 接口同 makeHuman: update(t, { wave, reach, shock, blow, headYaw })
-export function makeGuy() {
+export function makeGuy({ prop = 'chibi' } = {}) {
+  const PR = PROPS[prop];
   const root = new THREE.Group();
   const skin = std('#f0c8ae', { roughness: 0.65 }), hair = std('#3b2721', { roughness: 0.5, side: THREE.DoubleSide });
   const tee = std('#fbfbfd', { roughness: 0.85, side: THREE.DoubleSide }), jeans = std('#7f9fd0', { roughness: 0.9 }), jeansDk = std('#5f82bd', { roughness: 0.9 });
@@ -368,15 +386,16 @@ export function makeGuy() {
   const strands = [];
   for (let i = 0; i < 4; i++) { const s_ = cap(0.016, 0.12, hair); s_.position.set(-0.08 + i * 0.055, HY + 0.22, 0.02); headG.add(s_); strands.push(s_); }
 
+  applyProps(root, legs, arms, headG, PR);
   root.traverse(o => { if (o.isMesh && o !== face) o.castShadow = true; });
   const st = { blink: false, shock: false, look: 0 };
   return {
-    root,
+    root, head: headG,
     update(t, o = {}) {
       root.visible = true;
       const br = Math.sin(t * 2.2 + 1);
       root.position.y = 0.006 * br;
-      torso.scale.set(1 + 0.012 * br, 1, 0.7 * (1 + 0.02 * br));
+      torso.scale.set((1 + 0.012 * br) * PR.body, PR.torso, 0.7 * (1 + 0.02 * br) * PR.body);
       st.blink = ((t + 1.4) % 3.7) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.8 * Math.sin(t * 0.6 + 1);
       drawFace(faceTex.userData.g, st, true); faceTex.needsUpdate = true;
       const sway = 0.025 * Math.sin(t * 1.1 + 0.5);

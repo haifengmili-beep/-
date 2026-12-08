@@ -38,16 +38,16 @@ window.renderAt = (t) => {
     const ph = t % 10;
     human.update(t, { wave: ph > 2 && ph < 4, shock: ph > 8.6 && ph < 9.4, blow: ph > 6 && ph < 8, headYaw: 0.35 + 0.1 * Math.sin(t) });
     block.update(t, { wave: ph > 4 && ph < 6, shock: ph > 8.6 && ph < 9.4, blow: ph > 6 && ph < 8, headYaw: -0.35 + 0.1 * Math.sin(t * 0.9) });
-    cam.position.set(0.05 + 0.15 * Math.sin(t * 0.4), 2.2, 7.4 - 0.08 * t); cam.lookAt(0.05, 1.85, 0);
+    cam.position.set(0.05 + 0.15 * Math.sin(t * 0.4), 1.6, 7.6 - 0.08 * t); cam.lookAt(0.05, 1.25, 0);
   } else
   human.update(t, o); if (block && mode !== 'couple') block.update(t, o);
   if (mode === 'couple') {}
   else if (mode === 'compare') {
     cam.position.set(0, 2.0, 9.6); cam.lookAt(0, 1.7, 0);
   } else if (mode === 'face') {
-    human.root.rotation.y = 0.25 * Math.sin(t * 0.6); cam.position.set(0, 2.85, 1.5); cam.lookAt(0, 2.78, 0);
+    human.root.rotation.y = 0.25 * Math.sin(t * 0.6); const hp = human.head.getWorldPosition(new THREE.Vector3()); const hs = human.head.scale.y; cam.position.set(0, hp.y + 0.28 * hs, 1.5 * hs); cam.lookAt(0, hp.y + 0.22 * hs, 0);
   } else {
-    human.root.rotation.y = Math.sin(t * 0.5) * 0.9; cam.position.set(0, 1.9, 6.4 - t * 0.12); cam.lookAt(0, 1.7, 0);
+    human.root.rotation.y = Math.sin(t * 0.5) * 0.9; cam.position.set(0, 1.5, 5.4 - t * 0.12); cam.lookAt(0, 1.25, 0);
   }
   renderer.render(scene, cam);
   ctx.drawImage(renderer.domElement, 0, 0);
