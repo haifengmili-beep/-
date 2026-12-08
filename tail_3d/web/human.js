@@ -9,10 +9,10 @@ const ball = (r, mat, sx = 1, sy = 1, sz = 1) => { const m = mesh(new THREE.Sphe
 const cap = (r, len, mat) => mesh(new THREE.CapsuleGeometry(r, len, 8, 20), mat);
 
 // 比较写实的脸: 杏仁眼 + 双眼皮 + 睫毛, 细眉, 鼻梁阴影, 嘴唇
-function drawFace(g, s) {
+function drawFace(g, s, male = false) {
   const w = 512, h = 512; g.clearRect(0, 0, w, h);
   g.fillStyle = 'rgba(244,140,150,0.32)';
-  for (const x of [150, 362]) { const gr = g.createRadialGradient(x, 318, 0, x, 318, 52); gr.addColorStop(0, 'rgba(244,130,145,0.45)'); gr.addColorStop(1, 'rgba(244,130,145,0)'); g.fillStyle = gr; g.fillRect(x - 60, 260, 120, 120); }
+  if (!male) for (const x of [150, 362]) { const gr = g.createRadialGradient(x, 318, 0, x, 318, 52); gr.addColorStop(0, 'rgba(244,130,145,0.45)'); gr.addColorStop(1, 'rgba(244,130,145,0)'); g.fillStyle = gr; g.fillRect(x - 60, 260, 120, 120); }
   const ey = 248, k = s.shock ? 1.2 : 1;
   for (const [ex, sx] of [[184, -1], [328, 1]]) {
     if (s.blink) {
@@ -38,14 +38,15 @@ function drawFace(g, s) {
     g.lineWidth = 2.5; g.strokeStyle = 'rgba(120,70,60,0.7)';
     g.beginPath(); g.moveTo(ex - 30, ey - 16 * k); g.bezierCurveTo(ex - 12, ey - 36 * k, ex + 18, ey - 36 * k, ex + 36, ey - 16 * k); g.stroke();
     g.strokeStyle = '#2a171c'; g.lineWidth = 3;
-    for (let i = 0; i < 3; i++) { const bx = ex + sx * (28 + i * 6), by = ey - 12 * k + i * 6; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + sx * 11, by - 9); g.stroke(); }
+    if (!male) for (let i = 0; i < 3; i++) { const bx = ex + sx * (28 + i * 6), by = ey - 12 * k + i * 6; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + sx * 11, by - 9); g.stroke(); }
     g.strokeStyle = 'rgba(90,50,50,0.35)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(ex - 28, ey + 12); g.quadraticCurveTo(ex, ey + 22 * k, ex + 30, ey + 8); g.stroke();
   }
-  // 细眉
-  g.strokeStyle = '#5a372c'; g.lineWidth = 8; g.lineCap = 'round';
+  // 眉毛 (男生: 粗平眉)
+  g.strokeStyle = male ? '#33221d' : '#5a372c'; g.lineWidth = male ? 15 : 8; g.lineCap = 'round';
   for (const [ex, sx] of [[184, -1], [328, 1]]) {
     const lift = s.shock ? -14 : 0;
+    if (male) { g.beginPath(); g.moveTo(ex - sx * 34, ey - 50 + lift); g.quadraticCurveTo(ex + sx * 6, ey - 62 + lift, ex + sx * 46, ey - 56 + lift); g.stroke(); continue; }
     g.beginPath(); g.moveTo(ex - sx * 36, ey - 54 + lift); g.quadraticCurveTo(ex + sx * 4, ey - 70 + lift, ex + sx * 44, ey - 56 + lift); g.stroke();
   }
   // 鼻子: 浅阴影 + 鼻尖高光
@@ -55,6 +56,11 @@ function drawFace(g, s) {
   if (s.shock) {
     g.fillStyle = '#b8485e'; g.beginPath(); g.ellipse(256, 390, 20, 24, 0, 0, 7); g.fill();
     g.fillStyle = '#7d2a3c'; g.beginPath(); g.ellipse(256, 394, 13, 16, 0, 0, 7); g.fill();
+  } else if (male) {   // 男生: 浅色嘴唇 + 微笑
+    g.fillStyle = '#d98b84';
+    g.beginPath(); g.moveTo(222, 382); g.quadraticCurveTo(256, 412, 290, 382); g.quadraticCurveTo(256, 392, 222, 382); g.fill();
+    g.strokeStyle = '#8f4a44'; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(214, 374); g.quadraticCurveTo(256, 396, 298, 374); g.stroke();
   } else {
     g.fillStyle = '#e8707f';
     g.beginPath(); g.moveTo(214, 378); g.quadraticCurveTo(238, 370, 256, 376); g.quadraticCurveTo(274, 370, 298, 378);
@@ -72,6 +78,26 @@ function eggify(geo, ry) {
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / ry;
     if (y < 0) { const k = 1 - 0.2 * y * y; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * (1 - 0.1 * y * y)); }
+  }
+  geo.computeVertexNormals(); return geo;
+}
+// 有下巴的脸型: 下半脸收窄, 下巴尖往下/往前伸, 下巴底和下颌线往上收 (就不是一颗蛋了)
+// jaw: 0 = 女生 (V 形小下巴), 1 = 男生 (下颌更方更宽, 下巴更明显)
+function shapeHead(geo, r, jaw = 0) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r;
+    if (y < 0) {
+      const t = -y, front = Math.min(1, Math.max(0, (z + 0.15) / 0.95)), back = 1 - front;
+      // 两腮收窄 (女生更收, 男生下颌角保留宽度)
+      const side = Math.min(1, Math.abs(x) / 0.9);
+      x *= jaw ? 1 - 0.05 * t * t - 0.12 * front * t ** 4 : 1 - 0.15 * t * t - 0.16 * front * t ** 3;
+      // 下巴往下拉长、往前翘; 后面/下巴底往上收, 形成下颌线
+      y *= 1 + (jaw ? 0.14 : 0.12) * front * t * (1 - 0.5 * side) - (jaw ? 0.34 : 0.3) * back * t;
+      z += (jaw ? 0.05 : 0.04) * front * t * t * t * (1 - side);
+      z *= 1 - 0.08 * t * t;
+    }
+    p.setXYZ(i, x * r, y * r, z * r);
   }
   geo.computeVertexNormals(); return geo;
 }
@@ -157,11 +183,11 @@ export function makeHuman({ outfit = 'dress', hat = false } = {}) {
   // ---------- 头: 鹅蛋形 + 耳朵 + 小鼻子 + 曲面脸贴图
   const headG = new THREE.Group(); headG.position.y = 2.575; root.add(headG);
   const R = 0.2, SX = 0.92, SY = 1.06, SZ = 1.0, HY = 0.2;
-  const skull = mesh(eggify(new THREE.SphereGeometry(R, 48, 32), R), skin); skull.scale.set(SX, SY, SZ); skull.position.y = HY; headG.add(skull);
+  const skull = mesh(shapeHead(new THREE.SphereGeometry(R, 64, 48), R), skin); skull.scale.set(SX, SY, SZ); skull.position.y = HY; headG.add(skull);
   for (const sx of [-1, 1]) { const e = ball(0.035, skin, 0.45, 1, 0.75); e.position.set(sx * 0.18, HY, -0.01); headG.add(e); }
   const nose = ball(0.011, skin, 1.0, 1.1, 0.9); nose.position.set(0, HY - 0.07, 0.19); headG.add(nose);
   const faceTex = canvasTex(512, 512, () => {});
-  const face = mesh(eggify(new THREE.SphereGeometry(R * 1.004, 64, 48, Math.PI / 2 - 1.1, 2.2, 0.47, 2.3), R * 1.004),
+  const face = mesh(shapeHead(new THREE.SphereGeometry(R * 1.004, 64, 48, Math.PI / 2 - 1.1, 2.2, 0.47, 2.3), R * 1.004),
     new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }), false, false);
   face.scale.set(SX, SY, SZ); face.position.y = HY; headG.add(face);
 
@@ -265,6 +291,106 @@ export function makeHuman({ outfit = 'dress', hat = false } = {}) {
         p.rotation.x = (k ? 0.02 : 0.12) + 0.035 * Math.sin(t * 1.7 - k * 0.5 + i) + blow * (0.12 + 0.08 * Math.sin(t * 12 - k + i));
         p.rotation.z = 0.03 * Math.sin(t * 1.3 - k * 0.6 + i * 0.7);
       }));
+      strands.forEach((s_, i) => { s_.visible = !!o.blow; s_.rotation.z = 1.2 + 0.3 * Math.sin(t * 14 + i); });
+    },
+  };
+}
+
+// ------------------------------------------------------------------ 男主 (和蓝色 E 款女生是情侣搭配)
+// 白T (胸口一颗粉色爱心, 和女生爱心T呼应) + 牛仔长裤 (女生短裤同色) + 小白鞋 (蓝色条纹, 女生是粉色)
+// 深棕短发: 头顶蓬松 + 斜刘海 + 短鬓角; 脸型下颌更方, 粗眉. 接口同 makeHuman: update(t, { wave, reach, shock, blow, headYaw })
+export function makeGuy() {
+  const root = new THREE.Group();
+  const skin = std('#f0c8ae', { roughness: 0.65 }), hair = std('#3b2721', { roughness: 0.5, side: THREE.DoubleSide });
+  const tee = std('#fbfbfd', { roughness: 0.85, side: THREE.DoubleSide }), jeans = std('#7f9fd0', { roughness: 0.9 }), jeansDk = std('#5f82bd', { roughness: 0.9 });
+  const white = std('#ffffff'), blue = std('#4f86d6'), pink = std('#f2668e');
+
+  // ---------- 腿: 牛仔长裤 + 小白鞋
+  const legs = [];
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * 0.125, 1.64, 0); root.add(hip);
+    hip.add(ball(0.12, jeans));
+    hip.add(limb([[0.12, 0], [0.115, -0.3], [0.098, -0.78]], jeans));
+    const knee = new THREE.Group(); knee.position.y = -0.78; hip.add(knee);
+    knee.add(ball(0.097, jeans));
+    knee.add(limb([[0.095, 0], [0.092, -0.4], [0.09, -0.66]], jeans));
+    const cuff = mesh(new THREE.TorusGeometry(0.09, 0.016, 8, 32), jeansDk); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.66; knee.add(cuff);
+    const sh = ball(0.088, white, 0.98, 0.6, 1.95); sh.position.set(0, -0.72, 0.07); knee.add(sh);
+    const sole = ball(0.09, std('#dfe6f2'), 1.0, 0.18, 2.0); sole.position.set(0, -0.765, 0.07); knee.add(sole);
+    const stripe = ball(0.034, blue, 0.4, 0.5, 1.4); stripe.position.set(sx * 0.08, -0.715, 0.07); knee.add(stripe);
+    legs.push({ hip, knee });
+  }
+  // ---------- 上身: 宽肩直筒白T + 胸口粉色爱心 + 领口
+  const torso = lathe([[0, 1.56], [0.255, 1.56], [0.262, 1.62], [0.25, 1.9], [0.262, 2.12], [0.29, 2.3], [0.285, 2.42], [0.15, 2.5], [0, 2.51]], tee);
+  torso.scale.set(1, 1, 0.7); root.add(torso);
+  const hem = mesh(new THREE.TorusGeometry(0.258, 0.014, 8, 48), std('#eceff5')); hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.7, 1); hem.position.y = 1.575; root.add(hem);
+  const neckband = mesh(new THREE.TorusGeometry(0.1, 0.016, 8, 32), std('#e3e7ef')); neckband.rotation.x = Math.PI / 2 - 0.25; neckband.scale.set(1, 0.8, 1); neckband.position.set(0, 2.49, 0.01); root.add(neckband);
+  const hs = new THREE.Shape(); hs.moveTo(0, -0.04); hs.bezierCurveTo(-0.055, 0, -0.03, 0.045, 0, 0.022); hs.bezierCurveTo(0.03, 0.045, 0.055, 0, 0, -0.04);
+  const heart = mesh(new THREE.ExtrudeGeometry(hs, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }), pink, false);
+  heart.position.set(0.1, 2.25, 0.192); heart.rotation.y = 0.35; root.add(heart);
+  const seat = ball(0.23, jeans, 1.15, 0.5, 0.75); seat.position.y = 1.62; root.add(seat);
+  const neck = limb([[0.064, 2.68], [0.067, 2.56], [0.08, 2.47]], skin); root.add(neck);
+
+  // ---------- 手臂: 短袖 + 结实一点的手臂 + 手
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const sho = new THREE.Group(); sho.position.set(sx * 0.3, 2.4, 0); root.add(sho);
+    const sl = ball(0.095, tee, 1, 0.85, 1); sl.position.y = -0.02; sho.add(sl);
+    sho.add(limb([[0.094, -0.02], [0.09, -0.2], [0.086, -0.24]], tee));
+    sho.add(limb([[0.062, -0.02], [0.06, -0.18], [0.048, -0.45]], skin));
+    const elb = new THREE.Group(); elb.position.y = -0.45; sho.add(elb);
+    elb.add(ball(0.048, skin));
+    elb.add(limb([[0.048, 0], [0.051, -0.1], [0.036, -0.38]], skin));
+    const hand = ball(0.06, skin, 0.75, 1.2, 0.45); hand.position.y = -0.45; elb.add(hand);
+    const th = ball(0.021, skin, 1, 2, 1); th.position.set(0, -0.42, 0.03); th.rotation.x = 0.5; elb.add(th);
+    arms.push({ sho, elb });
+  }
+  // ---------- 头: 方一点的下颌 + 耳朵 + 鼻子 + 脸贴图
+  const headG = new THREE.Group(); headG.position.y = 2.59; root.add(headG);
+  const R = 0.205, SX = 0.92, SY = 1.06, SZ = 1.0, HY = 0.2;
+  const skull = mesh(shapeHead(new THREE.SphereGeometry(R, 64, 48), R, 1), skin); skull.scale.set(SX, SY, SZ); skull.position.y = HY; headG.add(skull);
+  for (const sx of [-1, 1]) { const e = ball(0.038, skin, 0.45, 1, 0.75); e.position.set(sx * 0.185, HY, -0.01); headG.add(e); }
+  const nose = ball(0.013, skin, 0.9, 1.3, 0.85); nose.position.set(0, HY - 0.07, 0.195); headG.add(nose);
+  const faceTex = canvasTex(512, 512, () => {});
+  const face = mesh(shapeHead(new THREE.SphereGeometry(R * 1.004, 64, 48, Math.PI / 2 - 1.1, 2.2, 0.47, 2.3), R * 1.004, 1),
+    new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }), false, false);
+  face.scale.set(SX, SY, SZ); face.position.y = HY; headG.add(face);
+  // ---------- 短发: 发壳 (前高后低) + 头顶蓬松的几簇 + 斜刘海 + 鬓角
+  const hairCap = mesh(new THREE.SphereGeometry(R * 1.05, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), hair);
+  hairCap.scale.set(SX * 1.03, SY * 1.03, SZ * 1.04); hairCap.position.y = HY + 0.005; hairCap.rotation.x = -0.4; headG.add(hairCap);
+  const tufts = new THREE.Group(); tufts.position.y = HY; headG.add(tufts);
+  const TUFT = [[-0.08, 0.19, 0.09, 0.5], [-0.02, 0.205, 0.105, 0.3], [0.045, 0.2, 0.1, 0.1], [0.1, 0.175, 0.07, -0.2],
+                [-0.06, 0.215, 0.02, 0.4], [0.02, 0.222, 0.02, 0.1], [0.09, 0.2, -0.02, -0.3], [-0.11, 0.17, -0.05, 0.6], [0, 0.2, -0.08, 0]];
+  for (const [x, y, z, rz] of TUFT) { const b_ = ball(0.045, hair, 1.3, 0.55, 1.1); b_.position.set(x, y, z); b_.rotation.set(0.3, 0, rz); tufts.add(b_); }
+  const fringe = mesh(new THREE.SphereGeometry(R * 1.09, 40, 10, Math.PI / 2 - 0.95, 1.9, 0.15, 0.6), hair);
+  fringe.scale.set(SX, SY, SZ); fringe.position.y = HY; fringe.rotation.z = -0.2; headG.add(fringe);
+  for (const sx of [-1, 1]) { const sb = ball(0.028, hair, 0.45, 1.5, 0.9); sb.position.set(sx * 0.176, HY + 0.03, 0.035); headG.add(sb); }
+  const strands = [];
+  for (let i = 0; i < 4; i++) { const s_ = cap(0.016, 0.12, hair); s_.position.set(-0.08 + i * 0.055, HY + 0.22, 0.02); headG.add(s_); strands.push(s_); }
+
+  root.traverse(o => { if (o.isMesh && o !== face) o.castShadow = true; });
+  const st = { blink: false, shock: false, look: 0 };
+  return {
+    root,
+    update(t, o = {}) {
+      root.visible = true;
+      const br = Math.sin(t * 2.2 + 1);
+      root.position.y = 0.006 * br;
+      torso.scale.set(1 + 0.012 * br, 1, 0.7 * (1 + 0.02 * br));
+      st.blink = ((t + 1.4) % 3.7) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.8 * Math.sin(t * 0.6 + 1);
+      drawFace(faceTex.userData.g, st, true); faceTex.needsUpdate = true;
+      const sway = 0.025 * Math.sin(t * 1.1 + 0.5);
+      legs[0].hip.rotation.z = sway; legs[1].hip.rotation.z = sway;
+      legs[1].knee.rotation.x = 0.05 + 0.04 * Math.sin(t * 1.1); legs[1].hip.rotation.x = -0.03;
+      const [L, Rr] = arms;
+      if (o.wave) { Rr.sho.rotation.set(0, 0, 2.6); Rr.elb.rotation.set(0, 0, 0.5 - 0.45 * Math.sin(t * 8)); }
+      else { Rr.sho.rotation.set(0.05, 0, 0.1 + 0.02 * br); Rr.elb.rotation.set(-0.2, 0, -0.05); }
+      if (o.reach) { L.sho.rotation.set(-1.25 + 0.08 * Math.sin(t * 6), 0, -0.25); L.elb.rotation.set(-0.15, 0, 0); }
+      else { L.sho.rotation.set(0.05, 0, -0.1 - 0.02 * br); L.elb.rotation.set(-0.2, 0, 0.05); }
+      headG.rotation.set(0.03 * Math.sin(t * 0.8), o.headYaw ?? 0.18 * Math.sin(t * 0.7 + 2), 0.05 * Math.sin(t * 1.0 + 1));
+      const blow = o.blow ? 1 : 0;
+      tufts.rotation.x = 0.03 * Math.sin(t * 1.6) + blow * (-0.12 + 0.06 * Math.sin(t * 13));
+      fringe.rotation.x = blow * (-0.25 + 0.08 * Math.sin(t * 14));
       strands.forEach((s_, i) => { s_.visible = !!o.blow; s_.rotation.z = 1.2 + 0.3 * Math.sin(t * 14 + i); });
     },
   };
