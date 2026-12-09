@@ -1,36 +1,37 @@
-// 《假如柯基的腿每分钟长一倍》 3D 版 — three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
+// 《假如柯基的腿每分钟长一倍》 3D 版 (编剧版: 想上沙发陪她的柯基) — three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson, makeCorgi, makeCow } from './lib.js';
+         makeCat, makeOwner, makeCorgi, makeCow } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '柯');
 
-// ------------------------------------------------------------------ 时间线
-// [时长, 名字, 腿长cm, 第几分钟, 字幕, 英文, 新技能, 副作用]
+// ------------------------------------------------------------------ 时间线 (分镜见 SCRIPT.md)
+// [时长, 名字, 腿长cm, 第几分钟, 字幕, 英文, 新技能, 离她]   字幕里的 '|' = 本段中途换一句
 const SCENES = [
-  [3.0, 'title', 0, 0, '', '', '', ''],
-  [3.0, 'm0', 10, 0, '第0分钟：标准小短腿\n腿长约10厘米，跳不上沙发', 'Minute 0: Classic short legs, about 10 cm. Can’t make it onto the sofa.', '钻床底', '上不了沙发'],
-  [3.0, 'm1', 20, 1, '第1分钟：腿长一倍，20厘米\n终于自己跳上沙发了！', 'Minute 1: Legs doubled to 20 cm. Sofa: conquered!', '上沙发', '猫的位置没了'],
-  [3.0, 'm3', 80, 3, '第3分钟：腿长80厘米\n比餐桌还高，鸡腿危险了', 'Minute 3: 80 cm legs. Taller than the table. The drumstick is in danger.', '偷看餐桌', '鸡腿保不住'],
-  [3.2, 'm5', 320, 5, '第5分钟：腿长3.2米\n脑袋顶到天花板了', 'Minute 5: 3.2 m legs. Head meets ceiling.', '够到吊灯', '咚！撞头'],
-  [3.2, 'm10', 10240, 10, '第10分钟：腿长约100米\n比30层楼还高', 'Minute 10: About 100 m legs. Taller than a 30-storey building.', '一步跨过马路', '主人够不着它'],
-  [3.2, 'm17', 1310720, 17, '第17分钟：腿长约13公里\n比民航飞机飞得还高', 'Minute 17: About 13 km legs. Higher than airliners fly.', '和飞机打招呼', '耳朵冻僵'],
-  [3.6, 'm20', 10485760, 20, '第20分钟：腿长约105公里\n脑袋伸进太空了！', 'Minute 20: About 105 km legs. Its head is in space!', '太空柯基', '需要头盔'],
-  [4.4, 'why', 0, 0, '真相：柯基腿短是基因决定的\n不是没吃饱，长大也不会变长', 'The truth: corgi legs are short because of genes — not food. They never grow long.', '', ''],
-  [4.4, 'herd', 0, 0, '它原本是威尔士的牧牛犬\n个子矮，牛踢过来正好踢空', 'Corgis were Welsh cattle dogs. Being low, the cow’s kicks fly right over them.', '', ''],
-  [4.8, 'back', 10, 0, '腿短一点也没关系\n它跑向你的时候，从来不慢', 'Short legs are fine. When it runs to you, it’s never slow.', '回到小短腿', '无'],
-  [3.6, 'end', 0, 0, '', '', '', ''],
+  [2.6, 'cold', 0, 0, '', '', '', ''],
+  [3.6, 'm0', 10, 0, '第0分钟：腿长约10厘米\n想上沙发陪她，跳不上去', 'Minute 0: Legs about 10 cm. It wants to sit with her — can’t jump up.', '钻床底', '50厘米'],
+  [3.0, 'm1', 20, 1, '第1分钟：腿长一倍，20厘米\n终于跳上来了，贴贴！', 'Minute 1: Legs doubled to 20 cm. Made it — cuddle time!', '上沙发', '0 贴贴'],
+  [3.0, 'm3', 80, 3, '第3分钟：腿长80厘米\n沙发太矮了，餐桌刚刚好', 'Minute 3: 80 cm legs. The sofa’s too low now. The table is just right.', '偷看餐桌', '1米'],
+  [3.0, 'm5', 320, 5, '第5分钟：腿长3.2米\n她得仰着头才看得见它', 'Minute 5: 3.2 m legs. She has to look straight up to see it.', '够到吊灯', '3米'],
+  [3.2, 'm10', 10240, 10, '第10分钟：腿长约100米\n比30层楼还高', 'Minute 10: About 100 m legs. Taller than a 30-storey building.', '一步跨过马路', '100米'],
+  [3.0, 'm17', 1310720, 17, '第17分钟：腿长约13公里\n比民航飞机飞得还高', 'Minute 17: About 13 km legs. Higher than airliners fly.', '和飞机打招呼', '13公里'],
+  [4.0, 'm20', 10485760, 20, '第20分钟：腿长约105公里\n脑袋伸进了太空！|它什么都够得着了……\n可是，她在哪？', 'Minute 20: About 105 km legs. Its head is in space!|It can reach anything now… but where is she?', '太空柯基', '105公里'],
+  [4.2, 'why', 0, 0, '其实，柯基腿短不是bug\n是一段多出来的基因，让腿骨长得短', 'Short legs aren’t a bug: an extra gene copy makes the leg bones grow short.', '', ''],
+  [4.0, 'herd', 0, 0, '它原本是威尔士的牧牛犬\n个子矮，牛踢过来正好踢空', 'Corgis were Welsh cattle dogs. Being low, the cow’s kicks fly right over them.', '', ''],
+  [5.4, 'back', 10, 0, '腿短一点也没关系\n够不着的地方，她会弯下腰', 'Short legs are fine. Whatever it can’t reach, she’ll bend down for.', '小短腿', '0 在怀里'],
+  [3.8, 'end', 0, 0, '', '', '', ''],
 ];
+const TURN = 1.9;   // m20 里情绪转折的时刻
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['太空柯基！', '哈哈哈哈哈', '这腿借我', '腿精柯基', '鸡腿保不住了', '柯基：我只是想上沙发', '笑死', '宇航柯基',
-  'awsl', '短腿才是本体', '涨知识了', '我家柯基也这样', '耳朵好大', '屁屁好圆', '+1', '飞机：？？？'];
+const DANMAKU = ['太空柯基！', '哈哈哈哈哈', '这腿借我', '腿精柯基', '鸡腿保不住了', '笑死', '宇航柯基',
+  'awsl', '短腿才是本体', '我家柯基也这样', '耳朵好大', '屁屁好圆', '+1', '飞机：？？？', '主人在哪', '快回家'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ee7a3c';
 
 // ------------------------------------------------------------------ renderer
@@ -213,7 +214,7 @@ const dna = new THREE.Group(); scene.add(dna);
 
 const corgi = makeCorgi(); scene.add(corgi.root);
 const cat = makeCat(); scene.add(cat.root);
-const person = makePerson(); scene.add(person.root);
+const owner = makeOwner(); scene.add(owner.root);
 const cows = [makeCow(), makeCow()]; cows.forEach(c => scene.add(c.root));
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
@@ -234,6 +235,18 @@ function pill(s, x, y, size, bg, fg = '#fff', age = 1) {
   txt(s, x, y + 2, size, fg);
 }
 function pop(s, x, y, size, col, age) { if (age < 0) return; txt(s, x, y + 5 * Math.sin(age * 4), Math.max(4, size * back(age / 0.3)), col, '#ffffff', 10); }
+// 对白气泡: 尖角指向 (tx, ty), 气泡在上方
+function bubble(s, tx, ty, age, size = 44, col = INK, until = 99) {
+  if (age < 0 || age > until) return;
+  const k = back(age / 0.3), fs = size;
+  ctx.save(); ctx.translate(tx, ty + 4 * Math.sin(age * 3)); ctx.scale(k, k);
+  ctx.font = `${fs}px ${FONT}`; const w = ctx.measureText(s).width + fs * 1.2, h = fs * 1.7;
+  const bx = clamp(-w / 2, -tx + 20, W - tx - w - 20);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(bx, -h - 34, w, h, h / 2); ctx.moveTo(-16, -36); ctx.lineTo(0, -4); ctx.lineTo(16, -36); ctx.stroke(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-14, -40); ctx.lineTo(0, -8); ctx.lineTo(14, -40); ctx.fill();
+  txt(s, bx + w / 2, -h / 2 - 34, fs, col); ctx.restore();
+}
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 
@@ -243,12 +256,11 @@ function fmtLen(cm) {
   return [String(Math.round(cm / 100000)), 'km'];
 }
 function drawHUD(i, lt) {
-  const sc = SCENES[i], [, name, cm, minute, , , skill, side] = sc;
+  const sc = SCENES[i], [, name, cm, minute, , , skill, dist] = sc;
   if (!skill) return;
   let prev = cm; for (let j = i - 1; j >= 0; j--) if (SCENES[j][2]) { prev = SCENES[j][2]; break; }
   if (name === 'back') prev = 10485760;
-  const k = smooth(clamp(lt / 0.8));
-  const v = Math.exp(lerp(Math.log(prev), Math.log(cm), k));
+  const v = Math.exp(lerp(Math.log(prev), Math.log(cm), smooth(clamp(lt / 0.8))));
   const [num, unit] = fmtLen(v);
   const x = 34, y = 330;
   txt('柯基腿长', x, y, 46, '#fff', INK, 8, 'left');
@@ -257,17 +269,21 @@ function drawHUD(i, lt) {
   txt(num, x, y + 116, ns, '#ffe14a', INK, 12, 'left');
   ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(num).width;
   txt(unit, x + w + 10, y + 134, 46, '#fff', INK, 8, 'left');
-  const lines = name === 'back' ? ['时间: 回到现实', `状态: ${skill}`, '副作用: 无'] : [`时间: 第${minute}分钟`, `新技能: ${skill}`, `副作用: ${side}`];
+  const lines = name === 'back' ? ['时间: 回到现实', `状态: ${skill}`] : [`时间: 第${minute}分钟`, `新技能: ${skill}`];
   lines.forEach((l, j) => txt(l, x, y + 196 + j * 42, 32, '#fff', INK, 7, 'left'));
+  // “离她” 一行: 越远越红, 回家变绿
+  const far = name === 'm20' && lt > TURN;
+  txt(`离她: ${dist}`, x, y + 280, far ? 40 + 3 * Math.sin(lt * 10) : 34, name === 'back' || name === 'm1' ? '#bdf7c6' : minute >= 10 ? '#ffb3cf' : '#fff', INK, 7, 'left');
   const tag = name === 'back' ? '变回小短腿' : minute ? `×${2 ** minute}` : '×1 原装';
   ctx.font = `30px ${FONT}`; const tw = Math.max(200, ctx.measureText(tag).width + 50);
   const ts = 1 + 0.12 * (1 - smooth(lt / 0.5)) * Math.sin(lt * 20);
-  ctx.save(); ctx.translate(x + tw / 2, y + 334); ctx.scale(ts, ts);
+  ctx.save(); ctx.translate(x + tw / 2, y + 352); ctx.scale(ts, ts);
   ctx.fillStyle = name === 'back' ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(-tw / 2, -24, tw, 48, 24); ctx.fill();
   txt(tag, 0, 1, 30, '#fff'); ctx.restore();
 }
 function drawCaption(sc, lt) {
-  const [, , , , cap, en] = sc; if (!cap) return;
+  let [, name, , , cap, en] = sc; if (!cap) return;
+  if (cap.includes('|')) { const k = name === 'm20' && lt > TURN ? 1 : 0; cap = cap.split('|')[k]; en = en.split('|')[k]; if (k) lt -= TURN; }
   const lines = cap.split('\n');
   const y0 = 1560 - (lines.length - 1) * 40;
   let fs = 66; ctx.font = `${fs}px ${FONT}`;
@@ -276,14 +292,14 @@ function drawCaption(sc, lt) {
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
-function drawDanmaku(gt) {
-  const start = STARTS[IDX.m20], end = STARTS[IDX.why] + 0.8;
+function drawDanmaku(gt) {   // 高潮: 从第17分钟后半段涌上来, 到转折时散去
+  const start = STARTS[IDX.m17] + 1.2, end = STARTS[IDX.m20] + TURN + 0.3;
   if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.8), r = rng(2026);
+  const dens = clamp((gt - start) / 1.5), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 64; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 300 + r() * 160, y = 760 + Math.floor(r() * 9) * 52;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
+  for (let i = 0; i < 70; i++) {
+    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 160, y = 760 + Math.floor(r() * 9) * 52;
+    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens && t0 < end;
     const x = W - (gt - t0) * sp;
     if (x < -500 || x > W || !keep) continue;
     txt(s, x, y, 38, col, INK, 6, 'left');
@@ -295,138 +311,153 @@ let labels = [];
 const L = fn => labels.push(fn);
 const drop = lt => (1 - bounce(lt / 0.7)) * 5;
 const grow = (lt, a, b) => lerp(a, b, back(clamp((lt - 0.15) / 0.6), 1.4));   // 腿“噌”地长出来
+const SEAT = 1.05, OWN = [-2.1, -2.35];   // 沙发坐垫高度 / 主人坐的位置
+
+function spaceShot(lt, gt, mood) {   // 太空 (开场钩子 + 高潮共用)
+  room.visible = false; space.visible = true; stars.visible = true; sparkRoom.visible = petals.visible = false;
+  setSky('#070723', '#1b2d7a'); hemi.intensity = 1.2; hemi.color.set('#e6ecff'); hemi.groundColor.set('#304a9a'); sun.intensity = 3;
+  space.position.set(0, -41.2, -6); space.getObjectByName('earth').rotation.y = gt * 0.05;
+  satellite.position.set(lerp(14, -14, (gt % 8) / 8), 44 + 1.5 * Math.sin(lt), 2); satellite.rotation.set(lt * 0.6, lt * 0.9, 0.3);
+  corgi.root.position.set(0, -60, 0);
+  setSun(0, 0, 0, 10);
+}
 
 function setup(name, lt, dur, gt) {
   room.visible = true; ceiling.visible = lamp.visible = false;
-  for (const o of [town, field, ground, cloudSea, plane, space, stage, dna, stars, cat.root, person.root, ...cows.map(c => c.root)]) o.visible = false;
+  for (const o of [town, field, ground, cloudSea, plane, space, stage, dna, stars, cat.root, owner.root, ...cows.map(c => c.root)]) o.visible = false;
   clouds.forEach(c => c.visible = false); hearts.forEach(h => h.visible = false);
   sparkRoom.visible = petals.visible = true;
   corgi.root.position.set(0, 0, 0); corgi.root.rotation.set(0, 0, 0); corgi.root.scale.setScalar(1);
-  cat.root.scale.setScalar(0.8); person.root.scale.setScalar(1); person.root.rotation.set(0, 0, 0);
+  cat.root.scale.setScalar(0.7); cat.root.rotation.set(0, 0, 0); owner.root.scale.setScalar(1); owner.root.rotation.set(0, 0, 0);
   camera.fov = 30; hemi.intensity = 1.5; hemi.color.set('#fff2f6'); hemi.groundColor.set('#c99bb8'); sun.intensity = 2.3;
   setSun(0, 0, 0, 7); setSky('#79b6f0', '#cfe6fb');
   drum.rotation.y = 0.4 * Math.sin(gt * 1.5);
   let camPos = [0, 2.4, 11.5], camTgt = [0, 1.3, 0];
   const outdoors = () => { room.visible = false; ground.visible = true; ground.material.color.set('#86d07a'); clouds.forEach(c => c.visible = true); setSky('#5aa6f0', '#cfe9ff'); };
+  const catOnArm = (o) => { cat.root.position.set(-3.15, 1.1, -2.45); cat.root.rotation.y = 0.5; cat.update(gt, o); };
+  const ownerSit = (o) => { owner.root.position.set(OWN[0], SEAT - 0.0, OWN[1]); owner.update(gt, { sit: true, ...o }); };
   switch (name) {
-    case 'title': {
-      corgi.root.position.set(0.5, 0, 1.0); corgi.root.rotation.y = -0.3;
-      corgi.update(gt, { hop: 1, yaw: 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6) });
-      person.root.position.set(-1.3, 0, 0.0); person.root.rotation.y = 0.4; person.update(lt, { wave: true });
-      cat.root.position.set(-0.9, 1.05, -2.4); cat.root.rotation.y = 0.3; cat.update(gt, { yaw: 0.3 * Math.sin(lt), mouth: 'w' });
-      camPos = [0, 2.6, 13]; camTgt = [0, 1.6, 0];
+    case 'cold': {     // 钩子: 先给最炸的画面 —— 太空里的柯基, 一脸懵
+      spaceShot(lt, gt);
+      corgi.root.rotation.y = 0.25 * Math.sin(lt * 1.3);
+      corgi.update(gt, { L: 61.6, helmet: true, eyes: 'dot', mouth: 'o', yaw: 0.5 * Math.sin(lt * 2.2), tilt: 0.15 * Math.sin(lt * 3), ears: 0.2 });
+      camPos = [0.8, 3.4, 11]; camTgt = [0, 3.3, 0];
       break;
     }
-    case 'm0': {        // 跳不上沙发
-      cat.root.position.set(-0.9, 1.05, -2.4); cat.root.rotation.y = 0.2;
-      cat.update(gt, { pitch: 0.35, look: 0.4, lookY: 1, mouth: 'w', tilt: 0.2 });
-      const ph = (lt * 1.25) % 1, jump = Math.sin(Math.PI * clamp(ph / 0.55)) * 0.45;
-      corgi.root.position.set(-2.1, 0, -0.9 + 0.15 * jump); corgi.root.rotation.y = Math.PI - 0.6;
-      corgi.update(gt, { L: 0.3, dropY: lt < 0.7 ? drop(lt) : jump, pitch: -0.3, mouth: jump > 0.2 ? 'o' : 'tongue', walk: jump > 0.02 ? 0 : 0.4 });
-      camPos = [0.4, 2.3, 8.6]; camTgt = [-1.5, 1.0, -1.8];
-      L(() => pop('跳！', 300, 700, 90, ORANGE, lt - 0.9));
-      L(() => { const [x, y] = proj(cat.root, [0, 2.2, 0]); pill('够不着吧', x + 60, y, 42, LAV, '#fff', lt - 1.6); });
+    case 'm0': {       // 想要: 上沙发陪她. 失败两次.
+      ownerSit({ pat: lt > 0.3, happy: lt < 2.2, talk: lt > 0.4 && lt < 1.2, headPitch: 0.25, headYaw: 0.3, look: 0.6, lookY: 1 });
+      catOnArm({ eyes: 'half', mouth: 'w', pitch: 0.3, yaw: 0.6, look: 1, lookY: 1 });
+      const j1 = Math.sin(Math.PI * clamp((lt - 1.0) / 0.5)), j2 = Math.sin(Math.PI * clamp((lt - 1.7) / 0.5)), jump = Math.max(j1, j2) * 0.5;
+      corgi.root.position.set(-0.9, 0, -1.15 - 0.2 * jump); corgi.root.rotation.y = Math.PI - 0.55;
+      const sad = lt > 2.3;
+      corgi.update(gt, { L: 0.3, dropY: lt < 0.7 ? drop(lt) : jump, pitch: sad ? -0.45 : -0.3, mouth: jump > 0.1 ? 'o' : sad ? 'w' : 'tongue', eyes: sad ? 'sad' : 'normal', ears: sad ? 0.7 : 0, walk: jump > 0.02 || lt < 0.7 ? 0 : 0.3, wag: sad ? 3 : 14 });
+      camPos = [0.4, 1.8, 8.6]; camTgt = [-1.5, 1.15, -1.9];
+      L(() => { const [x, y] = proj(owner.headG, [0, 1.1, 0]); bubble('上来呀～', x, y, lt - 0.4, 44, PINK, 2.0); });
+      L(() => pop('跳！', 760, 760, 80, ORANGE, lt - 1.0));
+      L(() => pop('再跳！', 760, 760, 80, ORANGE, lt - 1.7));
+      L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.4, 0]); bubble('够不着……', x, y, lt - 2.4, 42, INK); });
       break;
     }
-    case 'm1': {        // 跳上沙发, 抢走猫的位置
+    case 'm1': {       // 第一次愿望成真: 跳上来, 贴贴
+      ownerSit({ happy: lt > 1.6, shock: lt > 0.3 && lt < 1.3, headPitch: lt < 1.6 ? 0.25 : 0, headYaw: 0.3, hug: lt > 1.9 });
+      catOnArm({ eyes: 'dot', mouth: 'o', yaw: 0.7, ears: 0.6 });
       const Lg = grow(lt, 0.3, 0.55);
-      const k = smooth((lt - 0.9) / 0.7), arc = Math.sin(Math.PI * k) * 1.0;
-      corgi.root.position.set(lerp(-1.8, -1.3, k), lerp(0, 0.8, k) + arc * 0.9, lerp(-0.6, -2.35, k)); corgi.root.rotation.y = lerp(Math.PI + 0.1, 0.3, smooth((lt - 1.7) / 0.5));
-      corgi.update(gt, { L: Lg, hop: lt > 2 ? 0.5 : 0, eyes: lt > 1.7 ? 'happy' : 'normal', mouth: 'tongue', pitch: k < 1 && k > 0 ? -0.3 : 0 });
-      cat.root.position.set(lerp(-0.6, -2.7, smooth((lt - 1.5) / 0.4)), 1.05, -2.4); cat.root.rotation.y = 0.3;
-      cat.update(gt, { ears: lt > 1.5 ? 1 : 0, eyes: lt > 1.5 ? 'dot' : 'normal', yaw: 0.5, mouth: lt > 1.5 ? 'o' : 'w' });
-      camPos = [0.6, 2.3, 7.2]; camTgt = [-1.3, 1.2, -2.0];
-      L(() => pill('噌——腿变长', 540, 1250, 44, ORANGE, '#fff', lt - 0.2));
-      L(() => { const [x, y] = proj(cat.root, [0, 2.0, 0]); pop('喵？？', x, y, 64, LAV, lt - 1.6); });
+      const k = smooth((lt - 0.9) / 0.6), arc = Math.sin(Math.PI * k);
+      corgi.root.position.set(lerp(-0.9, -1.1, k), lerp(0, SEAT - 0.05, k) + arc * 0.8, lerp(-1.15, -1.75, k));
+      corgi.root.rotation.y = lerp(Math.PI - 0.55, -Math.PI / 2 - 0.2, smooth((lt - 1.5) / 0.4));
+      corgi.update(gt, { L: Lg, eyes: lt > 1.5 ? 'happy' : 'normal', mouth: 'tongue', pitch: k > 0 && k < 1 ? -0.3 : 0, wag: 24, hop: lt > 2.2 ? 0.3 : 0 });
+      camPos = [0.2, 2.2, 9.0]; camTgt = [-1.6, 1.4, -2.0];
+      L(() => pill('噌——腿变长了', 540, 1250, 44, ORANGE, '#fff', lt - 0.2));
+      L(() => { if (lt > 1.9) { const [x, y] = proj(owner.headG, [0.3, 1.2, 0]); pop('贴贴！', x + 80, y, 70, PINK, lt - 1.9); } });
+      if (lt > 1.9) hearts.forEach((h, i) => { if (i > 5) return; h.visible = true; const u = ((lt - 1.9) * 0.6 + i / 6) % 1; h.position.set(-1.6 + Math.sin(i * 2.1) * 0.8, 2.2 + u * 1.8, -2.0); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
       break;
     }
-    case 'm3': {        // 比餐桌高
+    case 'm3': {       // 愿望开始失控: 沙发太矮, 餐桌刚好
       const Lg = grow(lt, 0.55, 1.5);
       corgi.root.position.set(0.9, 0, 0.35); corgi.root.rotation.y = Math.PI / 2 - 0.1;
       corgi.update(gt, { L: Lg, pitch: 0.45, yaw: 0.15 * Math.sin(lt * 3), mouth: 'tongue', look: 0.6, lookY: 1, wag: 18 });
-      person.root.position.set(-0.6, 0, -1.2); person.root.rotation.y = 0.5; person.update(lt, { shock: lt > 1.2, reach: lt > 1.6 });
-      camPos = [0.3, 2.9, 11.5]; camTgt = [0.8, 1.8, 0];
-      L(() => { const v = drum.getWorldPosition(new THREE.Vector3()).project(camera); pop('鸡腿！', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H - 120, 70, ORANGE, lt - 1.0); });
-      L(() => { const [x, y] = proj(person.root, [0, 3.7, 0]); pop('不许偷吃！', clamp(x, 220, 860), y, 56, PINK, lt - 1.7); });
+      owner.root.position.set(-0.7, 0, -0.9); owner.root.rotation.y = 0.6;
+      owner.update(gt, { shock: lt > 1.0 && lt < 1.6, talk: lt > 1.6, reach: lt > 1.6, headYaw: 0.2, headPitch: -0.15 });
+      camPos = [0.3, 2.9, 11.5]; camTgt = [0.7, 1.8, 0];
+      L(() => { const v = drum.getWorldPosition(new THREE.Vector3()).project(camera); pop('鸡腿！', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H - 120, 70, ORANGE, lt - 0.9); });
+      L(() => { const [x, y] = proj(owner.headG, [0, 1.2, 0]); bubble('不许偷吃！', x, y, lt - 1.6, 44, PINK); });
       break;
     }
-    case 'm5': {        // 顶到天花板
+    case 'm5': {       // 撞天花板. 她只能仰头看
       ceiling.visible = lamp.visible = true;
       const Lg = grow(lt, 1.5, 3.0);
-      corgi.root.position.set(-0.3, 0, 0.4); corgi.root.rotation.y = 0.35;
-      const bonk = lt > 0.75 && lt < 1.05 ? 1 : 0;
+      corgi.root.position.set(-0.3, 0, 0.2); corgi.root.rotation.y = 0.35;
       corgi.update(gt, { L: Lg, ears: lt > 0.7 ? 1 : 0, eyes: lt > 0.75 ? (lt < 1.6 ? 'dot' : 'normal') : 'normal', mouth: lt > 0.75 ? 'o' : 'tongue', tilt: 0.25 * Math.sin(lt * 2), pitch: 0.1 });
-      lamp.rotation.z = 0.35 * Math.sin(lt * 5) * Math.exp(-Math.max(0, lt - 0.8) * 0.8) * (lt > 0.8 ? 1 : 0);
-      person.root.position.set(1.6, 0, 0.8); person.root.rotation.y = -0.6; person.update(lt, { shock: true, headYaw: 0 });
-      camPos = [0.6, 1.0, 9.8]; camTgt = [-0.1, 2.6, 0];
-      camera.fov = 40;
-      L(() => { if (lt > 0.8) { ctx.globalAlpha = bonk; ctx.globalAlpha = 1; } });
+      lamp.rotation.z = lt > 0.8 ? 0.35 * Math.sin(lt * 5) * Math.exp(-(lt - 0.8) * 0.8) : 0;
+      owner.root.position.set(1.3, 0, 1.0); owner.root.rotation.y = -0.5;
+      owner.update(gt, { shock: lt < 1.8, talk: lt > 1.8, headPitch: -0.45, headYaw: 0.4, lookY: -1, reach: lt > 1.8 });
+      camPos = [0.6, 1.0, 10.2]; camTgt = [0.0, 2.6, 0]; camera.fov = 40;
       L(() => pop('咚！', 380, 440, 120, '#ff3d6e', lt - 0.8));
       L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.0, 0]); for (let k = 0; k < 4; k++) { const a = lt * 4 + k * Math.PI / 2; if (lt > 0.9) txt('★', x + 110 * Math.cos(a), y + 30 * Math.sin(a), 44, '#ffe14a', INK, 5); } });
+      L(() => { const [x, y] = proj(owner.headG, [0, 1.2, 0]); bubble('快下来！', x, y, lt - 1.8, 42, PINK); });
       break;
     }
-    case 'm10': {       // 比 30 层楼高, 跨在马路上
+    case 'm10': {      // 她变成了脚边的一个小点
       outdoors(); town.visible = true;
       const Lg = grow(lt, 6, 15);
       corgi.root.position.set(0, 0, -2 - lt * 0.8); corgi.root.scale.setScalar(1.3);
       corgi.update(gt, { L: Lg / 1.3, walk: 1, yaw: 0.3 * Math.sin(lt * 1.5), mouth: 'tongue', pitch: 0.2 });
-      person.root.position.set(1.2, 0, 3.0); person.root.rotation.y = -0.4; person.root.scale.setScalar(0.45); person.update(lt, { wave: true, shock: true });
+      owner.root.position.set(1.0, 0, 3.0); owner.root.rotation.y = -0.3; owner.root.scale.setScalar(0.42);
+      owner.update(gt, { wave: true, shock: lt < 1.2, talk: lt > 1.2, headPitch: -0.5 });
       cars.forEach((c, i) => { const dir = i % 2 ? 1 : -1; c.position.set(dir * 0.75, 0, ((gt * 4 * dir + i * 9) % 40 + 40) % 40 - 30); c.rotation.y = dir > 0 ? 0 : Math.PI; });
       clouds.forEach((c, i) => c.position.set(-10 + i * 4 + ((gt * 0.6) % 4), 12 + (i % 3) * 3, -14 - (i % 2) * 8));
       setSun(0, 6, -4, 22);
       camPos = [9, 7.5, 34]; camTgt = [0, 8.8, -4];
-      L(() => { const [x, y] = proj(person.root, [0, 4.2, 0]); pill('主人在这里', clamp(x, 200, 880), y, 36, PINK, '#fff', lt - 1.2); });
+      L(() => { const [x, y] = proj(owner.root, [0, 4.0, 0]); bubble('回来呀——', clamp(x, 200, 880), y, lt - 1.2, 34, PINK); });
       L(() => pill('≈ 30层楼', 820, 1230, 44, SKY, '#fff', lt - 1.6));
       break;
     }
-    case 'm17': {       // 云层之上, 飞机从下面飞过
+    case 'm17': {      // 云层之上, 飞机从下面飞过. 已经看不见她了
       outdoors(); ground.visible = false; cloudSea.visible = true; clouds.forEach(c => c.visible = false);
       setSky('#2f7fe0', '#bfe0ff'); hemi.intensity = 1.8;
       cloudSea.position.z = (gt * 1.2) % 4;
       corgi.root.position.set(0, -60, 0); corgi.root.rotation.y = 0.5 + 0.2 * Math.sin(lt);
       corgi.update(gt, { L: 61.6, yaw: lerp(-0.6, 0.7, smooth((lt - 0.6) / 1.8)), look: lerp(-1, 1, smooth((lt - 0.6) / 1.8)), mouth: lt > 1.4 ? 'o' : 'tongue', ears: 0.3, wag: 20 });
-      plane.visible = true; const px = lerp(-9, 9, (lt - 0.2) / 2.8);
+      plane.visible = true; const px = lerp(-9, 9, (lt - 0.2) / 2.6);
       plane.position.set(px, 0.4 + 0.1 * Math.sin(lt * 3), 1.8); plane.rotation.set(0, Math.PI / 2, 0.05 * Math.sin(lt * 2));
       setSun(0, 0, 0, 10);
       camPos = [2.5, 2.4, 13]; camTgt = [0, 1.1, 0];
       L(() => { const [x, y] = proj(plane, [0, 1.2, 0]); if (x > 60 && x < W - 60) pill('飞机 ≈ 10公里', x, y, 36, SKY, '#fff', lt - 0.4); });
-      L(() => pop('嗨~', 800, 470, 76, ORANGE, lt - 1.4));
+      L(() => pop('嗨～', 800, 470, 76, ORANGE, lt - 1.4));
       break;
     }
-    case 'm20': {       // 太空
-      room.visible = false; space.visible = true; stars.visible = true; sparkRoom.visible = petals.visible = false;
-      setSky('#070723', '#1b2d7a'); hemi.intensity = 1.2; hemi.color.set('#e6ecff'); hemi.groundColor.set('#304a9a'); sun.intensity = 3;
-      space.position.set(0, -41.2, -6); space.getObjectByName('earth').rotation.y = gt * 0.05;
-      satellite.position.set(lerp(14, -14, lt / 3.6), 44 + 1.5 * Math.sin(lt), 2); satellite.rotation.set(lt * 0.6, lt * 0.9, 0.3);
-      corgi.root.position.set(0, -60, 0); corgi.root.rotation.y = 0.3 * Math.sin(lt * 0.9);
-      corgi.update(gt, { L: 61.6, helmet: true, eyes: lt < 1.2 ? 'dot' : 'happy', mouth: lt < 1.2 ? 'o' : 'tongue', yaw: 0.4 * Math.sin(lt * 1.4), tilt: 0.2 * Math.sin(lt * 2), wag: 22 });
-      setSun(0, 0, 0, 10);
-      camPos = [0, 2.6, 12]; camTgt = [0, 1.2, 0];
-      L(() => pill('卡门线 100公里 = 太空的边界', 540, 1260, 40, LAV, '#fff', lt - 1.0));
-      L(() => pop('哇——', 790, 600, 88, '#a9e4ff', lt - 1.5));
+    case 'm20': {      // 高潮 → 转折: 什么都够得着了, 却找不到她
+      spaceShot(lt, gt);
+      const turn = smooth((lt - TURN) / 0.8);
+      corgi.root.rotation.y = 0.3 * Math.sin(lt * 0.9) * (1 - turn);
+      corgi.update(gt, { L: 61.6, helmet: true, eyes: lt < 0.9 ? 'dot' : lt < TURN ? 'happy' : 'sad', mouth: lt < 0.9 ? 'o' : lt < TURN ? 'tongue' : 'w',
+        yaw: (1 - turn) * 0.4 * Math.sin(lt * 1.4) + turn * 0.25 * Math.sin(lt * 0.8), pitch: turn * 0.28, tilt: (1 - turn) * 0.2 * Math.sin(lt * 2), ears: turn * 0.8, wag: lerp(22, 2, turn), look: turn * Math.sin(lt * 1.2), lookY: turn });
+      camPos = lt < TURN ? [0, 2.6, 12] : [0.2, lerp(2.6, 1.9, turn), lerp(12, 9.0, turn)]; camTgt = lt < TURN ? [0, 1.2, 0] : [0, lerp(1.2, 2.1, turn), 0];
+      L(() => pill('卡门线 100公里 = 太空的边界', 540, 1260, 40, LAV, '#fff', lt < TURN ? lt - 0.6 : -1));
+      L(() => { if (lt < TURN) pop('哇——', 790, 600, 88, '#a9e4ff', lt - 0.9); });
+      L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.8, 0]); bubble('她……在哪？', x, Math.min(y, 640), lt - TURN - 0.6, 44, INK); });
       break;
     }
-    case 'why': {       // 基因: FGF4
+    case 'why': {      // 科普 1: 基因
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
       corgi.root.position.set(-0.6, 0, 0); corgi.root.rotation.y = 0.7 + 0.3 * Math.sin(lt * 0.8);
       corgi.update(gt, { L: 0.3, dropY: drop(lt), yaw: -0.4 * Math.sin(lt * 1.3), tilt: 0.15 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3), mouth: 'tongue' });
       dna.visible = true; dna.position.set(1.45, 0.1, 0.2); dna.rotation.y = gt * 1.2; dna.scale.setScalar(back(clamp((lt - 0.3) / 0.5)) + 0.001);
-      [['Corgi = 威尔士语“矮狗”', '#ffffff', INK], ['多了一段 FGF4 基因拷贝', '#ffd34d', INK], ['腿部长骨提前停止生长', '#ffffff', INK], ['身体照常长 → 腰长腿短', PINK, '#fff']]
+      [['Corgi = 威尔士语“矮狗”', '#ffffff', INK], ['多一段 FGF4 基因拷贝', '#ffd34d', INK], ['主要让四肢的长骨变短', '#ffffff', INK], ['身体照常长 → 腰长腿短', PINK, '#fff']]
         .forEach(([s, bg, fg], i) => L(() => pill(s, 540, 270 + i * 112, 40, bg, fg, lt - 0.3 - i * 0.75)));
       camPos = [0, 2.3, 12.5]; camTgt = [0.4, 1.2, 0];
       L(() => { const [x, y] = proj(dna, [0, 3.7, 0]); pop('FGF4', x, y, 58, ORANGE, lt - 1.0); });
       break;
     }
-    case 'herd': {      // 牧牛: 咬脚后跟, 牛踢空
+    case 'herd': {     // 科普 2: 腿短是祖传的本事
       outdoors(); field.visible = true; ground.material.color.set('#8fd47e');
       clouds.forEach((c, i) => c.position.set(-12 + i * 5 + ((gt * 0.5) % 5), 9 + (i % 3) * 1.5, -30));
-      const cx = lerp(1.6, 0.2, lt / 4.4);
+      const cx = lerp(1.6, 0.2, lt / 4.0);
       cows.forEach((c, i) => { c.root.position.set(cx - i * 2.8, 0, i ? -2.8 : 0); c.root.rotation.y = -Math.PI / 2; c.root.scale.setScalar(1.0); });
-      const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 1.3) / 0.6))) + Math.max(0, Math.sin(Math.PI * clamp((lt - 2.9) / 0.6)));
+      const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 1.2) / 0.6))) + Math.max(0, Math.sin(Math.PI * clamp((lt - 2.7) / 0.6)));
       cows[0].update(gt, { walk: 1, kick }); cows[1].update(gt + 0.7, { walk: 1 });
-      const duck = kick;
       corgi.root.position.set(cx + 2.7 + 0.15 * Math.sin(lt * 9), 0, 0.3); corgi.root.rotation.y = -Math.PI / 2 + 0.1 * Math.sin(lt * 4);
-      corgi.update(gt, { L: 0.3, walk: 1, run: true, ears: duck, pitch: 0.25 * duck - 0.05, mouth: lt % 1 < 0.4 ? 'o' : 'tongue', eyes: duck > 0.5 ? 'happy' : 'normal', wag: 20 });
+      corgi.update(gt, { L: 0.3, walk: 1, run: true, ears: kick, pitch: 0.25 * kick - 0.05, mouth: lt % 1 < 0.4 ? 'o' : 'tongue', eyes: kick > 0.5 ? 'happy' : 'normal', wag: 20 });
       setSun(0, 0, 0, 8);
       camPos = [3.4, 2.3, 16]; camTgt = [2.6, 1.1, 0];
       L(() => pill('咬脚后跟 → 赶牛往前走', 540, 300, 42, '#ffffff', INK, lt - 0.3));
@@ -434,24 +465,30 @@ function setup(name, lt, dur, gt) {
       L(() => pill('个子矮 = 天生的躲踢高手', 540, 1270, 42, MINT, '#fff', lt - 2.0));
       break;
     }
-    case 'back': {      // 腿变回来, 跑向主人
+    case 'back': {     // 结局: 还是跳不上去 —— 这次, 她弯下腰把它抱上来
       const Lg = lerp(3.0, 0.3, bounce(clamp(lt / 0.8)));
-      const w = clamp((lt - 0.9) / 2.2);
-      corgi.root.position.set(lerp(-2.0, 0.0, smooth(w)), 0, lerp(1.0, 0.6, w)); corgi.root.rotation.y = 1.25 - 0.3 * w;
-      corgi.update(gt, { L: Lg, eyes: 'happy', walk: w < 1 && lt > 0.9 ? 1 : 0, run: true, hop: w >= 1 ? 0.6 : 0, yaw: -0.3 * w, pitch: -0.25 * w, wag: 24 });
-      person.root.position.set(1.3, 0, -0.2); person.root.rotation.y = -0.8; person.update(lt, { headYaw: 0.3, reach: w > 0.6 });
-      if (lt > 2.2) hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(0.8 + Math.sin(i * 2.1) * 1.6 + 0.2 * Math.sin(lt * 2 + i), 1 + u * 3.5, 0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.35 * Math.sin(Math.PI * u) + 0.01); });
+      const lean = smooth((lt - 1.5) / 0.5) * (1 - smooth((lt - 3.0) / 0.5)), lift = smooth((lt - 2.0) / 1.0);
+      ownerSit({ lean: 0.45 * lean, reachDown: lt > 1.5 && lt < 3.0 ? lean : null, hug: lt >= 3.0, happy: lt > 2.6, headPitch: 0.3 * (1 - lift), headYaw: 0.1, look: 0.3, lookY: 1 - lift });
+      catOnArm({ eyes: lt > 3.2 ? 'happy' : 'half', mouth: 'w', yaw: 0.6, look: 1 });
+      const hop = lt > 1.0 && lt < 1.5 ? Math.sin(Math.PI * (lt - 1.0) / 0.5) * 0.3 : 0;
+      corgi.root.position.set(lerp(-1.95, OWN[0], lift), lerp(0, SEAT + 0.12, lift) + Math.sin(Math.PI * lift) * 0.5 + hop, lerp(-0.9, -1.65, lift)); corgi.root.scale.setScalar(lerp(1, 0.72, lift));
+      corgi.root.rotation.y = lerp(Math.PI - 0.3, Math.PI / 2 + 0.25, smooth((lt - 2.2) / 0.8));
+      corgi.update(gt, { L: Lg, eyes: lt < 2.0 ? (lt > 1.4 ? 'sad' : 'normal') : 'happy', mouth: lt < 2.0 ? 'w' : 'tongue', pitch: lt < 2 ? -0.45 : 0.05, yaw: lt > 3 ? -0.4 : 0, wag: lt > 2 ? 24 : 6, ears: lt > 1.4 && lt < 2.0 ? 0.6 : 0 });
+      if (lt > 3.0) hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 3) * 0.5 + i / 14) % 1; h.position.set(OWN[0] + Math.sin(i * 2.1) * 1.4, 1.8 + u * 3, -1.8 + Math.cos(i) * 0.4); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
       hemi.color.set('#ffe6d6');
-      camPos = [0, 2.5, 13.5]; camTgt = [0, 1.4, 0];
-      L(() => pill('咻——变回来了', 540, 300, 42, ORANGE, '#fff', lt - 0.2));
-      L(() => pill('腰长腿短：上下沙发帮它一把', 540, 1240, 38, MINT, '#fff', lt - 2.6));
+      camPos = [0.2, 2.2, 9.4]; camTgt = [-1.9, 1.45, -1.9];
+      L(() => pill('咻——变回来了', 540, 300, 42, ORANGE, '#fff', lt < 1.6 ? lt - 0.1 : -1));
+      L(() => { const [x, y] = proj(owner.headG, [0, 1.2, 0]); bubble('我抱你上来～', x, y, lt - 1.6, 42, PINK, 1.6); });
+      L(() => pill('腰长腿短：上下沙发，抱一抱更护腰', 540, 1250, 36, MINT, '#fff', lt - 3.4));
       break;
     }
     case 'end': {
       room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0');
-      corgi.root.scale.setScalar(0.8); corgi.root.rotation.y = 0.3 * Math.sin(lt * 1.2);
-      corgi.update(gt, { L: 0.3, hop: 0.6, eyes: 'happy', yaw: 0.4 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5), wag: 24 });
-      camPos = [0, 1.8, 10]; camTgt = [0, 2.4, 0];
+      owner.root.position.set(0, 0, -0.2); owner.update(gt, { hug: true, happy: true, headPitch: 0.15, headTilt: 0.12 * Math.sin(lt * 1.5) });
+      corgi.root.scale.setScalar(0.62); corgi.root.position.set(0, 1.05, 0.6); corgi.root.rotation.y = 0.35 * Math.sin(lt * 1.2);
+      corgi.update(gt, { L: 0.3, eyes: 'happy', yaw: 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5), wag: 24 });
+      hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.35 + i / 14) % 1; h.position.set(Math.sin(i * 2.1) * 2.0, 0.6 + u * 4, -0.6 + Math.cos(i) * 0.4); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
+      camPos = [0, 2.2, 9.2]; camTgt = [0, 2.2, 0];
       break;
     }
   }
@@ -459,18 +496,20 @@ function setup(name, lt, dur, gt) {
   return { camPos, camTgt };
 }
 
-const SHAKE = { m10: 0.06, m20: 0.03 };
+const SHAKE = { m10: 0.06, m20: 0.03, cold: 0.02 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
   const { camPos, camTgt } = setup(name, lt, dur, gt);
-  // 镜头: 冲进去回弹 + 慢推 + 手持晃动 + 大场面震屏
+  // 镜头: 冲进去回弹 + 慢推 + 手持晃动 + 大场面震屏 (转折后静下来)
+  const calmCam = name === 'm20' && lt > TURN;
   const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
-  const sh = (SHAKE[name] || 0) * (name === 'm10' ? Math.abs(Math.sin(lt * 4.5)) ** 8 * 3 : 1) + (name === 'm5' && lt > 0.75 && lt < 1.2 ? 0.08 : 0);
+  let sh = (SHAKE[name] || 0) * (name === 'm10' ? Math.abs(Math.sin(lt * 4.5)) ** 8 * 3 : 1) + (name === 'm5' && lt > 0.75 && lt < 1.2 ? 0.08 : 0);
+  if (calmCam) sh = 0;
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const amp = 0.18 * dir.length() / 10;
+  const amp = 0.18 * dir.length() / 10 * (calmCam ? 0.4 : 1);
   pos.x += amp * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += amp * 0.5 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
   camera.position.copy(pos); camera.lookAt(...camTgt);
   camera.updateMatrixWorld();
@@ -478,27 +517,41 @@ window.renderAt = (gt) => {
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
   labels.forEach(f => f());
-  if (name === 'title') {
-    const a = back(lt / 0.5);
-    ctx.save(); ctx.translate(540, 560); ctx.scale(a, a);
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-420, -150, 840, 300, 36); ctx.fill();
-    txt('假如柯基的腿', 0, -58, 78, INK); txt('每分钟长一倍', 0, 52, 88, ORANGE); ctx.restore();
-    txt('会发生什么？', 540, 790, 76, '#fff', INK, 12);
+  if (name === 'cold') {   // 标题卡压在钩子画面上, 结尾倒带
+    const a = back((lt - 0.25) / 0.5);
+    if (lt > 0.25) {
+      ctx.save(); ctx.translate(540, 560); ctx.scale(a, a);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-420, -150, 840, 300, 36); ctx.fill();
+      txt('假如柯基的腿', 0, -58, 78, INK); txt('每分钟长一倍', 0, 52, 88, ORANGE); ctx.restore();
+    }
+    if (lt > 0.7) txt('会发生什么？', 540, 790, 76 * back((lt - 0.7) / 0.4), '#fff', INK, 12);
+    if (lt > dur - 0.45) {   // 倒带: 横向错位条纹 + ⏪
+      const k = (lt - dur + 0.45) / 0.45, r = rng(Math.floor(gt * 30));
+      ctx.fillStyle = `rgba(255,255,255,${0.25 * k})`; ctx.fillRect(0, 0, W, H);
+      for (let b = 0; b < 10; b++) { const y = r() * H, h = 10 + r() * 50; ctx.drawImage(out, 0, y, W, h, (r() - 0.5) * 120 * k, y, W, h); }
+      txt('⏪', 540, 1150, 150, '#fff', INK, 12);
+    }
+  }
+  if (name === 'm0' && lt < 1.5) pill('⏪ 20分钟前', 540, 150, 40, 'rgba(66,38,63,0.8)', '#fff', lt);
+  if (name === 'm20' && lt > TURN) {   // 转折: 画面压暗一点
+    ctx.fillStyle = `rgba(20,16,60,${0.28 * smooth((lt - TURN) / 0.8)})`; ctx.fillRect(0, 0, W, H);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
-    txt('短腿，也是超能力', 540, 560, 72, '#ffffff', '#c23f74', 12);
-    txt('你家柯基最爱干什么？', 540, 690, 58, INK, '#ffffff', 10);
-    ctx.globalAlpha = clamp((lt - 1) / 0.4);
-    txt('评论区告诉我 ↓', 540, 800, 58, '#a2285e', '#ffffff', 10);
+    txt('它不需要长腿', 540, 300, 64, '#ffffff', '#c23f74', 12);
+    txt('只需要你弯一下腰', 540, 400, 76, '#ffffff', '#c23f74', 12);
+    ctx.globalAlpha = clamp((lt - 1.0) / 0.4);
+    txt('你家柯基会自己上沙发吗？', 540, 1500, 52, INK, '#ffffff', 10);
+    txt('评论区告诉我 ↓', 540, 1600, 56, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
-    const hs = 1 + 0.12 * Math.sin(lt * 6); ctx.save(); ctx.translate(540, 920); ctx.scale(hs, hs); ctx.drawImage(heartTex.userData.canvas, -50, -50, 100, 100); ctx.restore();
   }
   drawHUD(i, lt);
   drawCaption(sc, lt);
   drawDanmaku(gt);
-  if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  const turnFlash = name === 'm20' ? 0 : 1;
+  if (lt < 0.15 && i > 0 && turnFlash) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  if (name === 'm20' && lt < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
 };
