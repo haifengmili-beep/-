@@ -1,0 +1,6 @@
+{
+  "name": "roommate-3d",
+  "private": true,
+  "description": "假如你家小猫来了个小土松室友 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
