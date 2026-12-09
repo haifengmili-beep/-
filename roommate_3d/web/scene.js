@@ -297,8 +297,8 @@ function setup(name, lt, dur, gt) {
     case 'title': {
       dog.root.position.set(-1.25, 0, 0.1); dog.root.rotation.y = 0.6;
       dog.update(gt, { hop: 0.6, tongue: true, wag: 3, wagAmp: 0.5, eyes: 'happy', yaw: 0.25 * Math.sin(lt * 1.7) });
-      cat.root.position.set(0.95, 0, 0.6); cat.root.rotation.y = -1.15;
-      cat.update(gt, { yaw: 0.45 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), look: -0.6, ears: 0.4, eyes: 'dot', mouth: 'o' });
+      cat.root.position.set(0.95, 0, 0.6); cat.root.rotation.y = -0.55;
+      cat.update(gt, { yaw: -0.35 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), look: -0.8, ears: 0.4, mouth: 'o' });
       person.root.position.set(0.05, 0, -1.7); person.update(lt, { salute: true });
       camPos = [0, 2.6, 13]; camTgt = [0, 1.6, 0];
       break;
@@ -306,24 +306,24 @@ function setup(name, lt, dur, gt) {
     case 'arrive': {   // 土松从天而降, 猫炸毛
       dog.root.position.set(-1.2, 0, 0.4); dog.root.rotation.y = 0.75;
       dog.update(gt, { dropY: drop(lt), hop: lt > 1.0 ? 0.5 : 0, wag: 3.5, wagAmp: 0.55, tongue: lt > 0.8, eyes: lt > 0.8 ? 'happy' : 'big', yaw: 0.25 });
-      cat.root.position.set(1.05, 0, 0.5); cat.root.rotation.y = -1.25;
+      cat.root.position.set(1.05, 0, 0.5); cat.root.rotation.y = -0.6;
       const scared = lt > 0.55;
-      cat.update(gt, { ears: scared ? 1 : 0, eyes: scared ? 'dot' : 'normal', mouth: scared ? 'o' : 'w', yaw: 0.5, tails: scared ? THRASH : undefined, hop: scared ? 0.25 : 0 });
+      cat.update(gt, { ears: scared ? 1 : 0, eyes: 'normal', mouth: scared ? 'o' : 'w', yaw: -0.3, look: -0.8, tails: scared ? THRASH : undefined, hop: scared ? 0.25 : 0 });
       puff(smooth((lt - 0.55) / 0.2));
       camPos = [0, 2.2, 11]; camTgt = [0, 1.0, 0.2];
       L(() => { const [x, y] = proj(cat.headPivot, [0, 1.6, 0]); pop('哈——！', x, y, 70, LAV, lt - 0.65); });
-      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.8, 0]); pill('新室友：小土松', x, y, 42, ORANGE, '#fff', lt - 0.9); });
+      L(() => { pill('新室友：小土松', 330, 1110, 42, ORANGE, '#fff', lt - 0.9); });
       L(() => pill('中华田园犬 · 长毛型', 540, 1250, 44, MINT, '#fff', lt - 1.6));
       break;
     }
     case 'sniff': {    // 凑过去闻, 被拍鼻子
       const k = smooth(lt / 1.4);
-      dog.root.position.set(lerp(-1.9, -0.55, k), 0, 0.5); dog.root.rotation.y = Math.PI / 2;
+      dog.root.position.set(lerp(-1.9, -0.6, k), 0, 0.5); dog.root.rotation.y = 1.15;
       const bonk = lt > 1.75, af = bonk ? smooth((lt - 1.75) / 0.25) : 0;
       dog.update(gt, { walk: k < 1 ? 1 : 0, sniff: lt < 1.75 ? 1 : 0, eyes: bonk ? 'big' : 'normal', ears: bonk ? 0.8 : 0, wag: bonk ? 0.6 : 2.4, wagAmp: bonk ? 0.15 : 0.4, mouth: bonk ? 'o' : 'w' });
       dog.root.position.x -= 0.25 * af;
-      cat.root.position.set(1.05 - 0.25 * k, 0, 0.5); cat.root.rotation.y = -Math.PI / 2;
-      cat.update(gt, { ears: 0.9, eyes: 'dot', mouth: 'o', yaw: 0.1, tails: THRASH });
+      cat.root.position.set(1.15 - 0.2 * k, 0, 0.7); cat.root.rotation.y = -0.95;
+      cat.update(gt, { ears: 0.9, eyes: lt > 1.6 ? 'half' : 'normal', mouth: 'o', yaw: -0.3, look: -1, tails: THRASH });
       if (lt > 1.5 && lt < 2.3) cat.legs[1].rotation.x = -1.3 - 0.4 * Math.max(0, Math.sin((lt - 1.5) * 12));
       camPos = [0, 1.9, 9.5]; camTgt = [0.0, 1.0, 0.4];
       L(() => { const [x, y] = proj(dog.muzzleG, [0, 0.5, 0.3]); pop('嗅嗅嗅', x - 40, y - 60, 52, ORANGE, lt - 0.3); });
@@ -332,13 +332,13 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'tail': {     // 两条尾巴, 两种意思
-      dog.root.position.set(-1.1, 0, 0.3); dog.root.rotation.y = -0.55;
+      dog.root.position.set(-0.9, 0, 0.3); dog.root.rotation.y = -0.4;
       dog.update(gt, { wag: 4, wagAmp: 0.7, tongue: true, eyes: 'happy', yaw: 0.5, tilt: 0.1 });
       cat.root.position.set(1.15, 0, 0.3); cat.root.rotation.y = 0.75;
       cat.update(gt, { ears: 0.7, eyes: 'half', mouth: 'flat', yaw: -0.6, tails: THRASH });
       camPos = [0, 2.1, 10.5]; camTgt = [0, 1.0, 0];
-      L(() => { const [x, y] = proj(dog.root, [0, 2.6, -1.2]); pill('摇尾巴 = 好开心！', x, y, 40, ORANGE, '#fff', lt - 0.5); });
-      L(() => { const [x, y] = proj(cat.root, [0, 2.8, -1.2]); pill('甩尾巴 = 别烦我！', x, y + 120, 40, LAV, '#fff', lt - 1.2); });
+      L(() => { pill('狗摇尾巴 = 好开心！', 330, 1110, 40, ORANGE, '#fff', lt - 0.5); });
+      L(() => { pill('猫甩尾巴 = 别烦我！', 750, 1200, 40, LAV, '#fff', lt - 1.2); });
       L(() => pop('？？？', 540, 1250, 80, PINK, lt - 2.2));
       break;
     }
@@ -348,7 +348,7 @@ function setup(name, lt, dur, gt) {
       dog.root.position.set(lerp(-1.3, 0.9, k), 0, lerp(0.2, 0.2, k)); dog.root.rotation.y = lerp(1.2, 0.25, k);
       const eat = lt > 1.0 && lt < 2.5;
       dog.update(gt, { walk: k < 1 ? 1 : 0, pitch: eat ? 0.45 + 0.08 * Math.sin(gt * 16) : 0, eyes: lt > 2.5 ? 'big' : eat ? 'happy' : 'normal', wag: 3.5, wagAmp: 0.5, ears: lt > 2.5 ? 0.7 : 0, mouth: eat ? 'o' : 'w' });
-      cat.root.position.set(2.0, 0, 1.2); cat.root.rotation.y = -1.6;
+      cat.root.position.set(2.35, 0, 0.5); cat.root.rotation.y = -1.1;
       cat.update(gt, { ears: 1, eyes: 'half', mouth: 'flat', yaw: 0.2, tails: THRASH, hop: lt > 1.4 ? 0.4 : 0 });
       person.root.position.set(0.5, 0, -1.4); person.root.rotation.y = 0.2; person.update(lt, { shock: lt > 2.2 && lt < 2.6, reach: lt > 2.4, headYaw: 0.15 });
       if (lt > 2.4) bowls[0].position.y = 0.9 * smooth((lt - 2.4) / 0.3); else bowls[0].position.y = 0;
@@ -424,9 +424,9 @@ function setup(name, lt, dur, gt) {
     case 'back': {     // 窝在一起睡: 猫趴在土松的毛毛背上
       hemi.color.set('#ffe6d6'); sun.color.set('#ffe2c4');
       bed.visible = true; bed.position.set(0.1, 0, 0.3); bed.scale.setScalar(1.15);
-      dog.root.position.set(0.1, 0.2, 0.3); dog.root.rotation.y = 0.45;
+      dog.root.position.set(0.1, 0.2, 0.3); dog.root.rotation.y = 1.25;
       const sleepy = smooth((lt - 1.4) / 0.8);
-      dog.update(gt, { lie: 1, eyes: lt < 1.6 ? 'happy' : 'sleep', ears: 0.2, wag: 1.2 * (1 - sleepy) + 0.2, wagAmp: 0.3 * (1 - sleepy) + 0.05, pitch: 0.12 * sleepy, tilt: 0.2 * sleepy });
+      dog.update(gt, { lie: 1, yaw: -0.7, eyes: lt < 1.6 ? 'happy' : 'sleep', ears: 0.2, wag: 1.2 * (1 - sleepy) + 0.2, wagAmp: 0.3 * (1 - sleepy) + 0.05, pitch: 0.12 * sleepy, tilt: 0.2 * sleepy });
       const k = smooth((lt - 0.3) / 0.8);
       cat.root.scale.setScalar(0.6);
       const top = onDogBack([0, 0.95, -0.45]);
@@ -458,7 +458,7 @@ function setup(name, lt, dur, gt) {
 }
 
 const SHAKE = { zoom: 0.025 };
-const XSHIFT = { why: 0, end: 0, title: 0.1, zoom: 0, back: 0.2, guard: 0.2 };
+const XSHIFT = { why: 0, end: 0, title: 0.1, zoom: 0, back: 0.2, guard: 0.2, shed: -0.45, tail: 0.1 };
 const ZOOM = { zoom: 1.6, back: 1.4, end: 1.4, why: 1.3, title: 1.25 }, LIFT = { end: 0, why: 0.3, title: 0.2 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;

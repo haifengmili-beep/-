@@ -811,7 +811,7 @@ export function makeCrown() {
 // 土松: 中华田园犬里的长毛型, 毛蓬松 (双层毛), 立耳, 尾巴卷在背上. 颜色/花纹是我们自己的.
 export const TUS = { fur: '#f4d3a0', furDk: '#e4b47a', furLt: '#fff4e2', ear: '#e9b070', earIn: '#ffd6c6', nose: '#2b1b20', collar: '#ff6f9e', bell: '#ffd34d' };
 
-function drawDogFace(g, s) {
+function drawTusFace(g, s) {
   const w = 520, h = 450; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(240,110,140,0.7)';
@@ -854,7 +854,7 @@ function drawDogFace(g, s) {
     }
   }
 }
-function drawDogMouth(g, s) {
+function drawTusMouth(g, s) {
   const w = 240, h = 150; g.clearRect(0, 0, w, h);
   g.strokeStyle = '#8a4a3c'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); g.moveTo(120, 30); g.lineTo(120, 62); g.stroke();   // 人中
@@ -866,7 +866,7 @@ function drawDogMouth(g, s) {
   else if (s.mouth === 'flat') { g.beginPath(); g.moveTo(84, 76); g.quadraticCurveTo(120, 64, 156, 76); g.stroke(); }
 }
 // 身上的毛: 一簇簇小卷毛 + 几个白色小爪印
-const furTex = canvasTex(256, 256, (g, w, h) => {
+const tusFurTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = TUS.fur; g.fillRect(0, 0, w, h);
   const r = rng(17);
   for (let i = 0; i < 70; i++) {
@@ -884,11 +884,11 @@ const furTex = canvasTex(256, 256, (g, w, h) => {
   };
   for (const [x, y, a] of [[60, 70, -0.4], [190, 120, 0.5], [100, 200, 0.2]]) paw(x, y, a);
 });
-furTex.wrapS = furTex.wrapT = THREE.RepeatWrapping;
+tusFurTex.wrapS = tusFurTex.wrapT = THREE.RepeatWrapping;
 
 export function makeTusong() {
   const root = new THREE.Group();
-  const furMat = std('#ffffff', { map: furTex });
+  const furMat = std('#ffffff', { map: tusFurTex });
   const headMat = std(TUS.fur, { emissive: new THREE.Color(TUS.fur), emissiveIntensity: 0.1 });
   const lt = std(TUS.furLt), dk = std(TUS.furDk), earMat = std(TUS.ear), earInMat = std(TUS.earIn), ink = std(TUS.nose, { roughness: 0.4 });
   const bodyPivot = new THREE.Group(); root.add(bodyPivot);
@@ -1014,8 +1014,8 @@ export function makeTusong() {
       Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? (o.tongue ? 'open' : 'w'), shine: (t % 1.8) < 0.9 ? 1 : 0 });
       st.open = 1;
       if ((st.eyes === 'normal' || st.eyes === 'sad') && (t % 2.7) < 0.12) st.open = Math.abs((t % 2.7) - 0.06) / 0.06;
-      drawDogFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
-      drawDogMouth(mouthTex.userData.g, st); mouthTex.needsUpdate = true;
+      drawTusFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+      drawTusMouth(mouthTex.userData.g, st); mouthTex.needsUpdate = true;
     },
   };
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
