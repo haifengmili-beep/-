@@ -1,0 +1,6 @@
+{
+  "name": "teddy-3d",
+  "private": true,
+  "description": "泰迪狗 3D 角色展示 (圆滚滚, 不是方块)",
+  "dependencies": { "three": "0.165.0" }
+}
