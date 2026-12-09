@@ -504,3 +504,122 @@ export function makeDog() {
     },
   };
 }
+
+// ------------------------------------------------------------------ 主人 (新版): 双马尾女生 + 星星卫衣 + 短裤 (按用户给的截图)
+function drawOwnerFace(g, s) {
+  const w = 320, h = 280; g.clearRect(0, 0, w, h);
+  g.fillStyle = 'rgba(232,120,130,0.55)';
+  for (const x of [62, 258]) { g.beginPath(); g.ellipse(x, 196, 32, 17, 0, 0, 7); g.fill(); }
+  for (const [ex, sx] of [[100, -1], [220, 1]]) {
+    const ey = 130, k = s.shock ? 1.15 : 1, lx = s.look * 5;
+    // 眉毛
+    g.strokeStyle = '#7a3e2a'; g.lineWidth = 6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(ex - 24, s.shock ? 62 : 72); g.quadraticCurveTo(ex, s.shock ? 52 : 62, ex + 24, s.shock ? 64 : 72); g.stroke();
+    if (s.blink) { g.strokeStyle = '#2b1418'; g.lineWidth = 7; g.beginPath(); g.arc(ex, ey - 8, 26, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); continue; }
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, 30 * k, 36 * k, 0, 0, 7); g.fill();
+    g.fillStyle = '#8a4a26'; g.beginPath(); g.ellipse(ex + lx, ey + 3, 24 * k, 30 * k, 0, 0, 7); g.fill();
+    g.fillStyle = '#2b1418'; g.beginPath(); g.ellipse(ex + lx, ey + 6, s.shock ? 9 : 13, s.shock ? 12 : 17, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex - 8 + lx, ey - 8, 9, 10, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(ex + 10 + lx, ey + 15, 4, 0, 7); g.fill();
+    // 上眼线 + 外侧三根睫毛
+    g.strokeStyle = '#2b1418'; g.lineWidth = 7;
+    g.beginPath(); g.ellipse(ex, ey, 31 * k, 37 * k, 0, 1.12 * Math.PI, 1.88 * Math.PI); g.stroke();
+    g.lineWidth = 4;
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(ex + sx * (22 + i * 4), ey - 26 + i * 9); g.lineTo(ex + sx * (38 + i * 4), ey - 38 + i * 10); g.stroke(); }
+  }
+  if (s.shock) { g.fillStyle = '#c8506a'; g.beginPath(); g.ellipse(160, 222, 13, 16, 0, 0, 7); g.fill(); }
+  else { g.strokeStyle = '#d2456a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(160, 200, 16, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+}
+const starHoodieTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#b79ad8'; g.fillRect(0, 0, w, h);
+  const star = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } g.fill(); };
+  const pts = [[40, 40, '#ffd54a'], [130, 30, '#ffffff'], [215, 50, '#ffd54a'], [85, 120, '#ffffff'], [175, 125, '#ffd54a'], [30, 200, '#ffffff'], [120, 210, '#ffd54a'], [210, 205, '#ffffff']];
+  for (const [x, y, c] of pts) for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) star(x + dx, y + dy, 17, c);
+});
+starHoodieTex.wrapS = starHoodieTex.wrapT = THREE.RepeatWrapping;
+
+export function makeOwner() {
+  const root = new THREE.Group();
+  const skin = std('#f2c2aa'), hair = std('#3b1a1f', { roughness: 0.6 }), hairHi = std('#4d2329', { roughness: 0.6 });
+  const hood = std('#ffffff', { map: starHoodieTex }), cream = std('#f7e7dc'), shorts = std('#eedfd6'), sock = std('#f6eef0');
+  const band = std('#f2c23a'), shoe = std('#fbf3f3'), sole = std('#8ec5f0'), daisy = std('#ffffff'), daisyC = std('#f2c23a');
+  // 腿 + 袜子 + 鞋
+  for (const sx of [-1, 1]) {
+    const l = box(0.22, 0.5, 0.24, skin, 0.05); l.position.set(sx * 0.17, 0.78, 0); root.add(l);
+    const so = box(0.25, 0.42, 0.27, sock, 0.06); so.position.set(sx * 0.17, 0.36, 0); root.add(so);
+    const b = box(0.27, 0.06, 0.29, band, 0.02); b.position.set(sx * 0.17, 0.57, 0); root.add(b);
+    const sh = box(0.3, 0.16, 0.38, shoe, 0.06); sh.position.set(sx * 0.17, 0.11, 0.05); root.add(sh);
+    const sl = box(0.31, 0.05, 0.39, sole, 0.02); sl.position.set(sx * 0.17, 0.025, 0.05); root.add(sl);
+    const hm = box(0.3, 0.07, 0.32, cream, 0.02); hm.position.set(sx * 0.17, 1.02, 0); root.add(hm);
+  }
+  const sh = box(0.72, 0.3, 0.42, shorts, 0.06); sh.position.y = 1.18; root.add(sh);
+  // 星星卫衣: 衣身 + 下摆罗纹 + 领口
+  const torso = box(0.86, 0.78, 0.5, hood, 0.1); torso.position.y = 1.7; root.add(torso);
+  const hem = box(0.9, 0.12, 0.54, cream, 0.05); hem.position.y = 1.31; root.add(hem);
+  const col = box(0.36, 0.06, 0.1, cream, 0.03); col.position.set(0, 2.06, 0.22); root.add(col);
+  const neck = box(0.2, 0.14, 0.18, skin, 0.04); neck.position.y = 2.12; root.add(neck);
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 0.55, 2.0, 0); root.add(piv);
+    const sl_ = box(0.26, 0.72, 0.28, hood, 0.08); sl_.position.y = -0.36; piv.add(sl_);
+    const cf = box(0.28, 0.1, 0.3, cream, 0.03); cf.position.y = -0.76; piv.add(cf);
+    const hnd = box(0.2, 0.18, 0.22, skin, 0.06); hnd.position.y = -0.9; piv.add(hnd);
+    arms.push(piv);
+  }
+  // 头 + 脸
+  const headG = new THREE.Group(); headG.position.y = 2.18; root.add(headG);
+  const hd = box(0.96, 0.84, 0.8, skin, 0.1); hd.position.y = 0.44; headG.add(hd);
+  const faceTex = canvasTex(320, 280, () => {});
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.74), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  face.position.set(0, 0.4, 0.405); headG.add(face);
+  // 头发: 头顶 + 后脑 + 一块块的刘海 + 脸两侧的长发
+  const top = box(1.06, 0.22, 0.9, hair, 0.08); top.position.y = 0.92; headG.add(top);
+  const bk = box(1.04, 0.9, 0.2, hair, 0.08); bk.position.set(0, 0.48, -0.38); headG.add(bk);
+  for (let i = 0; i < 5; i++) { const bg_ = box(0.19, 0.2 + (i % 2) * 0.05, 0.1, i % 2 ? hairHi : hair, 0.04); bg_.position.set(-0.38 + i * 0.19, 0.76 - (i % 2) * 0.03, 0.41); headG.add(bg_); }
+  const locks = [];
+  for (const sx of [-1, 1]) {
+    const lk = new THREE.Group(); lk.position.set(sx * 0.5, 0.85, 0.3); headG.add(lk);
+    for (let j = 0; j < 4; j++) { const seg = box(0.1, 0.22, 0.12, j % 2 ? hairHi : hair, 0.04); seg.position.set(0, -0.12 - j * 0.2, 0); lk.add(seg); }
+    locks.push(lk);
+    const sd = box(0.12, 0.6, 0.55, hair, 0.05); sd.position.set(sx * 0.5, 0.55, -0.08); headG.add(sd);
+  }
+  // 双马尾: 一节一节的方块链, 会甩
+  const tails = [];
+  for (const sx of [-1, 1]) {
+    const base = new THREE.Group(); base.position.set(sx * 0.52, 0.82, -0.2); headG.add(base);
+    const tie = mesh(new THREE.TorusGeometry(0.09, 0.045, 8, 16), band); tie.rotation.y = Math.PI / 2; base.add(tie);
+    let p = base; const segs = [];
+    for (let j = 0; j < 7; j++) {
+      const s_ = new THREE.Group(); s_.position.y = j === 0 ? 0 : -0.19; p.add(s_); p = s_; segs.push(s_);
+      const ww = 0.2 - j * 0.012; const m = box(ww, 0.22, ww, j % 2 ? hairHi : hair, 0.05); m.position.y = -0.1; s_.add(m);
+    }
+    tails.push({ base, segs, sx });
+  }
+  // 小雏菊发卡
+  const dz = new THREE.Group(); dz.position.set(0.3, 0.86, 0.43); headG.add(dz);
+  for (let i = 0; i < 5; i++) { const pt = box(0.07, 0.13, 0.03, daisy, 0.02); const g_ = new THREE.Group(); g_.rotation.z = i * Math.PI * 2 / 5; pt.position.y = 0.07; g_.add(pt); dz.add(g_); }
+  const dc = box(0.06, 0.06, 0.05, daisyC, 0.02); dc.position.z = 0.02; dz.add(dc);
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const st = { blink: false, shock: false, look: 0 };
+  return {
+    root,
+    update(t, o = {}) {
+      root.visible = true;
+      root.position.y = 0.02 * Math.sin(t * 2.4);
+      root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
+      st.blink = (t % 2.9) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.6 * Math.sin(t * 0.7);
+      drawOwnerFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+      arms[0].rotation.set(0, 0, o.wave ? -2.5 + 0.35 * Math.sin(t * 8) : o.salute ? -2.3 : o.reachL ? -1.25 - 0.1 * Math.sin(t * 6) : -0.08 - 0.03 * Math.sin(t * 2.4));
+      if (o.salute) arms[0].rotation.x = -0.5;
+      arms[1].rotation.set(0, 0, o.reach ? 1.25 + 0.1 * Math.sin(t * 6) : 0.08 + 0.03 * Math.sin(t * 2.4));
+      headG.rotation.set(0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), 0.06 * Math.sin(t * 1.1));
+      dz.rotation.z = 0.15 * Math.sin(t * 2.5);
+      const sw = o.blow ? 1 : 0;
+      tails.forEach(({ base, segs, sx }, i) => {
+        base.rotation.set(0.1 * Math.sin(t * 1.7 + i), 0, sx * (0.45 + 0.08 * Math.sin(t * 2.2 + i) + sw * 0.6));
+        segs.forEach((s_, j) => { s_.rotation.z = sx * ((j > 0 ? 0.06 : 0) + (0.05 + sw * 0.15) * Math.sin(t * (2.4 + sw * 9) - j * 0.6 + i)); s_.rotation.x = 0.04 * Math.sin(t * 1.9 - j * 0.5); });
+      });
+      locks.forEach((lk, i) => { lk.rotation.z = 0.04 * Math.sin(t * 1.8 + i); });
+    },
+  };
+}

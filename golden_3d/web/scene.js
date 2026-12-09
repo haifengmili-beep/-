@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson, makeDog, DOG } from './lib.js';
+         makeCat, makeOwner, makeDog, DOG } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -175,7 +175,7 @@ const stage = mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.4, 48), std('#ffffff')
 const cat = makeCat(); scene.add(cat.root);
 const dog = makeDog(); scene.add(dog.root);
 dog.mouthSlot.add(mouthBall);
-const person = makePerson(); scene.add(person.root);
+const person = makeOwner(); scene.add(person.root);
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
 const petals = makeSparkles(50, [14, 9, 10], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
@@ -266,6 +266,7 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { wag: 0.9, hop: 0.6, yaw: 0.3 * Math.sin(lt * 1.7) });
       cat.root.position.set(1.15, 0, 0.5); cat.root.rotation.y = -0.45;
       cat.update(gt, { yaw: -0.3 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), look: -0.6 });
+      person.root.position.set(0.05, 0, -1.7); person.update(lt, { salute: true });
       camPos = [0, 2.6, 13]; camTgt = [0, 1.6, 0];
       break;
     }
@@ -331,7 +332,7 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { shake: sh, wag: 1.0, eyes: sh ? 'happy' : 'normal' });
       cat.root.position.set(1.55, 0, 0.8); cat.root.rotation.y = -0.5;
       cat.update(gt, { yaw: -0.2, look: -0.4, eyes: lt > 1.2 ? 'half' : 'normal', mouth: lt > 1.2 ? 'flat' : 'w', ears: lt > 1.2 ? 0.6 : 0 });
-      person.root.position.set(-2.3, 0, -1.3); person.root.rotation.y = 0.5; person.update(lt, { shock: lt > 1.6, headYaw: 0.2 });
+      person.root.position.set(0.75, 0, -1.9); person.root.rotation.y = -0.15; person.update(lt, { shock: lt > 1.6, headYaw: -0.25 });
       const r = rng(55);
       tufts.forEach((tf, i) => {
         const t0 = 0.4 + r() * 1.8, a = r() * Math.PI * 2, sp = 1.2 + r() * 2.0, vy = 1.5 + r() * 2.5;
@@ -348,8 +349,8 @@ function setup(name, lt, dur, gt) {
         tf.rotation.set(gt * 2 + i, gt * 3 + i, 0);
       });
       camPos = [0, 2.5, 11.5]; camTgt = [0, 1.3, 0];
-      L(() => pop('甩甩甩～', 540, 520, 84, GOLD, lt - 0.5));
-      L(() => { const [x, y] = proj(person.root, [0, 3.4, 0]); pop('阿嚏！', clamp(x, 160, 900), y, 56, LAV, lt - 1.7); });
+      L(() => pop('甩甩甩～', 330, 470, 84, GOLD, lt - 0.5));
+      L(() => { const [x, y] = proj(person.root, [0, 3.6, 0]); pop('阿嚏！', clamp(x, 160, 900), y, 56, LAV, lt - 1.7); });
       L(() => pill('换毛季 = 春秋', 540, 1250, 42, GOLD, '#fff', lt - 2.1));
       break;
     }
@@ -432,7 +433,7 @@ function setup(name, lt, dur, gt) {
       cat.root.scale.setScalar(0.6); cat.root.rotation.y = 0.35 + 0.1 * Math.sin(lt);
       cat.root.position.set(-0.05, lerp(3, 0.97, sit), -0.6);
       cat.update(gt, { eyes: lt > 1.2 ? 'happy' : 'normal', yaw: 0.2 + 0.2 * Math.sin(lt * 1.1), tilt: 0.2 });
-      person.root.position.set(-1.55, 0, -0.5); person.root.rotation.y = 0.75; person.update(lt, { reach: true, headYaw: 0.25 });
+      person.root.position.set(1.45, 0, -0.9); person.root.rotation.y = -0.75; person.update(lt, { reachL: true, headYaw: -0.25 });
       hearts.forEach((h, i) => { if (i > 11) return; h.visible = true; const u = (lt * 0.35 + i / 12) % 1; h.position.set(0.2 + Math.sin(i * 2.1) * 1.8 + 0.2 * Math.sin(lt * 2 + i), 1 + u * 3.5, 0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
       camPos = [0.3, 2.3, 9.2]; camTgt = [0, 1.15, 0];
       L(() => { const [x, y] = proj(cat.root, [0, 4.6, 0]); pop('呼噜呼噜', x, y, 50, PINK, lt - 1.4); });
@@ -480,10 +481,10 @@ window.renderAt = (gt) => {
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.5);
-    ctx.save(); ctx.translate(540, 560); ctx.scale(a, a);
+    ctx.save(); ctx.translate(540, 330); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-420, -150, 840, 300, 36); ctx.fill();
     txt('假如你家猫', 0, -58, 76, INK); txt('有了个金毛室友', 0, 52, 88, '#ee7a3c'); ctx.restore();
-    txt('会发生什么？', 540, 790, 76, '#fff', INK, 12);
+    txt('会发生什么？', 540, 560, 76, '#fff', INK, 12);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
