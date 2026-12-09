@@ -191,8 +191,26 @@ export function makeCat() {
   const blur = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ color: '#ffd1e0', transparent: true, opacity: 0.35, depthWrite: false }));
   blur.rotation.x = -Math.PI / 2; rotor.add(blur);
 
+  // 小蜜蜂卫衣 (带货同款): 黄黑条纹身体 + 黄色帽子 + 黑色触角带黄球 + 抽绳
+  const bee = new THREE.Group(); bodyPivot.add(bee);
+  const yel = std('#ffc928'), blk = std('#2a2226'), ant = [];
+  for (let k = 0; k < 6; k++) { const r_ = mesh(rbox(1.1, 0.92, 0.25, 0.1), k % 2 ? blk : yel); r_.position.set(0, 0.5, 0.2 - k * 0.235); bee.add(r_); }
+  const hood = new THREE.Group(); headPivot.add(hood); bee.userData.hood = hood;
+  const hTop = mesh(rbox(1.42, 0.14, 1.12, 0.06), yel); hTop.position.set(0, 1.04, 0.06); hood.add(hTop);
+  const hBack = mesh(rbox(1.42, 1.1, 0.14, 0.06), yel); hBack.position.set(0, 0.48, -0.48); hood.add(hBack);
+  for (const sx of [-1, 1]) {
+    const sd = mesh(rbox(0.1, 1.06, 0.8, 0.05), yel); sd.position.set(sx * 0.7, 0.5, -0.1); hood.add(sd);
+    const ap = new THREE.Group(); ap.position.set(sx * 0.26, 1.1, 0.18); hood.add(ap); ant.push(ap);
+    const stk = mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.62, 8), blk); stk.position.y = 0.3; ap.add(stk);
+    const bl = mesh(new THREE.SphereGeometry(0.11, 16, 12), yel); bl.position.y = 0.66; ap.add(bl);
+    const cd = mesh(rbox(0.04, 0.28, 0.04, 0.015), blk); cd.position.set(sx * 0.18, 0.62, 0.3); bee.add(cd);
+    const pp = mesh(new THREE.SphereGeometry(0.06, 10, 8), yel); pp.position.set(sx * 0.18, 0.46, 0.3); bee.add(pp);
+  }
+  legs.forEach((piv) => { for (let k = 0; k < 2; k++) { const sl = mesh(rbox(0.34, 0.14, 0.38, 0.05), k ? blk : yel); sl.position.y = -0.03 - k * 0.14; piv.add(sl); } });
+  bee.visible = hood.visible = false;
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, mouth: 'w' };
   const api = {
+    setBee(on) { bee.visible = bee.userData.hood.visible = on; legs.forEach(p => p.children.slice(1).forEach(c => { c.visible = on; })); },
     root, bodyPivot, headPivot, ears, legs, chains, knot, prop, rotor, faceTex, st, tailBase,
     // o: yaw/pitch/tilt (头), ears (0..1 飞机耳), eyes, look, mouth, tails:{mode,...}, walk, hop
     update(t, o = {}) {
@@ -243,9 +261,11 @@ export function makeCat() {
       st.open = 1;
       if (st.eyes === 'normal' && (t % 2.7) < 0.12) st.open = Math.abs((t % 2.7) - 0.06) / 0.06;
       drawFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+      ant.forEach((ap, i) => { const sx = i ? 1 : -1; ap.rotation.set(-0.15 + 0.15 * Math.sin(t * 5 + i), 0, -sx * (0.35 + 0.18 * Math.sin(t * 4.3 + i * 1.7))); });
     },
   };
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  api.setBee(false);
   return api;
 }
 
@@ -463,10 +483,24 @@ export function makeDog() {
     ears.push(ep);
   }
   const tuft = mesh(rbox(0.3, 0.12, 0.3, 0.05), fur); tuft.position.set(0, 0.78, 0.2); tuft.rotation.y = 0.5; headPivot.add(tuft);
+  // 拉链外套 (带货同款): 红色衣身 + 藏青罗纹领口/袖口 + 两侧条纹 + 胸前拉链
+  const jacket = new THREE.Group(); bodyPivot.add(jacket);
+  const red = std('#d8434f'), navy = std('#263a6e'), blueS = std('#4f7fd8'), zip = std('#f4f4f8', { metalness: 0.3 });
+  { const jb = mesh(rbox(1.02, 0.92, 1.45, 0.2), red); jb.position.set(0, 1.14, -0.06); jacket.add(jb);
+    const jc = mesh(rbox(0.88, 0.78, 0.38, 0.14), red); jc.position.set(0, 1.03, 0.64); jacket.add(jc);
+    const zz = mesh(rbox(0.05, 0.72, 0.03, 0.01), zip); zz.position.set(0, 1.05, 0.83); jacket.add(zz);
+    const zs = mesh(rbox(0.1, 0.06, 0.04, 0.01), zip); zs.position.set(0, 1.38, 0.84); jacket.add(zs);
+    const cl = mesh(rbox(0.74, 0.22, 0.64, 0.08), navy); cl.position.set(0, 1.48, 0.58); cl.rotation.x = -0.4; jacket.add(cl);
+    const hemB = mesh(rbox(1.04, 0.12, 0.12, 0.05), navy); hemB.position.set(0, 1.12, -0.76); jacket.add(hemB);
+    for (const sx of [-1, 1]) for (const [y, m] of [[1.3, navy], [1.18, blueS]]) { const sp = mesh(rbox(0.02, 0.07, 1.36, 0.01), m); sp.position.set(sx * 0.515, y, -0.06); jacket.add(sp); }
+    legs.slice(0, 2).forEach(piv => { const sl = mesh(rbox(0.34, 0.44, 0.37, 0.08), red); sl.position.y = -0.2; piv.add(sl); const cf = mesh(rbox(0.35, 0.1, 0.38, 0.04), navy); cf.position.y = -0.45; piv.add(cf); sl.userData.jk = cf.userData.jk = true; });
+  }
+  const setJacket = on => { jacket.visible = on; collar.visible = tag.visible = !on; legs.forEach(p => p.children.forEach(c => { if (c.userData.jk) c.visible = on; })); };
+  setJacket(false);
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { eyes: 'normal', blink: false, look: 0 };
   return {
-    root, bodyPivot, headPivot, mouthSlot, tailBase, tongue, ears,
+    root, bodyPivot, headPivot, mouthSlot, tailBase, tongue, ears, setJacket,
     // o: wag (摇尾速度 0..1+), pant, eyes, look, yaw/pitch/tilt, walk, lie, hop, shake, lick, dropY
     update(t, o = {}) {
       root.visible = true;
@@ -622,4 +656,13 @@ export function makeOwner() {
       locks.forEach((lk, i) => { lk.rotation.z = 0.04 * Math.sin(t * 1.8 + i); });
     },
   };
+}
+
+// 黄色 EVA 咬咬圈 (带货同款): 圆环 + 一圈凸起花纹
+export function makeRing(R = 0.32) {
+  const g = new THREE.Group(), m = std('#ffd23a', { roughness: 0.45 });
+  g.add(mesh(new THREE.TorusGeometry(R, R * 0.22, 14, 40), m));
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, b = mesh(rbox(R * 0.16, R * 0.08, R * 0.3, 0.01), std('#f2be1c')); b.position.set(Math.cos(a) * R * 1.2, Math.sin(a) * R * 1.2, 0); b.rotation.z = a + 0.4; g.add(b); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
 }

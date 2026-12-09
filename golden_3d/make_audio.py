@@ -5,7 +5,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DURS = [("title", 3.0), ("wag", 3.4), ("fetch", 3.6), ("water", 3.6), ("shed", 3.4), ("nose", 3.6),
-        ("big", 3.4), ("love", 3.8), ("why", 4.6), ("back", 4.8), ("end", 3.6)]
+        ("big", 3.4), ("love", 3.8), ("why", 4.6), ("back", 4.8), ("shop", 3.6), ("end", 3.6)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -50,7 +50,7 @@ def main(path):
         if step % 2 == 0:
             add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t + beat, 0.04)
         t += beat; step += 1
-    for name in ["wag", "fetch", "water", "shed", "nose", "big", "love", "why"]:  # 切场景 叮
+    for name in ["wag", "fetch", "water", "shed", "nose", "big", "love", "why", "shop"]:  # 切场景 叮
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
     k = tt(0.5); add(np.sin(2 * np.pi * (300 - 220 * k) * k) * np.exp(-k * 4), STARTS["wag"] + 0.45, 0.35)   # 落地 咚
     for j in range(10):  # 摇尾巴 呼呼
@@ -68,7 +68,7 @@ def main(path):
     k = tt(0.6); add(np.sin(2 * np.pi * 55 * k) * np.exp(-k * 6), STARTS["big"] + 1.95, 0.7)  # 咚
     for j in range(12):  # 舔舔
         k = tt(0.1); add(np.sin(2 * np.pi * (900 - 2500 * k) * k) * np.exp(-k * 25), STARTS["love"] + 0.4 + j * 0.7 * 2 * np.pi / 9 / 0.7 * 0.7, 0.2)
-    soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (60, 64, 67, 72)]
+    soft = [(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72), (62, 65, 69, 72), (65, 69, 72), (60, 64, 67, 72)]
     for kk, ch in enumerate(soft):
         for jj, m in enumerate(ch):
             add(note(mtof(m), 3.0, "sin"), calm + kk * 1.9 + jj * 0.12, 0.09)

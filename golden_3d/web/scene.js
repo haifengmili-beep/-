@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makeOwner, makeDog, DOG } from './lib.js';
+         makeCat, makeOwner, makeDog, makeRing, DOG } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -25,12 +25,13 @@ const SCENES = [
   [3.8, 'love', 88, 100, '第7天：热情值爆表\n舔舔舔！这是金毛表达亲近的方式', 'Day 7: Maximum love. Licking is how a golden says "you\'re family".', '舔舔示好', '猫湿透了'],
   [4.6, 'why', 0, 0, '金毛为什么这么热情？\n它们生来就是要和人一起干活的狗', 'Bred in 19th-century Scotland to work with people — friendliness is in the genes.', '', ''],
   [4.8, 'back', 100, 100, '高冷的猫，最后也被焐热了\n金毛寿命约10–12年，好好陪它', 'Even the aloof cat warmed up. Goldens live about 10–12 years — cherish them.', '暖宝宝', '无'],
+  [3.6, 'shop', 0, 0, '视频同款好物 · 小黄车见\n咬咬玩具记得在主人看着时玩哦', 'Featured items in the cart. Supervise chew-toy play!', '', ''],
   [3.6, 'end', 0, 0, '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const DANMAKU = ['金毛yyds', '猫：救命', '舔舔舔哈哈哈', '暖男本男', '我家金毛也这样', '猫的表情绝了', '+1', '涨知识了',
-  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了'];
+  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了', '小蜜蜂太可爱了', '求同款链接', '阿金的外套好帅'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', GOLD = '#e39a2a';
 
 // ------------------------------------------------------------------ renderer
@@ -150,6 +151,7 @@ const clouds = []; let water;
 function gift(kind) {
   const g = new THREE.Group();
   if (kind === 'slipper') { const a = box(0.3, 0.1, 0.6, '#ff8fb1', 0.05); a.position.y = 0.05; g.add(a); const b = box(0.32, 0.12, 0.26, '#ffffff', 0.05); b.position.set(0, 0.14, 0.12); g.add(b); }
+  if (kind === 'ring') { const r_ = makeRing(0.3); r_.rotation.x = Math.PI / 2; r_.position.y = 0.07; g.add(r_); }
   if (kind === 'ball') { const b = mesh(new THREE.SphereGeometry(0.2, 24, 16), std('#ffd34d', { roughness: 0.5 })); b.position.y = 0.2; g.add(b);
     const s = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 24), std('#ff6f8f')); s.position.y = 0.2; s.rotation.y = 0.6; g.add(s); }
   if (kind === 'sock') { const a = box(0.18, 0.4, 0.18, '#9fc8f2', 0.06); a.position.y = 0.2; g.add(a); const b = box(0.18, 0.16, 0.34, '#9fc8f2', 0.06); b.position.set(0, 0.08, 0.1); g.add(b);
@@ -158,8 +160,8 @@ function gift(kind) {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   scene.add(g); return g;
 }
-const gifts = ['slipper', 'ball', 'sock', 'fish'].map(gift);
-const mouthBall = gift('ball'); mouthBall.position.set(0, -0.2, 0);
+const gifts = ['slipper', 'ring', 'sock', 'fish'].map(gift);
+const mouthBall = makeRing(0.3); mouthBall.position.set(0, -0.3, -0.12);
 const boxes = [], lids = [];
 for (let i = 0; i < 3; i++) {
   const b = new THREE.Group(); scene.add(b);
@@ -175,6 +177,7 @@ const stage = mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.4, 48), std('#ffffff')
 const cat = makeCat(); scene.add(cat.root);
 const dog = makeDog(); scene.add(dog.root);
 dog.mouthSlot.add(mouthBall);
+cat.setBee(true);
 const person = makeOwner(); scene.add(person.root);
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
@@ -252,7 +255,7 @@ function setup(name, lt, dur, gt) {
   room.visible = true; yard.visible = false; stage.visible = false; yard.userData.poolG.visible = true;
   cat.root.visible = dog.root.visible = person.root.visible = false;
   gifts.forEach(hide); boxes.forEach(hide); lids.forEach(hide); tufts.forEach(hide); drops.forEach(hide); hearts.forEach(hide);
-  mouthBall.visible = false;
+  mouthBall.visible = false; dog.setJacket(!['water', 'shed'].includes(name));
   for (const o of [cat.root, dog.root]) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }
   vig.uniforms.uVig.value = 0.22; camera.fov = 30;
   hemi.intensity = 1.5; hemi.color.set('#fff2f6'); sun.intensity = 2.3;
@@ -284,7 +287,7 @@ function setup(name, lt, dur, gt) {
     case 'fetch': {
       const k = (lt * 0.9) % 1, trip = Math.floor(lt * 0.9);   // 来回叼东西
       const go = k < 0.5 ? smooth(k / 0.5) : 1 - smooth((k - 0.5) / 0.5);
-      dog.root.position.set(lerp(-2.0, -0.6, go), 0, lerp(-0.2, 0.3, go)); dog.root.rotation.y = k < 0.5 ? 1.0 : -2.0;
+      dog.root.position.set(lerp(-2.2, -1.05, go), 0, lerp(-0.2, 0.2, go)); dog.root.rotation.y = k < 0.5 ? 1.0 : -2.0;
       dog.update(gt, { walk: 1, wag: 1.1, yaw: 0.1 });
       mouthBall.visible = k < 0.45;
       cat.root.position.set(1.4, 0, 0.5); cat.root.rotation.y = -0.75;
@@ -296,7 +299,7 @@ function setup(name, lt, dur, gt) {
         g_.position.set(x, (1 - bounce((lt - t0) / 0.5)) * 1.6, z); g_.rotation.y = ry;
       });
       camPos = [0.1, 2.3, 10.2]; camTgt = [0, 1.0, 0.3];
-      ['拖鞋', '球', '袜子', '小鱼'].forEach((s, i) => L(() => { const [x, y] = proj(gifts[i], [0, 0.4, 0]); pop(s, x, y - 20, 42, GOLD, lt - 0.5 - i * 0.75); }));
+      ['拖鞋', '咬咬圈', '袜子', '小鱼'].forEach((s, i) => L(() => { const [x, y] = proj(gifts[i], [0, 0.4, 0]); pop(s, x, y - 20, 42, GOLD, lt - 0.5 - i * 0.75); }));
       L(() => pill('Retriever = 把东西叼回来', 540, 470, 44, SKY, '#fff', lt - 0.3));
       L(() => pill('嘴很“软”', 300, 1250, 42, PINK, '#fff', lt - 1.8));
       void trip;
@@ -418,7 +421,7 @@ function setup(name, lt, dur, gt) {
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
       dog.root.scale.setScalar(0.9); dog.root.rotation.y = 0.5 * Math.sin(lt * 0.7);
       dog.update(gt, { dropY: drop(lt), wag: 1.0, yaw: -0.3 * Math.sin(lt * 1.3), tilt: 0.2 * Math.sin(lt * 1.9), look: Math.sin(lt * 1.3) });
-      mouthBall.visible = lt > 0.9; mouthBall.rotation.y = lt;
+      mouthBall.visible = lt > 0.9;
       ['19世纪 · 苏格兰培育', '任务：把打到的水鸟叼回来', '要听人指挥 → 好训练', '要和人合作 → 天生亲人']
         .forEach((s, i) => L(() => pill(s, 540, 290 + i * 116, 40, '#ffffff', INK, lt - 0.3 - i * 0.7)));
       camPos = [0, 2.1, 9.6]; camTgt = [0, 1.3, 0];
@@ -438,6 +441,20 @@ function setup(name, lt, dur, gt) {
       camPos = [0.3, 2.3, 9.2]; camTgt = [0, 1.15, 0];
       L(() => { const [x, y] = proj(cat.root, [0, 4.6, 0]); pop('呼噜呼噜', x, y, 50, PINK, lt - 1.4); });
       L(() => pill('大暖宝 ✓', 760, 1260, 42, GOLD, '#fff', lt - 2.2));
+      break;
+    }
+    case 'shop': {
+      room.visible = false; stage.visible = true; stage.material.color.set('#ffd98a'); setSky('#ffb3cf', '#ffe3ec');
+      dog.root.scale.setScalar(0.85); dog.root.position.set(-0.95, 0, -0.1); dog.root.rotation.y = 0.45 + 0.12 * Math.sin(lt * 1.3);
+      dog.update(gt, { dropY: drop(lt), wag: 1.3, pant: false, yaw: 0.15 * Math.sin(lt * 1.6), tilt: 0.1 * Math.sin(lt * 2) });
+      mouthBall.visible = true;
+      cat.root.scale.setScalar(0.72); cat.root.position.set(0.8, 0, 0.5); cat.root.rotation.y = -0.45 + 0.15 * Math.sin(lt * 1.4);
+      cat.update(gt, { dropY: drop(Math.max(0, lt - 0.25)), hop: lt > 1 ? 0.5 : 0, eyes: 'happy', yaw: -0.2 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.4) });
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 1.35, 0];
+      L(() => pill('视频同款好物', 540, 300, 56, PINK, '#fff', lt - 0.1));
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 2.0, 0]); pill('小蜜蜂猫卫衣', x + 40, y, 40, '#f2a81c', '#fff', lt - 0.7); });
+      L(() => { const [x, y] = proj(dog.bodyPivot, [0, 1.9, -0.6]); pill('中大型犬拉链外套', x - 30, Math.min(y, 760), 40, '#d8434f', '#fff', lt - 1.2); });
+      L(() => { const [x, y] = proj(mouthBall, [0, -0.45, 0]); pill('耐咬弹力圈', x, y + 40, 40, SKY, '#fff', lt - 1.7); });
       break;
     }
     case 'end': {
