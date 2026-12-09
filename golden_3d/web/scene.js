@@ -265,19 +265,19 @@ function setup(name, lt, dur, gt) {
   let camPos = [0, 2.4, 11.5], camTgt = [0, 1.3, 0];
   switch (name) {
     case 'title': {
-      dog.root.position.set(-1.05, 0, 0); dog.root.rotation.y = 0.45;
+      dog.root.position.set(-1.3, 0, 0); dog.root.rotation.y = 0.45;
       dog.update(gt, { wag: 0.9, hop: 0.6, yaw: 0.3 * Math.sin(lt * 1.7) });
-      cat.root.position.set(1.15, 0, 0.5); cat.root.rotation.y = -0.45;
-      cat.update(gt, { yaw: -0.3 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), look: -0.6 });
+      cat.root.position.set(0.75, 0, 0.6); cat.root.rotation.y = -1.15;
+      cat.update(gt, { yaw: 0.45 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.6), look: -0.6 });
       person.root.position.set(0.05, 0, -1.7); person.update(lt, { salute: true });
       camPos = [0, 2.6, 13]; camTgt = [0, 1.6, 0];
       break;
     }
     case 'wag': {
-      dog.root.position.set(-0.95, 0, 0.1); dog.root.rotation.y = 0.55;
+      dog.root.position.set(-1.25, 0, 0.1); dog.root.rotation.y = 0.55;
       dog.update(gt, { dropY: drop(lt), wag: lerp(0.6, 1.6, smooth(lt / 1.5)), hop: lt > 0.8 ? 0.4 : 0, yaw: 0.2, tilt: 0.25 * Math.sin(lt * 2) });
-      cat.root.position.set(1.25, 0, 0.6); cat.root.rotation.y = -0.6;
-      cat.update(gt, { yaw: -0.4, look: -0.8, ears: lt > 1 ? 0.5 : 0, eyes: lt > 1.6 ? 'dot' : 'normal', mouth: lt > 1.6 ? 'o' : 'w' });
+      cat.root.position.set(0.9, 0, 0.7); cat.root.rotation.y = -1.15;
+      cat.update(gt, { yaw: 0.3, look: -0.8, ears: lt > 1 ? 0.5 : 0, eyes: lt > 1.6 ? 'dot' : 'normal', mouth: lt > 1.6 ? 'o' : 'w' });
       camPos = [0.3, 2.3, 10.5]; camTgt = [0, 1.3, 0];
       L(() => { const [x, y] = proj(dog.tailBase, [0, 1.0, 0]); pill('摇尾巴 ×100', 620, 470, 44, GOLD, '#fff', lt - 0.9); });
       L(() => pop('好热情！', 760, 520, 76, PINK, lt - 1.6));
@@ -290,8 +290,8 @@ function setup(name, lt, dur, gt) {
       dog.root.position.set(lerp(-2.2, -1.05, go), 0, lerp(-0.2, 0.2, go)); dog.root.rotation.y = k < 0.5 ? 1.0 : -2.0;
       dog.update(gt, { walk: 1, wag: 1.1, yaw: 0.1 });
       mouthBall.visible = k < 0.45;
-      cat.root.position.set(1.4, 0, 0.5); cat.root.rotation.y = -0.75;
-      cat.update(gt, { yaw: -0.2, pitch: 0.25, look: -0.5, tilt: 0.2 * Math.sin(lt * 1.5), eyes: lt > 2.4 ? 'happy' : 'normal' });
+      cat.root.position.set(1.05, 0, 0.5); cat.root.rotation.y = -1.2;
+      cat.update(gt, { yaw: 0.35, pitch: 0.25, look: -0.5, tilt: 0.2 * Math.sin(lt * 1.5), eyes: lt > 2.4 ? 'happy' : 'normal' });
       const spots = [[0.55, 0.95, 0.3], [0.2, 1.2, 0], [0.75, 1.45, 1.2], [0.4, 0.55, 2.0]];
       gifts.forEach((g_, i) => {
         const t0 = 0.4 + i * 0.75; if (lt < t0) return;
@@ -312,9 +312,9 @@ function setup(name, lt, dur, gt) {
       const jx = lerp(-2.6, P.x, j), jz = lerp(0.6, P.z, j), arc = 1.9 * Math.sin(Math.PI * clamp((lt - 0.5) / 0.7));
       dog.root.position.set(jx, inPool ? -0.4 + 0.05 * Math.sin(gt * 6) : arc, jz); dog.root.rotation.y = inPool ? 0.4 * Math.sin(lt * 1.5) : 1.4;
       dog.update(gt, { wag: 1.2, walk: lt < 0.5 ? 1 : inPool ? 0.6 : 0, eyes: inPool ? 'happy' : 'normal', pitch: inPool ? 0 : -0.2 });
-      cat.root.position.set(2.4, 0, 1.1); cat.root.rotation.y = -0.8;
+      cat.root.position.set(1.95, 0, 1.45); cat.root.rotation.y = -1.3;
       const wet = lt > 1.45;
-      cat.update(gt, { yaw: -0.3, look: -0.6, ears: wet ? 1 : 0, eyes: wet ? 'dot' : 'normal', mouth: wet ? 'flat' : 'w' });
+      cat.update(gt, { yaw: 0.35, look: -0.6, ears: wet ? 1 : 0, eyes: wet ? 'dot' : 'normal', mouth: wet ? 'flat' : 'w' });
       const r = rng(77);
       drops.forEach((d, i) => {
         const t0 = 1.2 + (i % 2) * 0.05 + (i > 50 ? 0.9 + r() * 1.2 : 0), a = r() * Math.PI * 2, sp = 1.2 + r() * 2.2, vy = 3 + r() * 3;
@@ -323,7 +323,7 @@ function setup(name, lt, dur, gt) {
         const dir = i % 4 === 0 ? 0.25 : a;   // 一部分专门溅向猫
         d.visible = true; d.position.set(P.x + Math.cos(dir) * sp * tau * (i % 4 === 0 ? 1.4 : 1), y, P.z + Math.sin(dir) * sp * tau * 0.6 + (i % 4 === 0 ? 0.6 * tau : 0));
       });
-      camPos = [0.4, 3.0, 11]; camTgt = [0.2, 1.0, 0.2];
+      camPos = [1.0, 3.0, 11]; camTgt = [0.85, 1.0, 0.3];
       L(() => pop('扑通！', 540, 560, 100, SKY, lt - 1.2));
       L(() => { const [x, y] = proj(cat.root, [0, 2.6, 0]); pop('喵！？', x - 40, y, 56, PINK, lt - 1.5); });
       L(() => pill('外层防水  内层保暖', 540, 1250, 42, SKY, '#fff', lt - 2.0));
@@ -333,8 +333,8 @@ function setup(name, lt, dur, gt) {
       dog.root.position.set(-0.6, 0, 0); dog.root.rotation.y = 0.3;
       const sh = lt > 0.4 && lt < 2.2 ? 1 : 0;
       dog.update(gt, { shake: sh, wag: 1.0, eyes: sh ? 'happy' : 'normal' });
-      cat.root.position.set(1.55, 0, 0.8); cat.root.rotation.y = -0.5;
-      cat.update(gt, { yaw: -0.2, look: -0.4, eyes: lt > 1.2 ? 'half' : 'normal', mouth: lt > 1.2 ? 'flat' : 'w', ears: lt > 1.2 ? 0.6 : 0 });
+      cat.root.position.set(1.25, 0, 0.8); cat.root.rotation.y = -1.15;
+      cat.update(gt, { yaw: 0.4, look: -0.4, eyes: lt > 1.2 ? 'half' : 'normal', mouth: lt > 1.2 ? 'flat' : 'w', ears: lt > 1.2 ? 0.6 : 0 });
       person.root.position.set(0.75, 0, -1.9); person.root.rotation.y = -0.15; person.update(lt, { shock: lt > 1.6, headYaw: -0.25 });
       const r = rng(55);
       tufts.forEach((tf, i) => {
@@ -366,11 +366,11 @@ function setup(name, lt, dur, gt) {
         if (i === 2 && lt > 2.3) { const u = lt - 2.3; l.position.set(bx[i] + 0.8 * u, 0.95 + 3 * u - 4.9 * u * u, 0.5); l.rotation.set(0, 0, -u * 6); }
         else l.position.set(bx[i], 0.95, 0.5), l.rotation.set(0, 0.1 * (i - 1), 0);
       });
-      const sx = lerp(-2.4, 1.0, smooth(lt / 2.2));
+      const sx = lerp(-2.4, 0.45, smooth(lt / 2.2));
       dog.root.position.set(sx, 0, -0.75); dog.root.rotation.y = Math.PI / 2 - 0.25;
       dog.update(gt, { walk: lt < 2.2 ? 0.8 : 0, pitch: lt < 2.2 ? 0.45 + 0.08 * Math.sin(gt * 18) : -0.1, wag: lt > 2.3 ? 1.5 : 0.5, pant: lt > 2.3, yaw: lt < 2.2 ? 0.2 * Math.sin(lt * 4) : 0.6, eyes: lt > 2.5 ? 'happy' : 'normal' });
-      cat.root.position.set(bx[2], lerp(-1.4, 0.55, back(clamp((lt - 2.3) / 0.45))), 0.55); cat.root.scale.setScalar(0.62); cat.root.rotation.y = -0.4;
-      cat.update(gt, { eyes: 'dot', mouth: 'o', ears: 1, yaw: -0.4 });
+      cat.root.position.set(bx[2], lerp(-1.4, 0.55, back(clamp((lt - 2.3) / 0.45))), 0.55); cat.root.scale.setScalar(0.62); cat.root.rotation.y = -1.1;
+      cat.update(gt, { eyes: 'dot', mouth: 'o', ears: 1, yaw: 0.5 });
       if (lt < 2.3) cat.root.visible = false;
       camPos = [0.4, 2.7, 10.8]; camTgt = [0.4, 0.9, 0];
       L(() => {   // 气味线: 从纸箱飘向鼻子
@@ -394,8 +394,8 @@ function setup(name, lt, dur, gt) {
       const g = smooth((lt - 0.7) / 1.3);
       dog.root.position.set(-0.7, 0, -0.2); dog.root.rotation.y = 0.35; dog.root.scale.setScalar(lerp(0.5, 1.45, g) * (1 + 0.04 * Math.sin(clamp((lt - 2.0) / 0.4) * Math.PI)));
       dog.update(gt, { wag: 0.9, hop: lt < 0.7 ? 0.8 : 0, yaw: 0.3, pitch: 0.1, dropY: lt < 0.7 ? drop(lt) : 0 });
-      cat.root.position.set(1.9, 0, 1.2); cat.root.scale.setScalar(0.8); cat.root.rotation.y = -0.5;
-      cat.update(gt, { pitch: -0.45 * g, yaw: -0.3, eyes: g > 0.6 ? 'dot' : 'normal', mouth: g > 0.6 ? 'o' : 'w', look: -0.5, lookY: -1 });
+      cat.root.position.set(1.2, 0, 1.6); cat.root.scale.setScalar(0.8); cat.root.rotation.y = -1.2;
+      cat.update(gt, { pitch: -0.45 * g, yaw: 0.3, eyes: g > 0.6 ? 'dot' : 'normal', mouth: g > 0.6 ? 'o' : 'w', look: -0.5, lookY: -1 });
       camPos = [0.3, 3.0, 14]; camTgt = [0.2, 2.0, 0];
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.3, 0]); pill(g < 0.5 ? '2个月 ≈ 5kg' : '成年 ≈ 25–34kg', Math.max(x, 620), Math.max(y, 420), 44, GOLD, '#fff', lt - 0.2); });
       L(() => { const [x, y] = proj(cat.root, [0, 3.0, 0]); pill('猫 ≈ 4kg', x, y, 40, PINK, '#fff', lt - 1.0); });
@@ -406,9 +406,9 @@ function setup(name, lt, dur, gt) {
       dog.root.position.set(-1.05, 0, -0.1); dog.root.rotation.y = 0.95;
       const lick = lt > 0.4 ? 1 : 0;
       dog.update(gt, { lick, wag: 1.8, eyes: 'happy', pitch: 0.15, hop: 0.2 });
-      cat.root.position.set(1.3, 0, 0.5); cat.root.rotation.y = -0.9;
+      cat.root.position.set(1.15, 0, 0.6); cat.root.rotation.y = -1.25;
       const melt = lt > 2.4;
-      cat.update(gt, { eyes: melt ? 'happy' : 'half', mouth: melt ? 'w' : 'flat', ears: melt ? 0 : 0.9, yaw: -0.25 + 0.15 * Math.sin(gt * 9), tilt: 0.25 });
+      cat.update(gt, { eyes: melt ? 'happy' : 'half', mouth: melt ? 'w' : 'flat', ears: melt ? 0 : 0.9, yaw: 0.25 + 0.15 * Math.sin(gt * 9), tilt: 0.25 });
       hearts.forEach((h, i) => { if (lt < 0.6) return; h.visible = true; const u = (lt * 0.55 + i / 16) % 1; h.position.set(0.3 + Math.sin(i * 2.1) * 2.0, 0.6 + u * 3.6, 0.6 + Math.cos(i) * 0.6); h.scale.setScalar(0.4 * Math.sin(Math.PI * u) + 0.01); });
       camPos = [0.3, 2.1, 8.0]; camTgt = [0.2, 1.4, 0];
       L(() => pop('舔', 300 + 40 * Math.sin(gt * 9), 700, 110, PINK, lt - 0.5));
@@ -433,9 +433,9 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { lie: 1, wag: 0.35, pant: false, eyes: lt > 1.5 ? 'happy' : 'normal', yaw: 0.25, pitch: 0.1 });
       // 猫趴在金毛背上
       const sit = back(clamp((lt - 0.3) / 0.6));
-      cat.root.scale.setScalar(0.6); cat.root.rotation.y = 0.35 + 0.1 * Math.sin(lt);
+      cat.root.scale.setScalar(0.6); cat.root.rotation.y = 1.35 + 0.1 * Math.sin(lt);
       cat.root.position.set(-0.05, lerp(3, 0.97, sit), -0.6);
-      cat.update(gt, { eyes: lt > 1.2 ? 'happy' : 'normal', yaw: 0.2 + 0.2 * Math.sin(lt * 1.1), tilt: 0.2 });
+      cat.update(gt, { eyes: lt > 1.2 ? 'happy' : 'normal', yaw: -0.6 + 0.15 * Math.sin(lt * 1.1), tilt: 0.2 });
       person.root.position.set(1.45, 0, -0.9); person.root.rotation.y = -0.75; person.update(lt, { reachL: true, headYaw: -0.25 });
       hearts.forEach((h, i) => { if (i > 11) return; h.visible = true; const u = (lt * 0.35 + i / 12) % 1; h.position.set(0.2 + Math.sin(i * 2.1) * 1.8 + 0.2 * Math.sin(lt * 2 + i), 1 + u * 3.5, 0.5 + Math.cos(i) * 0.5); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
       camPos = [0.3, 2.3, 9.2]; camTgt = [0, 1.15, 0];
@@ -459,10 +459,10 @@ function setup(name, lt, dur, gt) {
     }
     case 'end': {
       room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0');
-      dog.root.scale.setScalar(0.72); dog.root.position.set(-0.6, 0, 0); dog.root.rotation.y = 0.5 + 0.15 * Math.sin(lt * 1.2);
+      dog.root.scale.setScalar(0.72); dog.root.position.set(-0.95, 0, 0); dog.root.rotation.y = 0.5 + 0.15 * Math.sin(lt * 1.2);
       dog.update(gt, { wag: 1.2, hop: 0.5, eyes: 'happy', yaw: 0.3 * Math.sin(lt * 2) });
-      cat.root.scale.setScalar(0.62); cat.root.position.set(0.9, 0, 0.3); cat.root.rotation.y = -0.5 + 0.2 * Math.sin(lt * 1.3);
-      cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: -0.3 + 0.3 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
+      cat.root.scale.setScalar(0.62); cat.root.position.set(0.45, 0, 0.4); cat.root.rotation.y = -1.2 + 0.15 * Math.sin(lt * 1.3);
+      cat.update(gt, { hop: 0.6, eyes: 'happy', yaw: 0.45 + 0.2 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.5) });
       camPos = [0, 1.8, 10]; camTgt = [0, 2.4, 0];
       break;
     }
