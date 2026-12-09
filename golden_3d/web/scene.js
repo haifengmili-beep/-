@@ -31,7 +31,7 @@ const SCENES = [
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const DANMAKU = ['金毛yyds', '猫：救命', '舔舔舔哈哈哈', '暖男本男', '我家金毛也这样', '猫的表情绝了', '+1', '涨知识了',
-  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了', '小蜜蜂太可爱了', '求同款链接', '阿金的白外套好帅'];
+  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了', '小裙子太可爱了', '求同款链接', '阿金的白外套好帅'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', GOLD = '#e39a2a';
 
 // ------------------------------------------------------------------ renderer
@@ -177,7 +177,7 @@ const stage = mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.4, 48), std('#ffffff')
 const cat = makeCat(); scene.add(cat.root);
 const dog = makeDog(); scene.add(dog.root);
 dog.mouthSlot.add(mouthBall);
-cat.setBee(true);
+cat.setDress(true);
 const person = makeOwner(); scene.add(person.root);
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
@@ -445,14 +445,14 @@ function setup(name, lt, dur, gt) {
     }
     case 'shop': {
       room.visible = false; stage.visible = true; stage.material.color.set('#ffd98a'); setSky('#ffb3cf', '#ffe3ec');
-      dog.root.scale.setScalar(0.85); dog.root.position.set(-0.95, 0, -0.1); dog.root.rotation.y = 0.45 + 0.12 * Math.sin(lt * 1.3);
+      dog.root.scale.setScalar(0.85); dog.root.position.set(-1.35, 0, -0.3); dog.root.rotation.y = 0.45 + 0.12 * Math.sin(lt * 1.3);
       dog.update(gt, { dropY: drop(lt), wag: 1.3, pant: false, yaw: 0.15 * Math.sin(lt * 1.6), tilt: 0.1 * Math.sin(lt * 2) });
       mouthBall.visible = true;
-      cat.root.scale.setScalar(0.72); cat.root.position.set(0.8, 0, 0.5); cat.root.rotation.y = -0.45 + 0.15 * Math.sin(lt * 1.4);
-      cat.update(gt, { dropY: drop(Math.max(0, lt - 0.25)), hop: lt > 1 ? 0.5 : 0, eyes: 'happy', yaw: -0.2 + 0.25 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.4) });
+      cat.root.scale.setScalar(0.78); cat.root.position.set(0.55, 0, 0.6); cat.root.rotation.y = -1.35 + 0.12 * Math.sin(lt * 1.4);
+      cat.update(gt, { dropY: drop(Math.max(0, lt - 0.25)), hop: lt > 1 ? 0.4 : 0, eyes: 'happy', yaw: 0.45 + 0.15 * Math.sin(lt * 2), tilt: 0.15 * Math.sin(lt * 2.4) });
       camPos = [0, 2.0, 9.6]; camTgt = [0, 1.35, 0];
       L(() => pill('视频同款好物', 540, 300, 56, PINK, '#fff', lt - 0.1));
-      L(() => { const [x, y] = proj(cat.headPivot, [0, 2.0, 0]); pill('小蜜蜂猫卫衣', x + 40, y, 40, '#f2a81c', '#fff', lt - 0.7); });
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 2.0, 0]); pill('粉色仿羊绒蓬蓬裙', x + 10, y, 40, '#ef8f86', '#fff', lt - 0.7); });
       L(() => { const [x, y] = proj(dog.bodyPivot, [0, 1.9, -0.6]); pill('中大型犬拉链外套', x - 30, Math.min(y, 760), 40, '#263a6e', '#fff', lt - 1.2); });
       L(() => { const [x, y] = proj(mouthBall, [0, -0.45, 0]); pill('耐咬弹力圈', x, y + 40, 40, SKY, '#fff', lt - 1.7); });
       break;
@@ -473,7 +473,7 @@ function setup(name, lt, dur, gt) {
 }
 
 const SHAKE = { love: 0.02 };
-const ZOOM = { love: 1.75, end: 1.2, why: 1.15 }, LIFT = { end: 0, why: 0.35, title: 0.2 };
+const ZOOM = { love: 1.75, end: 1.2, why: 1.15, shop: 1.55 }, LIFT = { end: 0, why: 0.35, title: 0.2 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];

@@ -208,9 +208,33 @@ export function makeCat() {
   }
   legs.forEach((piv) => { for (let k = 0; k < 2; k++) { const sl = mesh(rbox(0.34, 0.14, 0.38, 0.05), k ? blk : yel); sl.position.y = -0.03 - k * 0.14; piv.add(sl); } });
   bee.visible = hood.visible = false;
+  // 粉色仿羊绒蓬蓬裙 (带货同款): 针织上身 + 蕾丝领 + 小玫瑰 + 牵引D环 + 纱裙
+  const dress = new THREE.Group(); bodyPivot.add(dress);
+  const knit = std('#f4ab9e'), lace = std('#f6ead2'), rose = std('#fbf3e4'), leaf = std('#7fae6a'), metal = std('#d9dce4', { metalness: 0.8, roughness: 0.25 });
+  const tulle = new THREE.MeshStandardMaterial({ color: '#f9b9ae', roughness: 0.9, transparent: true, opacity: 0.72, depthWrite: false });
+  { const kb = mesh(rbox(1.1, 0.92, 0.85, 0.12), knit); kb.position.set(0, 0.5, -0.17); dress.add(kb);
+    for (let i = 0; i < 4; i++) { const cb = mesh(rbox(0.06, 0.04, 0.8, 0.015), std('#e8978a')); cb.position.set(-0.3 + i * 0.2, 0.965, -0.17); dress.add(cb); }   // 麻花纹
+    const lc = mesh(rbox(1.16, 0.12, 0.14, 0.05), lace); lc.position.set(0, 0.9, 0.24); dress.add(lc);
+    for (let i = 0; i < 9; i++) { const sc = mesh(new THREE.SphereGeometry(0.055, 8, 6), lace); sc.position.set(-0.52 + i * 0.13, 0.82, 0.3); dress.add(sc); }
+    for (const [x, z] of [[-0.28, 0.0], [0.28, 0.0], [0, -0.32]]) {
+      const r_ = mesh(new THREE.SphereGeometry(0.075, 12, 10), rose); r_.position.set(x, 0.99, z); dress.add(r_);
+      const lf = mesh(rbox(0.1, 0.03, 0.05, 0.01), leaf); lf.position.set(x + 0.07, 0.97, z - 0.05); lf.rotation.y = 0.6; dress.add(lf);
+    }
+    const strap = mesh(rbox(0.12, 0.03, 0.22, 0.01), knit); strap.position.set(0, 0.975, -0.55); dress.add(strap);
+    const dr = mesh(new THREE.TorusGeometry(0.07, 0.016, 8, 20), metal); dr.position.set(0, 1.03, -0.6); dress.add(dr);
+    // 纱裙: 两层半透明蓬蓬的“泡泡”围在腰上
+    for (let layer = 0; layer < 2; layer++) for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2 + layer * 0.22, y = 0.5 + Math.sin(a) * 0.55;
+      if (y < 0.14) continue;
+      const pf = mesh(new THREE.SphereGeometry(0.34, 14, 10), tulle, false, false);
+      pf.scale.set(1, 0.85, 0.75); pf.position.set(Math.cos(a) * (0.66 + layer * 0.08), y, -0.72 - layer * 0.18); dress.add(pf);
+    }
+    legs.forEach(piv => { const sl = mesh(rbox(0.34, 0.18, 0.38, 0.06), knit); sl.position.y = -0.04; sl.userData.dress = true; piv.add(sl); });
+  }
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, mouth: 'w' };
   const api = {
-    setBee(on) { bee.visible = bee.userData.hood.visible = on; legs.forEach(p => p.children.slice(1).forEach(c => { c.visible = on; })); },
+    setBee(on) { bee.visible = bee.userData.hood.visible = on; legs.forEach(p => p.children.slice(1).forEach(c => { if (!c.userData.dress) c.visible = on; })); },
+    setDress(on) { dress.visible = on; legs.forEach(p => p.children.forEach(c => { if (c.userData.dress) c.visible = on; })); },
     root, bodyPivot, headPivot, ears, legs, chains, knot, prop, rotor, faceTex, st, tailBase,
     // o: yaw/pitch/tilt (头), ears (0..1 飞机耳), eyes, look, mouth, tails:{mode,...}, walk, hop
     update(t, o = {}) {
@@ -265,7 +289,7 @@ export function makeCat() {
     },
   };
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  api.setBee(false);
+  api.setBee(false); api.setDress(false);
   return api;
 }
 
