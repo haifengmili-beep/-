@@ -1,0 +1,6 @@
+{
+  "name": "golden-3d",
+  "private": true,
+  "description": "假如你家猫有了个金毛室友 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
