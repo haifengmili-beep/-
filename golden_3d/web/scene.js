@@ -31,7 +31,7 @@ const SCENES = [
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
 const DANMAKU = ['金毛yyds', '猫：救命', '舔舔舔哈哈哈', '暖男本男', '我家金毛也这样', '猫的表情绝了', '+1', '涨知识了',
-  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了', '小蜜蜂太可爱了', '求同款链接', '阿金的外套好帅'];
+  '寻回犬原来是这个意思', 'awsl', '大狗狗好可爱', '猫：我忍', '热情过头了', '想养金毛了', '小蜜蜂太可爱了', '求同款链接', '阿金的白外套好帅'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', GOLD = '#e39a2a';
 
 // ------------------------------------------------------------------ renderer
@@ -453,7 +453,7 @@ function setup(name, lt, dur, gt) {
       camPos = [0, 2.0, 9.6]; camTgt = [0, 1.35, 0];
       L(() => pill('视频同款好物', 540, 300, 56, PINK, '#fff', lt - 0.1));
       L(() => { const [x, y] = proj(cat.headPivot, [0, 2.0, 0]); pill('小蜜蜂猫卫衣', x + 40, y, 40, '#f2a81c', '#fff', lt - 0.7); });
-      L(() => { const [x, y] = proj(dog.bodyPivot, [0, 1.9, -0.6]); pill('中大型犬拉链外套', x - 30, Math.min(y, 760), 40, '#d8434f', '#fff', lt - 1.2); });
+      L(() => { const [x, y] = proj(dog.bodyPivot, [0, 1.9, -0.6]); pill('中大型犬拉链外套', x - 30, Math.min(y, 760), 40, '#263a6e', '#fff', lt - 1.2); });
       L(() => { const [x, y] = proj(mouthBall, [0, -0.45, 0]); pill('耐咬弹力圈', x, y + 40, 40, SKY, '#fff', lt - 1.7); });
       break;
     }

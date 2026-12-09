@@ -483,9 +483,9 @@ export function makeDog() {
     ears.push(ep);
   }
   const tuft = mesh(rbox(0.3, 0.12, 0.3, 0.05), fur); tuft.position.set(0, 0.78, 0.2); tuft.rotation.y = 0.5; headPivot.add(tuft);
-  // 拉链外套 (带货同款): 红色衣身 + 藏青罗纹领口/袖口 + 两侧条纹 + 胸前拉链
+  // 拉链外套 (带货同款): 白/浅灰衣身 + 藏青罗纹领口/袖口 + 两侧条纹 + 胸前拉链
   const jacket = new THREE.Group(); bodyPivot.add(jacket);
-  const red = std('#d8434f'), navy = std('#263a6e'), blueS = std('#4f7fd8'), zip = std('#f4f4f8', { metalness: 0.3 });
+  const red = std('#e9e9ef'), navy = std('#263a6e'), blueS = std('#3f6fd0'), zip = std('#2f5fc8', { metalness: 0.2 });
   { const jb = mesh(rbox(1.02, 0.92, 1.45, 0.2), red); jb.position.set(0, 1.14, -0.06); jacket.add(jb);
     const jc = mesh(rbox(0.88, 0.78, 0.38, 0.14), red); jc.position.set(0, 1.03, 0.64); jacket.add(jc);
     const zz = mesh(rbox(0.05, 0.72, 0.03, 0.01), zip); zz.position.set(0, 1.05, 0.83); jacket.add(zz);
