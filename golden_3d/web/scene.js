@@ -473,7 +473,8 @@ function setup(name, lt, dur, gt) {
 }
 
 const SHAKE = { love: 0.02 };
-const ZOOM = { love: 1.75, end: 1.2, why: 1.15, shop: 1.55 }, LIFT = { end: 0, why: 0.35, title: 0.2 };
+const XSHIFT = { why: 0, end: 0.15, shop: 0.1, water: 0.25, back: 0.2, title: 0.35 };
+const ZOOM = { love: 2.05, end: 1.4, why: 1.3, shop: 1.8 }, LIFT = { end: 0, why: 0.35, title: 0.2 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
@@ -485,8 +486,9 @@ window.renderAt = (gt) => {
   if (name === 'water' && lt > 1.2 && lt < 1.6) sh += 0.06;
   if (name === 'big' && lt > 1.9 && lt < 2.4) sh += 0.08;
   if (name === 'wag' && lt < 0.9 && lt > 0.45) sh += 0.05;
-  const far = ZOOM[name] ?? 1.3;
+  const far = ZOOM[name] ?? 1.6;
   camTgt[1] += LIFT[name] ?? 0.45;
+  const xs = XSHIFT[name] ?? 0.5; camTgt[0] += xs; camPos[0] += xs;
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push * far));
   pos.x += 0.18 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += 0.09 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
