@@ -25,7 +25,7 @@ const SCENES = [
   [3.8, 'love', 88, 100, '第7天：热情值爆表\n舔舔舔！这是金毛表达亲近的方式', 'Day 7: Maximum love. Licking is how a golden says "you\'re family".', '舔舔示好', '猫湿透了'],
   [4.6, 'why', 0, 0, '金毛为什么这么热情？\n它们生来就是要和人一起干活的狗', 'Bred in 19th-century Scotland to work with people — friendliness is in the genes.', '', ''],
   [4.8, 'back', 100, 100, '高冷的猫，最后也被焐热了\n金毛寿命约10–12年，好好陪它', 'Even the aloof cat warmed up. Goldens live about 10–12 years — cherish them.', '暖宝宝', '无'],
-  [3.6, 'shop', 0, 0, '视频同款好物 · 小黄车见\n咬咬玩具记得在主人看着时玩哦', 'Featured items in the cart. Supervise chew-toy play!', '', ''],
+  [3.6, 'shop', 0, 0, '视频同款好物 · 橱窗见\n咬咬玩具记得在主人看着时玩哦', 'Featured items in my showcase. Supervise chew-toy play!', '', ''],
   [3.6, 'end', 0, 0, '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
