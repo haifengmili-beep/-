@@ -12,7 +12,7 @@ function curlTex(base, lt, dk, seed) {
   const t = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     const r = rng(seed);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 0; i++) {   // 不画小圈圈: 用户觉得乱、显脏, 毛团保持干净的纯色
       const x = r() * w, y = r() * h, s = 7 + r() * 8, a = r() * 6.28;
       g.strokeStyle = r() < 0.55 ? lt : dk; g.lineWidth = 3.2; g.lineCap = 'round';
       for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
