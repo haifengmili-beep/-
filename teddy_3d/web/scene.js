@@ -17,7 +17,6 @@ await document.fonts.load(`80px ${FONT}`, '狗');
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 天数起, 天数止, 字幕, 英文, 你的状态, 豆豆的状态, 红标签]
 const SCENES = [
-  [3.0, 'hook', 0, 0, '', '', '', '', ''],
   [4.5, 'o_intro', 0, 0, '先认识一下豆豆：它是一只“泰迪”\n可世界上并没有“泰迪”这个品种', 'Meet Doudou, a "teddy". But there is no dog breed called "teddy".', '', '', ''],
   [5.5, 'o_water', 0, 0, '它的祖先是贵宾犬，几百年前在欧洲\n是帮猎人下水叼回野鸭的水猎犬', 'Its ancestor is the poodle, a water dog that fetched ducks for hunters in Europe.', '', '', ''],
   [5.0, 'o_clip', 0, 0, '据说夸张的“狮子装”原本很实用：\n胸口关节留毛保暖，其余剪短游得快', 'The famous poodle clip is said to be practical: warm joints and chest, less drag in water.', '', '', ''],
@@ -494,11 +493,11 @@ function setup(name, lt, dur, gt) {
       // 科普 1/5: 紫色小台子, 豆豆 (穿着小裙子) 从天而降, 名片弹出: 豆豆 · 杏色 · “泰迪”
       room.visible = false; stage.visible = true; stage.material.color.set('#d9c4f5'); setSky('#b394ea', '#e8dcfb');
       dog.root.scale.setScalar(0.62); dog.root.position.set(0.15, 0, 0.6); dog.root.rotation.y = 0.45 + 0.2 * Math.sin(lt * 0.8);
-      dog.update(gt, { fluff: 0.3, dress: 1, dropY: drop(lt - 0.15), tongue: lt > 1.2, wag: 4, wagAmp: 0.6, hop: lt > 1.0 ? 0.3 : 0, tilt: lt > 2.4 ? 0.3 * Math.sin((lt - 2.4) * 2.5) : 0, eyes: lt > 2.6 && lt < 3.4 ? 'big' : 'happy' });
+      dog.update(gt, { fluff: 0.3, dress: 1, dropY: drop(lt + 0.35), tongue: lt > 1.2, wag: 4, wagAmp: 0.6, hop: lt > 1.0 ? 0.3 : 0, tilt: lt > 2.4 ? 0.3 * Math.sin((lt - 2.4) * 2.5) : 0, eyes: lt > 2.6 && lt < 3.4 ? 'big' : 'happy' });
       const p = smooth(lt / 4.5);
       set({ camPos: [lerp(0.6, 0.2, p), 2.2, lerp(8.4, 7.6, p)], camTgt: [0.1, 1.05, 0.4], fov: 34 });
       L(() => {   // 名片
-        const age = lt - 0.9; if (age < 0) return; const k = back(age / 0.4);
+        const age = lt - 0.4; if (age < 0) return; const k = back(age / 0.4);
         ctx.save(); ctx.translate(290, 560 + 4 * Math.sin(age * 2.2)); ctx.rotate(-0.04); ctx.scale(k, k);
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-220, -110, 440, 220, 28); ctx.fill();
         txt('豆豆', 0, -48, 64, INK); txt('杏色 · 2 岁 · 女孩', 0, 14, 30, '#8a6f90');
@@ -506,7 +505,7 @@ function setup(name, lt, dur, gt) {
         ctx.restore();
       });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.9, 0]); pop('？', x + 130, y - 40, 110, RED, lt - 2.6); });
-      L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.4, 250));
+      L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 0.9, 250));
       break;
     }
     case 'o_water': {

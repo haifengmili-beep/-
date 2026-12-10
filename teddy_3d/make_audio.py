@@ -6,7 +6,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("hook", 3.0), ("o_intro", 4.5), ("o_water", 5.5), ("o_clip", 5.0), ("o_size", 5.0), ("o_bear", 5.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
+DURS = [("o_intro", 4.5), ("o_water", 5.5), ("o_clip", 5.0), ("o_size", 5.0), ("o_bear", 5.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -106,13 +106,9 @@ def main(path):
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
 
     # 开场: 呼唤 (两个上扬音) -> 豆豆落地 boing boing -> 小跑 -> 汪
-    # 前三秒钩子: 云蹦蹦蹦冲过来 -> 汪 -> 扑通 -> 倒带
-    for j, tb in enumerate([0.02, 0.57, 1.13]): boing(tb, 0.16, 160, 420, 0.3); add(thud(120), tb, 0.25)
-    woof(0.55, 0.2, 1.1); add(thud(90), 1.7, 0.5); poof(1.72, 0.35)
-    add(glide(1400, 180, 0.6), 2.35, 0.06); add(noise(0.6, 20, 3), 2.35, 0.05)
     # 泰迪的身世 (科普 5 段)
-    S = STARTS["o_intro"]; add(thud(140), S + 0.15 + 0.62, 0.35); boing(S + 0.8, 0.15); woof(S + 1.3, 0.16, 1.3)
-    for j, m in enumerate([84, 88, 91]): add(note(mtof(m), 0.4, "sin"), S + 0.9 + j * 0.06, 0.05)   # 名片弹出
+    S = STARTS["o_intro"]; boing(S + 0.05, 0.15); woof(S + 0.6, 0.16, 1.3)
+    for j, m in enumerate([84, 88, 91]): add(note(mtof(m), 0.4, "sin"), S + 0.4 + j * 0.06, 0.05)   # 名片弹出
     boing(S + 2.6, 0.1, 300, 700, 0.25)   # ？
     S = STARTS["o_water"]; steps(S + 0.1, 5, 0.16); add(noise(0.6, 6, 4), S + 1.35, 0.45); add(thud(80), S + 1.35, 0.3)   # 哗啦
     for j in range(10): add(noise(0.12, 25, 3), S + 1.9 + j * 0.24, 0.06)   # 划水
