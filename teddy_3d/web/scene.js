@@ -315,7 +315,7 @@ function drawHUD(sc, lt) {
 function drawCaption(sc, lt) {
   const [, , , , cap, en] = sc; if (!cap) return;
   const lines = cap.split('\n');
-  const y0 = 1560 - (lines.length - 1) * 40;
+  const y0 = 1300 - (lines.length - 1) * 40;   // 字幕上移, 避开抖音底部的文案和按钮
   let fs = 66; ctx.font = `${fs}px ${FONT}`;
   while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
   lines.forEach((l, i) => { const u = lt - 0.15 - i * 0.35; if (u > 0) txt(l, 540, y0 + i * 84, Math.max(8, fs * back(u / 0.35)), '#ffe14a', '#6e3a3c', 14); });
@@ -466,7 +466,7 @@ function setup(name, lt, dur, gt) {
       }
       if (k === 0) {
         set({ camPos: [0.9, 1.3, 8.6], camTgt: [0.2, 1.0 + hopY * 0.3, bz], fov: 40, shake: hopY < 0.08 ? 0.01 : 0.003 });
-        L(() => { const [x, y] = proj(dog.ballNose, [0, 0.3, 0]); pop('汪！', x + 150, y - 140, 100, ORANGE, lt - 0.55); });
+        L(() => { const [x, y] = proj(dog.ballNose, [0, 0.3, 0]); pop('汪！', x + 150, Math.max(y - 40, 420), 100, ORANGE, lt - 0.55); });
       } else if (k === 1) {
         fluffBits.slice(0, 16).forEach(m => m.visible = true); burst(fluffBits.slice(0, 16), lt - 1.7, [0.2, 1.2, 4.6], 1.0, 0);
         set({ st, camPos: [0.5, 1.3, 6.6], camTgt: [0.2, 1.1, 3.2], fov: 44, shake: 0.03 * (1 - clamp((lt - 1.7) / 0.6)) });
@@ -530,7 +530,7 @@ function setup(name, lt, dur, gt) {
       set({ camPos: [dx * 0.7, 2.6, 8.4], camTgt: [dx * 0.75, 0.3, -0.3], fov: 40 });
       L(() => pop('哗啦！', 540, 760, 100, SKY, lt - jump - 0.45));
       L(() => { if (lt < grab) { const [x, y] = projW([duck.position.x, 0.9, duck.position.z]); bubble('嘎？', x + 40, y - 40, 40, lt - 1.8); } });
-      L(() => pill('Pudel（德语）＝ 玩水、溅水花', 540, 1300, 42, SKY, '#fff', lt - 1.6));
+      L(() => pill('Pudel（德语）＝ 玩水、溅水花', 540, 1150, 42, SKY, '#fff', lt - 1.6));
       L(() => pill('最早的工作：水猎犬', 540, 300, 44, MINT, '#fff', lt - 0.4));
       break;
     }
@@ -546,7 +546,7 @@ function setup(name, lt, dur, gt) {
       const p = smooth(lt / 5);
       set({ camPos: [lerp(0.8, 0.4, p), 2.0, lerp(8.2, 7.6, p)], camTgt: [0.1, 0.75, 0.4], fov: 36 });
       L(() => { const [x, y] = proj(dog.bodyPivot, [0, 0.9, 0.5]); arrow(300, 560, x - 10, y - 10, lt - 0.5, ORANGE); pill('胸口留毛：保暖', 300, 520, 40, ORANGE, '#fff', lt - 0.5); });
-      L(() => { const [x, y] = proj(dog.legs[0], [0, -0.42, 0]); arrow(760, 1240, x + 20, y + 10, lt - 1.3, SKY); pill('关节毛球：保护关节', 760, 1290, 40, SKY, '#fff', lt - 1.3); });
+      L(() => { const [x, y] = proj(dog.legs[0], [0, -0.42, 0]); arrow(760, 1100, x + 20, y + 10, lt - 1.3, SKY); pill('关节毛球：保护关节', 760, 1150, 40, SKY, '#fff', lt - 1.3); });
       L(() => { const [x, y] = proj(dog.bodyPivot, [0, 0.95, -0.6]); arrow(800, 640, x + 10, y - 10, lt - 2.1, MINT); pill('其余剪短：游得更快', 780, 600, 40, MINT, '#fff', lt - 2.1); });
       L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 2.6, 250));
       break;
@@ -564,7 +564,7 @@ function setup(name, lt, dur, gt) {
       [['标准型', 0.5], ['迷你型', 1.0], ['玩具型', 1.5]].forEach(([s_, a], i) =>
         L(() => { const [px, py] = proj(ds[i].headPivot, [0, 1.5, 0]); pill(s_, px, py - 20, 40, [ORANGE, PINK, LAV][i], '#fff', lt - a); }));
       L(() => { const [x, y] = proj(dogC.headPivot, [0, 2.0, 0]); bubble('泰迪多是这么小', Math.min(x, 820), y - 110, 34, lt - 2.2); });
-      L(() => pill('贵宾犬很聪明：犬类智商排行常居第 2', 540, 1300, 38, MINT, '#fff', lt - 2.8));
+      L(() => pill('贵宾犬很聪明：犬类智商排行常居第 2', 540, 1150, 38, MINT, '#fff', lt - 2.8));
       break;
     }
     case 'o_bear': {
@@ -579,7 +579,7 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = projW([-0.75, 1.45, 0.5]); bubble('泰迪熊', x, y - 20, 40, lt - 0.6); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.8, 0]); bubble('泰迪（贵宾犬）', Math.min(x + 30, 800), Math.max(y - 40, 300), 40, lt - 1.2, '#ffffff', PINK); });
       L(() => pop('像不像？', 540, 720, 90, ORANGE, lt - 2.0));
-      L(() => pill('泰迪 ＝ 贵宾犬 ＋ 泰迪熊造型', 540, 1300, 44, RED, '#fff', lt - 2.6));
+      L(() => pill('泰迪 ＝ 贵宾犬 ＋ 泰迪熊造型', 540, 1150, 44, RED, '#fff', lt - 2.6));
       break;
     }
     case 'm1': {
@@ -593,7 +593,7 @@ function setup(name, lt, dur, gt) {
         dog.update(gt, { fluff: f, dress: 1, tilt: lt > 1.5 ? 0.35 * Math.sin((lt - 1.5) * 2) : 0, wag: 3, wagAmp: 0.5, eyes: lt > EV.m1Pop && lt < EV.m1Pop + 0.6 ? 'big' : 'normal' });
         set({ st, ...MIRROR_SHOT(), calm: false });
         L(() => { const [x, y] = proj(dog.headPivot, [0, 1.6, 0]); pop('噗！', x + 160, y - 60, 90, ORANGE, lt - EV.m1Pop); });
-        L(() => pill('镜子里这是谁？', 540, 1290, 42, LAV, '#fff', lt - 1.6));
+        L(() => pill('镜子里这是谁？', 540, 1150, 42, LAV, '#fff', lt - 1.6));
         L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.0, 250));
       } else {
         dog.root.position.set(0.5, 0, 1.0); dog.root.rotation.y = -0.9;
@@ -626,9 +626,9 @@ function setup(name, lt, dur, gt) {
         if (bonk) stars3.forEach((s, i) => { s.visible = true; const a = lt * 5 + i * 1.256, c = wp(dog.headPivot, [0, 1.1, 0]); s.position.set(c[0] + Math.cos(a) * 0.35, c[1] + 0.06 * Math.sin(a * 2), c[2] + Math.sin(a) * 0.35); s.scale.setScalar(0.22); });
         set({ st, camPos: [1.3, 1.1, 5.4], camTgt: [0.3, 0.55, TLEG[1]], fov: 38, shake: lt > EV.m3Bonk && lt < EV.m3Bonk + 0.25 ? 0.012 : 0 });
         L(() => pop('咚！', 760, 640, 120, RED, lt - EV.m3Bonk));
-        L(() => pill('刘海太长，啥也看不见', 540, 1290, 40, ORANGE, '#fff', lt - 1.9));
+        L(() => pill('刘海太长，啥也看不见', 540, 1150, 40, ORANGE, '#fff', lt - 1.9));
         L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', Math.max(x + 200, 560), y - 50, 36, lt - 0.3); });
-        L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.4, 250));
+        L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.4, 330));
       } else if (k === 1) {
         girl.root.position.set(SOFA[0] + 0.2, 0.62, SOFA[1] + 0.35);
         girl.update(lt, { sit: 1, pet: 1, headPitch: 0.3, headYaw: 0.4 * Math.sin(lt * 3), mood: 'shock' });
@@ -703,7 +703,7 @@ function setup(name, lt, dur, gt) {
       if (k === 0) {
         set({ st, camPos: [0.2, 3.8, 11.8], camTgt: [-0.2, 1.3, 0.2], fov: 36, calm: true });
         L(() => { const [x, y] = proj(girl.headG, [0, 1.25, 0]); bubble('豆豆？你去哪儿了？', x + 60, y - 20, 40, lt - EV.cxCall); });
-        L(() => pill('……那朵云，就是豆豆', 540, 1290, 42, RED, '#fff', lt - 1.3));
+        L(() => pill('……那朵云，就是豆豆', 540, 1150, 42, RED, '#fff', lt - 1.3));
       } else if (k === 1) {
         set({ st, camPos: [bx + 2.9, 2.0, bz + 5.8], camTgt: [bx + 0.6, 1.2, bz], fov: 40, calm: true });
         L(() => { const [x, y] = proj(dog.ballNose, [0, 0, 0]); pop('汪！', x + 120, y - 120, 110, ORANGE, lt - EV.cxWoof); });
@@ -714,7 +714,7 @@ function setup(name, lt, dur, gt) {
         L(() => pill('慢 动 作', 540, 170, 38, 'rgba(66,38,63,0.75)', '#fff', lt - 3.9));
       } else {
         set({ st, camPos: [GPOS[0] + 0.7, 7.6, GPOS[2] + 6.2], camTgt: [GPOS[0], 0.3, GPOS[2] + 0.6], fov: 36, shake: lt < EV.cxHit + 0.3 ? 0.012 : 0 });
-        L(() => pop('扑通！', 680, 1180, 120, ORANGE, lt - EV.cxHit));
+        L(() => pop('扑通！', 680, 980, 120, ORANGE, lt - EV.cxHit));
         L(() => { const [x, y] = proj(dog.ballNose, [0, 0.5, 0]); bubble('我在这儿！', x + 140, y - 120, 44, lt - EV.cxHit - 0.4, '#ffffff', PINK); });
         L(() => { const [x, y] = projW([GPOS[0], 0.9, GPOS[2] - 0.6]); bubble('……豆豆你在哪儿？', x + 240, y + 60, 40, lt - EV.cxHit - 1.0); });
       }
@@ -722,7 +722,7 @@ function setup(name, lt, dur, gt) {
     }
     case 'why': {
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
-      dog.root.scale.setScalar(0.9); dog.root.position.set(0, 0, 0.6); dog.root.rotation.y = 0.35 + 0.25 * Math.sin(lt * 0.6);
+      dog.root.scale.setScalar(0.5); dog.root.position.set(0, 0, 0.6); dog.root.rotation.y = 0.35 + 0.25 * Math.sin(lt * 0.6);
       dog.update(gt, { fluff: 1.0, bangs: 0.6, dropY: drop(lt - 0.35), yaw: -0.3 * Math.sin(lt * 0.9), tilt: 0.15 * Math.sin(lt * 1.3), look: Math.sin(lt * 0.9), wag: 2.5, hop: 0.2 });
       const facts = [
         ['单层卷毛', '贵宾犬没有厚厚的底绒，', '换毛季也很少大把掉毛'],
@@ -741,9 +741,9 @@ function setup(name, lt, dur, gt) {
         txt(l1, -215, -22, fs, INK, null, 0, 'left'); txt(l2, -215, 28, fs - 4, '#8a6f90', null, 0, 'left');
         ctx.restore();
       }));
-      L(() => pill('建议每 4–8 周修剪一次，平时常梳毛', 540, 1300, 40, MINT, '#fff', lt - 5.0));
+      L(() => pill('建议每 4–8 周修剪一次，平时常梳毛', 540, 1150, 40, MINT, '#fff', lt - 5.0));
       const p = smooth(lt / 7.5);
-      set({ camPos: [lerp(-0.4, 0.4, p), 2.6, lerp(10.6, 9.8, p)], camTgt: [0, 2.1, 0], calm: true });
+      set({ camPos: [lerp(-0.4, 0.4, p), 1.6, lerp(10.6, 9.8, p)], camTgt: [0, 0.75, 0], calm: true });
       break;
     }
     case 'back': {
@@ -797,7 +797,7 @@ function setup(name, lt, dur, gt) {
         fluffBits.slice(0, 10).forEach(m => m.scale.setScalar(0.45));
         set({ st, camPos: [pawW[0] + 2.2, pawW[1] + 1.1, pawW[2] + 3.4], camTgt: [pawW[0] - 0.3, pawW[1] + 0.35, pawW[2] - 0.2], fov: 38, calm: true });
         L(() => { const [x, y] = projW(pawW); pop('修修脚底毛～', x + 40, y - 260, 60, MINT, lt - EV.pawTrim); });
-        L(() => pill('脚掌毛太长，在地板上容易打滑', 540, 1290, 40, MINT, '#fff', lt - EV.pawTrim - 0.3));
+        L(() => pill('脚掌毛太长，在地板上容易打滑', 540, 1150, 40, MINT, '#fff', lt - EV.pawTrim - 0.3));
         L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - EV.paw - 0.1, 240));
       } else if (k === 2) {
         pile.visible = true; pile.position.set(0.0, 0, 1.6);
@@ -814,7 +814,7 @@ function setup(name, lt, dur, gt) {
         L(() => { const [x, y] = proj(girl.headG, [0, 1.3, 0]); bubble('原来你这么小一只！', x + 80, y - 30, 40, lt - EV.reveal - 0.1); });
         L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop(lt < EV.dressOn ? '好冷～' : '', x + 60, y - 30, 60, SKY, lt - EV.shake); });
         L(() => { const [x, y] = proj(dog.headPivot, [0, 1.5, 0]); pop('换上小裙子！', x + 40, y - 60, 60, PINK, lt - EV.dressOn); });
-        L(() => pill('刚剪短的毛不太保暖，天冷给它加件衣服', 540, 1290, 36, SKY, '#fff', lt - EV.shake - 0.2));
+        L(() => pill('刚剪短的毛不太保暖，天冷给它加件衣服', 540, 1150, 36, SKY, '#fff', lt - EV.shake - 0.2));
         L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - EV.dressOn - 0.2));
       } else {
         mirror.visible = true; frontWall.visible = true; pile.visible = true; pile.position.set(0.2, 0, 1.6);
@@ -826,7 +826,7 @@ function setup(name, lt, dur, gt) {
         girl.update(lt, { crouch: 0.7, pet: 1, headPitch: 0.15, mood: 'soft' });
         hearts.slice(0, 8).forEach((h, i) => { h.visible = true; const u = (lt * 0.4 + i / 8) % 1; h.position.set(MIRROR_SPOT.x + Math.sin(i * 2.1) * 1.0, 0.6 + u * 2.4, MIRROR_SPOT.z + Math.cos(i * 1.3) * 0.6); h.scale.setScalar(0.22 * Math.sin(Math.PI * u) + 0.01); });
         set({ st, ...MIRROR_SHOT(6.0, 1.1, 2.4), calm: true });
-        L(() => pill('镜子里，还是那个豆豆', 540, 1290, 42, MINT, '#fff', lt - EV.mirror - 0.3));
+        L(() => pill('镜子里，还是那个豆豆', 540, 1150, 42, MINT, '#fff', lt - EV.mirror - 0.3));
         L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - EV.mirror - 0.2));
       }
       break;
@@ -855,7 +855,10 @@ window.renderAt = (gt) => {
   dog.ball.rotation.set(0, 0, 0);
   const r = setup(name, lt, dur, gt);
   const sl = lt - r.st;
-  camera.fov = r.fov; camera.updateProjectionMatrix();
+  camera.fov = r.fov;
+  // 整个 3D 画面往上挪, 主体落在字幕上方 (字幕上移后不挡脸); 'why' 已单独构图
+  const VOFF = name === 'why' ? 0 : 230; camera.setViewOffset(W, H, 0, VOFF, W, H);
+  camera.updateProjectionMatrix();
   // 运镜: 每段第一个镜头切进来先冲一下再回弹 (安静镜头只慢推), 之后慢推 + 手持晃动
   const punch = r.calm || r.st > 0 ? 0 : 0.06 * (1 - back(sl / 0.6));
   const push = 1 - 0.05 * clamp(sl / 4) - punch - r.zoom;
@@ -880,8 +883,8 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = clamp((lt - 1) / 0.4);
     txt('评论区告诉我 ↓', 540, 830, 58, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
-    adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.9, 1460);
-    adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.2, 1640);
+    adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.9, 1150);
+    adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.2, 1330);
   }
   if (name.startsWith('o_')) {   // 科普章节角标: 泰迪的身世 n/5
     const n = ['o_intro', 'o_water', 'o_clip', 'o_size', 'o_bear'].indexOf(name) + 1, k = back(clamp(lt / 0.3));
@@ -889,9 +892,7 @@ window.renderAt = (gt) => {
     ctx.fillStyle = 'rgba(66,38,63,0.78)'; ctx.beginPath(); ctx.roundRect(-230, -40, 460, 80, 40); ctx.fill();
     txt(`泰迪的身世  ${n}/5`, 0, 2, 40, '#ffe14a'); ctx.restore();
   }
-  drawHUD(sc, lt);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
   if (lt < 0.3 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - lt / 0.3)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
