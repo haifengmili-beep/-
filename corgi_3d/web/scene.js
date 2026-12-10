@@ -574,15 +574,15 @@ function setup(name, lt, dur, gt) {
       L(() => pill('柯基从此在全世界出名', PX, 1290, 38, '#f2a900', '#fff', lt - 2.8));
       break;
     }
-    case 'smart': {    // 聪明 + 放牛本能: 追着她的脚后跟转圈
-      const a = lt * 1.4, R = 1.3;
-      owner.root.position.set(Math.cos(a) * R - 0.2, 0, Math.sin(a) * R * 0.6 - 0.2); owner.root.rotation.y = -a;
-      owner.update(gt, { walk: true, happy: lt > 1.5, talk: lt < 1.5, headYaw: -0.5 });
-      const b = a - 0.75;
-      corgi.root.position.set(Math.cos(b) * R - 0.2, 0, Math.sin(b) * R * 0.6 - 0.2); corgi.root.rotation.y = -b;
+    case 'smart': {    // 聪明 + 放牛本能: 她往前走, 柯基在后面追脚后跟 (保持距离, 不重叠)
+      const k = lt / dur, ox = lerp(-0.7, 1.5, k);
+      owner.root.position.set(ox, 0, 0.5); owner.root.rotation.y = Math.PI / 2;
+      owner.update(gt, { walk: true, happy: lt > 1.5, talk: lt < 1.5, headYaw: -0.85, look: 1 });
+      const gap = 2.05 + 0.15 * Math.sin(lt * 5);   // 柯基中心到她的距离: 鼻子刚好够到脚后跟
+      corgi.root.position.set(ox - gap, 0, 0.55); corgi.root.rotation.y = Math.PI / 2;
       corgi.update(gt, { L: 0.3, walk: 1, run: true, mouth: (lt % 0.8) < 0.3 ? 'o' : 'tongue', eyes: 'happy', pitch: 0.1, wag: 22 });
       catOnArm({ eyes: 'half', mouth: 'w', yaw: 0.6, look: Math.sin(lt * 1.4) });
-      camPos = [0.0, 3.6, 14]; camTgt = [-0.4, 1.3, -0.4]; camera.fov = 38;
+      camPos = [0.2, 3.2, 14]; camTgt = [0.2, 1.3, 0]; camera.fov = 38;
       L(() => pill('《狗的智商》排名第11（彭布罗克）', PX, 1290, 34, LAV, '#fff', lt - 0.6));
       L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.3, 0]); bubble('赶你！', x, y, lt - 1.6, 40, ORANGE); });
       break;
