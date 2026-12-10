@@ -45,7 +45,6 @@ const KNOW = { wales: ['老家: 英国·威尔士', '身份: 农家牧牛犬'], 
   gene: ['基因: FGF4', '软骨发育不良型'], breeds: ['1934年', '分成两个品种'], royal: ['1933年进王室', '女王养过30多只'],
   smart: ['智商: 第11名', '本能: 追脚后跟'], shed: ['双层毛', '一年两次换毛'], care: ['重点: 护腰', '寿命: 约12-15年'] };
 const KNOW_N = Object.keys(KNOW);
-const DANMAKU = ['女王同款！', '王室狗狗', '贵族短腿', '哈哈哈哈', '皇冠好可爱', 'awsl', '我家柯基也是贵族', '短腿也能当王子', '屁屁好圆', '+1', '涨知识了', '原来如此'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ee7a3c';
 
 // ------------------------------------------------------------------ renderer
@@ -381,19 +380,6 @@ function drawCaption(sc, lt) {
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
-function drawDanmaku(gt) {   // 满屏弹幕: 柯基戴上皇冠那一刻
-  const start = STARTS[IDX.royal] + 1.6, end = STARTS[IDX.royal] + SCENES[IDX.royal][0] - 0.2;
-  if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.0), r = rng(2026);
-  const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 60; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 160, y = 760 + Math.floor(r() * 8) * 52;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
-    const x = W - (gt - t0) * sp;
-    if (x < -500 || x > W || !keep) continue;
-    txt(s, x, y, 38, col, INK, 6, 'left');
-  }
-}
 
 // ------------------------------------------------------------------ 每段场景
 let labels = [];
@@ -440,16 +426,16 @@ function setup(name, lt, dur, gt) {
   const ownerSit = (o) => { owner.root.position.set(OWN[0], SEAT, OWN[1]); owner.update(gt, { sit: true, ...o }); };
   const purpleStage = () => { room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6'); };
   switch (name) {
-    case 'cold': {     // 钩子: 先放最有看点的真实画面 —— 慢动作里牛蹄从柯基头顶扫过
+    case 'cold': {     // 钩子: 牛往后踢, 牛蹄从矮矮的柯基头顶扫过 (0.5 倍慢放, 镜头一直横移, 画面连续地动)
       fieldBg();
-      cows[0].root.position.set(0.0, 0, 0); cows[0].root.rotation.y = -Math.PI / 2;
-      const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 0.2) / 2.4)));
-      cows[0].update(lt * 0.25 + 3, { kick });
-      cows[0].root.scale.setScalar(1.15); corgi.root.scale.setScalar(0.72);
-      corgi.root.position.set(2.55, 0, 0.15); corgi.root.rotation.y = -Math.PI / 2;
-      corgi.update(lt * 0.3 + 5, { L: 0.3, ears: kick, pitch: 0.2 * kick, eyes: kick > 0.6 ? 'dot' : 'normal', mouth: 'o', wag: 6 });
-      camPos = [1.1, 1.1, 13.5]; camTgt = [1.1, 2.9, 0]; camera.fov = 40;
-      L(() => { ctx.fillStyle = '#ff3d6e'; if ((lt % 1) < 0.6) { ctx.beginPath(); ctx.arc(W - 330, 230, 12, 0, 7); ctx.fill(); } txt('慢动作 ×0.25', W - 190, 230, 38, '#fff', INK, 8); });
+      cows[0].root.position.set(0.0, 0, 0); cows[0].root.rotation.y = -Math.PI / 2; cows[0].root.scale.setScalar(1.15);
+      const kick = smooth((lt - 0.2) / 1.0) * (1 - smooth((lt - 1.8) / 1.0));
+      cows[0].update(gt, { kick });
+      corgi.root.scale.setScalar(0.72); corgi.root.position.set(2.55, 0, 0.15); corgi.root.rotation.y = -Math.PI / 2;
+      corgi.update(gt, { L: 0.3, ears: kick, pitch: 0.2 * kick, eyes: kick > 0.6 ? 'dot' : 'normal', mouth: 'o', wag: 10 });
+      const pan = smooth(lt / 3.0);
+      camPos = [lerp(-0.2, 2.2, pan), 1.1, 13.5]; camTgt = [lerp(0.7, 1.5, pan), 2.9, 0]; camera.fov = 40;
+      L(() => { ctx.fillStyle = '#ff3d6e'; if ((lt % 1) < 0.6) { ctx.beginPath(); ctx.arc(W - 330, 230, 12, 0, 7); ctx.fill(); } txt('慢动作', W - 210, 230, 38, '#fff', INK, 8); });
       L(() => { const [hx, hy] = proj(cows[0].legs[2], [0, -1.08, 0]); if (kick > 0.2) { ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(hx, hy, 60, 0, 7); ctx.stroke(); } });
       break;
     }
@@ -680,12 +666,6 @@ window.renderAt = (gt) => {
       txt('柯基的腿', 0, -58, 78, INK); txt('为什么这么短？', 0, 52, 88, ORANGE); ctx.restore();
     }
     if (lt > 0.7) txt('它又是从哪里来的？', 540, 790, 70 * back((lt - 0.7) / 0.4), '#fff', INK, 12);
-    if (lt > dur - 0.45) {   // 倒带: 横向错位条纹 + ⏪
-      const k = (lt - dur + 0.45) / 0.45, r = rng(Math.floor(gt * 30));
-      ctx.fillStyle = `rgba(255,255,255,${0.25 * k})`; ctx.fillRect(0, 0, W, H);
-      for (let b = 0; b < 10; b++) { const y = r() * H, h = 10 + r() * 50; ctx.drawImage(out, 0, y, W, h, (r() - 0.5) * 120 * k, y, W, h); }
-      txt('⏪', 540, 1150, 150, '#fff', INK, 12);
-    }
   }
   if (name === 'm20' && lt > TURN) { ctx.fillStyle = `rgba(20,16,60,${0.28 * smooth((lt - TURN) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   if (name === 'end') {
@@ -701,7 +681,6 @@ window.renderAt = (gt) => {
   drawHUD(i, lt);
   drawChapter(name, lt);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
