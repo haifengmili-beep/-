@@ -355,8 +355,8 @@ function drawIcon(kind, x, y, s_) {
 }
 function adCard(kind, title, sub, age, y = 640) {
   if (age < 0) return;
-  const k = back(age / 0.45), x = W - 34 - 440 * k + 440 * 0 ;
-  ctx.save(); ctx.translate(W - 34 - 440 + (1 - k) * 480, y + 4 * Math.sin(age * 2.5));
+  const k = back(age / 0.45), S_ = 1.5;   // 卡片放大 1.5 倍 (660×240)
+  ctx.save(); ctx.translate(W - 30 - 440 * S_ + (1 - k) * 720, y + 4 * Math.sin(age * 2.5)); ctx.scale(S_, S_);
   ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(0, 0, 440, 160, 26); ctx.fill();
   ctx.fillStyle = kind === 'trimmer' ? '#e4f4e0' : '#efe6fb'; ctx.beginPath(); ctx.roundRect(14, 14, 132, 132, 20); ctx.fill();
   drawIcon(kind, 80, 84, 1.05);
@@ -498,7 +498,7 @@ function setup(name, lt, dur, gt) {
       set({ camPos: [lerp(0.6, 0.2, p), 2.2, lerp(8.4, 7.6, p)], camTgt: [0.1, 1.05, 0.4], fov: 34 });
       L(() => {   // 名片
         const age = lt - 0.4; if (age < 0) return; const k = back(age / 0.4);
-        ctx.save(); ctx.translate(290, 560 + 4 * Math.sin(age * 2.2)); ctx.rotate(-0.04); ctx.scale(k, k);
+        ctx.save(); ctx.translate(250, 700 + 4 * Math.sin(age * 2.2)); ctx.rotate(-0.04); ctx.scale(k, k);
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-220, -110, 440, 220, 28); ctx.fill();
         txt('豆豆', 0, -48, 64, INK); txt('棕色 · 2 岁 · 女孩', 0, 14, 30, '#8a6f90');
         ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(-120, 44, 240, 50, 25); ctx.fill(); txt('品种：泰迪？', 0, 70, 30, '#fff');
@@ -626,7 +626,7 @@ function setup(name, lt, dur, gt) {
         set({ st, camPos: [1.3, 1.1, 5.4], camTgt: [0.3, 0.55, TLEG[1]], fov: 38, shake: lt > EV.m3Bonk && lt < EV.m3Bonk + 0.25 ? 0.012 : 0 });
         L(() => pop('咚！', 760, 640, 120, RED, lt - EV.m3Bonk));
         L(() => pill('刘海太长，啥也看不见', 540, 1150, 40, ORANGE, '#fff', lt - 1.9));
-        L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', 300, Math.max(y - 50, 150), 34, lt - 0.3); });
+        L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', 290, 640, 36, lt - 0.3); });
         L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.4, 330));
       } else if (k === 1) {
         girl.root.position.set(SOFA[0] + 0.2, 0.62, SOFA[1] + 0.35);
@@ -856,7 +856,7 @@ window.renderAt = (gt) => {
   const sl = lt - r.st;
   camera.fov = r.fov;
   // 整个 3D 画面往上挪, 主体落在字幕上方 (字幕上移后不挡脸); 'why' 已单独构图
-  const VOFF = name === 'why' ? 0 : 230; camera.setViewOffset(W, H, 0, VOFF, W, H);
+  const VOFF = name === 'why' || name === 'end' ? 0 : 230; camera.setViewOffset(W, H, 0, VOFF, W, H);
   camera.updateProjectionMatrix();
   // 运镜: 每段第一个镜头切进来先冲一下再回弹 (安静镜头只慢推), 之后慢推 + 手持晃动
   const punch = r.calm || r.st > 0 ? 0 : 0.06 * (1 - back(sl / 0.6));
@@ -876,14 +876,14 @@ window.renderAt = (gt) => {
   if (name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
-    txt('它的毛一直在长，', 540, 500, 64, '#ffffff', '#c23f74', 12);
-    txt('它的漂亮交给了你', 540, 590, 64, '#ffffff', '#c23f74', 12);
-    txt('你家狗狗多久剪一次毛？', 540, 720, 52, INK, '#ffffff', 10);
+    txt('它的毛一直在长，', 540, 640, 64, '#ffffff', '#c23f74', 12);
+    txt('它的漂亮交给了你', 540, 730, 64, '#ffffff', '#c23f74', 12);
+    txt('你家狗狗多久剪一次毛？', 540, 850, 52, INK, '#ffffff', 10);
     ctx.globalAlpha = clamp((lt - 1) / 0.4);
-    txt('评论区告诉我 ↓', 540, 830, 58, '#a2285e', '#ffffff', 10);
+    txt('评论区告诉我 ↓', 540, 950, 58, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
-    adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.9, 1150);
-    adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.2, 1330);
+    adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.9, 70);
+    adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.2, 330);
   }
   if (name.startsWith('o_')) {   // 科普章节角标: 泰迪的身世 n/5
     const n = ['o_intro', 'o_water', 'o_clip', 'o_size', 'o_bear'].indexOf(name) + 1, k = back(clamp(lt / 0.3));
