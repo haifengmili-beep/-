@@ -395,9 +395,11 @@ function drawMuzzle(g, s) {   // 嘴套正面: 嘴巴 / 舌头
   if (s.mouth === 'tongue') { g.fillStyle = '#f2788f'; g.beginPath(); g.roundRect(108, 84, 40, 70, 16); g.fill(); g.strokeStyle = '#d65a76'; g.lineWidth = 4; g.beginPath(); g.moveTo(128, 92); g.lineTo(128, 130); g.stroke(); }
 }
 
-export function makeCorgi() {
+// opt: { fur, furDk, longTail (卡迪根长尾巴), ear (耳朵大小) }
+export function makeCorgi(opt = {}) {
   const root = new THREE.Group(), all = new THREE.Group(); root.add(all);
-  const fur = std(CORGI.fur, { emissive: new THREE.Color(CORGI.fur), emissiveIntensity: 0.08 }), furDk = std(CORGI.furDk), white = std(CORGI.white);
+  const FUR = opt.fur || CORGI.fur, FURDK = opt.furDk || CORGI.furDk;
+  const fur = std(FUR, { emissive: new THREE.Color(FUR), emissiveIntensity: 0.08 }), furDk = std(FURDK), white = std(CORGI.white);
   const earIn = std(CORGI.earIn), nose = std(CORGI.nose, { roughness: 0.3 });
   // 腿: 上段橘色 (可拉长) + 白袜子 (不拉长)
   const legGeo = rbox(0.27, 1, 0.29, 0.06), legs = [];
@@ -411,10 +413,14 @@ export function makeCorgi() {
   const torso = mesh(rbox(0.96, 0.72, 1.75, 0.12), fur); torso.position.set(0, 0.36, 0); body.add(torso);
   const belly = mesh(rbox(0.86, 0.22, 1.5, 0.08), white); belly.position.set(0, 0.1, 0); body.add(belly);
   const bib = mesh(rbox(0.82, 0.62, 0.2, 0.1), white); bib.position.set(0, 0.36, 0.82); body.add(bib);
-  const saddle = mesh(rbox(0.7, 0.06, 1.0, 0.03), furDk); saddle.position.set(0, 0.73, -0.15); body.add(saddle);
+  const saddleMat = std(FURDK, { emissive: new THREE.Color('#ffd34d'), emissiveIntensity: 0 });
+  const saddle = mesh(rbox(0.7, 0.06, 1.0, 0.03), saddleMat); saddle.position.set(0, 0.73, 0.25); body.add(saddle);
   const butt = mesh(rbox(0.92, 0.6, 0.22, 0.12), white); butt.position.set(0, 0.38, -0.86); body.add(butt);   // 蜜桃屁屁
   const tail = new THREE.Group(); tail.position.set(0, 0.55, -0.95); body.add(tail);
-  const tl = mesh(rbox(0.26, 0.24, 0.26, 0.1), fur); tl.position.z = -0.08; tail.add(tl);
+  const tl = mesh(rbox(0.26, 0.24, 0.26, 0.1), fur); tl.position.z = -0.08; tail.add(tl); tl.visible = !opt.longTail;
+  const ltail = []; { let p = tail; for (let k = 0; k < 7; k++) { const sg = new THREE.Group(); sg.position.z = k ? -0.2 : 0; p.add(sg);
+    const m = mesh(rbox(0.22 - k * 0.012, 0.22 - k * 0.012, 0.24, 0.08), k >= 5 ? white : fur); m.position.z = -0.1; sg.add(m); ltail.push(sg); p = sg; } }
+  ltail[0].visible = !!opt.longTail;
   // 头
   const headPivot = new THREE.Group(); headPivot.position.set(0, 0.62, 0.8); body.add(headPivot);
   const head = mesh(rbox(1.12, 0.96, 0.9, 0.1), fur); head.position.set(0, 0.42, 0.1); headPivot.add(head);
@@ -429,6 +435,7 @@ export function makeCorgi() {
   const ears = [];
   for (const sx of [-1, 1]) {
     const ep = new THREE.Group(); ep.position.set(sx * 0.33, 0.86, 0.08); headPivot.add(ep);
+    ep.scale.setScalar(opt.ear || 1);
     const e = mesh(new THREE.ConeGeometry(0.34, 0.8, 4, 1), fur); e.rotation.y = Math.PI / 4; e.position.y = 0.36; ep.add(e);
     const ei = mesh(new THREE.ConeGeometry(0.2, 0.55, 4, 1), earIn); ei.rotation.y = Math.PI / 4; ei.position.set(0, 0.28, 0.13); ep.add(ei);
     ears.push(ep);
@@ -440,7 +447,7 @@ export function makeCorgi() {
 
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, mouth: 'tongue' };
   const api = {
-    root, all, body, headPivot, ears, legs, tail, faceTex, st,
+    root, all, body, headPivot, ears, legs, tail, faceTex, st, saddleMat,
     // o: L 腿长, walk (0..1, 可 >1 跑), hop, dropY, yaw/pitch/tilt, ears(飞机耳), eyes, look, mouth, wag, helmet
     update(t, o = {}) {
       root.visible = true;
@@ -466,6 +473,8 @@ export function makeCorgi() {
                         -sx * (0.1 + 1.0 * flat + 0.2 * flick));
       });
       tail.rotation.y = 0.7 * Math.sin(t * (o.wag ?? 14));
+      if (opt.longTail) { tail.rotation.y *= 0.5; ltail.forEach((sg, k) => { sg.rotation.x = k ? 0.12 : 0.45; sg.rotation.y = 0.12 * Math.sin(t * (o.wag ?? 14) * 0.5 - k * 0.7); }); }
+      body.rotation.z = o.shake ? 0.3 * Math.sin(t * 40) * o.shake : 0;
       helmet.visible = ring.visible = !!o.helmet;
       Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'tongue' });
       st.open = 1;
@@ -634,7 +643,7 @@ export function makeOwner() {
       const br = 0.012 * Math.sin(t * 2.4);
       upper.scale.set(1, 1 + br, 1);
       const sit = o.sit ? 1 : 0;
-      hips.forEach((hp, i) => { hp.rotation.x = sit ? -Math.PI / 2 : 0; knees[i].rotation.x = sit ? Math.PI / 2 - 0.15 + 0.15 * Math.sin(t * 3 + i * 2) * (o.kick ? 1 : 0.3) : 0; });
+      hips.forEach((hp, i) => { hp.rotation.x = sit ? -Math.PI / 2 : (o.walk ? 0.5 * Math.sin(t * 8 + i * Math.PI) : 0); knees[i].rotation.x = sit ? Math.PI / 2 - 0.15 + 0.15 * Math.sin(t * 3 + i * 2) * (o.kick ? 1 : 0.3) : 0; });
       root.position.y = sit ? -0.13 : 0.015 * Math.sin(t * 2.4);
       upper.rotation.x = (o.lean || 0);
       Object.assign(st, { shock: !!o.shock, happy: !!o.happy, sad: !!o.sad, talk: o.talk ? Math.sin(t * 16) : 0, look: o.look ?? 0.5 * Math.sin(t * 0.7), lookY: o.lookY || 0 });
@@ -642,6 +651,7 @@ export function makeOwner() {
       drawOwnerFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
       const [L_, R_] = arms;
       L_.rotation.set(0, 0, -0.12 - 0.03 * Math.sin(t * 2.4)); R_.rotation.set(0, 0, 0.12 + 0.03 * Math.sin(t * 2.4));
+      if (o.walk) { L_.rotation.x = 0.5 * Math.sin(t * 8); R_.rotation.x = -0.5 * Math.sin(t * 8); }
       if (o.wave) L_.rotation.set(0, 0, -2.6 + 0.35 * Math.sin(t * 8));
       if (o.pat) R_.rotation.set(-0.3, 0, 0.9 + 0.25 * Math.abs(Math.sin(t * 7)));       // 拍拍旁边的座位
       if (o.reach) R_.rotation.set(-2.4 + 0.1 * Math.sin(t * 6), 0, 0.2);                 // 往上够
@@ -655,4 +665,40 @@ export function makeOwner() {
       });
     },
   };
+}
+
+
+// ------------------------------------------------------------------ 小精灵 (威尔士传说: 骑柯基的精灵)
+export function makeFairy() {
+  const root = new THREE.Group();
+  const skin = std('#f7d3bd'), dress = std('#ff9fc8', { emissive: new THREE.Color('#ff9fc8'), emissiveIntensity: 0.35 }), hair = std('#ffe07a', { emissive: new THREE.Color('#ffd34d'), emissiveIntensity: 0.3 });
+  const d = mesh(new THREE.ConeGeometry(0.16, 0.34, 8), dress); d.position.y = 0.17; root.add(d);
+  const h = box(0.22, 0.2, 0.2, skin, 0.06); h.position.y = 0.44; root.add(h);
+  const hr = box(0.26, 0.1, 0.24, hair, 0.04); hr.position.y = 0.56; root.add(hr);
+  const bun = box(0.1, 0.1, 0.1, hair, 0.04); bun.position.set(0, 0.62, -0.08); root.add(bun);
+  for (const sx of [-1, 1]) { const e = box(0.035, 0.05, 0.01, '#2a1a22', 0.01); e.position.set(sx * 0.05, 0.45, 0.101); root.add(e); }
+  const wingTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.6, 'rgba(170,225,255,0.7)'); gr.addColorStop(1, 'rgba(255,170,230,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(64, 64, 62, 40, 0, 0, 7); g.fill(); });
+  const wings = [];
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(0, 0.32, -0.08); root.add(piv);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), new THREE.MeshBasicMaterial({ map: wingTex, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    w.position.x = sx * 0.2; w.rotation.z = sx * 0.4; piv.add(w); wings.push([piv, sx]);
+  }
+  const wand = box(0.02, 0.24, 0.02, '#ffffff', 0.01); wand.position.set(0.16, 0.32, 0.08); wand.rotation.z = -0.6; root.add(wand);
+  const star = mesh(new THREE.OctahedronGeometry(0.05), std('#ffe14a', { emissive: new THREE.Color('#ffd34d'), emissiveIntensity: 1 })); star.position.set(0.26, 0.42, 0.08); root.add(star);
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { root, update(t) { root.visible = true; wings.forEach(([p, sx]) => { p.rotation.y = sx * (0.2 + 0.6 * Math.abs(Math.sin(t * 18))); }); star.rotation.y = t * 4; } };
+}
+
+// ------------------------------------------------------------------ 绵羊 (威尔士农场)
+export function makeSheep() {
+  const root = new THREE.Group(), wool = std('#fffaf2', { emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.1 }), dark = std('#3a3040');
+  const b = mesh(rbox(0.8, 0.6, 1.05, 0.25, 4), wool); b.position.y = 0.62; root.add(b);
+  const top = mesh(rbox(0.6, 0.2, 0.8, 0.1, 3), wool); top.position.y = 0.95; root.add(top);
+  const head = new THREE.Group(); head.position.set(0, 0.8, 0.55); root.add(head);
+  const hd = box(0.32, 0.34, 0.36, dark, 0.08); hd.position.z = 0.12; head.add(hd);
+  for (const sx of [-1, 1]) { const e = box(0.18, 0.08, 0.1, dark, 0.03); e.position.set(sx * 0.22, 0.08, 0.05); head.add(e); const ey = box(0.06, 0.06, 0.02, '#ffffff', 0.01); ey.position.set(sx * 0.08, 0.05, 0.305); head.add(ey); }
+  for (const [x, z] of [[-0.25, 0.32], [0.25, 0.32], [-0.25, -0.32], [0.25, -0.32]]) { const l = box(0.12, 0.38, 0.12, dark, 0.03); l.position.set(x, 0.19, z); root.add(l); }
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { root, update(t, ph = 0) { root.visible = true; head.rotation.x = 0.35 + 0.3 * Math.max(0, Math.sin(t * 1.3 + ph)); b.scale.y = 1 + 0.02 * Math.sin(t * 2.2 + ph); } };
 }
