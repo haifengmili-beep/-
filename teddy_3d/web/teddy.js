@@ -1,5 +1,5 @@
-// 3D 泰迪狗 (圆滚滚版, 不用方块): 全部由球体 + 卷毛小球团组成.
-//   卷毛 = 一个底层椭球 + 表面撒满的小球 (InstancedMesh, 每颗颜色略有深浅), 看起来毛茸茸一卷一卷.
+// 3D 泰迪狗 (圆滚滚版, 不用方块): 全部由球体 + 卷毛团组成, 卷毛有 5 种造型 (CURL_STYLES).
+//   卷毛 = 一个底层椭球 + 表面撒满的小卷 (InstancedMesh, 每颗颜色略有深浅), 看起来毛茸茸一卷一卷.
 import * as THREE from 'three';
 import { rng, std, mesh, lerp } from './lib.js';
 
@@ -9,28 +9,60 @@ export const TEDDY = { fur: '#d99a68', furLt: '#e8b383', furDk: '#b97a4c', muzzl
 const SPH = new THREE.SphereGeometry(1, 14, 10);
 const SPH_HI = new THREE.SphereGeometry(1, 28, 20);
 
-// 卷毛团: 椭球 (rx,ry,rz) 表面撒 n 颗小卷 (半径 cr)
+// ------------------------------------------------------------------ 卷毛造型 (makeTeddy({ style }) 选择)
+//   pom 小球卷 / ring 小圈圈卷 / spring 弹簧卷 / swirl 羊毛旋涡卷 / cloud 棉花糖蓬蓬卷
+class Helix extends THREE.Curve {      // 弹簧: 沿 +Y 伸出 2.5 圈
+  getPoint(u, v = new THREE.Vector3()) { const a = u * Math.PI * 5; return v.set(0.5 * Math.cos(a), u * 1.7, 0.5 * Math.sin(a)); }
+}
+class Swirl extends THREE.Curve {      // 旋涡: XY 平面里的蚊香圈, 中心微微鼓起 (法线 +Z)
+  getPoint(u, v = new THREE.Vector3()) { const a = u * Math.PI * 4.4, r = 0.12 + 0.9 * u; return v.set(r * Math.cos(a), r * Math.sin(a), 0.3 * (1 - u)); }
+}
+export const CURL_STYLES = {
+  pom:    { name: '小球卷',     en: 'Pom-pom',      geo: SPH,                                          density: 1,    size: 1,   orient: 'none' },
+  ring:   { name: '小圈圈卷',   en: 'Ring curls',   geo: new THREE.TorusGeometry(0.72, 0.3, 6, 14),     density: 0.5,  size: 1.35, orient: 'normal' },
+  spring: { name: '弹簧卷',     en: 'Spring curls', geo: new THREE.TubeGeometry(new Helix(), 36, 0.2, 5), density: 0.55, size: 1.15, orient: 'hang' },
+  swirl:  { name: '羊毛旋涡卷', en: 'Lamb swirls',  geo: new THREE.TubeGeometry(new Swirl(), 44, 0.16, 5), density: 0.38, size: 1.5, orient: 'normal' },
+  cloud:  { name: '棉花糖卷',   en: 'Cotton candy', geo: new THREE.SphereGeometry(1, 20, 14),             density: 0.2,  size: 2.1, orient: 'none', light: 0.35 },
+};
+let CUR = CURL_STYLES.pom;   // makeTeddy 构建时设置
+
+// 卷毛团: 椭球 (rx,ry,rz) 表面撒 n 颗小卷 (半径 cr), 造型由 CUR 决定
 export function fluff(rx, ry, rz, n, cr, seed, base = TEDDY.fur, skip = null) {
-  const g = new THREE.Group();
-  const core = mesh(SPH, std(base, { roughness: 0.95 })); core.scale.set(rx * 0.97, ry * 0.97, rz * 0.97); g.add(core);
-  const im = new THREE.InstancedMesh(SPH, std('#ffffff', { roughness: 0.92 }), n);
+  const S = CUR, g = new THREE.Group();
+  const baseC = new THREE.Color(base).lerp(new THREE.Color('#fff1e2'), S.light || 0);
+  const core = mesh(SPH, std(baseC.clone().multiplyScalar(0.92), { roughness: 0.95 })); core.scale.set(rx * 0.97, ry * 0.97, rz * 0.97); g.add(core);
+  n = Math.max(8, Math.round(n * S.density)); cr *= S.size;
+  const im = new THREE.InstancedMesh(S.geo, std('#ffffff', { roughness: 0.92 }), n);
   im.castShadow = true; im.receiveShadow = true;
-  const r = rng(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), c0 = new THREE.Color(TEDDY.furDk), c1 = new THREE.Color(TEDDY.furLt);
+  const r = rng(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), c = new THREE.Color(), c0 = new THREE.Color(TEDDY.furDk), c1 = new THREE.Color(TEDDY.furLt);
+  const UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(0, 0, 1), tgt = new THREE.Vector3();
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < n; i++) {
     const y = 1 - (i + 0.5) / n * 2, rad = Math.sqrt(1 - y * y), th = i * golden;
     const dir = new THREE.Vector3(Math.cos(th) * rad, y, Math.sin(th) * rad);
-    if (skip && skip(dir)) { m.makeScale(0, 0, 0); im.setMatrixAt(i, m); im.setColorAt(i, c); r(); r(); r(); r(); continue; }
+    if (skip && skip(dir)) { m.makeScale(0, 0, 0); im.setMatrixAt(i, m); im.setColorAt(i, c); continue; }
     const k = cr * (0.75 + r() * 0.5);
     const p = new THREE.Vector3(dir.x * rx, dir.y * ry, dir.z * rz).addScaledVector(dir, (r() - 0.3) * cr * 0.35);
+    q.identity();
+    if (S.orient === 'normal') {          // 圈圈/旋涡: 平面朝外, 随机倾斜 + 随机转角
+      tgt.copy(dir).add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7)).normalize();
+      q.setFromUnitVectors(FW, tgt).multiply(q2.setFromAxisAngle(FW, r() * Math.PI * 2));
+      if (S === CURL_STYLES.ring) p.addScaledVector(dir, -k * 0.25);
+    } else if (S.orient === 'hang') {     // 弹簧: 头顶朝上翘, 其余往下垂
+      tgt.copy(dir); if (dir.y < 0.55) tgt.add(new THREE.Vector3(0, -1.3, 0));
+      tgt.add(new THREE.Vector3(r() - 0.5, 0, r() - 0.5).multiplyScalar(0.4)).normalize();
+      q.setFromUnitVectors(UP, tgt).multiply(q2.setFromAxisAngle(UP, r() * Math.PI * 2));
+      p.addScaledVector(dir, -k * 0.4);
+    }
     m.compose(p, q, new THREE.Vector3(k, k, k)); im.setMatrixAt(i, m);
-    c.copy(new THREE.Color(base)).lerp(r() < 0.5 ? c0 : c1, r() * 0.6); im.setColorAt(i, c);
+    c.copy(baseC).lerp(r() < 0.5 ? c0 : c1, r() * (S.light ? 0.3 : 0.6)); im.setColorAt(i, c);
   }
   g.add(im);
   return g;
 }
 
-export function makeTeddy() {
+export function makeTeddy({ style = 'pom' } = {}) {
+  CUR = CURL_STYLES[style] || CURL_STYLES.pom;
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);          // 呼吸/蹦跳
   // 身体: 圆滚滚的椭球卷毛

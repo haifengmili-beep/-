@@ -48,3 +48,5 @@
 - **泰迪狗**（`teddy_3d/web/teddy.js` 的 `makeTeddy`）：**不是方块**，全身用球体 + 卷毛小球团（`fluff()`，InstancedMesh）搭，
   杏色卷毛、圆脸短毛嘴套、黑亮圆眼 + 白高光、吐舌头、长垂耳、头顶毛球 + 粉色蝴蝶结、粉项圈金铃铛、脚底小毛球、短毛球尾巴；
   会呼吸、眨眼/开心眯眼、歪头、摇尾巴、甩耳朵、走路、蹦跳。展示片：`teddy_3d/output/teddy_3d.mp4`。
+  卷毛有 5 种造型：`makeTeddy({ style })`，style = `pom` 小球卷（默认）/ `ring` 小圈圈卷 / `spring` 弹簧卷 / `swirl` 羊毛旋涡卷 / `cloud` 棉花糖卷
+  （`CURL_STYLES`）。对比片：`PAGE=styles` 页面，`teddy_3d/build_styles.sh` → `output/teddy_curl_styles.mp4`。
