@@ -17,7 +17,7 @@ await document.fonts.load(`80px ${FONT}`, '狗');
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 天数起, 天数止, 字幕, 英文, 你的状态, 豆豆的状态, 红标签]
 const SCENES = [
-  [4.5, 'title', 0, 0, '', '', '', '', ''],
+  [1.0, 'title', 0, 0, '', '', '', '', ''],
   [6.0, 'm1', 0, 30, '第1个月：毛长长一圈，脸更圆了\n泰迪的毛会一直长，不会停', 'Month 1: rounder and fluffier. A poodle\'s hair just keeps growing.', '疯狂拍照', '变成毛绒玩具', '毛量 ×2'],
   [6.0, 'm3', 30, 90, '第3个月：刘海盖住了眼睛\n看不清路，一头撞上桌腿', 'Month 3: the bangs cover its eyes. It walks straight into the table.', '找遥控器', '撞桌腿', '视野 -50%'],
   [6.0, 'm6', 90, 180, '第6个月：卷毛开始打结\n掉下的毛不落地，全缠在卷里', 'Month 6: the curls start to mat. Shed hair gets trapped in the curls.', '梳子卡住了', '一梳就疼', '打结 +99'],
@@ -406,16 +406,14 @@ function setup(name, lt, dur, gt) {
   const set = o => Object.assign(r, o);
   switch (name) {
     case 'title': {
-      // 0 客厅全景, 摇臂从高处降下: 她招手“豆豆～过来！”, 豆豆从天而降, 落地弹两下, 一路小跑扑到她脚边. 茶几上放着遥控器 (伏笔)
+      // 0 标题 1 秒: 客厅里豆豆蹲在她脚边摇尾巴, 镜头快速推近, 标题卡弹出 -> 直接进正题
       remoteOnTable.visible = true;
       girl.root.position.set(-1.1, 0, 1.0); girl.root.rotation.y = 0.5;
-      const run = smooth((lt - EV.tRun) / 1.3);
-      girl.update(lt, { wave: lt < EV.tRun + 0.6, crouch: 0.6 * smooth((lt - EV.tRun - 0.4) / 0.6), reach: lt > EV.tRun + 0.8, headPitch: 0.25 * run, mood: lt > 3.4 ? 'soft' : 'normal' });
-      dog.root.position.set(lerp(1.5, -0.35, run), 0, lerp(0.6, 1.45, run)); dog.root.rotation.y = lt < EV.tRun ? -0.3 : -1.15;
-      dog.update(gt, idle({ dropY: drop(lt - EV.tDrop), walk: run > 0 && run < 1 ? 1 : 0, walkHz: 14, tongue: lt > EV.tRun, wag: 4, wagAmp: 0.6, eyes: lt > 3.6 ? 'happy' : 'normal', yaw: lt < EV.tRun ? -0.4 : 0, hop: run >= 1 ? 0.5 : 0 }));
-      const k = smooth(lt / 4.5);
-      set({ camPos: [lerp(1.0, 0.7, k), lerp(5.6, 3.4, k), lerp(11.2, 9.8, k)], camTgt: [0.0, lerp(1.0, 0.9, k), 0.6], fov: 34, calm: true });
-      L(() => { const [x, y] = proj(girl.headG, [0, 1.25, 0]); bubble('豆豆～过来！', x, Math.max(y - 30, 760), 40, lt - EV.tCall); });
+      girl.update(lt + 3, { crouch: 0.6, reach: true, headPitch: 0.25, mood: 'soft' });
+      dog.root.position.set(-0.35, 0, 1.45); dog.root.rotation.y = -1.15;
+      dog.update(gt, idle({ tongue: true, wag: 4, wagAmp: 0.6, eyes: 'happy', hop: 0.5 }));
+      const k = smooth(lt / 1.0);
+      set({ camPos: [lerp(1.0, 0.8, k), lerp(4.6, 3.6, k), lerp(10.8, 9.6, k)], camTgt: [0.0, 0.95, 0.6], fov: 34, calm: true });
       break;
     }
     case 'm1': {
@@ -703,7 +701,7 @@ window.renderAt = (gt) => {
   ctx.drawImage(renderer.domElement, 0, 0);
   labels.forEach(f => f());
   if (name === 'title') {
-    const a = back(lt / 0.5);
+    const a = back(lt / 0.25);
     ctx.save(); ctx.translate(540, 380); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-450, -150, 900, 300, 36); ctx.fill();
     txt('假如你家泰迪', 0, -58, 70, INK); txt('一年不剪毛', 0, 50, 92, ORANGE); ctx.restore();

@@ -6,7 +6,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("title", 4.5), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
+DURS = [("title", 1.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -106,9 +106,7 @@ def main(path):
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
 
     # 开场: 呼唤 (两个上扬音) -> 豆豆落地 boing boing -> 小跑 -> 汪
-    add(glide(660, 880, 0.25), EV["tCall"], 0.05); add(glide(880, 990, 0.3), EV["tCall"] + 0.28, 0.05)
-    add(thud(140), EV["tDrop"] + 0.7, 0.4); boing(EV["tDrop"] + 0.72, 0.15)
-    steps(EV["tRun"], 9, 0.14); woof(3.6, 0.18, 1.2)
+    boing(0.02, 0.12); woof(0.45, 0.16, 1.2)   # 标题卡弹出 + 汪
     # 第1个月: 噗! 咔嚓咔嚓
     S = STARTS["m1"]
     poof(S + EV["m1Pop"])
