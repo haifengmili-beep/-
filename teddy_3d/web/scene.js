@@ -23,7 +23,7 @@ const SCENES = [
   [5.0, 'o_size', 0, 0, '后来人们培育出越来越小的体型\n泰迪大多是玩具或迷你贵宾', 'Later, smaller sizes were bred. Most "teddies" are toy or miniature poodles.', '', '', ''],
   [5.0, 'o_bear', 0, 0, '把脸剪圆、耳朵修短，像只泰迪熊\n这种造型在亚洲很流行，就被叫成了“泰迪”', 'Round face, short ears, like a teddy bear. The cut got popular in Asia, and the name stuck.', '', '', ''],
   [6.0, 'm1', 0, 30, '第1个月：毛长长一圈，脸更圆了\n泰迪的毛会一直长，不会停', 'Month 1: rounder and fluffier. A poodle\'s hair just keeps growing.', '疯狂拍照', '变成毛绒玩具', '毛量 ×2'],
-  [6.0, 'm3', 30, 90, '第3个月：刘海盖住了眼睛\n看不清路，一头撞上桌腿', 'Month 3: the bangs cover its eyes. It walks straight into the table.', '找遥控器', '撞桌腿', '视野 -50%'],
+  [3.5, 'm3', 30, 90, '第3个月：刘海盖住了眼睛\n看不清路，一头撞上桌腿', 'Month 3: the bangs cover its eyes. It walks straight into the table.', '找遥控器', '撞桌腿', '视野 -50%'],
   [6.0, 'm6', 90, 180, '第6个月：卷毛开始打结\n掉下的毛不落地，全缠在卷里', 'Month 6: the curls start to mat. Shed hair gets trapped in the curls.', '梳子卡住了', '一梳就疼', '打结 +99'],
   [7.5, 'climax', 180, 365, '第1年：家里多了一朵云\n豆豆呢？？', 'Year 1: there\'s a cloud in the living room. Where is Doudou??', '找狗', '我在这儿！', '毛量爆表！'],
   [7.5, 'why', 0, 0, '为什么泰迪一定要剪毛？\n毛一直长、很少掉，只能靠人剪', 'Why must a teddy be groomed? The hair keeps growing and rarely sheds.', '', '', ''],
@@ -613,7 +613,7 @@ function setup(name, lt, dur, gt) {
       // 3A 低机位侧面跟拍: 刘海盖住眼睛, 小跑……咚！撞上桌腿, 眼冒金星
       // 3B 她在沙发上翻靠垫: “遥控器呢？”
       // 3C 俯拍豆豆的背: 遥控器插在毛里 (观众知道, 她不知道)
-      const [k, st] = shotOf(lt, [2.4, 4.1]);
+      const [k, st] = shotOf(lt, [99]);   // 只留撞桌腿这一个镜头
       const f = lerp(0.6, 1.0, smooth(lt / 3)), bangs = clamp(0.5 + lt / 2);
       if (k === 0) {
         const bonk = lt > EV.m3Bonk, rb = clamp((lt - EV.m3Bonk) / 0.4);
@@ -626,7 +626,7 @@ function setup(name, lt, dur, gt) {
         set({ st, camPos: [1.3, 1.1, 5.4], camTgt: [0.3, 0.55, TLEG[1]], fov: 38, shake: lt > EV.m3Bonk && lt < EV.m3Bonk + 0.25 ? 0.012 : 0 });
         L(() => pop('咚！', 760, 640, 120, RED, lt - EV.m3Bonk));
         L(() => pill('刘海太长，啥也看不见', 540, 1150, 40, ORANGE, '#fff', lt - 1.9));
-        L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', Math.max(x + 200, 560), y - 50, 36, lt - 0.3); });
+        L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', 300, Math.max(y - 50, 150), 34, lt - 0.3); });
         L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.4, 330));
       } else if (k === 1) {
         girl.root.position.set(SOFA[0] + 0.2, 0.62, SOFA[1] + 0.35);

@@ -6,7 +6,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("o_intro", 4.5), ("o_water", 5.5), ("o_clip", 5.0), ("o_size", 5.0), ("o_bear", 5.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
+DURS = [("o_intro", 4.5), ("o_water", 5.5), ("o_clip", 5.0), ("o_size", 5.0), ("o_bear", 5.0), ("m1", 6.0), ("m3", 3.5), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -130,8 +130,6 @@ def main(path):
     steps(S, 10, 0.15)
     add(thud(90), S + EV["m3Bonk"], 0.6); add(noise(0.1, 30, 2), S + EV["m3Bonk"], 0.2)
     for j in range(4): add(note(mtof(96 + (j % 2) * 4), 0.25, "sin"), S + EV["m3Bonk"] + 0.15 + j * 0.13, 0.05)
-    for j in range(5): add(noise(0.12, 25, 6), S + EV["m3Search"] + 0.1 + j * 0.3, 0.08)
-    for j, m in enumerate([84, 88, 91]): add(note(mtof(m), 0.4, "sin"), S + EV["m3Reveal"] + j * 0.08, 0.07)
     # 第6个月: 梳子刷刷 -> 卡住 (嘎) -> 嗷 ; 放大镜 叮 + 打结的“乱线”音
     S = STARTS["m6"]
     for j in range(3): add(noise(0.18, 12, 3), S + 0.1 + j * 0.3, 0.1)
