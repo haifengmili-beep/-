@@ -197,6 +197,7 @@ const girl = makeGirl('E'); scene.add(girl.root);
 girl.arms[1].add(phone); phone.position.set(0.15, -0.98, 0.12); phone.rotation.x = Math.PI / 2;
 girl.arms[1].add(comb); comb.position.set(0, -0.95, 0.05);
 girl.arms[1].add(clipper); clipper.position.set(0, -0.95, 0.12);
+const trimmerOnTable = clipper.clone(); trimmerOnTable.position.set(TABLE[0] + 0.6, 0.99, TABLE[1] + 0.25); trimmerOnTable.rotation.set(0, 0.9, 0); tableG.add(trimmerOnTable);   // 早买好的剃脚毛器 (伏笔)
 
 const hearts = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const stars3 = []; for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: '#ffe14a', transparent: true, depthWrite: false })); scene.add(s); stars3.push(s); }
@@ -393,7 +394,7 @@ function idle(o = {}) { return { fluff: 0.3, ...o }; }
 
 function setup(name, lt, dur, gt) {
   room.visible = true; tableG.visible = true; frontWall.visible = false; stage.visible = false; mirror.visible = false; pile.visible = false;
-  dog.root.visible = false; girl.root.visible = false; phone.visible = comb.visible = clipper.visible = false; remoteOnTable.visible = false;
+  dog.root.visible = false; girl.root.visible = false; phone.visible = comb.visible = clipper.visible = false; remoteOnTable.visible = false; trimmerOnTable.visible = true;
   if (clipper.parent !== girl.arms[1]) { girl.arms[1].add(clipper); clipper.position.set(0, -0.95, 0.12); clipper.rotation.set(0, 0, 0); clipper.scale.setScalar(1.5); }
   [...fluffBits, ...hearts, ...stars3].forEach(m => m.visible = false);
   dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(DS); dog.bodyPivot.rotation.x = 0;
@@ -456,21 +457,23 @@ function setup(name, lt, dur, gt) {
       if (k === 0) {
         mirror.visible = true; frontWall.visible = true;
         dog.root.position.copy(MIRROR_SPOT); dog.root.rotation.y = MIRROR_YAW;
-        dog.update(gt, { fluff: f, tilt: lt > 1.5 ? 0.35 * Math.sin((lt - 1.5) * 2) : 0, wag: 3, wagAmp: 0.5, eyes: lt > EV.m1Pop && lt < EV.m1Pop + 0.6 ? 'big' : 'normal' });
+        dog.update(gt, { fluff: f, dress: 1, tilt: lt > 1.5 ? 0.35 * Math.sin((lt - 1.5) * 2) : 0, wag: 3, wagAmp: 0.5, eyes: lt > EV.m1Pop && lt < EV.m1Pop + 0.6 ? 'big' : 'normal' });
         set({ st, ...MIRROR_SHOT(), calm: false });
         L(() => { const [x, y] = proj(dog.headPivot, [0, 1.6, 0]); pop('噗！', x + 160, y - 60, 90, ORANGE, lt - EV.m1Pop); });
         L(() => pill('镜子里这是谁？', 540, 1290, 42, LAV, '#fff', lt - 1.6));
+        L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.0, 250));
       } else {
         dog.root.position.set(0.5, 0, 1.0); dog.root.rotation.y = -0.9;
         const snap = Math.max(...[EV.m1Snap1, EV.m1Snap2].map(s => (lt >= s && lt < s + 0.12) ? 1 : 0));
-        dog.update(gt, { fluff: f, tongue: true, hop: 0.3, tilt: 0.25 * Math.sin(lt * 2.5), wag: 4, eyes: snap ? 'happy' : 'normal', yaw: -0.2 });
+        dog.update(gt, { fluff: f, dress: 1, tongue: true, hop: 0.3, tilt: 0.25 * Math.sin(lt * 2.5), wag: 4, eyes: snap ? 'happy' : 'normal', yaw: -0.2 });
         girl.root.position.set(-1.2, 0, 1.1); girl.root.rotation.y = 1.45; phone.visible = true;
         girl.update(lt, { crouch: 0.7, palm: 0.1, headPitch: 0.2, headYaw: 0, mood: 'soft' });
-        flashLight.position.set(-0.6, 1.4, 1.1); flashLight.intensity = snap * 30;
+        flashLight.position.set(-0.6, 1.4, 1.1); flashLight.intensity = snap * 30; trimmerOnTable.visible = false;
         set({ st, camPos: [0.5, 1.9, 6.0], camTgt: [-0.25, 1.0, 1.0], fov: 38 });
         L(() => { if (snap) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(0, 0, W, H); } });
         L(() => pop('咔嚓！', 760, 600, 70, PINK, lt - EV.m1Snap1));
-        L(() => { const [x, y] = proj(girl.headG, [0, 1.3, 0]); bubble('好可爱！', x, y, 40, lt - 3.0); });
+        L(() => { const [x, y] = proj(girl.headG, [0, 1.3, 0]); bubble('穿上小裙子好可爱！', 640, 880, 40, lt - 3.0); });
+        L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 2.8, 250));
       }
       break;
     }
@@ -491,6 +494,8 @@ function setup(name, lt, dur, gt) {
         set({ st, camPos: [1.3, 1.1, 5.4], camTgt: [0.3, 0.55, TLEG[1]], fov: 38, shake: lt > EV.m3Bonk && lt < EV.m3Bonk + 0.25 ? 0.012 : 0 });
         L(() => pop('咚！', 760, 640, 120, RED, lt - EV.m3Bonk));
         L(() => pill('刘海太长，啥也看不见', 540, 1290, 40, ORANGE, '#fff', lt - 1.9));
+        L(() => { const [x, y] = projW(wp(trimmerOnTable, [0, 0.1, 0])); bubble('剃脚毛器早买好了…还没用', Math.max(x + 200, 560), y - 50, 36, lt - 0.3); });
+        L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.4, 250));
       } else if (k === 1) {
         girl.root.position.set(SOFA[0] + 0.2, 0.62, SOFA[1] + 0.35);
         girl.update(lt, { sit: 1, pet: 1, headPitch: 0.3, headYaw: 0.4 * Math.sin(lt * 3), mood: 'shock' });
@@ -609,6 +614,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'back': {
+      trimmerOnTable.visible = false;   // 终于拿起来用了
       // BA 她盘腿坐在地毯上拿电推子剪毛: 毛团哗哗往外飞, 遥控器 / 袜子 / 小球 一个个掉出来 (回收伏笔)
       // BB 剪完: 原来豆豆这么小一只! 它抖抖毛, 骄傲地站好
       // BC 落地镜机位 (母版): 豆豆看着镜子里清爽的自己, 她蹲在身后, 两个人一起在镜子里笑
