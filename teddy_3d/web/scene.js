@@ -323,7 +323,7 @@ function adCard(kind, title, sub, age, y = 640) {
   ctx.fillStyle = '#ff9a2e'; ctx.beginPath(); ctx.roundRect(160, 18, 96, 34, 17); ctx.fill(); txt('视频同款', 208, 36, 22, '#fff');
   txt(title, 160, 78, 34, INK, null, 0, 'left');
   txt(sub, 160, 118, 22, '#8a6f90', null, 0, 'left');
-  ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.roundRect(306, 18, 118, 34, 17); ctx.fill(); txt('🛒 小黄车', 365, 36, 20, '#7a4a10');
+  ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.roundRect(306, 18, 118, 34, 17); ctx.fill(); txt('🛍 橱窗有售', 365, 36, 20, '#7a4a10');
   ctx.restore();
 }
 // 科普放大镜: 卷毛 + 掉下的毛被缠进去 → 打结 (示意图, 不是真实比例)
