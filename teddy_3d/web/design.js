@@ -30,7 +30,7 @@ window.renderAt = (mode) => {
     camera.position.set(0, 4, 13); camera.lookAt(0, 1, -0.5);
   } else {   // 特写 + 主人
     dogs.forEach((d, i) => d.root.visible = i === 1);
-    dogs[1].root.position.set(0.9, 0, 0.8); dogs[1].root.rotation.y = -0.3; dogs[1].root.scale.setScalar(0.6); dogs[1].update(t, { fluff: 0.35, tongue: true });
+    dogs[1].root.position.set(0.7, 0, 1.6); dogs[1].root.rotation.y = -1.3; dogs[1].root.scale.setScalar(0.9); dogs[1].update(t, { fluff: 0.1, tongue: true, dress: 1 });
     girl.root.visible = true; girl.root.position.set(-0.6, 0, 0); girl.root.rotation.y = 0.3; girl.update(t, { wave: true });
     camera.position.set(0, 2.6, 8.5); camera.lookAt(0.1, 1.5, 0);
   }

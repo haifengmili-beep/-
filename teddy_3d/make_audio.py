@@ -6,7 +6,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("title", 4.5), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 8.0), ("end", 4.5)]
+DURS = [("title", 4.5), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -15,7 +15,7 @@ SR = 44100
 # 事件时间 (与 web/scene.js 的 EV 保持一致)
 EV = dict(tCall=0.9, tDrop=1.0, tRun=2.3, m1Pop=0.9, m1Snap1=3.7, m1Snap2=4.5, m3Bonk=1.5, m3Search=2.4, m3Reveal=4.3,
           m6Stuck=1.0, m6Ouch=1.6, m6Mag=2.8, cxCall=0.6, cxTail=2.5, cxWoof=3.2, cxRoll=3.8, cxHit=5.4,
-          cutStart=0.3, cutRemote=0.9, cutSock=1.6, cutBall=2.3, reveal=3.0, shake=3.4)
+          cutStart=0.3, cutRemote=0.9, cutSock=1.6, cutBall=2.3, paw=3.0, pawTrim=3.4, reveal=5.0, shake=5.3, dressOn=6.4, mirror=7.6)
 
 
 def main(path):
@@ -147,10 +147,13 @@ def main(path):
     S = STARTS["back"]
     buzz(S + EV["cutStart"], 2.6, 0.1)
     clatter(S + EV["cutRemote"] + 0.5, 700); clatter(S + EV["cutSock"] + 0.5, 400, 0.12); boing(S + EV["cutBall"] + 0.5, 0.15, 300, 600, 0.3)
-    add(noise(0.7, 4, 3) * 0.6, S + EV["shake"], 0.15)   # 抖毛
+    buzz(S + EV["pawTrim"], 1.4, 0.08)   # 剃脚毛器
+    for j in range(6): add(noise(0.05, 40, 2), S + EV["shake"] + j * 0.14, 0.08)   # 冷得打哆嗦
+    for j, m in enumerate([84, 88, 91, 96, 100]): add(note(mtof(m), 0.5, "sin"), S + EV["dressOn"] + j * 0.06, 0.05)   # 换裙子 叮铃
+    boing(S + EV["dressOn"], 0.12, 400, 800, 0.25)
     for j, m in enumerate([79, 83, 86, 91]): add(note(mtof(m), 0.6, "sin"), S + EV["reveal"] + 0.1 + j * 0.1, 0.06)
-    woof(S + 4.6, 0.12, 1.4)
-    for j, m in enumerate([86, 83, 79]): add(note(mtof(m), 0.9, "sin"), S + 5.4 + j * 0.3, 0.05)
+    woof(S + EV["dressOn"] + 0.1, 0.12, 1.4)
+    for j, m in enumerate([86, 83, 79]): add(note(mtof(m), 0.9, "sin"), S + EV["mirror"] - 0.2 + j * 0.3, 0.05)
     fade, end = int(1.0 * SR), int(TOTAL * SR)
     out[end - fade:end] *= np.linspace(1, 0, fade); out = out[:end]
     out = out / (np.abs(out).max() + 1e-9) * 0.85

@@ -76,7 +76,7 @@ export function makeTeddy() {
   const curls = [];   // 会随 fluff 鼓出来的卷毛团: {m, base, n, s, head}
   const addCurl = (parent, p, n, s, m) => {
     const c = blob(s, m); c.rotation.set(r() * 3, r() * 3, r() * 3); parent.add(c);
-    curls.push({ m: c, base: new THREE.Vector3(...p), n: new THREE.Vector3(...n).normalize(), s, ph: r() * 7 });
+    curls.push({ m: c, base: new THREE.Vector3(...p), n: new THREE.Vector3(...n).normalize(), s, ph: r() * 7, body: parent === bodyPivot && p[2] > -0.4 });
   };
 
   const bodyPivot = new THREE.Group(); root.add(bodyPivot);
@@ -177,11 +177,38 @@ export function makeTeddy() {
   sock.position.set(-0.5, 1.2, -0.1); sock.rotation.set(0.2, 0, 1.1);
   toyBall.position.set(0.1, 1.4, 0.0);
 
+
+  // 粉格格小裙子 (用户给的商品图: 细格纹 + 衍缝线 + 荷叶边裙摆 + 白色滚边, 立领, 短袖)
+  const dressTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#fcdfe7'; g.fillRect(0, 0, w, h);   // 很浅的浅粉 (对照商品图)
+    g.fillStyle = 'rgba(255,255,255,0.6)'; for (let i = 0; i < w; i += 16) { g.fillRect(i, 0, 5, h); g.fillRect(0, i, w, 5); }
+    g.fillStyle = 'rgba(240,165,188,0.35)'; for (let i = 8; i < w; i += 16) { g.fillRect(i, 0, 2, h); g.fillRect(0, i, w, 2); }
+    g.strokeStyle = 'rgba(236,160,182,0.5)'; g.lineWidth = 3;   // 衍缝线 (波浪)
+    for (let y = 32; y < h; y += 64) { g.beginPath(); for (let x = 0; x <= w; x += 4) { const yy = y + 10 * Math.sin(x / w * Math.PI * 4); x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); }
+  });
+  dressTex.wrapS = dressTex.wrapT = THREE.RepeatWrapping;
+  const dressM = std('#ffffff', { map: dressTex, roughness: 0.9 }), pipeM = std('#ffffff');
+  const dress = new THREE.Group(); bodyPivot.add(dress);
+  const dTop = mesh(rbox(1.04, 0.88, 0.9, 0.26), dressM); dTop.position.set(0, 0.84, 0.0); dress.add(dTop);
+  const collar = mesh(rbox(0.86, 0.2, 0.5, 0.08), dressM); collar.position.set(0, 1.2, 0.18); dress.add(collar);
+  const collarPipe = mesh(rbox(0.88, 0.04, 0.52, 0.02), pipeM); collarPipe.position.set(0, 1.3, 0.18); dress.add(collarPipe);
+  for (const sx of [-1, 1]) {   // 短袖
+    const sl = mesh(rbox(0.32, 0.26, 0.36, 0.1), dressM); sl.position.set(sx * 0.3, 0.52, 0.14); dress.add(sl);
+  }
+  const ruffle = new THREE.Group(); ruffle.position.set(0, 0.86, -0.4); dress.add(ruffle);   // 荷叶边裙摆: 一圈褶子
+  const pleats = [];
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    const pg = new THREE.Group(); pg.position.set(Math.cos(a) * 0.54, Math.sin(a) * 0.47, 0); pg.rotation.z = a - Math.PI / 2; ruffle.add(pg);
+    const pl = mesh(rbox(0.28, 0.1, 0.36, 0.04), dressM); pl.position.set(0, -0.08, -0.1); pl.rotation.x = 0.75; pg.add(pl);
+    const pp = mesh(rbox(0.3, 0.06, 0.07, 0.02), pipeM); pp.position.set(0, -0.21, -0.25); pg.add(pp);
+    pleats.push(pg);
+  }
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, mouth: 'w' };
   const V = new THREE.Vector3();
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return {
-    root, bodyPivot, headPivot, muzzleG, legs, ears, bow, tail, ball, ballNose, ballTail, stash, stashItems, st,
+    root, dress, bodyPivot, headPivot, muzzleG, legs, ears, bow, tail, ball, ballNose, ballTail, stash, stashItems, st,
     // o: fluff(0..1.8), bangs(0..1), mats(0..1), ball(0..1), yaw/pitch/tilt, ears(0..1 往后贴), eyes(normal/happy/big/sad/pain/sleep),
     //    look, mouth(w/open/o/flat), tongue, wag(Hz), wagAmp, walk, walkHz, hop, dropY, shake(0..1), sniff, stash(0..1 露出来的东西)
     update(t, o = {}) {
@@ -219,6 +246,13 @@ export function makeTeddy() {
       core.visible = B < 0.85; headPivot.visible = B < 0.85; curls.forEach(c => c.m.visible = B < 0.85);
       legs.forEach(l => l.visible = B < 0.85); tail.visible = B < 0.85;
       stash.visible = (o.stash || 0) > 0;
+      const dr = o.dress || 0; dress.visible = dr > 0.01;
+      if (dress.visible) {
+        dress.scale.setScalar(dr);
+        curls.forEach(c => { if (c.body) c.m.visible = false; });
+        pleats.forEach((pg, i) => { pg.scale.set(1, 1, 1 + 0.08 * Math.sin(t * 6 + i) + (o.twirl || 0) * 0.3); });
+        ruffle.rotation.z = (o.twirl || 0) * 0.3 * Math.sin(t * 8);
+      }
       const sniff = o.sniff || 0;
       headPivot.rotation.set((o.pitch || 0) + 0.04 * Math.sin(t * 1.9) + sniff * (0.25 + 0.05 * Math.sin(t * 20)),
         (o.yaw || 0) + 0.12 * Math.sin(t * 1.1) + sh * 0.5 * Math.sin(t * 38 + 1), (o.tilt || 0) + 0.08 * Math.sin(t * 1.6));
