@@ -524,7 +524,8 @@ export function makeCow() {
       root.visible = true;
       const wk = o.walk || 0;
       legs.forEach((p, i) => { p.rotation.x = wk * 0.35 * Math.sin(t * 6 + ((i === 0 || i === 3) ? 0 : Math.PI)); });
-      if (o.kick) { const k = o.kick; legs[2].rotation.x = -1.5 * k; legs[3].rotation.x = -1.5 * k; }   // 后蹄往后上方踢
+      const kk = o.kick || 0;   // 后蹄往后上方踢 (抬腿 + 向后甩)
+      for (const j of [2, 3]) { legs[j].position.y = 1.2 + 0.9 * kk; if (kk) legs[j].rotation.x = 1.55 * kk; }
       body.rotation.x = -0.12 * (o.kick || 0);
       headG.rotation.set(0.1 * Math.sin(t * 1.3), 0.2 * Math.sin(t * 0.9), 0);
       tail.rotation.z = 0.4 * Math.sin(t * 3);

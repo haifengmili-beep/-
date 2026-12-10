@@ -1,4 +1,4 @@
-// 《柯基的腿为什么这么短？》 3D 科普长版: 起源 → 短腿的秘密 → 思想实验(腿每分钟长一倍) → 今天的柯基 — three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
+// 《柯基的腿为什么这么短？》 3D 科普长版: 起源 → 短腿的秘密 → 今天的柯基 — three.js 场景 + 2D 字幕层. window.renderAt(t) 决定性渲染一帧.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -24,16 +24,7 @@ const SCENES = [
   [4.5, 'job', '它的工作是赶牛\n绕到牛后面，轻咬牛的脚后跟', 'Its job was driving cattle: get behind them and nip at their heels.'],
   [4.5, 'dodge', '牛被咬了会往后踢\n柯基个子矮，正好踢空', 'A nipped cow kicks back — but a corgi is low enough that the hoof flies over.'],
   [5.0, 'gene', '矮个子来自基因：多了一段FGF4\n腿上的长骨长得短，身体照常长', 'It’s genetic: an extra copy of the FGF4 gene makes the leg bones short while the body grows normally.'],
-  // 第3章 思想实验
-  [3.6, 'm0', '如果给它一双长腿呢？\n思想实验：腿每分钟长一倍', 'What if it had long legs? A thought experiment: the legs double every minute.'],
-  [2.6, 'm1', '第1分钟：腿长20厘米\n终于自己跳上沙发了！', 'Minute 1: 20 cm legs. Finally up on the sofa!'],
-  [2.6, 'm3', '第3分钟：腿长80厘米\n餐桌上的鸡腿危险了', 'Minute 3: 80 cm legs. The drumstick on the table is in danger.'],
-  [3.0, 'kick', '第4分钟：腿长1.6米\n回去放牛？牛一脚就踢中', 'Minute 4: 1.6 m legs. Back to herding? The cow’s kick lands every time.'],
-  [2.8, 'm10', '第10分钟：腿长约100米\n比30层楼还高', 'Minute 10: About 100 m legs. Taller than a 30-storey building.'],
-  [2.6, 'm17', '第17分钟：腿长约13公里\n比民航飞机飞得还高', 'Minute 17: About 13 km legs. Higher than airliners fly.'],
-  [4.0, 'm20', '第20分钟：腿长约105公里\n脑袋伸进了太空！|它什么都够得着了……\n可是，她在哪？', 'Minute 20: About 105 km legs. Its head is in space!|It can reach anything now… but where is she?'],
-  [5.0, 'back', '还是小短腿最好\n够不着的地方，她会弯下腰', 'Short legs are best. Whatever it can’t reach, she’ll bend down for.'],
-  // 第4章 今天的柯基
+  // 第3章 今天的柯基
   [5.5, 'breeds', '柯基其实是两个品种\n1934年在英国正式分开', 'Corgis are actually two breeds, officially separated in Britain in 1934.'],
   [5.0, 'royal', '1933年，柯基住进了英国王室\n伊丽莎白二世一生养过30多只', 'In 1933 a corgi joined the British royal family. Queen Elizabeth II owned more than 30 in her life.'],
   [4.6, 'smart', '柯基很聪明，学东西快\n放牛本能还在：爱追人脚后跟', 'Corgis are smart and learn fast — and the herding instinct means they love chasing heels.'],
@@ -44,7 +35,7 @@ const SCENES = [
 const TURN = 1.9;   // m20 里情绪转折的时刻
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const CHAPTER = { wales: '第1章 · 它从哪里来', job: '第2章 · 短腿的秘密', m0: '第3章 · 思想实验', breeds: '第4章 · 今天的柯基' };
+const CHAPTER = { wales: '第1章 · 它从哪里来', job: '第2章 · 短腿的秘密', breeds: '第3章 · 今天的柯基' };
 // 思想实验段: [腿长cm, 第几分钟, 新技能, 离她]
 const LEG = { m0: [10, 0, '钻床底', '50厘米'], m1: [20, 1, '上沙发', '0 贴贴'], m3: [80, 3, '偷看餐桌', '1米'], kick: [160, 4, '跨栏', '牧场里'],
   m10: [10240, 10, '跨过马路', '100米'], m17: [1310720, 17, '和飞机打招呼', '13公里'], m20: [10485760, 20, '太空柯基', '105公里'], back: [10, 0, '小短腿', '0 在怀里'] };
@@ -54,8 +45,7 @@ const KNOW = { wales: ['老家: 英国·威尔士', '身份: 农家牧牛犬'], 
   gene: ['基因: FGF4', '软骨发育不良型'], breeds: ['1934年', '分成两个品种'], royal: ['1933年进王室', '女王养过30多只'],
   smart: ['智商: 第11名', '本能: 追脚后跟'], shed: ['双层毛', '一年两次换毛'], care: ['重点: 护腰', '寿命: 约12-15年'] };
 const KNOW_N = Object.keys(KNOW);
-const DANMAKU = ['太空柯基！', '哈哈哈哈哈', '这腿借我', '腿精柯基', '鸡腿保不住了', '笑死', '宇航柯基',
-  'awsl', '短腿才是本体', '我家柯基也这样', '耳朵好大', '屁屁好圆', '+1', '飞机：？？？', '主人在哪', '快回家'];
+const DANMAKU = ['女王同款！', '王室狗狗', '贵族短腿', '哈哈哈哈', '皇冠好可爱', 'awsl', '我家柯基也是贵族', '短腿也能当王子', '屁屁好圆', '+1', '涨知识了', '原来如此'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ee7a3c';
 
 // ------------------------------------------------------------------ renderer
@@ -391,14 +381,14 @@ function drawCaption(sc, lt) {
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
-function drawDanmaku(gt) {   // 高潮: 从第17分钟后半段涌上来, 到转折时散去
-  const start = STARTS[IDX.m17] + 1.0, end = STARTS[IDX.m20] + TURN + 0.3;
+function drawDanmaku(gt) {   // 满屏弹幕: 柯基戴上皇冠那一刻
+  const start = STARTS[IDX.royal] + 1.6, end = STARTS[IDX.royal] + SCENES[IDX.royal][0] - 0.2;
   if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.5), r = rng(2026);
+  const dens = clamp((gt - start) / 1.0), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 70; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 160, y = 760 + Math.floor(r() * 9) * 52;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens && t0 < end;
+  for (let i = 0; i < 60; i++) {
+    const t0 = start + (r() * (end - start + 2) - 2), sp = 320 + r() * 160, y = 760 + Math.floor(r() * 8) * 52;
+    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
     const x = W - (gt - t0) * sp;
     if (x < -500 || x > W || !keep) continue;
     txt(s, x, y, 38, col, INK, 6, 'left');
@@ -429,6 +419,7 @@ function setup(name, lt, dur, gt) {
   sparkRoom.visible = petals.visible = true;
   corgi.root.position.set(0, 0, 0); corgi.root.rotation.set(0, 0, 0); corgi.root.rotation.order = 'XYZ'; corgi.root.scale.setScalar(1);
   corgi.saddleMat.emissiveIntensity = 0;
+  cows.forEach(c => c.root.scale.setScalar(1));
   corgi2.root.position.set(0, 0, 0); corgi2.root.rotation.set(0, 0, 0); corgi2.root.scale.setScalar(1);
   cat.root.scale.setScalar(0.7); cat.root.rotation.set(0, 0, 0); owner.root.scale.setScalar(1); owner.root.rotation.set(0, 0, 0);
   camera.fov = 30; hemi.intensity = 1.5; hemi.color.set('#fff2f6'); hemi.groundColor.set('#c99bb8'); sun.intensity = 2.3;
@@ -449,11 +440,17 @@ function setup(name, lt, dur, gt) {
   const ownerSit = (o) => { owner.root.position.set(OWN[0], SEAT, OWN[1]); owner.update(gt, { sit: true, ...o }); };
   const purpleStage = () => { room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6'); };
   switch (name) {
-    case 'cold': {     // 钩子: 先给最炸的画面 —— 太空里的柯基, 一脸懵
-      spaceShot(lt, gt);
-      corgi.root.rotation.y = 0.25 * Math.sin(lt * 1.3);
-      corgi.update(gt, { L: 61.6, helmet: true, eyes: 'dot', mouth: 'o', yaw: 0.5 * Math.sin(lt * 2.2), tilt: 0.15 * Math.sin(lt * 3), ears: 0.2 });
-      camPos = [0.8, 3.4, 11]; camTgt = [0, 3.3, 0];
+    case 'cold': {     // 钩子: 先放最有看点的真实画面 —— 慢动作里牛蹄从柯基头顶扫过
+      fieldBg();
+      cows[0].root.position.set(0.0, 0, 0); cows[0].root.rotation.y = -Math.PI / 2;
+      const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 0.2) / 2.4)));
+      cows[0].update(lt * 0.25 + 3, { kick });
+      cows[0].root.scale.setScalar(1.15); corgi.root.scale.setScalar(0.72);
+      corgi.root.position.set(2.55, 0, 0.15); corgi.root.rotation.y = -Math.PI / 2;
+      corgi.update(lt * 0.3 + 5, { L: 0.3, ears: kick, pitch: 0.2 * kick, eyes: kick > 0.6 ? 'dot' : 'normal', mouth: 'o', wag: 6 });
+      camPos = [1.1, 1.1, 13.5]; camTgt = [1.1, 2.9, 0]; camera.fov = 40;
+      L(() => { ctx.fillStyle = '#ff3d6e'; if ((lt % 1) < 0.6) { ctx.beginPath(); ctx.arc(W - 330, 230, 12, 0, 7); ctx.fill(); } txt('慢动作 ×0.25', W - 190, 230, 38, '#fff', INK, 8); });
+      L(() => { const [hx, hy] = proj(cows[0].legs[2], [0, -1.08, 0]); if (kick > 0.2) { ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(hx, hy, 60, 0, 7); ctx.stroke(); } });
       break;
     }
     // ======================= 第1章 它从哪里来
@@ -515,10 +512,10 @@ function setup(name, lt, dur, gt) {
     case 'job': {
       fieldBg();
       const cx = lerp(1.6, 0.2, lt / dur);
-      cows.forEach((c, i) => { c.root.position.set(cx - i * 2.8, 0, i ? -2.8 : 0); c.root.rotation.y = -Math.PI / 2; });
+      cows.forEach((c, i) => { c.root.position.set(cx - i * 3.2, 0, i ? -2.8 : 0); c.root.rotation.y = -Math.PI / 2; c.root.scale.setScalar(1.15); }); corgi.root.scale.setScalar(0.72);
       const nip = lt % 1.1 < 0.35;
       cows[0].update(gt, { walk: 1, kick: 0 }); cows[1].update(gt + 0.7, { walk: 1 });
-      corgi.root.position.set(cx + 2.6 + 0.2 * Math.sin(lt * 6), 0, 0.3); corgi.root.rotation.y = -Math.PI / 2 + 0.1 * Math.sin(lt * 4);
+      corgi.root.position.set(cx + 2.45 + 0.2 * Math.sin(lt * 6), 0, 0.3); corgi.root.rotation.y = -Math.PI / 2 + 0.1 * Math.sin(lt * 4);
       corgi.update(gt, { L: 0.3, walk: 1, run: true, pitch: nip ? 0.2 : -0.05, mouth: nip ? 'o' : 'tongue', wag: 20 });
       camPos = [3.4, 2.3, 16]; camTgt = [2.6, 1.1, 0];
       L(() => { if (nip && lt > 0.6) { const [x, y] = proj(corgi.headPivot, [0, 0.4, 1.0]); pop('啊呜', x - 60, y - 40, 48, ORANGE, (lt % 1.1)); } });
@@ -530,9 +527,10 @@ function setup(name, lt, dur, gt) {
       cows[0].root.position.set(0.0, 0, 0); cows[0].root.rotation.y = -Math.PI / 2;
       const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 0.6) / 3.0)));
       cows[0].update(lt * 0.25 + 3, { kick });
-      corgi.root.position.set(2.15, 0, 0.15); corgi.root.rotation.y = -Math.PI / 2;
+      cows[0].root.scale.setScalar(1.15); corgi.root.scale.setScalar(0.72);
+      corgi.root.position.set(2.55, 0, 0.15); corgi.root.rotation.y = -Math.PI / 2;
       corgi.update(lt * 0.3 + 5, { L: 0.3, ears: kick, pitch: 0.2 * kick, eyes: kick > 0.6 ? 'happy' : 'normal', mouth: kick > 0.6 ? 'w' : 'o', wag: 6 });
-      camPos = [0.9, 1.4, 13.5]; camTgt = [0.9, 1.3, 0]; camera.fov = 40;
+      camPos = [1.1, 1.4, 13.5]; camTgt = [1.1, 1.4, 0]; camera.fov = 40;
       L(() => { ctx.fillStyle = '#ff3d6e'; if ((lt % 1) < 0.6) { ctx.beginPath(); ctx.arc(W - 330, 230, 12, 0, 7); ctx.fill(); } txt('慢动作 ×0.25', W - 190, 230, 38, '#fff', INK, 8); });
       L(() => {   // 柯基头顶高度线 + 牛蹄标记
         const [, yH] = proj(corgi.root, [0, 1.95, 0]);
@@ -555,121 +553,7 @@ function setup(name, lt, dur, gt) {
       L(() => { const [x, y] = proj(dna, [0, 3.7, 0]); pop('FGF4', x, y, 58, ORANGE, lt - 1.0); });
       break;
     }
-    // ======================= 第3章 思想实验
-    case 'm0': {       // 想要: 上沙发陪她. 失败两次.
-      ownerSit({ pat: lt > 0.3, happy: lt < 2.2, talk: lt > 0.4 && lt < 1.2, headPitch: 0.25, headYaw: 0.3, look: 0.6, lookY: 1 });
-      catOnArm({ eyes: 'half', mouth: 'w', pitch: 0.3, yaw: 0.6, look: 1, lookY: 1 });
-      const j1 = Math.sin(Math.PI * clamp((lt - 1.0) / 0.5)), j2 = Math.sin(Math.PI * clamp((lt - 1.7) / 0.5)), jump = Math.max(j1, j2) * 0.5;
-      corgi.root.position.set(-0.9, 0, -1.15 - 0.2 * jump); corgi.root.rotation.y = Math.PI - 0.55;
-      const sad = lt > 2.3;
-      corgi.update(gt, { L: 0.3, dropY: lt < 0.7 ? drop(lt) : jump, pitch: sad ? -0.45 : -0.3, mouth: jump > 0.1 ? 'o' : sad ? 'w' : 'tongue', eyes: sad ? 'sad' : 'normal', ears: sad ? 0.7 : 0, walk: jump > 0.02 || lt < 0.7 ? 0 : 0.3, wag: sad ? 3 : 14 });
-      camPos = [0.4, 1.8, 8.6]; camTgt = [-1.5, 1.15, -1.9];
-      L(() => { const [x, y] = proj(owner.headG, [0, 1.1, 0]); bubble('上来呀～', x, y, lt - 0.4, 44, PINK, 2.0); });
-      L(() => pop('跳！', 760, 760, 80, ORANGE, lt - 1.0));
-      L(() => pop('再跳！', 760, 760, 80, ORANGE, lt - 1.7));
-      L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.4, 0]); bubble('够不着……', x, y, lt - 2.4, 42, INK); });
-      break;
-    }
-    case 'm1': {       // 第一次愿望成真: 跳上来, 贴贴
-      ownerSit({ happy: lt > 1.3, shock: lt > 0.3 && lt < 1.1, headPitch: lt < 1.3 ? 0.25 : 0, headYaw: 0.3, hug: lt > 1.6 });
-      catOnArm({ eyes: 'dot', mouth: 'o', yaw: 0.7, ears: 0.6 });
-      const Lg = grow(lt, 0.3, 0.55);
-      const k = smooth((lt - 0.7) / 0.55), arc = Math.sin(Math.PI * k);
-      corgi.root.position.set(lerp(-0.9, -1.1, k), lerp(0, SEAT - 0.05, k) + arc * 0.8, lerp(-1.15, -1.75, k));
-      corgi.root.rotation.y = lerp(Math.PI - 0.55, -Math.PI / 2 - 0.2, smooth((lt - 1.25) / 0.35));
-      corgi.update(gt, { L: Lg, eyes: lt > 1.25 ? 'happy' : 'normal', mouth: 'tongue', pitch: k > 0 && k < 1 ? -0.3 : 0, wag: 24, hop: lt > 1.8 ? 0.3 : 0 });
-      camPos = [0.2, 2.2, 9.0]; camTgt = [-1.6, 1.4, -2.0];
-      L(() => pill('噌——腿变长了', 540, 1250, 44, ORANGE, '#fff', lt - 0.2));
-      L(() => { if (lt > 1.5) { const [x, y] = proj(owner.headG, [0.3, 1.2, 0]); pop('贴贴！', x + 80, y, 70, PINK, lt - 1.5); } });
-      if (lt > 1.5) hearts.forEach((h, i) => { if (i > 5) return; h.visible = true; const u = ((lt - 1.5) * 0.6 + i / 6) % 1; h.position.set(-1.6 + Math.sin(i * 2.1) * 0.8, 2.2 + u * 1.8, -2.0); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      break;
-    }
-    case 'm3': {       // 愿望开始失控: 沙发太矮, 餐桌刚好
-      const Lg = grow(lt, 0.55, 1.5);
-      corgi.root.position.set(0.9, 0, 0.35); corgi.root.rotation.y = Math.PI / 2 - 0.1;
-      corgi.update(gt, { L: Lg, pitch: 0.45, yaw: 0.15 * Math.sin(lt * 3), mouth: 'tongue', look: 0.6, lookY: 1, wag: 18 });
-      owner.root.position.set(-0.7, 0, -0.9); owner.root.rotation.y = 0.6;
-      owner.update(gt, { shock: lt > 1.0 && lt < 1.6, talk: lt > 1.6, reach: lt > 1.6, headYaw: 0.2, headPitch: -0.15 });
-      camPos = [0.3, 2.9, 11.5]; camTgt = [0.7, 1.8, 0];
-      L(() => { const v = drum.getWorldPosition(new THREE.Vector3()).project(camera); pop('鸡腿！', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H - 120, 70, ORANGE, lt - 0.9); });
-      L(() => { const [x, y] = proj(owner.headG, [0, 1.2, 0]); bubble('不许偷吃！', x, y, lt - 1.6, 44, PINK); });
-      break;
-    }
-    case 'kick': {     // 腿长了回去放牛: 躲不开, 一脚踢中
-      outdoors(); field.visible = true; ground.material.color.set('#8fd47e'); setSun(0, 0, 0, 8);
-      clouds.forEach((c, i) => c.position.set(-12 + i * 5 + ((gt * 0.5) % 5), 9 + (i % 3) * 1.5, -30));
-      const Lg = grow(lt, 0.9, 1.6);
-      cows[0].root.position.set(-0.6, 0, 0); cows[0].root.rotation.y = -Math.PI / 2;
-      const kick = Math.max(0, Math.sin(Math.PI * clamp((lt - 1.0) / 0.5)));
-      cows[0].update(gt, { kick });
-      const hit = smooth((lt - 1.2) / 0.3);
-      corgi.root.position.set(1.7 + hit * 0.9, 0, 0.1); corgi.root.rotation.set(0, -Math.PI / 2, -0.45 * hit * (1 - smooth((lt - 2.2) / 0.6)));
-      corgi.update(gt, { L: Lg, eyes: lt > 1.2 ? (lt < 2.2 ? 'dot' : 'sad') : 'normal', mouth: lt > 1.2 ? 'o' : 'tongue', ears: hit, wag: lt > 1.2 ? 3 : 16 });
-      camPos = [1.4, 2.4, 12]; camTgt = [0.9, 1.6, 0];
-      L(() => pop('嗷！', 760, 640, 110, '#ff3d6e', lt - 1.2));
-      L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.0, 0]); for (let k = 0; k < 4; k++) { const a = lt * 4 + k * Math.PI / 2; if (lt > 1.3) txt('★', x + 100 * Math.cos(a), y + 28 * Math.sin(a), 42, '#ffe14a', INK, 5); } });
-      L(() => pill('腿长了，反而躲不开', PX, 1290, 38, '#ff3d6e', '#fff', lt - 1.6));
-      break;
-    }
-    case 'm10': {      // 她变成了脚边的一个小点
-      outdoors(); town.visible = true;
-      const Lg = grow(lt, 6, 15);
-      corgi.root.position.set(0, 0, -2 - lt * 0.8); corgi.root.scale.setScalar(1.3);
-      corgi.update(gt, { L: Lg / 1.3, walk: 1, yaw: 0.3 * Math.sin(lt * 1.5), mouth: 'tongue', pitch: 0.2 });
-      owner.root.position.set(1.0, 0, 3.0); owner.root.rotation.y = -0.3; owner.root.scale.setScalar(0.42);
-      owner.update(gt, { wave: true, shock: lt < 1.2, talk: lt > 1.2, headPitch: -0.5 });
-      cars.forEach((c, i) => { const dir = i % 2 ? 1 : -1; c.position.set(dir * 0.75, 0, ((gt * 4 * dir + i * 9) % 40 + 40) % 40 - 30); c.rotation.y = dir > 0 ? 0 : Math.PI; });
-      clouds.forEach((c, i) => c.position.set(-10 + i * 4 + ((gt * 0.6) % 4), 12 + (i % 3) * 3, -14 - (i % 2) * 8));
-      setSun(0, 6, -4, 22);
-      camPos = [9, 7.5, 34]; camTgt = [0, 8.8, -4];
-      L(() => { const [x, y] = proj(owner.root, [0, 4.0, 0]); bubble('回来呀——', clamp(x, 200, 880), y, lt - 1.2, 34, PINK); });
-      L(() => pill('≈ 30层楼', 820, 1230, 44, SKY, '#fff', lt - 1.6));
-      break;
-    }
-    case 'm17': {      // 云层之上, 飞机从下面飞过. 已经看不见她了
-      outdoors(); ground.visible = false; cloudSea.visible = true; clouds.forEach(c => c.visible = false);
-      setSky('#2f7fe0', '#bfe0ff'); hemi.intensity = 1.8;
-      cloudSea.position.z = (gt * 1.2) % 4;
-      corgi.root.position.set(0, -60, 0); corgi.root.rotation.y = 0.5 + 0.2 * Math.sin(lt);
-      corgi.update(gt, { L: 61.6, yaw: lerp(-0.6, 0.7, smooth((lt - 0.6) / 1.8)), look: lerp(-1, 1, smooth((lt - 0.6) / 1.8)), mouth: lt > 1.4 ? 'o' : 'tongue', ears: 0.3, wag: 20 });
-      plane.visible = true; const px = lerp(-9, 9, (lt - 0.2) / 2.6);
-      plane.position.set(px, 0.4 + 0.1 * Math.sin(lt * 3), 1.8); plane.rotation.set(0, Math.PI / 2, 0.05 * Math.sin(lt * 2));
-      setSun(0, 0, 0, 10);
-      camPos = [2.5, 2.4, 13]; camTgt = [0, 1.1, 0];
-      L(() => { const [x, y] = proj(plane, [0, 1.2, 0]); if (x > 60 && x < W - 60) pill('飞机 ≈ 10公里', x, y, 36, SKY, '#fff', lt - 0.4); });
-      L(() => pop('嗨～', 800, 470, 76, ORANGE, lt - 1.4));
-      break;
-    }
-    case 'm20': {      // 高潮 → 转折: 什么都够得着了, 却找不到她
-      spaceShot(lt, gt);
-      const turn = smooth((lt - TURN) / 0.8);
-      corgi.root.rotation.y = 0.3 * Math.sin(lt * 0.9) * (1 - turn);
-      corgi.update(gt, { L: 61.6, helmet: true, eyes: lt < 0.9 ? 'dot' : lt < TURN ? 'happy' : 'sad', mouth: lt < 0.9 ? 'o' : lt < TURN ? 'tongue' : 'w',
-        yaw: (1 - turn) * 0.4 * Math.sin(lt * 1.4) + turn * 0.25 * Math.sin(lt * 0.8), pitch: turn * 0.28, tilt: (1 - turn) * 0.2 * Math.sin(lt * 2), ears: turn * 0.8, wag: lerp(22, 2, turn), look: turn * Math.sin(lt * 1.2), lookY: turn });
-      camPos = lt < TURN ? [0, 2.6, 12] : [0.2, lerp(2.6, 1.9, turn), lerp(12, 9.0, turn)]; camTgt = lt < TURN ? [0, 1.2, 0] : [0, lerp(1.2, 2.1, turn), 0];
-      L(() => pill('卡门线 100公里 = 太空的边界', 540, 1260, 40, LAV, '#fff', lt < TURN ? lt - 0.6 : -1));
-      L(() => { if (lt < TURN) pop('哇——', 790, 600, 88, '#a9e4ff', lt - 0.9); });
-      L(() => { const [x, y] = proj(corgi.headPivot, [0, 1.8, 0]); bubble('她……在哪？', x, Math.min(y, 640), lt - TURN - 0.6, 44, INK); });
-      break;
-    }
-    case 'back': {     // 结局: 还是跳不上去 —— 这次, 她弯下腰把它抱上来
-      const Lg = lerp(3.0, 0.3, bounce(clamp(lt / 0.8)));
-      const lean = smooth((lt - 1.5) / 0.5) * (1 - smooth((lt - 3.0) / 0.5)), lift = smooth((lt - 2.0) / 1.0);
-      ownerSit({ lean: 0.45 * lean, reachDown: lt > 1.5 && lt < 3.0 ? lean : null, hug: lt >= 3.0, happy: lt > 2.6, headPitch: 0.3 * (1 - lift), headYaw: 0.1, look: 0.3, lookY: 1 - lift });
-      catOnArm({ eyes: lt > 3.2 ? 'happy' : 'half', mouth: 'w', yaw: 0.6, look: 1 });
-      const hop = lt > 1.0 && lt < 1.5 ? Math.sin(Math.PI * (lt - 1.0) / 0.5) * 0.3 : 0;
-      corgi.root.position.set(lerp(-1.95, OWN[0], lift), lerp(0, SEAT + 0.12, lift) + Math.sin(Math.PI * lift) * 0.5 + hop, lerp(-0.9, -1.65, lift)); corgi.root.scale.setScalar(lerp(1, 0.72, lift));
-      corgi.root.rotation.y = lerp(Math.PI - 0.3, Math.PI / 2 + 0.25, smooth((lt - 2.2) / 0.8));
-      corgi.update(gt, { L: Lg, eyes: lt < 2.0 ? (lt > 1.4 ? 'sad' : 'normal') : 'happy', mouth: lt < 2.0 ? 'w' : 'tongue', pitch: lt < 2 ? -0.45 : 0.05, yaw: lt > 3 ? -0.4 : 0, wag: lt > 2 ? 24 : 6, ears: lt > 1.4 && lt < 2.0 ? 0.6 : 0 });
-      if (lt > 3.0) hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 3) * 0.5 + i / 14) % 1; h.position.set(OWN[0] + Math.sin(i * 2.1) * 1.4, 1.8 + u * 3, -1.8 + Math.cos(i) * 0.4); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
-      hemi.color.set('#ffe6d6');
-      camPos = [0.2, 2.2, 9.4]; camTgt = [-1.9, 1.45, -1.9];
-      L(() => pill('咻——变回来了', 540, 300, 42, ORANGE, '#fff', lt < 1.6 ? lt - 0.1 : -1));
-      L(() => { const [x, y] = proj(owner.headG, [0, 1.2, 0]); bubble('我抱你上来～', x, y, lt - 1.6, 42, PINK, 1.6); });
-      L(() => pill('腰长腿短：上下沙发，抱一抱更护腰', 540, 1250, 36, MINT, '#fff', lt - 3.4));
-      break;
-    }
-    // ======================= 第4章 今天的柯基
+    // ======================= 第3章 今天的柯基
     case 'breeds': {   // 两个品种对比
       purpleStage();
       const spin = lt < 2.2 ? 0.6 : 0.6 + Math.PI * smooth((lt - 2.2) / 1.2);   // 转身给你看尾巴
@@ -735,7 +619,7 @@ function setup(name, lt, dur, gt) {
       L(() => pill('换毛季：每天梳一梳', PX, 1290, 38, MINT, '#fff', lt - 2.2));
       break;
     }
-    case 'care': {     // 护腰: 走坡道上沙发 (和第3章的“跳不上去”呼应)
+    case 'care': {     // 护腰: 走坡道上沙发 (回扣“腰长腿短”)
       ramp.visible = true;
       ownerSit({ pat: lt < 2.4, happy: true, headPitch: 0.25, headYaw: 0.35, hug: lt > 3.7 });
       catOnArm({ eyes: 'happy', mouth: 'w', yaw: 0.6 });
@@ -766,14 +650,14 @@ function setup(name, lt, dur, gt) {
   return { camPos, camTgt };
 }
 
-const SHAKE = { m10: 0.06, m20: 0.03, cold: 0.02, kick: 0 };
+const SHAKE = { m10: 0.06, m20: 0.03, kick: 0 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
   const { camPos, camTgt } = setup(name, lt, dur, gt);
   // 镜头: 冲进去回弹 + 慢推 + 手持晃动 + 大场面震屏 (转折后、慢动作时静下来)
-  const calmCam = (name === 'm20' && lt > TURN) || name === 'dodge';
+  const calmCam = (name === 'm20' && lt > TURN) || name === 'dodge' || name === 'cold';
   const push = 1 - 0.06 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
   let sh = (SHAKE[name] || 0) * (name === 'm10' ? Math.abs(Math.sin(lt * 4.5)) ** 8 * 3 : 1) + (name === 'kick' && lt > 1.2 && lt < 1.6 ? 0.08 : 0);
   if (calmCam) sh = 0;
