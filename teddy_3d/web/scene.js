@@ -500,7 +500,7 @@ function setup(name, lt, dur, gt) {
         const age = lt - 0.4; if (age < 0) return; const k = back(age / 0.4);
         ctx.save(); ctx.translate(290, 560 + 4 * Math.sin(age * 2.2)); ctx.rotate(-0.04); ctx.scale(k, k);
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-220, -110, 440, 220, 28); ctx.fill();
-        txt('豆豆', 0, -48, 64, INK); txt('杏色 · 2 岁 · 女孩', 0, 14, 30, '#8a6f90');
+        txt('豆豆', 0, -48, 64, INK); txt('棕色 · 2 岁 · 女孩', 0, 14, 30, '#8a6f90');
         ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(-120, 44, 240, 50, 25); ctx.fill(); txt('品种：泰迪？', 0, 70, 30, '#fff');
         ctx.restore();
       });

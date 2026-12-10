@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { rng, canvasTex, std, rbox, mesh } from './lib.js';
 
-export const TEDDY = { fur: '#e9a676', furLt: '#f7c99c', furDk: '#cf8858', muzzle: '#f9dcbd', nose: '#3a2028', bow: '#ff8fab', bowDk: '#f0668f', mat: '#b8784e' };
+export const TEDDY = { fur: '#b5773f', furLt: '#c98d55', furDk: '#94592c', muzzle: '#ecc89c',   // 深一点的棕 (跟泰迪熊玩偶一个色)
+  nose: '#3a2028', bow: '#ff8fab', bowDk: '#f0668f', mat: '#6e4022' };
 
 // 卷毛贴图: 底色 + 一圈圈小卷 (无缝平铺)
 function curlTex(base, lt, dk, seed) {
@@ -21,8 +22,8 @@ function curlTex(base, lt, dk, seed) {
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-const furTex = curlTex(TEDDY.fur, 'rgba(255,232,200,0.8)', 'rgba(190,120,80,0.55)', 21);
-const ltTex = curlTex(TEDDY.furLt, 'rgba(255,245,225,0.9)', 'rgba(220,150,100,0.5)', 22);
+const furTex = curlTex(TEDDY.fur, 'rgba(240,200,150,0.6)', 'rgba(110,62,30,0.55)', 21);
+const ltTex = curlTex(TEDDY.furLt, 'rgba(250,215,170,0.65)', 'rgba(130,78,40,0.5)', 22);
 const matTex = canvasTex(128, 128, (g, w, h) => {   // 打结的毛: 深色 + 乱糟糟的线
   g.fillStyle = TEDDY.mat; g.fillRect(0, 0, w, h); const r = rng(4);
   g.strokeStyle = 'rgba(90,50,30,0.8)'; g.lineWidth = 3;
