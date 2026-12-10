@@ -6,7 +6,7 @@ import os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DURS = [("hook", 3.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
+DURS = [("hook", 3.0), ("o_intro", 4.5), ("o_water", 5.5), ("o_clip", 5.0), ("o_size", 5.0), ("o_bear", 5.0), ("m1", 6.0), ("m3", 6.0), ("m6", 6.0), ("climax", 7.5), ("why", 7.5), ("back", 10.0), ("end", 4.5)]
 STARTS, acc = {}, 0.0
 for n, d in DURS:
     STARTS[n] = acc; acc += d
@@ -102,7 +102,7 @@ def main(path):
             if step % 2 == 1 or t > STARTS["m6"]:
                 add(rng.standard_normal(int(0.04 * SR)) * np.exp(-tt(0.04) * 80), t, 0.035)
         t += beat; step += 1
-    for name in ["m1", "m3", "m6", "climax", "back", "end"]:   # 切场景 叮
+    for name in ["o_intro", "o_water", "o_clip", "o_size", "o_bear", "m1", "m3", "m6", "climax", "back", "end"]:   # 切场景 叮
         add(note(mtof(96), 0.5, "sin"), STARTS[name], 0.12); add(note(mtof(103), 0.5, "sin"), STARTS[name] + 0.07, 0.10)
 
     # 开场: 呼唤 (两个上扬音) -> 豆豆落地 boing boing -> 小跑 -> 汪
@@ -110,6 +110,20 @@ def main(path):
     for j, tb in enumerate([0.02, 0.57, 1.13]): boing(tb, 0.16, 160, 420, 0.3); add(thud(120), tb, 0.25)
     woof(0.55, 0.2, 1.1); add(thud(90), 1.7, 0.5); poof(1.72, 0.35)
     add(glide(1400, 180, 0.6), 2.35, 0.06); add(noise(0.6, 20, 3), 2.35, 0.05)
+    # 泰迪的身世 (科普 5 段)
+    S = STARTS["o_intro"]; add(thud(140), S + 0.15 + 0.62, 0.35); boing(S + 0.8, 0.15); woof(S + 1.3, 0.16, 1.3)
+    for j, m in enumerate([84, 88, 91]): add(note(mtof(m), 0.4, "sin"), S + 0.9 + j * 0.06, 0.05)   # 名片弹出
+    boing(S + 2.6, 0.1, 300, 700, 0.25)   # ？
+    S = STARTS["o_water"]; steps(S + 0.1, 5, 0.16); add(noise(0.6, 6, 4), S + 1.35, 0.45); add(thud(80), S + 1.35, 0.3)   # 哗啦
+    for j in range(10): add(noise(0.12, 25, 3), S + 1.9 + j * 0.24, 0.06)   # 划水
+    k_ = tt(0.12); add(np.sign(np.sin(2 * np.pi * 330 * k_)) * np.exp(-k_ * 18), S + 1.8, 0.05); add(np.sign(np.sin(2 * np.pi * 300 * k_)) * np.exp(-k_ * 18), S + 1.95, 0.05)   # 嘎嘎
+    woof(S + 3.4, 0.14, 1.1)
+    S = STARTS["o_clip"]; buzz(S + 1.1, 3.2, 0.07)
+    for j in range(3): add(note(mtof(86 + j * 2), 0.3, "sin"), S + 0.5 + j * 0.8, 0.05)
+    S = STARTS["o_size"]
+    for j in range(3): add(thud(160 + j * 60), S + 0.3 + j * 0.5 + 0.6, 0.3); boing(S + 0.3 + j * 0.5 + 0.62, 0.12, 180 + j * 80, 500 + j * 150)
+    woof(S + 2.0, 0.15, 0.8); woof(S + 2.3, 0.13, 1.1); woof(S + 2.55, 0.12, 1.5)
+    S = STARTS["o_bear"]; boing(S + 0.25, 0.14); boing(S + 2.0, 0.12, 300, 650, 0.3); woof(S + 2.4, 0.14, 1.3)
     # 第1个月: 噗! 咔嚓咔嚓
     S = STARTS["m1"]
     poof(S + EV["m1Pop"])

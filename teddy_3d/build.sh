@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
 mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-0}" = 1 ] || rm -rf output/frames
-node render.js frames 0 379 & node render.js frames 379 758 & node render.js frames 758 1137 & node render.js frames 1137 1515 & wait
+node render.js frames 0 566 & node render.js frames 566 1132 & node render.js frames 1132 1698 & node render.js frames 1698 2265 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/teddy_3d.mp4

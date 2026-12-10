@@ -18,11 +18,16 @@ await document.fonts.load(`80px ${FONT}`, '狗');
 // [时长, 名字, 天数起, 天数止, 字幕, 英文, 你的状态, 豆豆的状态, 红标签]
 const SCENES = [
   [3.0, 'hook', 0, 0, '', '', '', '', ''],
+  [4.5, 'o_intro', 0, 0, '先认识一下豆豆：它是一只“泰迪”\n可世界上并没有“泰迪”这个品种', 'Meet Doudou, a "teddy". But there is no dog breed called "teddy".', '', '', ''],
+  [5.5, 'o_water', 0, 0, '它的祖先是贵宾犬，几百年前在欧洲\n是帮猎人下水叼回野鸭的水猎犬', 'Its ancestor is the poodle, a water dog that fetched ducks for hunters in Europe.', '', '', ''],
+  [5.0, 'o_clip', 0, 0, '据说夸张的“狮子装”原本很实用：\n胸口关节留毛保暖，其余剪短游得快', 'The famous poodle clip is said to be practical: warm joints and chest, less drag in water.', '', '', ''],
+  [5.0, 'o_size', 0, 0, '后来人们培育出越来越小的体型\n泰迪大多是玩具或迷你贵宾', 'Later, smaller sizes were bred. Most "teddies" are toy or miniature poodles.', '', '', ''],
+  [5.0, 'o_bear', 0, 0, '把脸剪圆、耳朵修短，像只泰迪熊\n这种造型在亚洲很流行，就被叫成了“泰迪”', 'Round face, short ears, like a teddy bear. The cut got popular in Asia, and the name stuck.', '', '', ''],
   [6.0, 'm1', 0, 30, '第1个月：毛长长一圈，脸更圆了\n泰迪的毛会一直长，不会停', 'Month 1: rounder and fluffier. A poodle\'s hair just keeps growing.', '疯狂拍照', '变成毛绒玩具', '毛量 ×2'],
   [6.0, 'm3', 30, 90, '第3个月：刘海盖住了眼睛\n看不清路，一头撞上桌腿', 'Month 3: the bangs cover its eyes. It walks straight into the table.', '找遥控器', '撞桌腿', '视野 -50%'],
   [6.0, 'm6', 90, 180, '第6个月：卷毛开始打结\n掉下的毛不落地，全缠在卷里', 'Month 6: the curls start to mat. Shed hair gets trapped in the curls.', '梳子卡住了', '一梳就疼', '打结 +99'],
   [7.5, 'climax', 180, 365, '第1年：家里多了一朵云\n豆豆呢？？', 'Year 1: there\'s a cloud in the living room. Where is Doudou??', '找狗', '我在这儿！', '毛量爆表！'],
-  [7.5, 'why', 0, 0, '泰迪其实是贵宾犬的一种造型\n毛一直长、很少掉，就得靠人剪', 'A "teddy" is a poodle haircut. The hair keeps growing and rarely sheds, so people must trim it.', '', '', ''],
+  [7.5, 'why', 0, 0, '为什么泰迪一定要剪毛？\n毛一直长、很少掉，只能靠人剪', 'Why must a teddy be groomed? The hair keeps growing and rarely sheds.', '', '', ''],
   [10.0, 'back', 0, 0, '它不会自己剪毛\n它的舒服和漂亮，全靠你', 'It can\'t cut its own hair. Its comfort and its looks are up to you.', '给它剪毛', '轻了三斤', '剪完啦'],
   [4.5, 'end', 0, 0, '', '', '', '', ''],
 ];
@@ -193,6 +198,41 @@ const stage = mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.4, 48), std('#ffffff')
 const flashLight = new THREE.PointLight('#ffffff', 0, 6); scene.add(flashLight);
 
 const dog = makeTeddy(); scene.add(dog.root);
+// ---- 科普“泰迪的身世”用的道具 ----
+const dogB = makeTeddy(), dogC = makeTeddy(); scene.add(dogB.root, dogC.root);   // 体型对比: 标准 / 迷你 / 玩具
+const lake = new THREE.Group(); scene.add(lake);   // 欧洲的湖边: 草地 + 湖水 + 芦苇
+{ const grass = mesh(new THREE.CylinderGeometry(14, 14, 0.2, 48), std('#7fd46e'), false, true); grass.position.y = -0.12; lake.add(grass);
+  const water = mesh(new THREE.CylinderGeometry(5.2, 5.2, 0.1, 48), std('#5fb6f0', { roughness: 0.2, metalness: 0.1 }), false, true); water.position.set(0, 0.0, -0.6); water.scale.z = 0.7; lake.add(water); lake.userData.water = water;
+  const shore = mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.06, 48), std('#f2d79a'), false, true); shore.position.set(0, -0.03, -0.6); shore.scale.z = 0.72; lake.add(shore);
+  const r = rng(77);
+  for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, R = 5.3 + r() * 0.8; const h = 0.8 + r() * 0.9;
+    if (Math.sin(a) > 0.3) continue; const reed = box(0.07, h, 0.07, '#4f9b4a', 0.02); reed.position.set(Math.cos(a) * R, h / 2, -0.6 + Math.sin(a) * R * 0.72); lake.add(reed);
+    const tip = box(0.12, 0.3, 0.12, '#8a5a3a', 0.05); tip.position.set(reed.position.x, h + 0.1, reed.position.z); lake.add(tip); }
+  for (let i = 0; i < 7; i++) { const tr = new THREE.Group(); const trunk = box(0.35, 1.4, 0.35, '#9a6a44'); trunk.position.y = 0.7; tr.add(trunk);
+    const top = mesh(new THREE.SphereGeometry(1.0, 16, 12), std(['#5cbf5a', '#78cc62', '#4fae58'][i % 3])); top.position.y = 2.0; tr.add(top);
+    tr.position.set(-9 + i * 3, 0, -7.5 - (i % 2) * 1.5); lake.add(tr); }
+}
+const duck = new THREE.Group(); lake.add(duck);   // 小黄鸭 (训练用的“猎物”)
+{ const y = std('#ffd84a'), o = std('#ff9a3c');
+  const b = mesh(rbox(0.5, 0.32, 0.66, 0.14), y); duck.add(b);
+  const h = mesh(rbox(0.3, 0.3, 0.3, 0.12), y); h.position.set(0, 0.28, 0.22); duck.add(h);
+  const bk = mesh(rbox(0.16, 0.07, 0.16, 0.03), o); bk.position.set(0, 0.25, 0.42); duck.add(bk);
+  for (const sx of [-1, 1]) { const e = mesh(rbox(0.05, 0.06, 0.02, 0.01), std('#222')); e.position.set(sx * 0.09, 0.34, 0.37); duck.add(e); } }
+const splash = makeBits(22, 0.12, [std('#ffffff', { roughness: 0.2 }), std('#bfe6ff', { roughness: 0.2 })], 55, [3.0, 2.6, 2.0, 3.0]);
+const bear = new THREE.Group(); scene.add(bear);   // 泰迪熊玩偶 (对比“泰迪装”)
+{ const c = std('#b77a4e'), l = std('#e9c39a');
+  const body = mesh(rbox(0.9, 0.95, 0.7, 0.3), c); body.position.y = 0.55; bear.add(body);
+  const belly = mesh(rbox(0.55, 0.6, 0.1, 0.05), l); belly.position.set(0, 0.55, 0.33); bear.add(belly);
+  const head = mesh(rbox(0.95, 0.85, 0.8, 0.34), c); head.position.y = 1.4; bear.add(head); bear.userData.head = head;
+  const mz = mesh(rbox(0.42, 0.3, 0.2, 0.1), l); mz.position.set(0, 1.3, 0.42); bear.add(mz);
+  const nose = mesh(rbox(0.14, 0.1, 0.06, 0.03), std('#3a2028')); nose.position.set(0, 1.38, 0.53); bear.add(nose);
+  for (const sx of [-1, 1]) {
+    const ear = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 20), c); ear.rotation.x = Math.PI / 2; ear.position.set(sx * 0.38, 1.86, 0); bear.add(ear);
+    const ei = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.13, 16), l); ei.rotation.x = Math.PI / 2; ei.position.set(sx * 0.38, 1.86, 0.01); bear.add(ei);
+    const eye = mesh(rbox(0.1, 0.12, 0.05, 0.03), std('#222')); eye.position.set(sx * 0.2, 1.52, 0.41); bear.add(eye);
+    const arm = mesh(rbox(0.25, 0.55, 0.28, 0.12), c); arm.position.set(sx * 0.55, 0.65, 0.05); arm.rotation.z = sx * 0.4; bear.add(arm);
+    const leg = mesh(rbox(0.3, 0.3, 0.42, 0.13), c); leg.position.set(sx * 0.25, 0.15, 0.2); bear.add(leg); }
+}
 const girl = makeGirl('E'); scene.add(girl.root);
 girl.arms[1].add(phone); phone.position.set(0.15, -0.98, 0.12); phone.rotation.x = Math.PI / 2;
 girl.arms[1].add(comb); comb.position.set(0, -0.95, 0.05);
@@ -395,6 +435,7 @@ function idle(o = {}) { return { fluff: 0.3, ...o }; }
 function setup(name, lt, dur, gt) {
   room.visible = true; tableG.visible = true; frontWall.visible = false; stage.visible = false; mirror.visible = false; pile.visible = false;
   dog.root.visible = false; girl.root.visible = false; phone.visible = comb.visible = clipper.visible = false; remoteOnTable.visible = false; trimmerOnTable.visible = true;
+  dogB.root.visible = dogC.root.visible = false; lake.visible = false; bear.visible = false; splash.forEach(m => m.visible = false);
   if (clipper.parent !== girl.arms[1]) { girl.arms[1].add(clipper); clipper.position.set(0, -0.95, 0.12); clipper.rotation.set(0, 0, 0); clipper.scale.setScalar(1.5); }
   [...fluffBits, ...hearts, ...stars3].forEach(m => m.visible = false);
   dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(DS); dog.bodyPivot.rotation.x = 0;
@@ -445,8 +486,100 @@ function setup(name, lt, dur, gt) {
         ctx.fillStyle = 'rgba(70,40,110,0.28)'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = 'rgba(255,255,255,0.10)'; for (let y = (lt * 900) % 24; y < H; y += 24) ctx.fillRect(0, y, W, 4);
         const by = (H * (1 - ((lt * 1.6) % 1))); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(0, by, W, 40);
-        txt('◀◀ 倒回第 1 天', 540, 1180, 88 * back(u / 0.3), '#ffffff', INK, 12);
+        txt('◀◀ 先从头说起', 540, 1180, 88 * back(u / 0.3), '#ffffff', INK, 12);
       });
+      break;
+    }
+    case 'o_intro': {
+      // 科普 1/5: 紫色小台子, 豆豆 (穿着小裙子) 从天而降, 名片弹出: 豆豆 · 杏色 · “泰迪”
+      room.visible = false; stage.visible = true; stage.material.color.set('#d9c4f5'); setSky('#b394ea', '#e8dcfb');
+      dog.root.scale.setScalar(0.62); dog.root.position.set(0.15, 0, 0.6); dog.root.rotation.y = 0.45 + 0.2 * Math.sin(lt * 0.8);
+      dog.update(gt, { fluff: 0.3, dress: 1, dropY: drop(lt - 0.15), tongue: lt > 1.2, wag: 4, wagAmp: 0.6, hop: lt > 1.0 ? 0.3 : 0, tilt: lt > 2.4 ? 0.3 * Math.sin((lt - 2.4) * 2.5) : 0, eyes: lt > 2.6 && lt < 3.4 ? 'big' : 'happy' });
+      const p = smooth(lt / 4.5);
+      set({ camPos: [lerp(0.6, 0.2, p), 2.2, lerp(8.4, 7.6, p)], camTgt: [0.1, 1.05, 0.4], fov: 34 });
+      L(() => {   // 名片
+        const age = lt - 0.9; if (age < 0) return; const k = back(age / 0.4);
+        ctx.save(); ctx.translate(290, 560 + 4 * Math.sin(age * 2.2)); ctx.rotate(-0.04); ctx.scale(k, k);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-220, -110, 440, 220, 28); ctx.fill();
+        txt('豆豆', 0, -48, 64, INK); txt('杏色 · 2 岁 · 女孩', 0, 14, 30, '#8a6f90');
+        ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(-120, 44, 240, 50, 25); ctx.fill(); txt('品种：泰迪？', 0, 70, 30, '#fff');
+        ctx.restore();
+      });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.9, 0]); pop('？', x + 130, y - 40, 110, RED, lt - 2.6); });
+      L(() => adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.4, 250));
+      break;
+    }
+    case 'o_water': {
+      // 科普 2/5: 几百年前的欧洲湖边. 一只大贵宾犬“哗啦”跳进水里, 游过去叼回小黄鸭
+      room.visible = false; lake.visible = true; setSky('#6fc0f5', '#d5f0ff');
+      lake.userData.water.position.y = 0.01 * Math.sin(gt * 3);
+      const jump = 0.9, grab = 3.0;
+      dog.root.scale.setScalar(0.62);
+      let dx, dy, dz = -0.2, ry;
+      if (lt < jump) { dx = lerp(-5.6, -4.6, lt / jump); dy = 0; ry = Math.PI / 2; }
+      else if (lt < jump + 0.5) { const u = (lt - jump) / 0.5; dx = lerp(-4.6, -3.4, u); dy = 1.0 * Math.sin(Math.PI * u) - 0.32 * u; ry = Math.PI / 2; }
+      else if (lt < grab) { const u = (lt - jump - 0.5) / (grab - jump - 0.5); dx = lerp(-3.4, 1.0, smooth(u)); dy = -0.32; ry = Math.PI / 2; }
+      else { const u = clamp((lt - grab) / 2.3); dx = lerp(1.0, -1.2, smooth(u)); dy = -0.32; ry = lerp(Math.PI / 2, -Math.PI / 2, smooth(clamp((lt - grab) / 0.5))); }
+      dog.root.position.set(dx, dy + (dy < 0 ? 0.05 * Math.sin(lt * 7) : 0), dz); dog.root.rotation.y = ry;
+      dog.update(gt, { fluff: 0.6, walk: 1, walkHz: lt > jump + 0.5 ? 9 : 12, wag: 3, eyes: lt > grab ? 'happy' : 'normal', pitch: lt > jump && lt < jump + 0.5 ? -0.3 : 0, mouth: lt > grab ? 'o' : 'w' });
+      if (lt < grab) { duck.position.set(1.45, 0.08 + 0.03 * Math.sin(lt * 3), -0.2); duck.rotation.set(0, -Math.PI / 2 + 0.2 * Math.sin(lt * 1.5), 0.08 * Math.sin(lt * 2.4)); }
+      else { const m = wp(dog.muzzleG, [0, -0.05, 0.35]); duck.position.set(m[0], m[1], m[2]); duck.rotation.set(0, ry, 0.2); duck.scale.setScalar(0.5); }
+      if (lt < grab) duck.scale.setScalar(0.7);
+      burst(splash, lt - (jump + 0.45), [-3.4, 0.05, dz], 1.0, -0.2);
+      const pan = clamp(lt / 5.5);
+      set({ camPos: [dx * 0.7, 2.6, 8.4], camTgt: [dx * 0.75, 0.3, -0.3], fov: 40 });
+      L(() => pop('哗啦！', 540, 760, 100, SKY, lt - jump - 0.45));
+      L(() => { if (lt < grab) { const [x, y] = projW([duck.position.x, 0.9, duck.position.z]); bubble('嘎？', x + 40, y - 40, 40, lt - 1.8); } });
+      L(() => pill('Pudel（德语）＝ 玩水、溅水花', 540, 1300, 42, SKY, '#fff', lt - 1.6));
+      L(() => pill('最早的工作：水猎犬', 540, 300, 44, MINT, '#fff', lt - 0.4));
+      break;
+    }
+    case 'o_clip': {
+      // 科普 3/5: 台子上的“传统狮子装”示意: 胸口留毛 + 腿上毛球, 其余剪短. 剃脚毛器在腿边嗡嗡修毛
+      room.visible = false; stage.visible = true; stage.material.color.set('#bfe3f7'); setSky('#7fc2ee', '#dff1fc');
+      dog.root.scale.setScalar(0.66); dog.root.position.set(0.1, 0, 0.4); dog.root.rotation.y = 1.25 + 0.12 * Math.sin(lt * 0.9);
+      dog.update(gt, { fluff: 0.05, wag: 3, wagAmp: 0.6, tongue: true, eyes: 'happy', yaw: -0.5, tilt: 0.15 * Math.sin(lt * 1.6) });
+      clipper.visible = true; scene.add(clipper); clipper.scale.setScalar(0.75);
+      const pw = wp(dog.legs[2], [0, -0.3, 0]);
+      clipper.position.set(pw[0] + 0.1 * Math.sin(lt * 10), pw[1] + 0.15, pw[2] + 0.42); clipper.lookAt(pw[0], pw[1], pw[2]);
+      snips(fluffBits.slice(0, 8), lt - 1.2, pw, 2.0); fluffBits.slice(0, 8).forEach(m => m.scale.setScalar(0.45));
+      const p = smooth(lt / 5);
+      set({ camPos: [lerp(0.8, 0.4, p), 2.0, lerp(8.2, 7.6, p)], camTgt: [0.1, 0.75, 0.4], fov: 36 });
+      L(() => { const [x, y] = proj(dog.bodyPivot, [0, 0.9, 0.5]); arrow(300, 560, x - 10, y - 10, lt - 0.5, ORANGE); pill('胸口留毛：保暖', 300, 520, 40, ORANGE, '#fff', lt - 0.5); });
+      L(() => { const [x, y] = proj(dog.legs[0], [0, -0.42, 0]); arrow(760, 1240, x + 20, y + 10, lt - 1.3, SKY); pill('关节毛球：保护关节', 760, 1290, 40, SKY, '#fff', lt - 1.3); });
+      L(() => { const [x, y] = proj(dog.bodyPivot, [0, 0.95, -0.6]); arrow(800, 640, x + 10, y - 10, lt - 2.1, MINT); pill('其余剪短：游得更快', 780, 600, 40, MINT, '#fff', lt - 2.1); });
+      L(() => adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 2.6, 250));
+      break;
+    }
+    case 'o_size': {
+      // 科普 4/5: 三只排排站: 标准 / 迷你 / 玩具, 依次跳起来; 再点一句“聪明”
+      room.visible = false; stage.visible = true; stage.material.color.set('#ffd6a6'); setSky('#ffb067', '#ffe7c6');
+      const ds = [dogB, dog, dogC], sc = [0.85, 0.52, 0.33], xs = [-1.2, 0.3, 1.3];
+      ds.forEach((d, i) => {
+        const t0 = 0.3 + i * 0.5;
+        d.root.scale.setScalar(sc[i]); d.root.position.set(xs[i], 0, 0.3 - i * 0.1); d.root.rotation.y = 0.35 + 0.1 * Math.sin(lt + i);
+        d.update(gt + i * 0.7, { fluff: 0.35, dropY: drop(lt - t0), tongue: i !== 0, wag: 3 + i, wagAmp: 0.5, hop: lt > 3.2 ? 0.25 : 0, eyes: 'happy', yaw: -0.2 });
+      });
+      set({ camPos: [0.1, 2.6, 11.8], camTgt: [0.05, 0.95, 0.2], fov: 36, calm: true });
+      [['标准型', 0.5], ['迷你型', 1.0], ['玩具型', 1.5]].forEach(([s_, a], i) =>
+        L(() => { const [px, py] = proj(ds[i].headPivot, [0, 1.5, 0]); pill(s_, px, py - 20, 40, [ORANGE, PINK, LAV][i], '#fff', lt - a); }));
+      L(() => { const [x, y] = proj(dogC.headPivot, [0, 2.0, 0]); bubble('泰迪多是这么小', Math.min(x, 820), y - 110, 34, lt - 2.2); });
+      L(() => pill('贵宾犬很聪明：犬类智商排行常居第 2', 540, 1300, 38, MINT, '#fff', lt - 2.8));
+      break;
+    }
+    case 'o_bear': {
+      // 科普 5/5: 豆豆和一只泰迪熊玩偶并排, “像不像？” -> 名字由来
+      room.visible = false; stage.visible = true; stage.material.color.set('#f9c3d6'); setSky('#f39cc0', '#ffe0ec');
+      dog.root.scale.setScalar(0.62); dog.root.position.set(0.6, 0, 0.6); dog.root.rotation.y = -0.35 + 0.1 * Math.sin(lt);
+      dog.update(gt, { fluff: 0.3, dress: 1, tilt: 0.3 * Math.sin(lt * 1.8), wag: 4, wagAmp: 0.6, tongue: true, eyes: lt > 2.2 ? 'happy' : 'normal', look: -0.6 });
+      bear.visible = true; bear.position.set(-0.75, 0, 0.5); bear.rotation.y = 0.35; bear.rotation.z = 0.08 * Math.sin(lt * 2.0);
+      bear.scale.setScalar(back(clamp((lt - 0.2) / 0.5)) * 0.62 + 0.0001);
+      const p = smooth(lt / 5);
+      set({ camPos: [0, 1.8, lerp(7.0, 6.3, p)], camTgt: [0, 0.85, 0.5], fov: 36 });
+      L(() => { const [x, y] = projW([-0.75, 1.45, 0.5]); bubble('泰迪熊', x, y - 20, 40, lt - 0.6); });
+      L(() => { const [x, y] = proj(dog.headPivot, [0, 1.8, 0]); bubble('泰迪（贵宾犬）', Math.min(x + 30, 800), Math.max(y - 40, 300), 40, lt - 1.2, '#ffffff', PINK); });
+      L(() => pop('像不像？', 540, 720, 90, ORANGE, lt - 2.0));
+      L(() => pill('泰迪 ＝ 贵宾犬 ＋ 泰迪熊造型', 540, 1300, 44, RED, '#fff', lt - 2.6));
       break;
     }
     case 'm1': {
@@ -592,7 +725,7 @@ function setup(name, lt, dur, gt) {
       dog.root.scale.setScalar(0.9); dog.root.position.set(0, 0, 0.6); dog.root.rotation.y = 0.35 + 0.25 * Math.sin(lt * 0.6);
       dog.update(gt, { fluff: 1.0, bangs: 0.6, dropY: drop(lt - 0.35), yaw: -0.3 * Math.sin(lt * 0.9), tilt: 0.15 * Math.sin(lt * 1.3), look: Math.sin(lt * 0.9), wag: 2.5, hop: 0.2 });
       const facts = [
-        ['泰迪不是品种', '是贵宾犬剪成“泰迪熊”样子的造型，', '品种其实叫贵宾犬（Poodle）'],
+        ['单层卷毛', '贵宾犬没有厚厚的底绒，', '换毛季也很少大把掉毛'],
         ['毛会一直长', '贵宾犬的毛生长期很长，', '不像很多狗长到一定长度就停'],
         ['不剪会打结', '它掉毛很少，掉下的毛缠在卷里，', '打结会拉扯皮肤、闷出皮肤病'],
       ];
@@ -749,6 +882,12 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = 1;
     adCard('trimmer', '宠物剃脚毛器', '陶瓷R角刀头 · 局部修毛', lt - 0.9, 1460);
     adCard('dress', '粉格格狗狗裙', '细格纹 · 荷叶边 · 加绒保暖', lt - 1.2, 1640);
+  }
+  if (name.startsWith('o_')) {   // 科普章节角标: 泰迪的身世 n/5
+    const n = ['o_intro', 'o_water', 'o_clip', 'o_size', 'o_bear'].indexOf(name) + 1, k = back(clamp(lt / 0.3));
+    ctx.save(); ctx.translate(540, 130); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(66,38,63,0.78)'; ctx.beginPath(); ctx.roundRect(-230, -40, 460, 80, 40); ctx.fill();
+    txt(`泰迪的身世  ${n}/5`, 0, 2, 40, '#ffe14a'); ctx.restore();
   }
   drawHUD(sc, lt);
   drawCaption(sc, lt);
