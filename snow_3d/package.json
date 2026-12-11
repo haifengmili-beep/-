@@ -1,0 +1,6 @@
+{
+  "name": "dogwalk-3d",
+  "private": true,
+  "description": "狗狗为什么一听“走”就疯了 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
