@@ -120,9 +120,10 @@ export function drawFace(g, s) {
 }
 
 // 身体花纹: 小鱼 (深粉/白/浅蓝, 方向各不相同)
-const speckTex = canvasTex(256, 256, (g, w, h) => {
+export function fishTex(cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a']) {
+ const t = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = CAT.body; g.fillRect(0, 0, w, h);
-  const r = rng(5), cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a'];
+  const r = rng(5);
   const fish = (x, y, s, a, c) => {
     g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
     g.fillStyle = c;
@@ -142,7 +143,10 @@ const speckTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 4, 0, 7); g.stroke(); }
 });
-speckTex.wrapS = speckTex.wrapT = THREE.RepeatWrapping;
+ t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export const speckTex = fishTex();
+
 
 const tailMat = std(CAT.tail), tipMat = std(CAT.tip);
 function makeChain(n = 7, segLen = 0.2, w = 0.16, tailMat_ = tailMat, tipMat_ = tipMat) {
@@ -270,7 +274,7 @@ export function makeCat(pal = null) {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';

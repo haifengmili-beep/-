@@ -6,7 +6,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson, CAT } from './lib.js';
+         makeCat, CAT, fishTex, speckTex } from './lib.js';
+import { makeGirl, makeCherry, patTex } from './girl.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -16,9 +17,11 @@ const TL = await (await fetch('../timeline.json')).json();
 // ------------------------------------------------------------------ 时间线 (时长/踩奶频率在 timeline.json, 配乐共用)
 const TEXT = {
   title: ['', ''],
-  min1: ['第1分钟：它在你肚子上踩了一下\n左一下，右一下，像在揉面团', 'Minute 1: one soft press on your belly. Left, right — like kneading dough.'],
+  min1: ['第1分钟：它在你肚子上踩了一下\n软软的，像肉垫按摩', 'Minute 1: one soft press on your belly. A paw-pad massage.'],
+  min10: ['第10分钟 = 10下\n左一下，右一下，节奏比闹钟还准', 'Minute 10: left, right — steadier than your alarm clock.'],
   hour: ['1小时 = 60下\n它眯着眼，还打起了呼噜', '1 hour = 60 presses. Eyes half closed, purring away.'],
   day: ['1天 = 1440下\n踩得开心，爪子会一伸一缩', '1 day = 1,440 presses. When it is happy, the claws flex in and out.'],
+  week: ['1周 = 10,080下\n它给自己发了张“上岗证”', '1 week = 10,080 presses. It has certified itself.'],
   year: ['1年 = 525,600下\n你成了它专属的“面团”', '1 year = 525,600 presses. You are its personal dough now.'],
   kitten: ['踩奶，是小猫吃奶时学会的\n踩踩妈妈的肚子，奶水流得更顺', 'Kneading starts in kittenhood: pressing mom\'s belly helps the milk flow.'],
   paw: ['爪垫之间有气味腺\n踩你，也是在你身上留下它的味道', 'Scent glands between the paw pads leave its smell on you.'],
@@ -28,16 +31,18 @@ const TEXT = {
 };
 // HUD: [标题, 数字起, 数字止, 第一行, 第二行, 红标签]
 const HUDS = {
-  min1: ['被踩次数', 0, 1, '时间：第 1 分钟', '主人：刚躺下', '+1 踩'],
-  hour: ['被踩次数', 1, 60, '时间：第 1 小时', '主人：很享受', '+60 踩'],
-  day: ['被踩次数', 60, 1440, '时间：第 1 天', '主人：有点疼', '+1380 踩'],
-  year: ['被踩次数', 1440, 525600, '时间：第 1 年', '主人：满身爪印', '面团认证'],
+  min1: ['被踩次数', 0, 1, '时间：第 1 分钟', '主人：被踩醒', '+1 踩'],
+  min10: ['被踩次数', 1, 10, '时间：第 10 分钟', '主人：数不过来', '+1 踩'],
+  hour: ['被踩次数', 10, 60, '时间：第 1 小时', '主人：成了面团', '+1 踩'],
+  day: ['被踩次数', 60, 1440, '时间：第 1 天', '主人：有点疼', '+1 踩'],
+  week: ['被踩次数', 1440, 10080, '时间：第 1 周', '主人：习惯了', '持证上岗'],
+  year: ['被踩次数', 10080, 525600, '时间：第 1 年', '主人：满身爪印', '面团认证'],
   night: ['安心值', -1, -1, '时间：今晚', '猫：好安心', '最安心'],
 };
 const SCENES = TL.scenes.map(([name, dur, hz]) => ({ name, dur, hz }));
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.dur; } }
 const DANMAKU = ['原来这就是踩奶', '我家猫天天踩', '揉面团师傅上线', '爪子是真的疼', '被踩成面团了', '每天被踩醒',
-  '踩奶yyds', '呼噜声好治愈', '我也想被踩', '+1', '猫：今天也在上班', '面团本团'];
+  '踩奶yyds', '呼噜声好治愈', '我也想被踩', '+1', '猫：今天也在上班', '面团本团', '人形面团', '持证踩奶师'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4';
 
 // ------------------------------------------------------------------ renderer
@@ -163,14 +168,27 @@ const prints = [];
 }
 
 // ------------------------------------------------------------------ 角色
+// 小粉 (G 款: 抹茶绿/白/樱桃红/奶咖小鱼 + 樱桃发箍 + 樱桃领巾)
 const cat = makeCat(); scene.add(cat.root);
+const catAcc = [];
+let catCherry;
+{
+  const fish = fishTex(['#7dbb7a', '#ffffff', '#e8455f', '#c9a079']);
+  cat.root.traverse(o => { if (o.isMesh && o.material.map === speckTex) { o.material = o.material.clone(); o.material.map = fish; } });
+  const bd = mesh(new THREE.ConeGeometry(0.48, 0.5, 3), std('#ffffff', { map: patTex('cherry', '#a8d5a2', ['#e8455f']), emissive: new THREE.Color('#a8d5a2'), emissiveIntensity: 0.15 }));
+  bd.scale.z = 0.22; bd.rotation.set(Math.PI, 0, 0); bd.position.set(0, 0.5, 0.66); cat.bodyPivot.add(bd); catAcc.push(bd);
+  const neck = box(0.86, 0.08, 0.5, '#e8455f', 0.03); neck.position.set(0, 0.74, 0.36); cat.bodyPivot.add(neck); catAcc.push(neck);
+  const band = box(1.32, 0.12, 0.2, '#e8455f', 0.04); band.position.set(0, 1.04, 0.2); cat.headPivot.add(band); catAcc.push(band);
+  catCherry = makeCherry(1.6); catCherry.position.set(-0.05, 1.1, 0.26); cat.headPivot.add(catCherry); catAcc.push(catCherry);
+  cat.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
 const mom = makeCat({ head: '#fbecd3', body: '#f5dfbd', ear: '#e9b98a', earIn: '#fff0dc', paw: '#fbecd3', tail: '#efd2a6', tip: '#e2b57f' }); scene.add(mom.root);
-const person = makePerson();
+const person = makeGirl('G');
 const girl = new THREE.Group(); girl.add(person.root); scene.add(girl);
 const GIRL_S = 0.95, GIRL_HEAD_Z = HEAD_Z + 0.62;
 function lieDown() {   // 她躺在床上: 头在枕头上, 脸朝上, 下半身在被子里
   girl.quaternion.identity(); girl.rotation.set(-Math.PI / 2, 0, 0);
-  girl.scale.setScalar(GIRL_S); girl.position.set(0, MATTRESS + 0.26, GIRL_HEAD_Z + 2.72 * GIRL_S);
+  girl.scale.setScalar(GIRL_S); girl.position.set(0, MATTRESS + 0.26, GIRL_HEAD_Z + 2.75 * GIRL_S);
 }
 function standUp(x, z, ry) { girl.rotation.set(0, 0, 0); girl.scale.setScalar(1); girl.position.set(x, 0, z); girl.rotation.y = ry; }
 
@@ -219,12 +237,13 @@ function pill(s, x, y, size, bg, fg = '#fff', age = 1) {
 function bubble(s, x, y, age, tx = x, ty = y + 120, size = 44) {
   if (age < 0) return;
   const k = back(age / 0.4); y += 5 * Math.sin(age * 2.2);
-  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
   const lines = s.split('\n'); ctx.font = `${size}px ${FONT}`;
   const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 56, h = lines.length * size * 1.3 + 34;
+  x = clamp(x, w / 2 + 24, W - w / 2 - 24); y = clamp(y, 530 + h / 2, 1400 - h / 2);   // 不出屏, 不挡 HUD 和字幕
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
   ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 26);
-  ctx.moveTo(-18, h / 2); ctx.lineTo((tx - x) * 0.35, (ty - y) * 0.6); ctx.lineTo(18, h / 2);
+  ctx.moveTo(-18, h / 2); ctx.lineTo(clamp((tx - x) * 0.5, -70, 70), h / 2 + 36); ctx.lineTo(18, h / 2);
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#ffffff'; ctx.fillRect(-16, h / 2 - 6, 32, 8);
   lines.forEach((l, i) => txt(l, 0, -h / 2 + 17 + size * 0.65 + i * size * 1.3, size, INK));
@@ -263,11 +282,11 @@ function drawCaption(name, lt, dur) {
   ctx.globalAlpha = 1;
 }
 function drawDanmaku(name, lt) {   // 只在高潮段出现约 3 秒
-  if (name !== 'year' || lt < 2.2 || lt > 6.2) return;
+  if (name !== 'year' || lt < 1.0 || lt > 4.5) return;
   const r = rng(2026), cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  ctx.globalAlpha = clamp((6.2 - lt) / 0.4);
+  ctx.globalAlpha = clamp((4.5 - lt) / 0.4);
   for (let i = 0; i < 26; i++) {
-    const t0 = 2.2 + r() * 2.6, sp = 260 + r() * 120, y = 110 + Math.floor(r() * 4) * 52;
+    const t0 = 1.0 + r() * 2.2, sp = 260 + r() * 120, y = 110 + Math.floor(r() * 4) * 52;
     const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)];
     const x = W - (lt - t0) * sp;
     if (lt < t0 || x < -500) continue;
@@ -296,6 +315,22 @@ function scentLines(x, y, age, n = 3) {   // 气味: 往上飘的波浪线
   }
   ctx.globalAlpha = 1;
 }
+function badge(x, y, age) {   // 金色“持证踩奶师 No.1”小牌子
+  if (age < 0) return;
+  const k = back(age / 0.4); y += 5 * Math.sin(age * 3);
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-0.06 + 0.04 * Math.sin(age * 2.5));
+  ctx.fillStyle = '#f6c343'; ctx.strokeStyle = '#a8701c'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(-210, -48, 420, 96, 20); ctx.fill(); ctx.stroke();
+  txt('★ 持证踩奶师 No.1 ★', 0, 2, 40, '#6b3a10'); ctx.restore();
+}
+function stamp(s, x, y, age) {   // 红色印章, 砰地盖下来
+  if (age < 0) return;
+  const k = age < 0.18 ? lerp(2.2, 1, age / 0.18) : 1;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.2); ctx.scale(k, k); ctx.globalAlpha = clamp(age / 0.12);
+  ctx.strokeStyle = '#d8304c'; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(-150, -62, 300, 124, 16); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-136, -48, 272, 96, 10); ctx.stroke();
+  txt(s, 0, 4, 64, '#d8304c'); ctx.restore(); ctx.globalAlpha = 1;
+}
 function milkDrops(x, y, age) {
   if (age < 0) return;
   for (let k = 0; k < 4; k++) {
@@ -315,7 +350,7 @@ function kneadPops(gt, hz, lt, word, pawProj) {
     const i = ((k % 2) + 2) % 2;  // 哪只爪子
     const [x, y] = pawProj(i);
     ctx.globalAlpha = 1 - age / 0.7;
-    txt(word, x + (i ? 40 : -40), y - 60 - age * 90, 46 * back(age / 0.25), '#ffffff', PINK, 9);
+    txt(Array.isArray(word) ? word[i] : word, x + (i ? 40 : -40), y - 60 - age * 90, 52 * back(age / 0.25), '#ffffff', PINK, 9);
     ctx.globalAlpha = 1;
     void per;
   }
@@ -343,61 +378,81 @@ function setup(name, lt, dur, gt, hz) {
     cat.update(gt, { knead: 1, kneadHz: hz, yaw: 0.1, ...o });
   };
   const pawProj = i => proj(cat.legs[i], [0, -0.42, 0.15]);
+  catAcc.forEach(m => { m.visible = true; }); catCherry.rotation.z = 0.25 * Math.sin(gt * 4.2);
   switch (name) {
     case 'title': {   // 全景: 她躺着, 小粉从天而降落在被子上
-      const d = drop(lt - 0.6);
+      const d = drop(lt - 0.35);
       cat.root.position.set(0.5, blanketTop, -0.2); cat.root.scale.setScalar(0.45); cat.root.rotation.y = -0.3;
-      cat.update(gt, { dropY: d * 1.6, yaw: 0.3 + 0.25 * Math.sin(lt * 1.6), tilt: 0.2 * Math.sin(lt * 2.1), hop: lt > 2.2 ? 0.4 : 0 });
-      person.update(gt, { headPitch: 0.25, headYaw: lt > 1.6 ? 0.35 : 0.1, shock: lt > 1.4 && lt < 2.0 });
+      cat.update(gt, { dropY: d * 1.6, yaw: 0.3 + 0.25 * Math.sin(lt * 1.6), tilt: 0.25 * Math.sin(lt * 2.1), hop: lt > 1.8 ? 0.4 : 0, eyes: lt > 1.9 ? 'happy' : 'normal' });
+      person.update(gt, { headPitch: 0.25, headYaw: lt > 1.2 ? 0.35 : 0.1, shock: lt > 1.0 && lt < 1.6 });
       cam = { pos: [0.3, 4.9, 4.6], tgt: [0.1, 1.5, -1.4], fov: 36 };
-      L(() => { const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('嗯？', x - 190, y - 40, lt - 1.5, x - 60, y + 20); });
+      L(() => { const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('嗯？', x - 190, y - 40, lt - 1.0, x - 60, y + 20); });
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.6, 0]); bubble('嘿嘿，准备好\n被踩了吗？', x + 60, y - 150, lt - 1.8, x + 30, y + 30, 40); });
       break;
     }
-    case 'min1': {    // 0-2.6 中景俯拍 → 2.6 切爪子特写
+    case 'min1': {    // 0-2.0 中景俯拍 → 2.0 切爪子特写
       catOnGirl({ yaw: 0.5 + 0.15 * Math.sin(lt * 1.2), eyes: 'normal', look: 0.4 });
-      person.update(gt, { headPitch: 0.35, headYaw: 0.25 });
-      if (lt < 2.6) {
+      person.update(gt, { headPitch: 0.35, headYaw: 0.25, shock: lt < 0.6 });
+      if (lt < 2.0) {
         cam = { pos: [0.7, 3.9, 2.7], tgt: [0.1, 1.25, -1.6], fov: 34 };
-        L(() => { const [x, y] = proj(cat.headPivot, [0, 1.5, 0]); bubble('揉面团中…', x + 190, y - 40, lt - 0.7, x + 60, y + 40); });
+        L(() => { const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('早上好…\n按摩师上岗？', x - 160, y - 90, lt - 0.4, x - 40, y + 10, 40); });
       } else {
         const [cx, cy, cz] = CAT_ON_GIRL;
         cam = { pos: [cx + 1.5, cy + 0.9, cz + 3.4], tgt: [cx - 0.05, cy + 0.32, cz], fov: 30 };
-        L(() => kneadPops(gt, hz, lt - 2.6, '踩', pawProj));
-        L(() => pill('左一下  右一下', 540, 1370, 46, PINK, '#fff', lt - 3.0));
+        L(() => kneadPops(gt, hz, lt - 2.0, '踩', pawProj));
+        L(() => pill('软软的 · 肉垫按摩', 540, 1370, 46, PINK, '#fff', lt - 2.3));
       }
+      break;
+    }
+    case 'min10': {   // 侧面中景: 左！右！节拍器一样准
+      catOnGirl({ yaw: 0.25 * Math.sin(lt * 2.4), tilt: 0.1 * Math.sin(lt * 4.8), eyes: 'normal', look: Math.sin(lt * 2.4) });
+      person.update(gt, { headPitch: 0.35, headYaw: 0.3 });
+      const [cx, cy, cz] = CAT_ON_GIRL;
+      cam = { pos: [-0.9, 3.1, 2.4], tgt: [0.25, 1.45, -1.3], fov: 32 };
+      L(() => kneadPops(gt, hz, lt, ['左！', '右！'], pawProj));
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.5, 0]); bubble('左脚！右脚！\n我是专业的', x + 170, y - 60, lt - 0.6, x, y + 20, 40); });
       break;
     }
     case 'hour': {    // 猫脸近景, 慢慢拉远: 眯眼 + 呼噜
       catOnGirl({ eyes: 'half', yaw: 0.6 + 0.08 * Math.sin(lt), tilt: 0.12 * Math.sin(lt * 0.9) });
-      person.update(gt, { headPitch: 0.35, headYaw: 0.3, pet: lt > 2.4 });
+      person.update(gt, { headPitch: 0.35, headYaw: 0.3, pet: lt > 1.6 });
       const k = smooth(lt / dur);
       const [cx, cy, cz] = CAT_ON_GIRL;
       cam = { pos: [lerp(cx + 0.3, 0.7, k), lerp(cy + 1.0, 3.9, k), lerp(cz + 3.4, 2.7, k)], tgt: [lerp(cx - 0.05, 0.1, k), lerp(cy + 0.6, 1.25, k), lerp(cz, -1.6, k)], fov: 30 };
-      L(() => { const [x, y] = proj(cat.headPivot, [0, 0.5, 0.3]); purrRings(x, y, lt - 0.6); });
-      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.4, 0]); pop('呼噜呼噜～', x, y - 30, 56, LAV, lt - 0.9); });
-      L(() => pill('踩奶 + 呼噜 = 很放松', 540, 1370, 44, MINT, '#fff', lt - 2.6));
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 0.5, 0.3]); purrRings(x, y, lt - 0.3); });
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.4, 0]); pop('呼噜呼噜～', x, y - 30, 56, LAV, lt - 0.4); });
+      L(() => { if (k < 0.5) return; const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('我……是面团吗？', x - 120, y - 80, lt - 2.2, x - 20, y + 10, 40); });
       break;
     }
-    case 'day': {     // 0-2.8 爪尖特写 → 切她的反应
-      catOnGirl({ claws: 1, eyes: 'happy', yaw: 0.5 });
-      if (lt < 2.8) {
+    case 'day': {     // 0-2.0 爪尖特写 → 切她的反应 → 猫一脸无辜
+      catOnGirl({ claws: 1, eyes: lt < 2.0 ? 'happy' : 'normal', yaw: lt < 2.0 ? 0.5 : 0.75, tilt: lt > 3.0 ? 0.35 : 0, look: lt > 3.0 ? -0.8 : 0 });
+      if (lt < 2.0) {
         person.update(gt, { headPitch: 0.35, headYaw: 0.25 });
         const [cx, cy, cz] = CAT_ON_GIRL;
         cam = { pos: [cx + 1.1, cy + 0.55, cz + 3.0], tgt: [cx - 0.05, cy + 0.25, cz], fov: 30 };
-        L(() => { const [x, y] = pawProj(1); pill('爪子伸出来了', 540, 1370, 46, PINK, '#fff', lt - 0.9); void x; void y; });
+        L(() => pill('爪子伸出来了', 540, 1370, 46, PINK, '#fff', lt - 0.5));
         L(() => kneadPops(gt, hz, lt, '咔', pawProj));
       } else {
         person.update(gt, { shock: true, headPitch: 0.3, headYaw: 0.35 });
         cam = { pos: [-0.9, 3.9, 0.3], tgt: [0.05, 1.35, -1.9], fov: 32 };
-        L(() => { const [x, y] = proj(person.root, [0, 3.2, 0.4]); bubble('嘶——\n有点疼！', x - 150, y - 260, lt - 3.0, x, y - 60, 50); });
+        L(() => { const [x, y] = proj(person.root, [0, 3.2, 0.4]); bubble('嘶——\n有点疼！', x - 150, y - 260, lt - 2.1, x, y - 60, 50); });
+        L(() => { const [x, y] = proj(cat.headPivot, [0, 1.5, 0]); bubble('？（无辜）', x + 60, y - 50, lt - 3.1, x, y + 20, 42); });
       }
+      break;
+    }
+    case 'week': {    // 中景: 自封“持证踩奶师”, 她无奈
+      catOnGirl({ eyes: 'happy', yaw: 0.35, tilt: 0.12 * Math.sin(lt * 2), pitch: -0.1 });
+      person.update(gt, { headPitch: 0.35, headYaw: 0.25 });
+      cam = { pos: [1.4, 3.4, 2.4], tgt: [0.25, 1.45, -1.5], fov: 32 };
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.75, 0.2]); badge(clamp(x + 60, 240, 840), Math.max(y - 40, 560), lt - 0.3); });
+      L(() => { const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('你还挺敬业……', x - 200, y + 120, lt - 1.9, x - 20, y + 10, 42); });
       break;
     }
     case 'year': {    // 全景环绕: 昼夜飞转 + 日历翻页 + 爪印越来越多
       catOnGirl({ claws: 0.6, eyes: 'happy', yaw: 0.45 });
-      person.update(gt, { headPitch: 0.3, headYaw: 0.3, shock: lt > 3.5 });
+      person.update(gt, { headPitch: 0.3, headYaw: 0.3, shock: lt > 2.4 });
       const p = clamp(lt / (dur * 0.85));
-      const night = 0.5 - 0.5 * Math.cos(lt * 5.5);
+      const night = 0.5 - 0.5 * Math.cos(lt * 8);
       glassMat.color.set(new THREE.Color('#ffffff').lerp(new THREE.Color('#2a3570'), night));
       hemi.intensity = lerp(1.5, 1.0, night); sun.intensity = lerp(2.3, 1.2, night);
       drawCal(1 + Math.min(11, Math.floor(p * 12)));
@@ -405,85 +460,88 @@ function setup(name, lt, dur, gt, hz) {
       prints.forEach((m, i) => { m.visible = i < nPrint; });
       const a = lerp(-0.45, 0.35, smooth(lt / dur));
       cam = { pos: [6.4 * Math.sin(a), 4.6, -1.0 + 6.4 * Math.cos(a)], tgt: [0, 1.3, -1.1], fov: 36 };
-      L(() => pill('被子上全是爪印', 540, 1370, 44, PINK, '#fff', lt - 3.0));
+      L(() => { const [x, y] = proj(person.root, [0, 3.1, 0.4]); bubble('我成了猫的床垫！', x - 60, y - 90, lt - 2.4, x, y + 10, 42); });
       break;
     }
-    case 'kitten': {  // 紫色台子: 猫妈妈侧躺, 小时候的小粉踩妈妈肚子
+    case 'kitten': {  // 紫色台子: 猫妈妈趴着, 小时候的小粉踩妈妈胸口
       room.visible = false; girl.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#e0d2f8');
-      // 猫妈妈趴着 (前爪伸在前面), 小粉贴在妈妈胸口踩
+      catAcc.forEach(m => { m.visible = false; });   // 小时候还没有发箍和领巾
       mom.root.position.set(-0.45, 0, -0.5); mom.root.scale.setScalar(1.05); mom.root.rotation.set(0, 0.35, 0);
-      mom.update(gt, { loaf: 1, eyes: 'closed', yaw: 0.25 + 0.08 * Math.sin(lt * 0.7), pitch: 0.12, tilt: 0.12, tails: { mode: 'single' } });
+      mom.update(gt, { loaf: 1, eyes: lt > 2.4 ? 'half' : 'closed', yaw: 0.25 + 0.08 * Math.sin(lt * 0.7), pitch: 0.12, tilt: 0.12, tails: { mode: 'single' } });
       cat.root.position.set(0.72, 0, 0.42); cat.root.scale.setScalar(0.42); cat.root.rotation.y = -Math.PI / 2 - 0.3;
-      cat.update(gt, { knead: 1, kneadHz: hz, eyes: 'closed', pitch: 0.15, yaw: 0.65 });
+      cat.update(gt, { knead: 1, kneadHz: hz, eyes: lt < 1.4 ? 'happy' : 'closed', pitch: 0.15, yaw: 0.65 });
       const k = smooth(lt / dur);
       cam = { pos: [lerp(0.6, 0.8, k), lerp(2.9, 2.4, k), lerp(9.2, 7.6, k)], tgt: [0.1, 1.05, 0], fov: 34 };
-      L(() => pill('小粉小时候', 540, 330, 46, LAV, '#fff', lt - 0.3));
-      L(() => { const [x, y] = proj(cat.root, [0, 1.3, 1.1]); milkDrops(x, y, lt - 2.0); });
-      L(() => { pill('踩一踩 → 奶水来了', 540, 1370, 44, '#ffffff', INK, lt - 2.4); });
-      L(() => { const [x, y] = proj(mom.headPivot, [0, 1.5, 0]); bubble('慢慢吃～', x, y - 60, lt - 4.2, x, y + 30); });
+      L(() => pill('小粉小时候', 540, 330, 46, LAV, '#fff', lt - 0.2));
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.6, 0]); bubble('妈！开饭啦！', x + 70, y - 70, lt - 0.4, x, y + 20, 42); });
+      L(() => { const [x, y] = proj(cat.root, [0, 1.3, 1.1]); milkDrops(x, y, lt - 1.3); });
+      L(() => { const [x, y] = proj(mom.headPivot, [0, 1.5, 0]); bubble('又来了……', x, y - 60, lt - 2.5, x, y + 30, 42); });
+      L(() => pill('踩一踩 → 奶水来了', 540, 1370, 44, '#ffffff', INK, lt - 1.6));
       break;
     }
-    case 'paw': {     // 爪垫大特写 → 按到毯子上 → 留下发光爪印和气味
+    case 'paw': {     // 爪垫大特写 → 按到毯子上 → 盖章“已认领”
       room.visible = false; girl.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#e0d2f8');
       paw.visible = true; softRug.visible = true; glowPrint.visible = true;
       glands.forEach((g, i) => { g.material.emissiveIntensity = 0.6 + 0.8 * (0.5 + 0.5 * Math.sin(gt * 5 + i)); });
-      if (lt < 3.0) {
+      if (lt < 2.0) {
         paw.position.set(0, 2.1, 0.2); paw.rotation.set(-Math.PI / 2 + 0.12 * Math.sin(lt * 0.8), 0.15 * Math.sin(lt * 0.6), 0);
-        paw.scale.setScalar(1);
         cam = { pos: [0.3, 2.3, 7.2], tgt: [0, 2.1, 0.5], fov: 30 };
-        glowPrint.material.opacity = 0;
-        L(() => { const [x, y] = proj(glands[1]); pill('气味腺', x, y - 120, 48, '#f2a51f', '#fff', lt - 0.8); });
-        L(() => { const [x, y] = proj(glands[1]); scentLines(x, y - 180, lt - 1.4); });
+        glowPrint.material.opacity = 0; softRug.scale.set(1, 1, 1);
+        L(() => { const [x, y] = proj(glands[1]); pill('气味腺', x, y - 120, 48, '#f2a51f', '#fff', lt - 0.3); });
+        L(() => { const [x, y] = proj(glands[1]); scentLines(x, y - 180, lt - 0.7); });
       } else {
-        const u = lt - 3.0;   // 0.0-0.8 放下, 0.8-1.4 按住, 1.4-2.0 抬起
+        const u = lt - 2.0;   // 0-0.5 放下, 0.5-0.9 按住, 0.9-1.3 抬起
         const yb = 1.33 + 0.22;
-        const y = u < 0.8 ? lerp(yb + 1.6, yb - 0.04, smooth(u / 0.8)) : u < 1.4 ? yb - 0.04 : lerp(yb - 0.04, yb + 1.4, smooth((u - 1.4) / 0.6));
-        paw.position.set(0, y, 0.1); paw.rotation.set(0, 0.2, 0); paw.scale.setScalar(1);
-        glowPrint.material.opacity = smooth((u - 1.5) / 0.4);
-        softRug.scale.set(1, u > 0.7 && u < 1.5 ? 0.82 : 1, 1);
+        const y = u < 0.5 ? lerp(yb + 1.6, yb - 0.04, smooth(u / 0.5)) : u < 0.9 ? yb - 0.04 : lerp(yb - 0.04, yb + 1.4, smooth((u - 0.9) / 0.4));
+        paw.position.set(0, y, 0.1); paw.rotation.set(0, 0.2, 0);
+        glowPrint.material.opacity = smooth((u - 0.95) / 0.3);
+        softRug.scale.set(1, u > 0.45 && u < 0.95 ? 0.82 : 1, 1);
         cam = { pos: [2.0, 3.6, 6.4], tgt: [0, 1.0, 0], fov: 32 };
-        L(() => { const [x, y] = projW(0, 0.25, 0.1); scentLines(x, y - 40, u - 1.7, 4); });
-        L(() => { const [x, y] = projW(0, 0.25, 0.1); pill('留下：我的味道', x, y + 170, 46, PINK, '#fff', u - 2.0); });
+        L(() => { const [x, y] = projW(0, 0.25, 0.1); scentLines(x, y - 40, u - 1.0, 4); });
+        L(() => { const [x, y] = projW(0, 0.25, 0.1); stamp('已认领', x + 190, y + 120, u - 1.4); });
       }
       break;
     }
     case 'tips': {    // 中景: 她站在床边, 给小粉垫上厚毯子
       standUp(1.5, 0.2, -0.95);
-      const put = smooth((lt - 0.3) / 1.0);
+      const put = smooth((lt - 0.2) / 0.8);
       thick.visible = true; thick.position.set(lerp(1.15, -0.15, put), lerp(2.0, blanketTop + 0.11, put), lerp(0.4, -0.5, put));
-      person.update(gt, { hold: lt < 1.3, headYaw: -0.2 });
+      person.update(gt, { hold: lt < 1.0, headYaw: -0.2 });
       cat.root.position.set(-0.15, blanketTop + 0.22, -0.6); cat.root.scale.setScalar(0.45); cat.root.rotation.y = 0.3;
-      cat.update(gt, { knead: lt > 1.5 ? 1 : 0, kneadHz: hz, eyes: lt > 1.5 ? 'happy' : 'normal', yaw: 0.3 * Math.sin(lt * 0.8), look: 0.5 });
+      cat.update(gt, { knead: lt > 1.1 ? 1 : 0, kneadHz: hz, eyes: lt > 1.1 ? 'happy' : 'normal', yaw: 0.3 * Math.sin(lt * 0.8), look: 0.5, tilt: lt > 2.6 ? 0.25 : 0 });
       cam = { pos: [1.3, 3.3, 7.9], tgt: [0.85, 1.45, -0.4], fov: 38 };
-      L(() => { const [x, y] = proj(person.root, [0, 3.3, 0]); bubble('给你垫个毯子～', x - 120, y - 110, lt - 0.4, x, y - 20); });
+      L(() => { const [x, y] = proj(person.root, [0, 3.3, 0]); bubble('给你垫个毯子～', x - 250, y - 20, lt - 0.3, x, y - 20); });
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.6, 0]); bubble('毯子也行！\n但要有你的味道', x + 40, y - 90, lt - 2.6, x, y + 20, 38); });
       ['✓ 垫一条厚毯子', '✓ 定期剪指甲', '✗ 别推开、别凶它'].forEach((s, i) =>
-        L(() => pill(s, 290, 1080 + i * 96, 40, i < 2 ? MINT : PINK, '#fff', lt - 1.8 - i * 0.6)));
+        L(() => pill(s, 290, 1080 + i * 96, 40, i < 2 ? MINT : PINK, '#fff', lt - 1.2 - i * 0.45)));
       break;
     }
     case 'night': {   // 夜景暖光: 她睡着, 小粉越踩越慢, 最后趴下睡着
       hemi.intensity = 1.0; hemi.color.set('#a9a2f0'); hemi.groundColor.set('#6a4a7a'); sun.intensity = 0.7; sun.color.set('#b7c3ff');
       lampLight.intensity = 14; room.userData.shade.material.emissiveIntensity = 1.6; glassMat.color.set('#33407e');
       setSky('#27305e', '#3c4a88');
-      const settle = smooth((lt - 3.4) / 1.2);
+      const settle = smooth((lt - 2.6) / 1.0);
       catOnGirl({ knead: 1 - settle, loaf: settle, eyes: settle > 0.3 ? 'closed' : 'half', yaw: lerp(0.45, 0.2, settle), pitch: 0.15 * settle });
       person.update(gt, { sleep: true, headPitch: 0.2, headYaw: 0.3 });
       const k = smooth(lt / dur);
       cam = { pos: [lerp(0.9, 0.5, k), lerp(5.0, 4.2, k), lerp(3.2, 1.9, k)], tgt: [0.15, 1.2, -1.7], fov: 34 };
       hearts.forEach((h, i) => {
-        if (i > 5) return; h.visible = lt > 4.2; const u = (lt * 0.25 + i / 6) % 1;
+        if (i > 5) return; h.visible = lt > 3.0; const u = (lt * 0.25 + i / 6) % 1;
         h.position.set(Math.sin(i * 2.1) * 1.0, 1.6 + u * 1.8, -1.5 + Math.cos(i) * 0.4); h.scale.setScalar(0.22 * Math.sin(Math.PI * u) + 0.01);
       });
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.5, 0]); bubble('晚安，小面包', x + 230, y - 40, lt - 0.5, x, y + 20, 40); });
       L(() => { if (settle < 0.5) return; const [x, y] = proj(cat.headPivot, [0.4, 1.4, 0]);
-        ctx.globalAlpha = clamp((lt - 4.0) / 0.5); [0, 1, 2].forEach(j => txt('z', x + 40 + j * 36 + 6 * Math.sin(gt * 2 + j), y - j * 44 - 10 * ((gt * 0.6 + j / 3) % 1), 40 + j * 10, '#fff', LAV, 8)); ctx.globalAlpha = 1; });
+        ctx.globalAlpha = clamp((lt - 3.0) / 0.5); [0, 1, 2].forEach(j => txt('z', x + 40 + j * 36 + 6 * Math.sin(gt * 2 + j), y - j * 44 - 10 * ((gt * 0.6 + j / 3) % 1), 40 + j * 10, '#fff', LAV, 8)); ctx.globalAlpha = 1; });
       break;
     }
     case 'end': {
       room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0');
-      standUp(-0.75, 0.1, 0.35); person.update(gt, { wave: lt > 0.6 });
+      standUp(-0.75, 0.1, 0.35); person.update(gt, { wave: lt > 0.4 });
       cat.root.position.set(0.75, 0, 0.6); cat.root.scale.setScalar(0.7); cat.root.rotation.y = -0.4;
-      cat.update(gt, { hop: 0.5, eyes: 'happy', yaw: -0.35 + 0.25 * Math.sin(lt * 1.6), tilt: 0.12 * Math.sin(lt * 2) });
+      cat.update(gt, { hop: 0.5, eyes: lt > 2.2 && lt < 2.5 ? 'happy' : 'normal', yaw: -0.35 + 0.25 * Math.sin(lt * 1.6), tilt: 0.12 * Math.sin(lt * 2) });
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.3 + i / 12) % 1; h.position.set(Math.sin(i * 2.4) * 2.2, 0.8 + u * 3.8, Math.cos(i * 1.7) * 0.8); h.scale.setScalar(0.3 * Math.sin(Math.PI * u) + 0.01); });
       cam = { pos: [0, 2.2, 12.0], tgt: [0, 1.7, 0], fov: 34 };
+      L(() => { const [x, y] = proj(cat.headPivot, [0, 1.5, 0]); bubble('明天继续\n准时上班！', x + 40, y - 80, lt - 1.4, x, y + 20, 40); });
       break;
     }
   }
@@ -501,12 +559,12 @@ window.renderAt = (gt) => {
   // 镜头: 每个镜头开头轻轻推进去再回落 (幅度小), 之后缓慢推近 + 很轻的手持漂移. 只有高潮段带一点震动.
   const shotKey = name + ':' + cam.fov + ':' + cam.pos.map(v => Math.round(v)).join();
   if (shotKey !== lastShot) { lastShot = shotKey; }
-  const shotAge = name === 'min1' && lt >= 2.6 ? lt - 2.6 : name === 'day' && lt >= 2.8 ? lt - 2.8 : name === 'paw' && lt >= 3.0 ? lt - 3.0 : lt;
+  const shotAge = (name === 'min1' || name === 'day' || name === 'paw') && lt >= 2.0 ? lt - 2.0 : lt;
   shotStart = gt - shotAge;
   const push = 1 - 0.035 * (lt / dur) - 0.05 * (1 - back(shotAge / 0.6, 1.2));
   const dir = new THREE.Vector3(...cam.pos).sub(new THREE.Vector3(...cam.tgt));
   const pos = new THREE.Vector3(...cam.tgt).add(dir.multiplyScalar(push));
-  const amp = 0.05 * dir.length() / 6, sh = name === 'year' && lt > 2.0 && lt < 5.0 ? 0.012 : 0;
+  const amp = 0.05 * dir.length() / 6, sh = name === 'year' && lt > 1.0 && lt < 3.8 ? 0.012 : 0;
   pos.x += amp * Math.sin(gt * 0.7 + i) + sh * Math.sin(gt * 41); pos.y += amp * 0.5 * Math.sin(gt * 0.9 + i * 2) + sh * Math.cos(gt * 37);
   camera.fov = cam.fov; camera.updateProjectionMatrix();
   camera.position.copy(pos); camera.lookAt(...cam.tgt);
@@ -521,14 +579,14 @@ window.renderAt = (gt) => {
     ctx.fillStyle = 'rgba(66,38,63,0.18)'; ctx.beginPath(); ctx.roundRect(-414, -150, 836, 310, 40); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-420, -160, 840, 310, 40); ctx.fill();
     txt('假如你家猫', 0, -70, 76, INK); txt('每分钟踩你一下', 0, 40, 88, '#e8588a'); ctx.restore();
-    if (lt > 0.8) txt('会发生什么？', 540, 1540, 84 * back((lt - 0.8) / 0.4), '#fff', INK, 14);
+    if (lt > 0.6) txt('会发生什么？', 540, 1540, 84 * back((lt - 0.6) / 0.4), '#fff', INK, 14);
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
     txt('被猫踩，', 540, 360, 80, '#ffffff', '#c23f74', 14);
     txt('是被它当成了家人', 540, 470, 80, '#ffffff', '#c23f74', 14);
-    ctx.globalAlpha = clamp((lt - 1.2) / 0.5);
+    ctx.globalAlpha = clamp((lt - 0.8) / 0.5);
     txt('你家猫踩过你吗？', 540, 1560, 62, INK, '#ffffff', 12);
     txt('评论区晒一晒 ↓', 540, 1660, 60, '#a2285e', '#ffffff', 12);
     ctx.globalAlpha = 1;
