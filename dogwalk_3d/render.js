@@ -40,6 +40,10 @@ function serve() {
       const url = await page.evaluate(([k, w]) => window.renderPortrait(k, w), [key, who]);
       fs.writeFileSync(path.join(dir, `${key}_${who}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(key, who);
     }
+  } else if (mode === 'clean') {   // node render.js clean 6.3 12 ...  -> output/stills/clean_<t>.png
+    const dir = path.join(ROOT, 'output', 'stills'); fs.mkdirSync(dir, { recursive: true });
+    await page.evaluate(() => { window.CLEAN = true; });
+    for (const a of args) { const url = await page.evaluate(t => window.renderAt(t), +a); fs.writeFileSync(path.join(dir, `clean_${a}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log(a); }
   } else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${process.env.PAGE ? 'lb_' : ''}${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {

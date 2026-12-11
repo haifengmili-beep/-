@@ -489,6 +489,7 @@ window.renderAt = (gt) => {
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
+  if (window.CLEAN) return out.toDataURL('image/png');   // 图文用: 只要干净的 3D 画面
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.55);
