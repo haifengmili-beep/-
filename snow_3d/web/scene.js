@@ -392,7 +392,7 @@ function setup(name, lt, dur, gt) {
   girl.root.visible = true; dog.root.visible = true; flake.visible = false; snow.visible = true;
   hearts.forEach(h => h.visible = false); puffs.forEach(p => p.visible = false); prints.forEach(p => p.visible = false); puffUsed = printUsed = 0;
   sweater.visible = false; boots.forEach(b => b.visible = false); iceBalls.visible = false; headSnow.visible = false; noseSnow.visible = false;
-  sweater.scale.setScalar(1); boots.forEach(b => b.scale.setScalar(1));
+  sweater.scale.setScalar(1); boots.forEach(b => b.scale.setScalar(1)); D.bodyPivot.scale.set(1, 1, 1);
   girl.root.position.set(0, 0, 0); girl.root.rotation.set(0, 0, 0);
   dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(1);
   hemi.intensity = 1.55; hemi.color.set('#f4f6ff'); hemi.groundColor.set('#b8b4d8'); sun.intensity = 2.2; sun.color.set('#fff3e6');
@@ -526,7 +526,7 @@ function setup(name, lt, dur, gt) {
       dog.root.position.x += shiver;
       dog.update(gt, { eyes: 'worried', wag: 0.05, perk: 0, pitch: 0.12, headYaw: lt < 2.0 ? -0.15 : -0.6 * smooth((lt - 2.0) / 0.4), look: lt < 2.0 ? 0 : -0.8, lookY: 0.3, tongue: false });
       D.tailPiv.rotation.x = -2.3; D.tailPiv.rotation.z = 0.06 * Math.sin(gt * 40);
-      D.bodyPivot.scale.y *= 0.96;
+      D.bodyPivot.scale.set(1, 0.96, 1);
       const lift = 0.5 - 0.5 * Math.cos(Math.min(1, Math.max(0, (lt - 0.8) / 0.5)) * Math.PI) * (lt < 4.6 ? 1 : 1 - smooth((lt - 4.6) / 0.3));
       D.legs[0].rotation.x = -1.1 * clamp(lift) - 0.15 * Math.max(0, Math.sin(gt * 5)) * (lt > 1.3 ? 1 : 0);
       iceBalls.visible = true;
