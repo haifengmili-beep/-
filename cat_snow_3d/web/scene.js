@@ -568,9 +568,9 @@ function setup(name, lt, dur, gt) {
     case 'back': {    // 夜里客厅: 窗外还在下雪; 猫窝在沙发上, 主人轻轻摸它的头 (回扣开头: 窗边看雪)
       room.visible = true; yard.visible = false; snow.visible = false;
       drawWindow(gt * 0.6, 1);
-      hemi.color.set('#ffe2d0'); hemi.groundColor.set('#a48ac8'); hemi.intensity = 1.15; sun.color.set('#ffcf9a'); sun.intensity = 1.3;
+      hemi.color.set('#fff0e2'); hemi.groundColor.set('#c8e6da'); hemi.intensity = 1.7; sun.color.set('#ffdcb0'); sun.intensity = 1.9;
       sun.position.set(2, 8, 6); sun.target.position.set(-0.6, 0, -2.5);
-      roomLamp.intensity = 4; shadeMat.emissiveIntensity = 1.0;
+      roomLamp.intensity = 5; shadeMat.emissiveIntensity = 1.0;
       cat.root.position.set(-1.25, 0.7, -3.05); cat.root.rotation.y = 0.5;
       const pet = smooth((lt - 1.2) / 0.6);
       cat.update(gt, { eyes: pet > 0.5 ? 'happy' : 'half', yaw: 0.2 + 0.15 * pet, pitch: -0.15 * pet, tilt: 0.25 * pet, look: 0.4 });
