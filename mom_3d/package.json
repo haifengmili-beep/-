@@ -1,0 +1,6 @@
+{
+  "name": "mom-3d",
+  "private": true,
+  "description": "假如妈妈的时间可以倒流 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
