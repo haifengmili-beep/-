@@ -27,7 +27,7 @@ const SCENES = [
   [4.5, 'end', 0, 0, '', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
-const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#3f7fd6', LAV = '#8464c4', RED = '#e8587e', ICE = '#4aa3d8', MAUVE = '#9a6a86';
+const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#3f7fd6', LAV = '#8464c4', RED = '#e8587e', ICE = '#4aa3d8', MAUVE = '#2f9a74';
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -85,9 +85,9 @@ function drawWindow(t, night = 0) {   // 窗外: 雪中的马卡龙小城 + 飘�
   });
   plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(3, 3);
   const floor = mesh(new THREE.PlaneGeometry(18, 18), std('#ffffff', { map: plank }), false, true); floor.rotation.x = -Math.PI / 2; room.add(floor);
-  const wallM = std('#eea6c4');
+  const wallM = std('#bfe8d6');
   const backW = mesh(new THREE.PlaneGeometry(18, 9), wallM, false, true); backW.position.set(0, 4.5, -4); room.add(backW);
-  const leftW = mesh(new THREE.PlaneGeometry(12, 9), std('#b99ae6'), false, true); leftW.rotation.y = Math.PI / 2; leftW.position.set(-4.6, 4.5, 1.5); room.add(leftW);
+  const leftW = mesh(new THREE.PlaneGeometry(12, 9), std('#ffd0dd'), false, true); leftW.rotation.y = Math.PI / 2; leftW.position.set(-4.6, 4.5, 1.5); room.add(leftW);
   const skirtB = box(18, 0.16, 0.06, '#ffffff', 0.02); skirtB.position.set(0, 0.08, -3.96); room.add(skirtB);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ map: winTex })); glass.position.set(-1.6, 2.85, -3.98); room.add(glass);
   for (const [w, h, x, y] of [[2.9, 0.14, -1.6, 3.85], [2.9, 0.14, -1.6, 1.85], [0.14, 2.14, -3.05, 2.85], [0.14, 2.14, -0.15, 2.85], [0.08, 1.9, -1.6, 2.85]]) {
@@ -95,9 +95,9 @@ function drawWindow(t, night = 0) {   // 窗外: 雪中的马卡龙小城 + 飘�
   }
   const sill = box(3.1, 0.1, 0.36, '#ffffff', 0.03); sill.position.set(-1.6, 1.78, -3.82); room.add(sill);
   // 窗帘 (两边)
-  for (const x of [-3.35, 0.15]) { const c = box(0.5, 2.6, 0.1, '#ffc2d6', 0.05); c.position.set(x, 2.75, -3.85); room.add(c); }
+  for (const x of [-3.35, 0.15]) { const c = box(0.5, 2.6, 0.1, '#ffb3c8', 0.05); c.position.set(x, 2.75, -3.85); room.add(c); }
   // 天蓝沙发 (背靠窗) + 抱枕
-  const sofaM = std('#9fc3ee');
+  const sofaM = std('#ffb8cb');
   const sb = box(2.8, 0.6, 1.1, sofaM, 0.12); sb.position.set(-1.6, 0.4, -3.2); room.add(sb);
   const sr = box(2.8, 0.75, 0.3, sofaM, 0.12); sr.position.set(-1.6, 0.98, -3.7); room.add(sr);
   for (const x of [-3.1, -0.1]) { const a = box(0.35, 0.95, 1.1, sofaM, 0.12); a.position.set(x, 0.48, -3.2); room.add(a); }
@@ -134,7 +134,7 @@ const snowM = std('#f6f8ff', { roughness: 0.9 });
   snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping; snowTex.repeat.set(14, 10);
   const ground = mesh(new THREE.PlaneGeometry(140, 100), std('#eef2fc', { map: snowTex, roughness: 0.95 }), false, true); ground.rotation.x = -Math.PI / 2; ground.position.z = -20; yard.add(ground);
   // 小屋正面 (墙上留门洞)
-  const wallM = std('#f3a6c4'), trimM = std('#ffffff'), roofM = std('#9c7fdb');
+  const wallM = std('#a9dfc6'), trimM = std('#ffffff'), roofM = std('#f592b0');
   const DW = 1.2, DH = 2.3, HW = 6.6, HH = 3.3;
   const wl = box((HW - DW) / 2, HH, 0.24, wallM, 0.03); wl.position.set(DOORX - DW / 2 - (HW - DW) / 4, HH / 2, WALLZ); yard.add(wl);
   const wr = box((HW - DW) / 2, HH, 0.24, wallM, 0.03); wr.position.set(DOORX + DW / 2 + (HW - DW) / 4, HH / 2, WALLZ); yard.add(wr);
@@ -162,7 +162,7 @@ const snowM = std('#f6f8ff', { roughness: 0.9 });
   // 门廊: 木台阶 + 粉色门垫 + 小雨棚 (上面积雪) + 门灯
   const porch = box(2.2, 0.2, 1.2, '#c99067', 0.04); porch.position.set(DOORX, 0.1, WALLZ + 0.72); yard.add(porch);
   const drift = box(2.6, 0.2, 1.0, snowM, 0.09); drift.position.set(DOORX, 0.1, WALLZ + 1.8); yard.add(drift);
-  const mat = box(1.0, 0.03, 0.6, '#c99ab3', 0.02); mat.position.set(DOORX, 0.215, WALLZ + 0.62); yard.add(mat);
+  const mat = box(1.0, 0.03, 0.6, '#ff9fb8', 0.02); mat.position.set(DOORX, 0.215, WALLZ + 0.62); yard.add(mat);
   const canopy = box(2.0, 0.12, 0.9, roofM, 0.04); canopy.position.set(DOORX, DH + 0.35, WALLZ + 0.5); canopy.rotation.x = 0.12; yard.add(canopy);
   const canS = box(2.06, 0.14, 0.92, snowM, 0.06); canS.position.set(DOORX, DH + 0.46, WALLZ + 0.48); canS.rotation.x = 0.12; yard.add(canS);
   const bulbM = new THREE.MeshBasicMaterial({ color: '#fff1c4' }); lampMats.push(bulbM);
@@ -247,7 +247,7 @@ const snow = (() => {
 
 // ------------------------------------------------------------------ 角色 + 道具
 const girl = makeGirl('WF'); scene.add(girl.root);
-const catW = makeCatFor('F2'); scene.add(catW.root);
+const catW = makeCatFor('M'); scene.add(catW.root);
 const R = catW.raw;
 const CS = 0.82;   // 猫比主人小一圈
 const cat = { root: catW.root, update: (t, o) => catW.update(t, o) };
@@ -410,10 +410,10 @@ function setup(name, lt, dur, gt) {
   towel.scale.setScalar(1); towelHead.scale.setScalar(1);
   girl.root.position.set(0, 0, 0); girl.root.rotation.set(0, 0, 0);
   cat.root.position.set(0, 0, 0); cat.root.rotation.set(0, 0, 0); cat.root.scale.setScalar(CS);
-  hemi.intensity = 1.55; hemi.color.set('#f6f2ff'); hemi.groundColor.set('#bcb0d8'); sun.intensity = 2.2; sun.color.set('#fff3e6');
+  hemi.intensity = 1.55; hemi.color.set('#f4fbf7'); hemi.groundColor.set('#b4d6c8'); sun.intensity = 2.2; sun.color.set('#fff3e6');
   sun.position.set(4, 9, 7); sun.target.position.set(0, 0, 0); lampLight.intensity = 0; porchLight.intensity = 0; roomLamp.intensity = 0; shadeMat.emissiveIntensity = 0;
   warmMats.forEach(m => m.color.set('#ffd99a')); lampMats.forEach(m => m.color.set('#e8e4d6'));
-  setSky('#6fa8ea', '#dce9fb');
+  setSky('#6cc9b8', '#e4f7ef');
   const U = snow.material.uniforms; U.uFall.value = 0.9; U.uWind.value = 0.15; U.uAlpha.value = 1; U.uSize.value = 0.28;
   let camPos = [0, 2.4, 11.5], camTgt = [0, 1.3, 0], fov = 30;
   switch (name) {
@@ -508,7 +508,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'retreat': { // 风大了: 抖掉一身雪 → 冲主人喵一声 → 一路小跑回门口, 缩在门垫上
-      setSky('#86a3da', '#d6def2'); hemi.intensity = 1.4; sun.intensity = 1.8; sun.color.set('#eef2ff');
+      setSky('#7fb8b8', '#d9eeea'); hemi.intensity = 1.4; sun.intensity = 1.8; sun.color.set('#eef2ff');
       U.uWind.value = 1.8; U.uFall.value = 1.2;
       const runU = smooth((lt - 1.9) / 1.4);
       const p0 = [0.9, 0, 0.6], p1 = [0.1, PORCH_Y, WALLZ + 0.75];
@@ -533,8 +533,8 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'why': {     // 紫色雪台: 猫咪从天而降, 落地弹两下; 四条原因逐条弹出
-      yard.visible = false; stage.visible = stageSnow.visible = stageRing.visible = true; stage.material.color.set('#c7b2f0'); girl.root.visible = false;
-      setSky('#9b7ee0', '#d8c6f6'); U.uAlpha.value = 0.9;
+      yard.visible = false; stage.visible = stageSnow.visible = stageRing.visible = true; stage.material.color.set('#a8e0c8'); girl.root.visible = false;
+      setSky('#5fc2a6', '#d4f2e4'); U.uAlpha.value = 0.9;
       const drop = (1 - bounce(lt / 0.8)) * 5;
       cat.root.position.set(0, drop, 0.2); cat.root.rotation.y = 0.45 + 0.25 * Math.sin(lt * 0.6); cat.root.scale.setScalar(1.0);
       cat.update(gt, { eyes: lt < 0.9 ? 'dot' : 'normal', yaw: -0.35 * Math.sin(lt * 1.1), tilt: 0.18 * Math.sin(lt * 1.5), look: 0.5 * Math.sin(lt * 1.1) });
@@ -584,7 +584,7 @@ function setup(name, lt, dur, gt) {
       break;
     }
     case 'end': {
-      yard.visible = false; stage.visible = stageSnow.visible = stageRing.visible = true; stage.material.color.set('#f2bcd2'); setSky('#e9a0c2', '#ffd6e4');
+      yard.visible = false; stage.visible = stageSnow.visible = stageRing.visible = true; stage.material.color.set('#ffc2d4'); setSky('#7fd3b8', '#ffe0ea');
       U.uAlpha.value = 0.9;
       girl.root.position.set(-0.75, 0, -0.3); girl.root.rotation.y = 0.25; girl.update(gt, { wave: true, look: 0.4, headYaw: 0.2 });
       cat.root.position.set(0.85, 0, 0.5); cat.root.rotation.y = -0.35; cat.root.scale.setScalar(0.95);

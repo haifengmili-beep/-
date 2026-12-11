@@ -110,10 +110,11 @@ LOOKS.F2 = { ...LOOKS.F, tone: '藕荷色', name: '低麻花辫 · 波点开衫 
   topC: '#ecd3df', topDk: '#d3aec1', pat: ['dots', ['#ffffff', '#b8869f']],
   botC: '#dcbccd', botDk: '#bf97ad', botPat: ['plaid', ['#9a6a86', '#ffffff']], shoeC: '#7a4f63' };
 // F2 的冬装: 灰紫毛线帽(白毛球) + 藕荷色羽绒服 + 奶白围巾 + 灰紫手套 + 格纹裙 + 奶白厚袜 + 雪地靴
-LOOKS.WF = { ...LOOKS.F2, name: '低麻花辫 + 毛线帽 · 羽绒服 + 围巾', sub: '藕荷色 + 奶白 + 灰紫 (冬装)',
-  hat: 'beanie', hatC: '#a8789a', hatRib: '#8e6282', hatHeart: '#ecd3df',
-  top: 'puffer', topC: '#e6c3d4', topDk: '#c99ab3', pat: ['quilt', ['#c99ab3', 'rgba(110,50,90,0.22)']], trim: '#fff6ea',
-  scarf: '#fff3e6', scarfDk: '#e9d6c4', mitten: '#a8789a', bootSole: '#a8789a', socks: 'knee', shoe: 'boot', shoeC: '#fff6ea' };
+LOOKS.WF = { ...LOOKS.F2, name: '低麻花辫 + 毛线帽 · 羽绒服 + 围巾', sub: '薄荷绿 + 樱花粉 + 白 (冬装)',
+  hat: 'beanie', hatC: '#ffffff', hatRib: '#ffd3e0', hatHeart: '#ff8fab',
+  top: 'puffer', topC: '#a8e2c8', topDk: '#7cc9a8', pat: ['quilt', ['#7cc9a8', 'rgba(30,110,80,0.22)']], trim: '#ffffff',
+  scarf: '#ff9fb8', scarfDk: '#f07fa0', mitten: '#ff9fb8', bootSole: '#ff8fab', socks: 'knee', shoe: 'boot', shoeC: '#fff6ea',
+  acc: '#ff8fab', botC: '#ffd3e0', botDk: '#f5a9c2', botPat: ['plaid', ['#f08fb2', '#ffffff']] };
 
 export function makeGirl(look = 'E') {
   const L = typeof look === 'string' ? LOOKS[look] : look;

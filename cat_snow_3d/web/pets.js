@@ -27,6 +27,9 @@ export const PETS = {
 };
 
 PETS.E2 = { ...PETS.E, accent: '#3f7fd6' };   // 狗狗也戴同款蓝帽子
+PETS.M = { ...PETS.F, accent: '#ff8fab', tag: '#ff8fab', collar: '#4fae8c',   // 薄荷绿 + 樱花粉 (配主人冬装)
+  fish: ['#5fbf98', '#ffffff', '#ff9fb8', '#a8e2c8'], bones: ['#ffffff', '#a8e2c8', '#ff9fb8', '#ffffff'],
+  scarf: ['dots', '#c8f0de', ['#ffffff', '#ff9fb8']], bowTex: ['#ffd3e0', ['#f08fb2', '#ffffff']] };
 PETS.F2 = { ...PETS.F, accent: '#a8789a', tag: '#a8789a', collar: '#7a4f63',
   fish: ['#a8789a', '#ffffff', '#ecd3df', '#c99ab3'], bones: ['#ffffff', '#ecd3df', '#a8789a', '#ffffff'],
   scarf: ['dots', '#ecd3df', ['#ffffff', '#b8869f']], bowTex: ['#dcbccd', ['#9a6a86', '#ffffff']] };
