@@ -1,0 +1,6 @@
+{
+  "name": "zoomies-3d",
+  "private": true,
+  "description": "猫半夜跑酷不是疯了 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
