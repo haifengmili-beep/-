@@ -11,6 +11,7 @@ import os, json
 import numpy as np, soundfile as sf, pyworld as pw
 from scipy.signal import resample_poly, butter, sosfilt, fftconvolve
 import song
+from pypinyin import pinyin, Style
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'output')
@@ -22,6 +23,8 @@ TRIM = float(os.environ.get('TRIM', 0.02))          # 裁静音阈值
 CONS_MAX = float(os.environ.get('CONS_MAX', 0.16))  # 辅音最长 (秒)
 TONE = float(os.environ.get('TONE', 0.0))           # 保留多少原字声调 (0..1), 提高咬字清晰度
 SPEED = float(os.environ.get('SPEED', 0.9))
+HEAD_T = float(os.environ.get('HEAD_T', 0.05))     # 字头静音裁剪阈值
+TAIL_T = float(os.environ.get('TAIL_T', 0.18))     # 字尾衰减裁剪阈值
 TOTAL = song.TOTAL
 N = int(TOTAL * SR)
 rnd = np.random.default_rng(7)
@@ -51,9 +54,15 @@ def syllable(tts, ch, cache={}):
     rms = np.array([np.sqrt(np.mean(xp[i * hop:(i + 1) * hop] ** 2) + 1e-12) for i in range(len(f0))])
     on = np.where(rms > rms.max() * TRIM)[0]
     s, e = on[0], on[-1] + 1
+    loud = np.where(rms > rms.max() * 0.05)[0]                       # 字头: 跳过静音/憋气, 最多留 25ms 闭气 (爆破音)
+    if HEAD_T > 0: s = max(s, np.where(rms > rms.max() * HEAD_T)[0][0] - 5)
     v = np.where(f0[s:e] > 0)[0]
     v0 = s + (v[0] if len(v) else 0)
     v1 = s + (v[-1] + 1 if len(v) else e - s)
+    nasal = pinyin(ch, style=Style.NORMAL)[0][0].endswith('n') or pinyin(ch, style=Style.NORMAL)[0][0].endswith('ng')
+    strong = np.where(rms[:e] > rms.max() * (TAIL_T * 0.5 if nasal else TAIL_T))[0]   # 去掉单字念完时 "慢慢收掉" 的尾巴 (鼻音韵尾 -n/-ng 多留一点)
+    if TAIL_T > 0 and len(strong) and strong[-1] + 3 > v0 + 4: v1 = min(v1, strong[-1] + 3)
+    e = min(e, v1 + 2)
     cache[ch] = (f0[s:e], sp[s:e], ap[s:e], v0 - s, v1 - s)
     return cache[ch]
 
@@ -69,57 +78,100 @@ def stretch_idx(n_in, n_out, keep_head, keep_tail):
     return np.concatenate([head, mid, tail])
 
 def sing(tts):
-    """逐字把 TTS 音节改成 '唱': 起音辅音放在拍点之前, 元音落在拍点上并拉满时值, 音高 = 旋律 + 滑音 + 颤音"""
+    """整句连唱 (legato): 一句里所有字的 WORLD 参数 (音高/频谱/气声) 拼成一条连续的流, 一次合成, 字与字之间不断开.
+    - 下一个字的辅音占用上一个字元音的末尾, 让元音正好落在拍点上
+    - 音高是一条连续曲线: 音符之间滑音 (提前 40ms 开始滑, 过冲一点再回), 长音后半段颤音
+    - 频谱在字与字交界处交叉过渡; 每个字的音量用平滑的增益曲线拉平, 不会忽大忽小"""
+    fpms = FP / 1000
     notes = [n for n in song.notes() if n['who'] == 'man']
     voc = np.zeros(int(TOTAL * TTS_SR) + TTS_SR)
-    prev_end, prev_f = -9, None
-    for k, n in enumerate(notes):
-        f0, sp, ap, v0, v1 = syllable(tts, n['tts'])
-        nxt = notes[k + 1]['t0'] if k + 1 < len(notes) else 1e9
-        legato = nxt - n['t1'] < 0.05
-        dur = (n['t1'] - n['t0']) - (0.03 if legato else 0.09)          # 元音时长 (秒)
-        cons = v0                                                         # 辅音帧数 (在拍点之前)
-        cons = min(cons, int(CONS_MAX * 1000 / FP))
-        c_idx = np.linspace(0, v0 - 1, cons) if cons > 0 else np.array([])
-        vf = v1 - v0 + (len(f0) - v1 > 0) * min(len(f0) - v1, 6)          # 元音 + 少量韵尾
-        n_out = max(4, int(dur * 1000 / FP))
-        v_idx = v0 + stretch_idx(vf, n_out, min(6, vf // 4), min(14, vf // 3))
-        idx = np.concatenate([c_idx, v_idx]).astype(float)
-        ii = np.clip(np.round(idx).astype(int), 0, len(f0) - 1)
-        SP = sp[ii].copy(); AP = ap[ii].copy(); F = f0[ii].copy()
-        # 目标音高
-        f = hz(n['midi'])
-        tt = np.arange(len(v_idx)) * FP / 1000
-        cur = np.full(len(v_idx), f)
-        if prev_f and n['t0'] - prev_end < 0.25:                          # 连音滑音 (从上一音滑上来)
-            g = np.clip(tt / 0.07, 0, 1); g = g * g * (3 - 2 * g)
-            cur = prev_f * (f / prev_f) ** g
-        else:                                                             # 起音略低半音再上去
-            g = np.clip(tt / 0.06, 0, 1); cur = f * 2 ** ((-0.6 * (1 - g)) / 12)
-        vib_d = np.clip((tt - 0.28) / 0.4, 0, 1) * 0.32                   # 长音后段颤音 (半音)
-        cur = cur * 2 ** (vib_d * np.sin(2 * np.pi * 5.2 * tt + k) / 12)
-        if TONE > 0:                                                      # 保留一点原字的声调走向 (前段), 听得清是什么字
-            ov = f0[ii][len(c_idx):]; vv = ov[ov > 0]
-            if len(vv) > 3:
-                dev = np.where(ov > 0, 12 * np.log2(np.maximum(ov, 1) / np.median(vv)), 0)
-                dev = np.convolve(dev, np.ones(5) / 5, mode='same')
-                cur *= 2 ** (TONE * np.clip(dev, -4, 4) * np.clip(1 - tt / 0.45, 0, 1) / 12)
-        cur *= 2 ** (rnd.normal(0, 0.02, len(cur)).cumsum() * 0.02 / 12)
-        Fv = np.where(np.arange(len(v_idx)) < len(v_idx) - 6, cur, np.where(F[len(c_idx):] > 0, cur, 0))
-        Fc = np.where(F[:len(c_idx)] > 0, f, 0)                           # 浊辅音 (m n l r) 跟着唱
-        F = np.concatenate([Fc, Fv])
-        AP[len(c_idx):][Fv > 0] = np.minimum(AP[len(c_idx):][Fv > 0], 0.6)
+    lines = sorted(set(n['line'] for n in notes))
+    for li in lines:
+        ns = [n for n in notes if n['line'] == li]
+        syl = [syllable(tts, n['tts']) for n in ns]
+        cons = [min(s_[3], int(CONS_MAX / fpms)) for s_ in syl]          # 每个字辅音帧数
+        start = ns[0]['t0'] - cons[0] * fpms                              # 句子起点 (第一个辅音)
+        end = ns[-1]['t1'] - 0.04
+        nfr = int(round((end - start) / fpms))
+        tt = start + np.arange(nfr) * fpms
+        F0 = np.zeros(nfr); SP = None; AP = None; VOW = np.zeros(nfr, bool); GAIN = np.ones(nfr)
+        seg = []    # (帧起, 帧止, 第k个字, 源帧索引)
+        for k, (n, (f0, sp, ap, v0, v1)) in enumerate(zip(ns, syl)):
+            c_n = cons[k]
+            c_idx = np.linspace(max(0, v0 - c_n), v0 - 1, c_n) if c_n > 0 else np.zeros(0)
+            v_end_t = (ns[k + 1]['t0'] - cons[k + 1] * fpms) if k + 1 < len(ns) else end
+            fa = int(round((n['t0'] - start) / fpms)); fb = int(round((v_end_t - start) / fpms))
+            fa_c = fa - c_n
+            n_out = max(3, fb - fa)
+            vf = max(2, v1 - v0 + min(len(f0) - v1, 6))
+            v_idx = v0 + stretch_idx(vf, n_out, min(6, vf // 4), min(14, vf // 3))
+            idx = np.concatenate([c_idx, v_idx])
+            seg.append((fa_c, fa_c + len(idx), k, idx))
+        SP = np.zeros((nfr, syl[0][1].shape[1])) + 1e-12; AP = np.ones((nfr, syl[0][2].shape[1]))
+        # 1) 频谱/气声: 逐字填入, 交界处 6 帧 (30ms) 对数域交叉过渡
+        prev_end = None
+        for (a, b, k, idx) in seg:
+            f0, sp, ap, v0, v1 = syl[k]
+            ii = np.clip(np.round(idx).astype(int), 0, len(f0) - 1)
+            a2, b2 = max(a, 0), min(b, nfr); off = a2 - a
+            if b2 <= a2: continue
+            src_sp = np.log(sp[ii][off:off + b2 - a2]); src_ap = ap[ii][off:off + b2 - a2]
+            # 音量拉平: 这个字元音段的平均能量 -> 目标
+            vs = cons[k]
+            lv = np.mean(np.log(np.sum(sp[ii][vs:], 1) + 1e-12)) if len(ii) > vs else 0
+            g = -lv
+            X = 6
+            if prev_end is not None and a2 < prev_end:      # 与上一个字重叠的部分做过渡
+                ov = prev_end - a2
+                w = np.clip((np.arange(b2 - a2) + 1) / max(1, min(X, ov + X)), 0, 1)[:, None]
+                SP[a2:b2] = np.where(w < 1, (1 - w) * SP[a2:b2] + w * src_sp, src_sp)
+            else:
+                SP[a2:b2] = src_sp
+                if prev_end is not None and a2 - X > 0:   # 和上一个字的尾巴平滑接上
+                    w = np.linspace(0, 1, X)[:, None]
+                    SP[a2:a2 + X] = (1 - w) * SP[a2 - 1] + w * src_sp[:X] if b2 - a2 >= X else SP[a2:a2 + X]
+            AP[a2:b2] = src_ap
+            GAIN[a2:b2] = g
+            fo = f0[ii][off:off + b2 - a2]
+            # 元音段一律浊音; 辅音段保留原来的清/浊
+            voiced = np.ones(b2 - a2, bool); cn = max(0, cons[k] - off)
+            ini = pinyin(ns[k]['tts'], style=Style.INITIALS, strict=False)[0][0]
+            if ini not in ('m', 'n', 'l', 'r', ''):
+                voiced[:cn] = fo[:cn] > 0
+            VOW[a2:b2] = voiced
+            prev_end = b2
+        # 增益曲线平滑 (60ms) -> 不会一个字一个音量
+        GAIN = np.convolve(np.pad(GAIN, 12, mode='edge'), np.ones(25) / 25, mode='same')[12:-12]
+        SP = np.exp(SP + (GAIN - GAIN.mean())[:, None]) 
+        # 2) 连续音高曲线
+        tgt = np.zeros(nfr)
+        for k, n in enumerate(ns):
+            a = int(round((n['t0'] - 0.04 - start) / fpms)); a = max(a, 0)
+            tgt[a:] = n['midi']
+        first = int(round((ns[0]['t0'] - start) / fpms)); tgt[:first] = ns[0]['midi']
+        # 滑音: 平滑 (~70ms) + 过冲
+        sm = np.convolve(np.pad(tgt, 14, mode='edge'), np.hanning(29) / np.hanning(29).sum(), mode='same')[14:-14]
+        d = np.gradient(sm); over = -np.convolve(d, np.ones(16) / 16, mode='same') * 4.0
+        pitch = sm - over * 0.0 + np.convolve(np.diff(tgt, prepend=tgt[0]), np.exp(-np.arange(40) / 8) * 0.12, mode='full')[:nfr]
+        # 颤音: 每个音符开始 0.3s 后渐入
+        vib = np.zeros(nfr)
+        for n in ns:
+            a = int(round((n['t0'] - start) / fpms)); b = min(nfr, int(round((n['t1'] - start) / fpms)))
+            u = np.arange(max(0, b - a)) * fpms
+            if n['t1'] - n['t0'] > 0.5:
+                vib[a:b] = np.clip((u - 0.3) / 0.35, 0, 1) * 0.28 * np.sin(2 * np.pi * 5.3 * u)
+        pitch = pitch + vib[:nfr] + np.cumsum(rnd.normal(0, 0.004, nfr)) * 0.3
+        F = np.where(VOW, hz(pitch), 0.0)
+        AP = np.where(VOW[:, None] & (AP > 0.6), 0.6, AP)
+        # 句子动态: 开头轻起, 句尾收
         y = pw.synthesize(np.ascontiguousarray(F), np.ascontiguousarray(SP), np.ascontiguousarray(AP), TTS_SR, FP)
-        env = np.ones(len(y)); a = int(0.006 * TTS_SR); r = int(0.035 * TTS_SR)
-        env[:a] = np.linspace(0, 1, a); env[-r:] = np.linspace(1, 0, r) ** 1.5
-        y *= env
-        vs = len(c_idx) * int(TTS_SR * FP / 1000)
-        y /= np.sqrt(np.mean(y[vs:] ** 2) + 1e-9) * 8                      # 每个字音量拉平
-        st = int(n['t0'] * TTS_SR) - vs
+        env = np.ones(len(y)); r = int(0.12 * TTS_SR); a_ = int(0.01 * TTS_SR)
+        env[:a_] = np.linspace(0, 1, a_); env[-r:] = np.linspace(1, 0, r) ** 1.3
+        y *= env; y /= np.sqrt(np.mean(y ** 2) + 1e-9) * 8
+        st = int(start * TTS_SR)
         voc[st:st + len(y)] += y
-        prev_end, prev_f = n['t1'], f
     voc = voc[:int(TOTAL * TTS_SR)]
-    return resample_poly(voc, 147, 80)[:N]                                 # 24k -> 44.1k
+    return resample_poly(voc, 147, 80)[:N]
 
 # ------------------------------------------------------------------ 伴奏乐器
 T = np.arange(N) / SR
