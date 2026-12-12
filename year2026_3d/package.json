@@ -1,0 +1,6 @@
+{
+  "name": "year2026-3d",
+  "private": true,
+  "description": "2026 它陪我走过 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
