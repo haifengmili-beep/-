@@ -1,0 +1,6 @@
+{
+  "name": "dogstare-3d",
+  "private": true,
+  "description": "狗为什么总在你吃饭时盯着你 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
