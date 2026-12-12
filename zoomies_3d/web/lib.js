@@ -115,9 +115,10 @@ export function drawFace(g, s) {
 }
 
 // 身体花纹: 小鱼 (深粉/白/浅蓝, 方向各不相同)
-const speckTex = canvasTex(256, 256, (g, w, h) => {
+export function fishTex(cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a']) {
+ const t_ = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = CAT.body; g.fillRect(0, 0, w, h);
-  const r = rng(5), cols = ['#e0709a', '#ffffff', '#9fc8f2', '#f59a7a'];
+  const r = rng(5);
   const fish = (x, y, s, a, c) => {
     g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
     g.fillStyle = c;
@@ -137,7 +138,9 @@ const speckTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 4, 0, 7); g.stroke(); }
 });
-speckTex.wrapS = speckTex.wrapT = THREE.RepeatWrapping;
+t_.wrapS = t_.wrapT = THREE.RepeatWrapping; return t_;
+}
+export const speckTex = fishTex();
 
 const tailMat = std(CAT.tail), tipMat = std(CAT.tip);
 function makeChain(n = 7, segLen = 0.2, w = 0.16) {
@@ -254,7 +257,7 @@ export function makeCat() {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';
@@ -337,14 +340,13 @@ export function makePerson() {
     root,
     update(t, o = {}) {
       root.visible = true;
-      if (!o.keepPos) root.position.y = 0.02 * Math.sin(t * 2.4);
-      root.scale.set(o.s || 1, (o.s || 1) * (1 + 0.008 * Math.sin(t * 2.4)), o.s || 1);
-      st.blink = o.sleep || ((t % 2.9) < 0.12 && !o.shock); st.shock = !!o.shock; st.look = 0.6 * Math.sin(t * 0.7);
+      root.position.y = 0.02 * Math.sin(t * 2.4);
+      root.scale.set(1, 1 + 0.008 * Math.sin(t * 2.4), 1);
+      st.blink = (t % 2.9) < 0.12 && !o.shock; st.shock = !!o.shock; st.look = 0.6 * Math.sin(t * 0.7);
       drawGirlFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
       arms[0].rotation.z = o.wave ? -2.5 + 0.35 * Math.sin(t * 8) : -0.1 - 0.03 * Math.sin(t * 2.4);
       arms[1].rotation.z = o.reach ? 1.25 + 0.1 * Math.sin(t * 6) : 0.1 + 0.03 * Math.sin(t * 2.4);
       arms[0].rotation.x = 0; arms[1].rotation.x = 0;
-      if (o.armsUp) { arms[0].rotation.z = -2.6 + 0.2 * Math.sin(t * 9); arms[1].rotation.z = 2.6 - 0.2 * Math.sin(t * 9 + 1); }
       headG.rotation.set(0, o.headYaw ?? 0.15 * Math.sin(t * 0.8), 0.06 * Math.sin(t * 1.1));
       bowG.rotation.y = 0.15 * Math.sin(t * 3);
       longHair.rotation.x = 0.04 * Math.sin(t * 1.7) + (o.blow ? 0.35 + 0.1 * Math.sin(t * 12) : 0);
@@ -394,4 +396,194 @@ export function makeFox() {
   }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return { root, update(t) { root.visible = true; tails.forEach((g, i) => { g.rotation.x = -0.5 + 0.08 * Math.sin(t * 2 + i); }); } };
+}
+
+// ================================================================== 新女主人 (休闲风: 樱花粉郁金香卫衣 + 浅蓝牛仔裤 + 小白鞋) + 狗狗 (同款花纹领巾)
+// 配色统一: 樱花粉 #ffc2d6 / 奶白 #fff6ea / 天空蓝 #86bdf0 / 柠檬黄 #ffd76a / 叶子绿 #7cc98f
+export const OWNER = { main: '#ffc2d6', mainDk: '#f08fb2', trim: '#fff6ea', trimDk: '#f1e2cc', sash: '#86bdf0', sashDk: '#5f9fdf', heart: '#86bdf0',
+  denim: '#9cc4ea', denimDk: '#7aa9d8', leaf: '#7cc98f',
+  cream: '#fff6ea', skin: '#f9d6c0', hair: '#8a5a42', hairHi: '#a8765a', shoe: '#f4889c' };
+export const DOG = { fur: '#f6d3a4', furDk: '#e6b57e', white: '#fff6ea', earIn: '#f7b0a0', nose: '#4a2c2c' };
+
+// 郁金香 + 小圆点花纹 (无缝平铺): 奶白/天空蓝/柠檬黄三色郁金香, 绿色小叶子
+export function tulipTex(base = OWNER.main, seed = 11) {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    const r = rng(seed), cols = ['#ffffff', OWNER.sash, '#ffd76a'];
+    const tulip = (x, y, s, a, c) => {
+      g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+      g.strokeStyle = OWNER.leaf; g.lineWidth = 3; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 18); g.stroke();                         // 茎
+      g.fillStyle = OWNER.leaf; g.beginPath(); g.ellipse(5, 13, 6, 2.6, -0.6, 0, 7); g.fill(); // 叶子
+      g.fillStyle = c;                                                                     // 杯形花朵 + 三个尖花瓣
+      g.beginPath(); g.moveTo(-9, -8); g.lineTo(-4.5, -3); g.lineTo(0, -10); g.lineTo(4.5, -3); g.lineTo(9, -8);
+      g.quadraticCurveTo(10, 4, 0, 5); g.quadraticCurveTo(-10, 4, -9, -8); g.fill();
+      g.restore();
+    };
+    const dot = (x, y) => { g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); };
+    const pts = [];
+    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) pts.push([gx * 85 + 30 + (gy % 2) * 40 + r() * 14, gy * 85 + 26 + r() * 14, (gx + gy) % 2, (gx + gy * 2) % 3]);
+    for (const [x, y, kind, ci] of pts) {
+      const a = (r() - 0.5) * 0.7;
+      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h], [w, h], [-w, -h]]) {
+        if (kind) dot(x + dx, y + dy); else tulip(x + dx, y + dy, 2.0, a, cols[ci]);
+      }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+// 女主人 (可换装) 在 girl.js: makeGirl('A'..'F')
+
+// ------------------------------------------------------------------ 狗狗: 奶油杏色小狗, 领巾和主人衣服同款花纹, 天空蓝项圈 + 黄爱心牌
+function drawDogFace(g, s) {
+  const w = 320, h = 260; g.clearRect(0, 0, w, h);
+  g.fillStyle = 'rgba(246,128,150,0.5)';
+  for (const x of [50, 270]) { g.beginPath(); g.roundRect(x - 26, 168, 52, 24, 10); g.fill(); }
+  for (const ex of [92, 228]) {
+    const ey = 118, lx = s.look * 6, ly = s.lookY * 6;
+    if (s.eyes === 'sleep') {   // 睡觉: 弯弯的下弧线
+      g.strokeStyle = '#2b1c1c'; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.arc(ex, ey - 8, 24, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); continue;
+    }
+    if (s.eyes === 'squint') {   // 打喷嚏: > <
+      g.strokeStyle = '#2b1c1c'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round'; const d = ex < 160 ? 1 : -1;
+      g.beginPath(); g.moveTo(ex - 22 * d, ey - 20); g.lineTo(ex + 22 * d, ey); g.lineTo(ex - 22 * d, ey + 20); g.stroke(); continue;
+    }
+    if (s.blink || s.eyes === 'happy') {   // 闭眼 / 笑眼: ^ ^
+      g.strokeStyle = '#2b1c1c'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(ex - 26, ey + 10); g.lineTo(ex, ey - 12); g.lineTo(ex + 26, ey + 10); g.stroke(); continue;
+    }
+    const k = s.eyes === 'wide' ? 1.18 : s.eyes === 'worried' ? 1.08 : 1;
+    g.fillStyle = '#2b1c1c'; g.beginPath(); g.roundRect(ex - 30 * k, ey - 36 * k, 60 * k, 72 * k, 14); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.roundRect(ex - 22 * k + lx, ey - 28 * k + ly, 24 * k, 24 * k, 5); g.fill();
+    g.beginPath(); g.roundRect(ex + 6 * k + lx, ey + 10 * k + ly, 12 * k, 12 * k, 3); g.fill();
+    if (s.eyes === 'wide') { g.beginPath(); g.roundRect(ex - 6 + lx, ey + 18 + ly, 7, 7, 2); g.fill(); }
+  }
+  g.fillStyle = '#e6b57e';
+  for (const ex of [92, 228]) {
+    g.save(); g.translate(ex, 52 - (s.eyes === 'wide' || s.eyes === 'worried' ? 10 : 0));
+    if (s.eyes === 'worried') g.rotate(ex < 160 ? -0.45 : 0.45);   // 八字眉: 担心
+    g.beginPath(); g.ellipse(0, 0, 16, 9, 0, 0, 7); g.fill(); g.restore();
+  }
+}
+
+// 狗狗身上的花纹: 小骨头 (奶白/樱花粉/天空蓝, 棕色描边, 方向各不相同), 无缝平铺
+export function makeBoneTex(cols = ['#ffffff', OWNER.main, OWNER.sash, '#ffffff']) {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = DOG.fur; g.fillRect(0, 0, w, h);
+    const r = rng(31);
+    const bone = (x, y, s, a, c) => {
+      g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+      const path = () => {
+        g.beginPath(); g.roundRect(-16, -5, 32, 10, 3);
+        for (const [bx, by] of [[-17, -5], [-17, 5], [17, -5], [17, 5]]) { g.moveTo(bx + 6.5, by); g.arc(bx, by, 6.5, 0, 7); }
+      };
+      g.strokeStyle = '#b07a4e'; g.lineWidth = 4; path(); g.stroke();
+      g.fillStyle = c; path(); g.fill();
+      g.restore();
+    };
+    let k = 0;
+    for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) {
+      const x = gx * 128 + 50 + (gy % 2) * 30 + r() * 20, y = gy * 128 + 50 + r() * 30, sc = 1.5 + r() * 0.3, a = (r() - 0.5) * 1.8;
+      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) bone(x + dx, y + dy, sc, a, cols[k % 4]);
+      k++;
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+export const boneTex = makeBoneTex();
+
+export function makeDog(opt = {}) {
+  const root = new THREE.Group();
+  const fur = std(DOG.fur), furDk = std(DOG.furDk), whiteM = std(DOG.white), earIn = std(DOG.earIn), nose = std(DOG.nose);
+  const collarM = std(opt.collarC || OWNER.sash), scarf = std('#ffffff', { map: opt.scarfTex || tulipTex(OWNER.main, 23), emissive: new THREE.Color(opt.scarfC || OWNER.main), emissiveIntensity: 0.15 });
+  const bodyPivot = new THREE.Group(); root.add(bodyPivot);
+  const boneFur = std('#ffffff', { map: opt.boneCols ? makeBoneTex(opt.boneCols) : boneTex });
+  const body = box(0.72, 0.62, 1.1, boneFur, 0.1); body.position.set(0, 0.66, -0.3); bodyPivot.add(body);
+  const belly = box(0.56, 0.12, 0.8, whiteM, 0.05); belly.position.set(0, 0.36, -0.28); bodyPivot.add(belly);
+  // 四条腿 + 白袜子爪
+  const legs = [];
+  for (const [sx, z] of [[-1, 0.08], [1, 0.08], [-1, -0.66], [1, -0.66]]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 0.22, 0.48, z); bodyPivot.add(piv);
+    const l = box(0.2, 0.34, 0.22, fur, 0.05); l.position.y = -0.16; piv.add(l);
+    const paw = box(0.22, 0.14, 0.26, whiteM, 0.05); paw.position.set(0, -0.38, 0.02); piv.add(paw);
+    legs.push(piv);
+  }
+  // 卷尾巴 (一节一节)
+  const tailPiv = new THREE.Group(); tailPiv.position.set(0, 0.88, -0.84); bodyPivot.add(tailPiv);
+  const tailSegs = []; let par = tailPiv;
+  for (let i = 0; i < 5; i++) {
+    const g_ = new THREE.Group(); g_.position.y = i ? 0.13 : 0; par.add(g_);
+    const s_ = box(0.15 - i * 0.012, 0.15, 0.15 - i * 0.012, i === 4 ? whiteM : fur, 0.04); s_.position.y = 0.07; g_.add(s_);
+    tailSegs.push(g_); par = g_;
+  }
+  // 头
+  const headPiv = new THREE.Group(); headPiv.position.set(0, 0.96, 0.18); bodyPivot.add(headPiv);
+  const head = box(0.86, 0.74, 0.7, fur, 0.1); head.position.set(0, 0.3, 0.12); headPiv.add(head);
+  const faceTex = canvasTex(320, 260, () => {});
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.65), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  face.position.set(0, 0.32, 0.475); headPiv.add(face);
+  const muzzle = box(0.4, 0.24, 0.2, whiteM, 0.07); muzzle.position.set(0, 0.12, 0.54); headPiv.add(muzzle);
+  const nz = box(0.14, 0.09, 0.06, nose, 0.03); nz.position.set(0, 0.22, 0.65); headPiv.add(nz);
+  const tongue = box(0.12, 0.14, 0.04, std('#f2788f'), 0.03); tongue.position.set(0, 0.0, 0.62); headPiv.add(tongue);
+  // 软软的垂耳 (外杏色, 内粉)
+  const ears = [];
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 0.42, 0.62, 0.12); headPiv.add(piv);
+    const e = box(0.12, 0.42, 0.3, furDk, 0.05); e.position.set(sx * 0.04, -0.18, 0); piv.add(e);
+    const ei = box(0.04, 0.3, 0.2, earIn, 0.02); ei.position.set(-sx * 0.03, -0.18, 0); piv.add(ei);
+    ears.push(piv);
+  }
+  // 头顶小呆毛
+  const tuft = box(0.08, 0.16, 0.08, furDk, 0.03); tuft.position.set(0.06, 0.74, 0.12); tuft.rotation.z = -0.3; headPiv.add(tuft);
+  // 项圈 + 爱心牌 + 三角领巾 (和主人同款花纹)
+  const collar = box(0.78, 0.08, 0.6, collarM, 0.03); collar.position.set(0, 0.92, 0.12); bodyPivot.add(collar);
+  const tag = mesh(new THREE.ShapeGeometry((() => { const p = new THREE.Shape(); p.moveTo(0, -0.06); p.bezierCurveTo(-0.1, 0.0, -0.06, 0.08, 0, 0.03); p.bezierCurveTo(0.06, 0.08, 0.1, 0.0, 0, -0.06); return p; })()), std(opt.tagC || '#ffd76a', { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.4 }));
+  tag.position.set(0.2, 0.84, 0.6); bodyPivot.add(tag);
+  const bandana = mesh(new THREE.ConeGeometry(0.5, 0.55, 3), scarf); bandana.scale.z = 0.22; bandana.rotation.set(Math.PI, 0, 0);
+  bandana.position.set(0, 0.66, 0.5); bodyPivot.add(bandana);
+  const collarPt = new THREE.Object3D(); collarPt.position.set(0, 0.9, 0.42); bodyPivot.add(collarPt);
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const st = { blink: false, eyes: 'normal', look: 0, lookY: 0 };
+  return {
+    root, colors: DOG, headPiv, bodyPivot, ears, tuft, legs, body, tailPiv,
+    collar(v = new THREE.Vector3()) { v.set(0, 0, 0); return collarPt.localToWorld(v); },
+    // o: hop, walk, run, lie, sit, perk(0..1), wag(倍速), pitch/headYaw/tilt, eyes(normal/happy/wide/sleep), tongue, look
+    update(t, o = {}) {
+      const lie = o.lie || 0, sit = o.sit || 0, run = o.run || 0, perk = o.perk || 0;
+      const hop = o.hop ? Math.abs(Math.sin(t * Math.PI * 1.8)) * 0.35 * o.hop : 0;
+      const gallop = run ? Math.abs(Math.sin(t * 8)) * 0.12 * run : 0;
+      const breathe = Math.sin(t * (lie ? 1.6 : 3.2));
+      bodyPivot.position.set(0, hop + gallop + 0.015 * breathe - 0.3 * lie + 0.12 * sit, 0);
+      bodyPivot.rotation.set(-0.5 * sit + (run ? 0.08 * Math.sin(t * 8) : 0), 0, 0);
+      body.scale.y = 1 + (lie ? 0.035 : 0.02) * breathe;
+      const wk = o.walk ? Math.sin(t * (o.walkHz || 9)) * 0.5 : 0;
+      legs.forEach((l, i) => {
+        const front = i < 2;
+        let r = (i === 0 || i === 3 ? 1 : -1) * wk + (o.hop ? -0.3 * Math.sin(t * Math.PI * 1.8) * o.hop : 0);
+        if (run) r = run * 0.85 * Math.sin(t * 16 + (front ? 0 : Math.PI) + (i % 2) * 0.4);
+        r = r * (1 - lie) + lie * (front ? -1.45 : 1.45);
+        if (sit) r = r * (1 - sit) + sit * (front ? 0.5 : -1.1);
+        l.rotation.x = r;
+      });
+      const wagSp = 12 * (o.wag ?? (o.excited ? 1.8 : 1)), wagA = lie ? 0.12 : 0.6;
+      tailPiv.rotation.set(-0.5 + 0.4 * lie, 0, wagA * Math.sin(t * wagSp));
+      tailSegs.forEach((s_, i) => { if (i) { s_.rotation.x = 0.4 - 0.25 * lie; s_.rotation.z = 0.15 * Math.sin(t * wagSp - i * 0.6); } });
+      headPiv.rotation.set((o.pitch ?? (o.lookUp ? -0.25 : 0)) + 0.05 * Math.sin(t * 2) + 0.25 * lie,
+        o.headYaw ?? 0.25 * Math.sin(t * 0.9), (o.tilt ?? 0) + 0.1 * Math.sin(t * 1.3));
+      ears.forEach((e, i) => {
+        const sx = i ? -1 : 1;
+        const flick = Math.max(0, Math.sin(t * (i ? 2.1 : 1.7) + i * 2.0)) ** 16;
+        e.rotation.z = sx * (0.08 + 0.08 * Math.sin(t * 5 + i) + hop * 0.8 + perk * (1.15 + 0.12 * Math.sin(t * 9 + i)) + 0.25 * flick + (run ? 0.5 + 0.3 * Math.sin(t * 16 + i) : 0));
+        e.rotation.x = 0.05 * Math.sin(t * 3 + i) - 0.35 * perk + (run ? 0.4 : 0);
+      });
+      tongue.position.y = 0.0 - 0.02 * Math.abs(Math.sin(t * 8)); tongue.visible = o.tongue ?? !lie;
+      bandana.rotation.z = 0.06 * Math.sin(t * 4); tag.rotation.z = 0.3 * Math.sin(t * 5);
+      st.eyes = o.eyes || (o.happy ? 'happy' : 'normal');
+      st.blink = st.eyes === 'normal' && (t % 3.1) < 0.12; st.look = o.look ?? 0.5 * Math.sin(t * 0.7); st.lookY = o.lookY || 0;
+      drawDogFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+    },
+  };
 }
