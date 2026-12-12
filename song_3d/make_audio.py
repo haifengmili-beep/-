@@ -260,7 +260,8 @@ def accompaniment():
             add(lead, guzheng(ms[2] + 24, 0.12, True), t0 + 3 * Bt)
     # 二胡: 前奏旋律 + 段落之间的过门 + 尾声 (a 小调五声音阶, 有故乡味)
     E = lambda seq, t0, v=0.2: add(lead, erhu([(m + tr, a, d) for m, a, d in seq], v), t0)
-    E([(64, 0, 0.9), (67, 0.9, 0.5), (69, 1.4, 1.6), (72, 3.0, 0.8), (69, 3.8, 0.5), (67, 4.3, 0.8), (64, 5.1, 1.0)], 0.15, 0.2)
+    hook = [(60, .5, .5), (65, 1, .5), (64, 1.5, .25), (65, 1.75, .25), (69, 2, 1.5), (67, 4, .5), (69, 4.5, .5), (67, 5, .5), (62, 5.5, 2.25)]
+    E([(m, a * Bt, d * Bt) for m, a, d in hook], 0.0, 0.2)                 # 前奏: 二胡先拉一遍副歌主旋律 (记忆点)
     E([(64, 0, 0.5), (62, 0.5, 0.5), (60, 1.0, 1.4)], 8 * B - 1.4, 0.1)     # 主歌中间回应
     E([(69, 0, 0.6), (72, 0.6, 0.6), (74, 1.2, 1.0)], 10 * B - 2.0, 0.13)  # 进副歌
     E([(76, 0, 1.2), (74, 1.2, 0.6), (72, 1.8, 0.6), (69, 2.4, 1.6)], 18 * B - 1.2, 0.15)
@@ -333,5 +334,23 @@ def main():
     song.export(os.path.join(HERE, 'web', 'song.json'))
     print('audio ok', TOTAL)
 
+def demo():
+    """旋律试听: 二胡拉人声旋律 + 完整伴奏 (不含人声) -> output/melody_demo.mp3"""
+    os.makedirs(OUT, exist_ok=True)
+    L, R = accompaniment()
+    mel = np.zeros(N)
+    ns = [n for n in song.notes() if n['who'] == 'man']
+    for li in sorted(set(n['line'] for n in ns)):
+        cs = [n for n in ns if n['line'] == li]; t0 = cs[0]['t0']
+        add(mel, erhu([(n['midi'] + 12 * (n['midi'] < 60), n['t0'] - t0, n['t1'] - n['t0']) for n in cs], 0.32), t0)
+    mel = reverb(mel, 2.4, 0.3, 21)
+    n_ = max(np.abs(L).max(), np.abs(R).max())
+    st = np.stack([0.55 * L / n_ + 0.6 * mel, 0.55 * R / n_ + 0.6 * mel], 1)
+    st *= np.clip((TOTAL - T) / 2.5, 0, 1)[:, None]; st = st / np.abs(st).max() * 0.89
+    wav = os.path.join(OUT, '_demo.wav'); sf.write(wav, st.astype(np.float32), SR)
+    os.system(f'ffmpeg -y -v error -i {wav} -b:a 192k {os.path.join(OUT, "melody_demo.mp3")}')
+    print('demo ok')
+
 if __name__ == '__main__':
-    main()
+    import sys
+    demo() if sys.argv[1:] == ['demo'] else main()
