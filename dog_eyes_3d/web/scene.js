@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeGarden } from './garden.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, mesh, box, heartTex, makeSparkles, makeDog, makeGirl } from './lib.js';
 
 const W = 1080, H = 1920;
@@ -71,55 +72,9 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.
 scene.add(skyDome);
 const setSky = (a, b) => { skyDome.material.uniforms.top.value.set(a); skyDome.material.uniforms.bot.value.set(b); };
 
-// ------------------------------------------------------------------ 卧室 + 道具
-const room = new THREE.Group(); scene.add(room);
-let windowTex;
-{
-  const plank = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#d49a70'; g.fillRect(0, 0, w, h);
-    const r = rng(3);
-    for (let y = 0; y < h; y += 64) { g.fillStyle = `rgba(150,90,60,${0.15 + r() * 0.15})`; g.fillRect(0, y, w, 4); for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(255,230,200,0.12)'; g.fillRect(r() * w, y + 10 + r() * 40, 80 + r() * 120, 3); } }
-  });
-  plank.wrapS = plank.wrapT = THREE.RepeatWrapping; plank.repeat.set(3, 3);
-  const floor = mesh(new THREE.PlaneGeometry(16, 16), std('#ffffff', { map: plank }), false, true); floor.rotation.x = -Math.PI / 2; room.add(floor);
-  const backW = mesh(new THREE.PlaneGeometry(16, 9), std('#ee9fbf'), false, true); backW.position.set(0, 4.5, -3.4); room.add(backW);
-  for (const sx of [-1, 1]) { const sw = mesh(new THREE.PlaneGeometry(10, 9), std('#b99ae6'), false, true); sw.rotation.y = -sx * Math.PI / 2; sw.position.set(sx * 3.8, 4.5, 1.6); room.add(sw); }
-  windowTex = canvasTex(512, 384, () => {});
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ map: windowTex })); glass.position.set(1.4, 3.2, -3.38); room.add(glass);
-  for (const [w, h, x, y] of [[2.9, 0.16, 1.4, 4.2], [2.9, 0.16, 1.4, 2.2], [0.16, 2.1, 0.0, 3.2], [0.16, 2.1, 2.8, 3.2], [0.1, 1.9, 1.4, 3.2]]) {
-    const f = box(w, h, 0.14, '#ffffff', 0.03); f.position.set(x, y, -3.33); room.add(f);
-  }
-  const sofaM = std('#e8676f');
-  const sb = box(3.0, 0.7, 1.2, sofaM, 0.12); sb.position.set(-1.2, 0.45, -2.5); room.add(sb);
-  const sr = box(3.0, 1.0, 0.4, sofaM, 0.12); sr.position.set(-1.2, 1.2, -3.0); room.add(sr);
-  for (const x of [-2.75, 0.35]) { const a = box(0.4, 1.1, 1.2, sofaM, 0.12); a.position.set(x, 0.55, -2.5); room.add(a); }
-  for (const x of [-1.9, -0.5]) { const c = box(1.2, 0.25, 1.0, '#f39aa0', 0.1); c.position.set(x, 0.92, -2.4); room.add(c); }
-  const pot = box(0.5, 0.5, 0.5, '#ec8a74', 0.06); pot.position.set(3.0, 0.25, -2.6); room.add(pot);
-  for (let i = 0; i < 6; i++) { const l = box(0.13, 0.8, 0.13, '#5aae73', 0.04); l.position.set(2.88 + i * 0.05, 0.85, -2.6); l.rotation.z = -0.6 + i * 0.24; room.add(l); }
-  // 落地灯
-  const pole = box(0.08, 2.3, 0.08, '#f4e2d6', 0.02); pole.position.set(-3.1, 1.15, -2.2); room.add(pole);
-  const base = box(0.5, 0.08, 0.5, '#f4e2d6', 0.03); base.position.set(-3.1, 0.04, -2.2); room.add(base);
-  const shade = mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.45, 6), std('#fff1c9', { emissive: new THREE.Color('#ffcf7a'), emissiveIntensity: 0 })); shade.position.set(-3.1, 2.45, -2.2); room.add(shade);
-  room.userData.shade = shade;
-  // 蓝色地毯 + 奶油边 / 狗碗 / 狗窝
-  const rugB = mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.02, 48), std('#f3dcae'), false, true); rugB.position.set(0.1, 0.01, 0.5); room.add(rugB);
-  const rug = mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.03, 48), std('#a9d2ea'), false, true); rug.position.set(0.1, 0.015, 0.5); room.add(rug);
-  const bowl = mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.2, 32), std('#f6c94a')); bowl.position.set(2.6, 0.1, 1.2); room.add(bowl);
-  const bed = mesh(new THREE.CylinderGeometry(0.8, 0.85, 0.25, 32), std('#9b7cc9')); bed.position.set(2.5, 0.125, -1.4); room.add(bed);
-}
-function drawWindow(night) {
-  const g = windowTex.userData.g, w = 512, h = 384;
-  const gr = g.createLinearGradient(0, 0, 0, h);
-  if (night > 0.5) { gr.addColorStop(0, '#243064'); gr.addColorStop(1, '#5a4a8f'); } else if (night > 0) { gr.addColorStop(0, '#f6a25e'); gr.addColorStop(1, '#ffd38f'); }
-  else { gr.addColorStop(0, '#8fc6f5'); gr.addColorStop(1, '#d9ecfb'); }
-  g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  if (night > 0.5) { g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(400, 80, 34, 0, 7); g.fill(); g.fillStyle = '#243064'; g.beginPath(); g.arc(386, 70, 30, 0, 7); g.fill();
-    g.fillStyle = '#ffffff'; const r = rng(4); for (let i = 0; i < 30; i++) g.fillRect(r() * w, r() * 200, 3, 3); }
-  const r = rng(9), cols = night > 0.5 ? ['#6f5c9e', '#57508a', '#7b6aa8', '#4d4880', '#665a9a'] : ['#f39cb4', '#9cbcf0', '#f6cf78', '#89cfa6', '#bba3ea'];
-  for (let x = 0; x < w; x += 46) { const bh = 90 + r() * 200; g.fillStyle = cols[(x / 46) % 5 | 0]; g.fillRect(x, h - bh, 42, bh);
-    for (let wy = h - bh + 14; wy < h - 10; wy += 26) for (let wx = x + 6; wx < x + 36; wx += 14) { g.fillStyle = night > 0.5 ? (r() < 0.5 ? '#ffd98a' : 'rgba(255,255,255,0.15)') : 'rgba(255,255,255,0.85)'; g.fillRect(wx, wy, 7, 12); } }
-  windowTex.needsUpdate = true;
-}
+// ------------------------------------------------------------------ 草地花园 + 道具
+const garden = makeGarden(scene, { sun, hemi, lampLight, setSky });
+const room = garden.group;
 // 饼干
 const cookie = new THREE.Group();
 { const c = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 20), std('#d89a55')); c.rotation.x = Math.PI / 2; cookie.add(c);
@@ -240,8 +195,9 @@ function setup(sh, lt, st, gt) {
   girl.root.position.set(0, 0, 0); girl.root.rotation.set(0, 0, 0);
   girl.hands[1].clear(); girl.hands[0].clear(); if (cookie.parent) cookie.parent.remove(cookie);
   hemi.intensity = 1.5; hemi.color.set('#fff2f6'); hemi.groundColor.set('#c99bb8'); sun.intensity = 2.3; sun.color.set('#fff0e0');
-  lampLight.intensity = 0; phoneLight.intensity = 0; phoneLight.distance = 1.6; phoneLight.color.set('#bfe2ff'); room.userData.shade.material.emissiveIntensity = 0;
-  setSky('#79b6f0', '#cfe6fb'); drawWindow(0);
+  lampLight.intensity = 0; phoneLight.intensity = 0; phoneLight.distance = 1.6; phoneLight.color.set('#bfe2ff'); 
+  const MOOD = ['day', 'day', 'day', 'day', 'gold', 'gold', 'sunset', 'night', 'day'][sh.sec];
+  garden.setMood(MOOD, gt, !sh.card && !['0a', '6b', '2c', '3b', '6c'].includes(sh.id));
   let cam = [0, 2.4, 11.5], tgt = [0, 1.3, 0], fov = 30;
   const D = (p) => at(dog.root, p), Gl = (p) => at(girl.root, p);
   switch (sh.id) {
@@ -289,7 +245,6 @@ function setup(sh, lt, st, gt) {
       break;
     }
     case '3a': case '3b': case '3c': {   // 傍晚: 枕头被撕烂 → 训话 → 移开视线
-      sun.color.set('#ffc890'); hemi.color.set('#ffe0cc'); drawWindow(0.3); setSky('#f5a46a', '#ffd9a8');
       pillow.visible = true; pillow.position.set(0.2, 0.1, 1.25); pillow.rotation.y = 0.3;
       feathers.forEach((f, i) => { f.visible = sh.id === '3a'; const r = rng(i + 3); const ph = r() * 7;
         f.position.set(0.2 + (r() - 0.5) * 2.2 + 0.2 * Math.sin(st * 1.3 + ph), 0.05 + ((2.4 - st * 0.35 + r() * 2.4) % 2.4), 1.2 + (r() - 0.5) * 1.6);
@@ -338,9 +293,7 @@ function setup(sh, lt, st, gt) {
       break;
     }
     case '6a': case '6b': case '6c': case '6d': case '6e': {   // 晚上: 刷手机 → 它一直在看你 → 放下手机 → 对视
-      hemi.intensity = 0.9; hemi.color.set('#b4b4f0'); hemi.groundColor.set('#5a4470'); sun.intensity = 0.35; sun.color.set('#9fb4ff');
-      lampLight.intensity = 6; room.userData.shade.material.emissiveIntensity = 1.2; drawWindow(1); setSky('#243064', '#5a4a8f');
-      girl.root.position.set(-1.1, 0.22, -2.25);
+      girl.root.position.set(-1.1, -0.31, -2.35);
       const down = sh.id === '6c' ? smooth((lt - 0.4) / 1.0) : ['6d', '6e'].includes(sh.id) ? 1 : 0;
       girl.update(gt, { sit: 1, armR: [lerp(-1.75, -0.6, down), lerp(0.15, 0.3, down)], armL: [lerp(-1.6, -0.5, down), lerp(-0.15, -0.3, down)],
         headPitch: sh.id === '6e' ? 0.35 + 0.04 * Math.sin(lt) : lerp(0.38, 0.5, down), headYaw: 0, mood: down > 0.6 ? 'melt' : 'smile', lookY: 1, look: 0.3 * down });
@@ -350,19 +303,19 @@ function setup(sh, lt, st, gt) {
       const up = sh.id === '6d' ? smooth((lt - 0.4) / 1.2) : sh.id === '6e' ? 1 : 0;
       dog.update(gt, { lie: 1, pitch: -0.48 - 0.1 * up, yaw: 0.05, tilt: 0.12 * Math.sin(st * 0.8), eyes: 'normal', lookY: -0.8,
         wag: down > 0.5 ? 0.9 : 0.15, tongue: up > 0.5, brow: 0.2 + 0.3 * up, lid: 0.1 + 0.25 * up, noBlink: sh.id === '6b' });
-      if (sh.id === '6a') { cam = [0.3, 2.0, 6.6 - 0.4 * lt / sh.d]; tgt = [-0.9, 1.25, -1.0]; fov = 38; }
+      if (sh.id === '6a') { cam = [0.3, 1.7, 6.6 - 0.4 * lt / sh.d]; tgt = [-0.9, 0.95, -1.0]; fov = 38; }
       else if (sh.id === '6b') { girl.root.visible = false; cam = Gl([0.05, 2.9 - 0.1 * lt, -0.3]); tgt = D([0, 1.0, 0.8]); fov = 52; }
       else if (sh.id === '6c') { cam = D([0.75, 1.75, -1.0]); tgt = Gl([0, 2.2, 0]); fov = 40; }
       else if (sh.id === '6d') { girl.root.visible = false; cam = Gl([0.05, 2.75 - 0.15 * lt / sh.d, -0.2 + 0.2 * lt / sh.d]); tgt = D([0, 0.95, 0.8]); fov = 52;
         showHearts(lt, -0.8, 1.2, -0.4, 0.5, 6, 0.18);
         O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
-      else { const k = lt / sh.d; cam = [lerp(2.0, 1.7, k), lerp(4.3, 4.1, k), lerp(4.0, 3.6, k)]; tgt = [-0.95, 1.3, -1.1]; fov = 40;
-        showHearts(lt, -0.95, 1.5, -1.2, 0.7, 12, 0.24);
+      else { const k = lt / sh.d; cam = [lerp(2.0, 1.7, k), lerp(4.3, 4.1, k), lerp(4.0, 3.6, k)]; tgt = [-0.95, 0.9, -1.1]; fov = 40;
+        showHearts(lt, -0.95, 1.1, -1.2, 0.7, 12, 0.24);
         phoneLight.intensity = 6; phoneLight.distance = 6; phoneLight.color.set('#ffd2a8'); phoneLight.position.set(0.6, 2.6, 0.4); }
       break;
     }
     case '7': {   // 结尾: 粉色舞台
-      room.visible = false; stage.visible = true; setSky('#f597bc', '#ffd0e0');
+      room.visible = false; stage.visible = true; setSky('#f597bc', '#ffd0e0'); garden.setStage();
       dog.root.position.set(0.7, (1 - bounce(lt / 0.7)) * 5, 0.3); dog.root.rotation.y = -0.35; dog.root.scale.setScalar(0.85);
       dog.update(gt, { hop: 0.7, eyes: 'happy', tongue: true, wag: 1.3, yaw: 0.3 * Math.sin(lt * 2) });
       girl.root.position.set(-0.8, 0, 0.1); girl.root.rotation.y = 0.35; girl.root.scale.setScalar(0.85);
@@ -400,10 +353,10 @@ window.renderAt = (gt) => {
   if (sh.tag) drawTag(sh.tag, lt);
   if (sh.id === '0b') {
     const a = back((lt - 0.3) / 0.5);
-    if (a > 0) { ctx.save(); ctx.translate(540, 560); ctx.scale(a, a);
+    if (a > 0) { ctx.save(); ctx.translate(540, 420); ctx.scale(a, a);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-430, -160, 860, 320, 40); ctx.fill();
       txt('狗狗看你的眼神', 0, -62, 78, INK); txt('暴露了它的内心', 0, 58, 88, '#e8588a'); ctx.restore(); }
-    if (lt > 1.0) txt('（附 5 种眼神翻译）', 540, 800, 52, '#fff', INK, 10);
+    if (lt > 1.0) txt('（附 5 种眼神翻译）', 540, 650, 52, '#fff', INK, 10);
   }
   if (sh.id === '7') {
     const a = smooth((lt - 0.6) / 0.8);
