@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeDog, makePerson } from './lib.js';
+         makeDog, makePerson, makeGirl } from './lib.js';
 
 const W = 1920, H = 1080;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -266,7 +266,7 @@ const clinic = new THREE.Group(); scene.add(clinic);
 const dog = makeDog(); scene.add(dog.root);
 const dogB = makeDog(); scene.add(dogB.root);
 const dogC = makeDog(); scene.add(dogC.root);
-const owner = makePerson(); scene.add(owner.root);
+const owner = makeGirl(); scene.add(owner.root);
 const vet = makePerson({ dress: '#f6f8fc', dressDk: '#c9d3e2', hair: '#3a2e3a', hairHi: '#54455a', shoe: '#7fb2f0', bow: '#7fd3c3', short: true, badge: true, glasses: true }); scene.add(vet.root);
 const handPhone = makePhone(false); handPhone.rotation.set(Math.PI / 2, 0, 0); handPhone.position.set(0, -0.05, 0.12); owner.hands[1].add(handPhone);
 const handKeys = keysGroup.clone(); handKeys.position.set(0, -0.02, 0.05); owner.hands[1].add(handKeys);
