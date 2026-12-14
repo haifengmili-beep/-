@@ -1,0 +1,6 @@
+{
+  "name": "shicha-3d",
+  "private": true,
+  "description": "时差 — three.js 3D 情感短片",
+  "dependencies": { "three": "0.165.0" }
+}
