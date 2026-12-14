@@ -1,0 +1,6 @@
+{
+  "name": "dog-eyes-3d",
+  "private": true,
+  "description": "狗狗看你的眼神暴露了它的内心 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
