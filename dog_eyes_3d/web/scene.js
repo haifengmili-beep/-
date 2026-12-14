@@ -33,8 +33,12 @@ const SHOTS = [
   { id: '6b', sec: 7, d: 1.8, cap: '它一直在看你', en: '...it\'s been looking at you.' },
   { id: '6c', sec: 7, d: 1.6 },
   { id: '6d', sec: 7, d: 3.4, card: ['温柔地对视', '我好喜欢你', 0.9], cap: '研究发现：主人和狗温柔对视后\n双方的催产素都会上升', en: 'Studies found a gentle gaze raises oxytocin in both owner and dog.' },
+  { id: '6e', sec: 7, d: 2.8 },
   { id: '7', sec: 8, d: 3.6 },
 ];
+// 时长 / 翻译卡出现时间统一放在 timeline.json (配乐也读它)
+const TL = await (await fetch('../timeline.json')).json();
+for (const s of SHOTS) { const t = TL.shots.find(x => x.id === s.id); s.d = t.d; if (s.card) s.card[2] = t.card; }
 { let a = 0, sec = -1, s0 = 0; for (const s of SHOTS) { s.t0 = a; if (s.sec !== sec) { sec = s.sec; s0 = a; s.first = true; } s.s0 = s0; a += s.d; } }
 const TOTAL = SHOTS.reduce((a, s) => a + s.d, 0);
 
@@ -184,7 +188,7 @@ function drawCard(eye, os, age, gt, cyy = 1250) {
   const x0 = Math.min(...pts.map(p => p[0])) - 20, x1 = Math.max(...pts.map(p => p[0])) + 20;
   const y0 = Math.min(...pts.map(p => p[1])) - 20, y1 = Math.max(...pts.map(p => p[1])) + 20;
   const ka = smooth(age / 0.3);
-  ctx.save(); ctx.globalAlpha = ka; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.setLineDash([22, 14]); ctx.lineDashOffset = -gt * 60;
+  ctx.save(); ctx.globalAlpha = ka; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.setLineDash([22, 14]);
   ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 24); ctx.stroke(); ctx.setLineDash([]);
   const cy = cyy, cx = 540;
   ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 5;
@@ -243,7 +247,7 @@ function setup(sh, lt, st, gt) {
   switch (sh.id) {
     case '0a': {   // 大特写: 狗狗直视镜头
       dog.root.position.set(0, 0, 0.5);
-      dog.update(gt, { eyes: 'normal', tilt: 0.12 * smooth((lt - 0.8) / 0.6), lookY: 0.2, wag: 0.3, noBlink: lt < 1.4 });
+      dog.update(gt, { eyes: 'normal', tilt: 0.12 * smooth((lt - 1.2) / 1.0), lookY: 0.2, wag: 0.3, noBlink: lt < 2.0 });
       cam = D([0, 1.5, 5.0 - 0.8 * lt / sh.d]); tgt = D([0, 1.38, 0.9]); fov = 32;
       break;
     }
@@ -252,13 +256,13 @@ function setup(sh, lt, st, gt) {
       dog.update(gt, { hop: 1, tongue: true, wag: 1.2, eyes: (lt % 1.2) < 0.6 ? 'happy' : 'normal', yaw: 0.3 * Math.sin(lt * 2) });
       girl.root.position.set(-0.95, 0, 0.3); girl.root.rotation.y = 0.35;
       girl.update(gt, { armL: [0, -2.5 + 0.35 * Math.sin(gt * 8)], mood: 'smile' });
-      const k = smooth(lt / 2.2);
+      const k = smooth(lt / 2.8);
       cam = [0, lerp(5.5, 2.5, k), lerp(14, 12, k)]; tgt = [0, lerp(1.0, 1.5, k), 0];
       break;
     }
     case '1a': case '1b': {   // 早上: 坐在地毯上摸头, 狗狗眯眼
       dog.root.position.set(0.45, 0, 0.6); dog.root.rotation.y = -0.2;
-      const blink = Math.max(0, Math.sin(st * 2.4)) ** 6;   // 慢眨眼
+      const blink = Math.max(0, Math.sin(st * 1.5)) ** 6;   // 慢眨眼
       dog.update(gt, { lie: 1, eyes: sh.id === '1b' ? 'soft' : 'normal', lid: sh.id === '1b' ? 0.55 + 0.45 * blink : 0.25, tongue: sh.id === '1b', wag: 0.35,
         pitch: 0.06, tilt: -0.12 + 0.05 * Math.sin(st * 4), yaw: -0.25 });
       girl.root.position.set(-0.68, -0.43, 1.0); girl.root.rotation.y = 0.8;
@@ -271,87 +275,90 @@ function setup(sh, lt, st, gt) {
     case '2a': case '2b': case '2c': {   // 下午: 偷吃饼干 → 狗狗眼 → 心软递饼干
       girl.root.position.set(-0.45, 0, 0.4); girl.root.rotation.y = Math.PI / 2 - 0.25;
       dog.root.position.set(1.28, 0, 0.4); dog.root.rotation.y = -Math.PI / 2 + 0.2;
-      const give = sh.id === '2c' ? smooth((lt - 0.55) / 0.5) : 0;
-      const bite = sh.id === '2a' ? smooth((lt - 0.2) / 0.35) : 1;
-      const brow = sh.id === '2a' ? 0 : sh.id === '2b' ? smooth((lt - 0.3) / 0.8) : 1;
+      const give = sh.id === '2c' ? smooth((lt - 0.9) / 0.7) : 0;
+      const bite = sh.id === '2a' ? smooth((lt - 0.5) / 0.5) : 1;
+      const brow = sh.id === '2a' ? 0 : sh.id === '2b' ? smooth((lt - 0.5) / 1.5) : 1;
       girl.update(gt, { armR: [lerp(lerp(-0.3, -1.95, bite), -1.05, give), lerp(0.15, 0.25, give)], mood: sh.id === '2c' ? 'melt' : 'smile', headPitch: sh.id === '2a' ? 0 : 0.2, look: 0.6 });
       girl.hands[1].add(cookie); cookie.position.set(0, -0.14, 0); cookie.rotation.set(0, 0, 0); cookie.scale.setScalar(1.5);
-            dog.update(gt, { eyes: give > 0.5 ? 'happy' : brow > 0.1 ? 'puppy' : 'normal', brow, pitch: -0.42, yaw: 0.15, tilt: sh.id === '2b' ? 0.28 * smooth((lt - 0.6) / 0.6) : 0.1,
+            dog.update(gt, { eyes: give > 0.5 ? 'happy' : brow > 0.1 ? 'puppy' : 'normal', brow, pitch: -0.42, yaw: 0.15, tilt: sh.id === '2b' ? 0.28 * smooth((lt - 1.2) / 1.0) : 0.1,
         ears: 0.25, wag: give > 0.5 ? 1.3 : 0.35, tongue: give > 0.5, lookY: -0.6 });
-      if (sh.id === '2a') { cam = [0.28, 1.85, 9.0 - 0.3 * lt / sh.d]; tgt = [0.28, 1.35, 0.4]; fov = 36; O(() => { if (lt > 0.45 && lt < 1.3) bubble('咔嚓', girl.headG, [0.2, 0.6, 0.4], lt - 0.45, 50, -130); }); }
-      else if (sh.id === '2b') { girl.root.visible = false; cam = D([0.25, 2.3, 4.3 - 0.5 * lt / sh.d]); tgt = D([0, 1.4, 0.85]); fov = 34;
+      if (sh.id === '2a') { cam = [0.28, 1.85, 9.0 - 0.3 * lt / sh.d]; tgt = [0.28, 1.35, 0.4]; fov = 36; O(() => { if (lt > 1.0 && lt < 2.1) bubble('咔嚓', girl.headG, [0.2, 0.6, 0.4], lt - 1.0, 50, -130); }); }
+      else if (sh.id === '2b') { girl.root.visible = false; cam = D([-0.35, 2.5, 5.6 - 0.5 * lt / sh.d]); tgt = D([-0.3, 1.25, 0.85]); fov = 34;
         O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
-      else { dog.root.visible = false; cam = Gl([0.3, 1.1, 3.4]); tgt = Gl([0.05, 1.95, 0]); fov = 40; O(() => bubble('……给你给你', girl.headG, [0, 0.9, 0.4], lt - 0.35, 50, -120)); }
+      else { dog.root.visible = false; cam = Gl([0.3, 1.1, 3.4]); tgt = Gl([0.05, 1.95, 0]); fov = 40; O(() => bubble('……给你给你', girl.headG, [0, 0.9, 0.4], lt - 0.5, 50, -120)); }
       break;
     }
     case '3a': case '3b': case '3c': {   // 傍晚: 枕头被撕烂 → 训话 → 移开视线
       sun.color.set('#ffc890'); hemi.color.set('#ffe0cc'); drawWindow(0.3); setSky('#f5a46a', '#ffd9a8');
       pillow.visible = true; pillow.position.set(0.2, 0.1, 1.25); pillow.rotation.y = 0.3;
-      feathers.forEach((f, i) => { f.visible = true; const r = rng(i + 3); const ph = r() * 7;
+      feathers.forEach((f, i) => { f.visible = sh.id === '3a'; const r = rng(i + 3); const ph = r() * 7;
         f.position.set(0.2 + (r() - 0.5) * 2.2 + 0.2 * Math.sin(st * 1.3 + ph), 0.05 + ((2.4 - st * 0.35 + r() * 2.4) % 2.4), 1.2 + (r() - 0.5) * 1.6);
         f.rotation.set(Math.sin(st * 2 + ph), st + ph, 0.6 * Math.sin(st * 3 + ph)); });
       dog.root.position.set(1.15, 0, 0.35); dog.root.rotation.y = -0.85;
-      const walk = sh.id === '3a' ? clamp(lt / 1.3) : 1;
+      const walk = sh.id === '3a' ? clamp(lt / 1.8) : 1;
       girl.root.position.set(lerp(-3.0, -1.0, smooth(walk)), 0, 0.55); girl.root.rotation.y = 0.9;
-      const away = sh.id === '3c' ? smooth((lt - 0.25) / 0.5) : 0;
+      const away = sh.id === '3c' ? smooth((lt - 0.5) / 1.0) : 0;
       girl.update(gt, { walk: walk < 1 ? 1 : 0, mood: sh.id === '3a' ? 'shock' : 'angry', armR: sh.id === '3a' ? undefined : [-1.35 + 0.08 * Math.sin(gt * 14), 0.35], armL: sh.id === '3a' ? undefined : [0.1, -0.6], look: 0.8 });
       dog.update(gt, { eyes: 'normal', look: lerp(-0.6, 1, away), brow: 0.25 + 0.35 * away, ears: sh.id === '3a' ? 0.2 : 0.4 + 0.6 * away, yaw: lerp(-0.35, 0.7, away), pitch: 0.15 * away,
         tailDown: sh.id === '3a' ? 0 : 0.4 + 0.6 * away, wag: sh.id === '3a' ? 0.6 : 0.1, tongue: sh.id === '3a' });
       if (sh.id === '3a') { cam = [0.4, 2.4, 9.4 - 0.6 * lt / sh.d]; tgt = [0.0, 1.0, 0.6]; fov = 34; }
-      else if (sh.id === '3b') { dog.root.visible = false; cam = Gl([0.2, 0.9, 3.1]); tgt = Gl([0, 1.9, 0]); fov = 42; O(() => bubble('这是谁干的？！', girl.headG, [0, 0.9, 0.4], lt - 0.15, 54, -120)); }
+      else if (sh.id === '3b') { dog.root.visible = false; cam = Gl([0.2, 0.9, 3.1]); tgt = Gl([0, 1.9, 0]); fov = 42; O(() => bubble('这是谁干的？！', girl.headG, [0, 0.9, 0.4], lt - 0.3, 54, -120)); }
       else { girl.root.visible = false; cam = D([-0.4, 1.5, 5.6 - 0.4 * lt / sh.d]); tgt = D([0.1, 1.2, 0.8]); fov = 34;
         O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
       break;
     }
     case '4a': case '4b': case '4c': {   // 抱太紧: 鲸鱼眼
       dog.root.position.set(0.35, 0, 0.5); dog.root.rotation.y = -0.25;
-      const rush = sh.id === '4a' ? smooth(lt / 0.6) : 1, rel = sh.id === '4c' ? smooth(lt / 0.35) : 0;
+      const rush = sh.id === '4a' ? smooth(lt / 0.9) : 1, rel = sh.id === '4c' ? smooth(lt / 0.5) : 0;
       girl.root.position.set(lerp(-1.9, -0.55, rush) - 0.35 * rel, 0, 0.75); girl.root.rotation.y = 1.4;
-      const hug = sh.id === '4a' ? smooth((lt - 0.45) / 0.3) : 1 - rel;
+      const hug = sh.id === '4a' ? smooth((lt - 0.8) / 0.5) : 1 - rel;
       girl.update(gt, { walk: rush < 1 ? 1 : 0, mood: 'melt', armL: [lerp(0, -1.4, hug), lerp(-0.1, 0.25, hug)], armR: [lerp(0, -1.4, hug), lerp(0.1, -0.35, hug)],
         headTilt: 0.25 * hug, swing: 0.08 * hug });
       girl.root.position.x += 0.04 * hug * Math.sin(gt * 9);
       const tense = sh.id === '4c' ? 0 : sh.id === '4a' ? hug : 1;
-      const shake = sh.id === '4c' ? Math.exp(-lt * 3) * Math.sin(lt * 38) * 0.5 : 0;
-      dog.update(gt, { eyes: tense > 0.5 ? 'whale' : sh.id === '4c' && lt > 0.7 ? 'happy' : 'normal', look: -1, yaw: 0.55 * tense + shake, tilt: shake * 0.5, ears: 0.9 * tense, sweat: tense > 0.5,
-        wag: sh.id === '4c' ? 1 : 0.05, tailDown: 0.5 * tense, tongue: sh.id === '4c' && lt > 0.7, brow: 0.3 * tense });
-      if (sh.id === '4a') { cam = [0.2, 2.0, 7.4 - 0.4 * lt / sh.d]; tgt = [-0.2, 1.2, 0.5]; fov = 36; O(() => bubble('好啦，不生气了～', girl.headG, [0, 0.9, 0.4], lt - 0.6, 48, -110)); }
+      const shake = sh.id === '4c' ? Math.exp(-lt * 2.5) * Math.sin(lt * 30) * 0.45 : 0;
+      dog.update(gt, { eyes: tense > 0.5 ? 'whale' : sh.id === '4c' && lt > 1.0 ? 'happy' : 'normal', look: -1, yaw: 0.55 * tense + shake, tilt: shake * 0.5, ears: 0.9 * tense, sweat: tense > 0.5,
+        wag: sh.id === '4c' ? 1 : 0.05, tailDown: 0.5 * tense, tongue: sh.id === '4c' && lt > 1.0, brow: 0.3 * tense });
+      if (sh.id === '4a') { cam = [0.2, 2.0, 7.4 - 0.4 * lt / sh.d]; tgt = [-0.2, 1.2, 0.5]; fov = 36; O(() => bubble('好啦，不生气了～', girl.headG, [0, 0.9, 0.4], lt - 1.0, 48, -110)); }
       else if (sh.id === '4b') { cam = D([0.5, 1.55, 5.6 - 0.4 * lt / sh.d]); tgt = D([0.2, 1.2, 0.8]); fov = 36;
         O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
-      else { cam = [0.3, 1.9, 7.2]; tgt = [-0.2, 1.1, 0.5]; fov = 36; O(() => bubble('呼～', dog.headPivot, [0, 0.8, 0.5], lt - 0.6, 50, -110)); }
+      else { cam = [0.3, 1.9, 7.2]; tgt = [-0.2, 1.1, 0.5]; fov = 36; O(() => bubble('呼～', dog.headPivot, [0, 0.8, 0.5], lt - 1.0, 50, -110)); }
       break;
     }
     case '5a': case '5b': {   // 零食罐打不开 → 回头看你
       jar.visible = true; dog.root.position.set(0.3, 0, -0.1);
-      const turn = sh.id === '5b' ? smooth((lt - 0.15) / 0.45) : 0;
+      const turn = sh.id === '5b' ? smooth((lt - 0.3) / 0.9) : 0;
       jar.position.set(0.65, 0, 1.15); jar.rotation.z = turn < 1 ? 0.12 * Math.sin(gt * 11) * (1 - turn) : 0;
       dog.update(gt, { paw: turn < 1 ? (0.9 * Math.abs(Math.sin(gt * 5))) * (1 - turn) : 0, pitch: lerp(0.4, -0.1, turn), yaw: lerp(0.25, -0.5, turn), tilt: 0.2 * turn,
-        eyes: turn > 0.5 ? 'puppy' : 'normal', brow: turn > 0.5 ? smooth((lt - 0.6) / 0.5) : 0, look: lerp(0.3, -0.4, turn), wag: 0.5, ears: 0.15 });
+        eyes: turn > 0.5 ? 'puppy' : 'normal', brow: turn > 0.5 ? smooth((lt - 1.0) / 1.0) : 0, look: lerp(0.3, -0.4, turn), wag: 0.5, ears: 0.15 });
       if (sh.id === '5a') { cam = [4.4, 1.8, 4.6 - 0.4 * lt / sh.d]; tgt = [0.45, 0.8, 0.5]; fov = 36;
-        O(() => { if (lt > 0.4) bubble('打…打不开', jar, [0, 0.8, 0], lt - 0.4, 46, -120); }); }
+        O(() => { if (lt > 0.6) bubble('打…打不开', jar, [0, 0.8, 0], lt - 0.6, 46, -120); }); }
       else { cam = D([-2.5, 1.6, 5.0 - 0.4 * lt / sh.d]); tgt = D([-0.25, 1.15, 0.8]); fov = 34;
         O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
       break;
     }
-    case '6a': case '6b': case '6c': case '6d': {   // 晚上: 刷手机 → 它一直在看你 → 放下手机 → 对视
+    case '6a': case '6b': case '6c': case '6d': case '6e': {   // 晚上: 刷手机 → 它一直在看你 → 放下手机 → 对视
       hemi.intensity = 0.9; hemi.color.set('#b4b4f0'); hemi.groundColor.set('#5a4470'); sun.intensity = 0.35; sun.color.set('#9fb4ff');
       lampLight.intensity = 6; room.userData.shade.material.emissiveIntensity = 1.2; drawWindow(1); setSky('#243064', '#5a4a8f');
       girl.root.position.set(-1.1, 0.22, -2.25);
-      const down = sh.id === '6c' ? smooth((lt - 0.2) / 0.6) : sh.id === '6d' ? 1 : 0;
+      const down = sh.id === '6c' ? smooth((lt - 0.4) / 1.0) : ['6d', '6e'].includes(sh.id) ? 1 : 0;
       girl.update(gt, { sit: 1, armR: [lerp(-1.75, -0.6, down), lerp(0.15, 0.3, down)], armL: [lerp(-1.6, -0.5, down), lerp(-0.15, -0.3, down)],
-        headPitch: sh.id === '6d' ? 0.3 + 0.04 * Math.sin(lt) : lerp(0.38, 0.5, down), headYaw: 0, mood: down > 0.6 ? 'melt' : 'smile', lookY: 1, look: 0.3 * down });
+        headPitch: sh.id === '6e' ? 0.35 + 0.04 * Math.sin(lt) : lerp(0.38, 0.5, down), headYaw: 0, mood: down > 0.6 ? 'melt' : 'smile', lookY: 1, look: 0.3 * down });
       girl.hands[1].add(phone); phone.position.set(-0.08, -0.05, 0.1); phone.rotation.set(-1.0 + 1.0 * down, 0, 0);
       phoneLight.intensity = 0; phoneLight.position.set(...Gl([0, 2.1, 0.6]));
       dog.root.position.set(-0.8, 0, 0.0); dog.root.rotation.y = Math.PI - 0.1;
-      const up = sh.id === '6d' ? smooth(lt / 1.0) : 0;
+      const up = sh.id === '6d' ? smooth((lt - 0.4) / 1.2) : sh.id === '6e' ? 1 : 0;
       dog.update(gt, { lie: 1, pitch: -0.48 - 0.1 * up, yaw: 0.05, tilt: 0.12 * Math.sin(st * 0.8), eyes: 'normal', lookY: -0.8,
-        wag: down > 0.5 ? 0.9 : 0.15, tongue: up > 0.5, brow: 0.2, lid: 0.1, noBlink: sh.id === '6b' });
+        wag: down > 0.5 ? 0.9 : 0.15, tongue: up > 0.5, brow: 0.2 + 0.3 * up, lid: 0.1 + 0.25 * up, noBlink: sh.id === '6b' });
       if (sh.id === '6a') { cam = [0.3, 2.0, 6.6 - 0.4 * lt / sh.d]; tgt = [-0.9, 1.25, -1.0]; fov = 38; }
       else if (sh.id === '6b') { girl.root.visible = false; cam = Gl([0.05, 2.9 - 0.1 * lt, -0.3]); tgt = D([0, 1.0, 0.8]); fov = 52; }
       else if (sh.id === '6c') { cam = D([0.75, 1.75, -1.0]); tgt = Gl([0, 2.2, 0]); fov = 40; }
-      else { const k = lt / sh.d; cam = [lerp(5.4, 4.8, k), 1.8, -1.3]; tgt = [-0.9, 1.55, -1.3]; fov = 46;
-        showHearts(lt, -0.9, 1.3, -1.3, 0.6, 10, 0.22); phoneLight.intensity = 5; phoneLight.distance = 6; phoneLight.color.set('#ffc49a'); phoneLight.position.set(1.2, 2.4, -1.3);
-        O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt, 330)); }
+      else if (sh.id === '6d') { girl.root.visible = false; cam = Gl([0.05, 2.75 - 0.15 * lt / sh.d, -0.2 + 0.2 * lt / sh.d]); tgt = D([0, 0.95, 0.8]); fov = 52;
+        showHearts(lt, -0.8, 1.2, -0.4, 0.5, 6, 0.18);
+        O(() => drawCard(...sh.card.slice(0, 2), lt - sh.card[2], gt)); }
+      else { const k = lt / sh.d; cam = [lerp(2.0, 1.7, k), lerp(4.3, 4.1, k), lerp(4.0, 3.6, k)]; tgt = [-0.95, 1.3, -1.1]; fov = 40;
+        showHearts(lt, -0.95, 1.5, -1.2, 0.7, 12, 0.24);
+        phoneLight.intensity = 6; phoneLight.distance = 6; phoneLight.color.set('#ffd2a8'); phoneLight.position.set(0.6, 2.6, 0.4); }
       break;
     }
     case '7': {   // 结尾: 粉色舞台
@@ -376,13 +383,14 @@ window.renderAt = (gt) => {
   overlay = [];
   const { cam, tgt } = setup(sh, lt, st, gt);
   // 换幕: 冲进去再回弹; 幕内硬切只做轻微慢推. 一直带一点手持晃动.
-  const punch = sh.first && i > 0 ? 0.12 * (1 - back(lt / 0.45)) : 0;
+  const punch = 0;
   const dir = new THREE.Vector3(...cam).sub(new THREE.Vector3(...tgt));
   const pos = new THREE.Vector3(...tgt).add(dir.multiplyScalar(1 - punch));
-  const amp = 0.025 * dir.length() / 3;
+  const amp = 0.008 * dir.length() / 3;
   pos.x += amp * Math.sin(gt * 0.9 + i); pos.y += amp * 0.6 * Math.sin(gt * 1.3 + i * 2);
-  if (sh.id === '3b') { pos.x += 0.02 * Math.sin(gt * 47); pos.y += 0.02 * Math.cos(gt * 53); }   // 训话时震一下
   camera.position.copy(pos); camera.lookAt(...tgt); camera.updateMatrixWorld();
+  const calm = !!sh.card || ['0a', '6b', '3b', '2c', '6c'].includes(sh.id);
+  sparkRoom.visible = !calm; petals.visible = false;
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
@@ -398,17 +406,17 @@ window.renderAt = (gt) => {
     if (lt > 1.0) txt('（附 5 种眼神翻译）', 540, 800, 52, '#fff', INK, 10);
   }
   if (sh.id === '7') {
-    const a = smooth((lt - 0.3) / 0.6);
+    const a = smooth((lt - 0.6) / 0.8);
     ctx.globalAlpha = a;
     txt('它不会说话', 540, 470, 70, '#ffffff', '#c23f74', 12);
     txt('但一直在用眼睛跟你说', 540, 580, 70, '#ffffff', '#c23f74', 12);
-    ctx.globalAlpha = clamp((lt - 1.1) / 0.4);
+    ctx.globalAlpha = clamp((lt - 1.8) / 0.6);
     txt('你家狗最常用哪种眼神看你？', 540, 720, 52, INK, '#ffffff', 10);
     txt('评论区告诉我 ↓', 540, 820, 52, '#a2285e', '#ffffff', 10);
     ctx.globalAlpha = 1;
   }
-  drawCaption(sh.cap, sh.en, lt);
-  if (sh.first && i > 0 && lt < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  drawCaption(sh.cap, sh.en, lt - (sh.card ? sh.card[2] + 0.9 : 0.3));
+  if (sh.first && i > 0 && lt < 0.25) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - lt / 0.25)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SHOTS.length - 1 && lt > sh.d - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - sh.d + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
 };
