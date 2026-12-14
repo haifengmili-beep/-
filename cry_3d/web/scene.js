@@ -1,5 +1,5 @@
 // 《你哭的时候，狗狗为什么会凑过来？》 3D 版 — 剧本见 ../SCRIPT.md. window.renderAt(t) 决定性渲染一帧.
-// 温馨版: 傍晚暖光, 节奏舒缓; 画面清晰 (不用景深, bloom 很轻), 不要弹幕.
+// 导演版 · 温馨感人: 球 = 快乐 → 球不管用了 → 放下球, 只是陪着. 画面清晰 (不用景深, bloom 很轻), 不要弹幕.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -16,17 +16,18 @@ await document.fonts.load(`80px ${FONT}`, '狗');
 // ------------------------------------------------------------------ 时间线
 // [时长, 名字, 字幕, 英文, 章节牌]
 const SCENES = [
-  [3.2, 'hook', '我一哭\n它就悄悄凑了过来', 'Whenever I cry, my dog quietly comes over.', ''],
+  [3.4, 'hook', '那天我哭的时候\n它一直趴在我腿上，一动不动', 'The night I cried, it lay on my lap and never moved.', ''],
   [3.0, 'title', '', '', ''],
-  [3.4, 'home', '那天她回到家\n一句话也没说，坐在了地上', 'That evening she came home, said nothing, and sat on the floor.', '第一章 · 那天傍晚'],
-  [3.0, 'hear', '她小声地哭了\n豆豆的耳朵一下竖了起来', 'She started to cry softly. Doudou\'s ears shot up.', ''],
-  [3.0, 'look', '它转过头，看着她的脸\n球也不玩了', 'It turned to look at her face, and forgot about the ball.', ''],
-  [3.0, 'smell', '它一步一步走过去\n轻轻闻了闻', 'Step by step it came closer, sniffing softly.', ''],
-  [3.4, 'near', '然后把下巴\n轻轻搁在她的腿上', 'Then it rested its chin gently on her lap.', ''],
-  [3.4, 'gift', '还把最爱的球，放到她手边\n她哭着哭着，就笑了', 'It even brought her its favorite ball. She laughed through her tears.', ''],
-  [6.2, 'why', '狗狗会注意到你的难过\n然后走向你', 'Dogs notice when you are sad, and they come to you.', '第二章 · 为什么'],
-  [4.8, 'hug', '它不一定懂你为什么难过\n但它知道，你需要它', 'It may not know why you are sad, but it knows you need it.', '第三章 · 抱抱'],
-  [3.6, 'callback', '下次它凑过来的时候\n记得摸摸它的头', 'Next time it comes over, give it a gentle pat.', ''],
+  [4.0, 'before', '平时，只要她扔出这颗球\n豆豆能开心一整天', 'Usually, one throw of this ball keeps Doudou happy all day.', '平时'],
+  [3.4, 'home', '那天她回到家\n没有接它的球', 'That evening she came home and didn\'t take its ball.', '那天傍晚'],
+  [3.0, 'cry', '她哭了\n豆豆的耳朵一下竖了起来', 'She started to cry. Doudou\'s ears shot up.', ''],
+  [3.4, 'try', '它把最爱的球，放到她手边\n这是它知道的，最好的东西', 'It set its favorite ball by her hand. The best thing it knew.', ''],
+  [3.0, 'fail', '可是这一次\n她没有笑', 'But this time, she didn\'t smile.', ''],
+  [4.2, 'stay', '于是它不要球了\n就安安静静地，趴在她身边', 'So it left the ball, and quietly lay down beside her.', ''],
+  [4.0, 'night', '她抱着它，哭了很久\n它就这样，陪了她一整晚', 'She held it and cried for a long time. It stayed with her all night.', ''],
+  [6.4, 'why', '它也许不懂你为什么难过\n但它知道，这时候你需要它', 'It may not know why you are sad, but it knows you need it right now.', '为什么它会凑过来？'],
+  [4.0, 'morning', '第二天早上，她捡起那颗球\n这一次，换她来逗它开心', 'The next morning she picked up the ball. This time, she cheered it up.', '第二天早上'],
+  [3.4, 'callback', '下次它凑过来的时候\n摸摸它的头，跟它说声谢谢', 'Next time it comes over, pat its head and say thank you.', ''],
   [3.6, 'end', '', '', ''],
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
@@ -159,15 +160,27 @@ let windowMat, curtains = [], doorPanel, hourHand, minHand;
   for (let i = 0; i < 6; i++) { const l = box(0.13, 0.8, 0.13, '#5aae73', 0.04); l.position.set(2.98 + i * 0.05, 0.85, -1.2); l.rotation.z = -0.6 + i * 0.24; room.add(l); }
 }
 function setClock(h, m) { minHand.rotation.z = -m / 60 * Math.PI * 2; hourHand.rotation.z = -((h % 12) + m / 60) / 12 * Math.PI * 2; }
-// 落地灯 (沙发旁, 傍晚开着, 暖黄光)
+// 夜里的窗外: 深蓝天 + 月亮 + 星星 + 亮着灯的小楼
+WIN.night = canvasTex(512, 420, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a2f6e'); gr.addColorStop(1, '#6a5aa8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = rng(21);
+  g.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) { g.globalAlpha = 0.4 + r() * 0.6; g.fillRect(r() * w, r() * h * 0.6, 3, 3); } g.globalAlpha = 1;
+  g.fillStyle = '#fff4c4'; g.beginPath(); g.arc(400, 90, 42, 0, 7); g.fill(); g.fillStyle = '#2f3575'; g.beginPath(); g.arc(420, 78, 36, 0, 7); g.fill();
+  const cols = ['#a86f9a', '#6f7fc0', '#a0886a', '#6a9a8a', '#8a72b8'];
+  for (let x = 0; x < w; x += 46) { const bh = 90 + r() * 180; g.fillStyle = cols[(x / 46) % 5 | 0]; g.fillRect(x, h - bh, 42, bh);
+    for (let wy = h - bh + 14; wy < h - 10; wy += 26) for (let wx = x + 6; wx < x + 36; wx += 14) { g.fillStyle = r() < 0.6 ? '#ffe39a' : 'rgba(40,40,80,0.6)'; g.fillRect(wx, wy, 7, 12); } }
+});
+
+// 落地灯 (沙发旁, 傍晚和夜里开着, 暖黄光)
 const lamp = new THREE.Group(); lamp.position.set(-3.1, 0, -1.6); room.add(lamp);
+let lampShade;
 { const base = box(0.5, 0.08, 0.5, '#ffffff', 0.03); base.position.y = 0.04; lamp.add(base);
   const pole = box(0.07, 1.9, 0.07, '#ffffff', 0.02); pole.position.y = 1.0; lamp.add(pole);
-  const shade = mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.45, 20, 1, true), std('#ffe7a8', { emissive: new THREE.Color('#ffd27a'), emissiveIntensity: 0.6, side: THREE.DoubleSide }));
-  shade.position.y = 2.05; lamp.add(shade); }
-const lampLight = new THREE.PointLight('#ffc98a', 0, 8, 1.3); lampLight.position.set(-3.0, 2.0, -1.4); scene.add(lampLight);
+  lampShade = mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.45, 20, 1, true), std('#ffe7a8', { emissive: new THREE.Color('#ffd27a'), emissiveIntensity: 0.6, side: THREE.DoubleSide }));
+  lampShade.position.y = 2.05; lamp.add(lampShade); }
+const lampLight = new THREE.PointLight('#ffc98a', 0, 9, 1.2); lampLight.position.set(-2.6, 2.0, -0.9); scene.add(lampLight);
 
-// 小球 (豆豆最爱的玩具): 地上一个 + 叼在嘴里一个
+// 粉色小球 (豆豆最爱的玩具, 贯穿全片的道具): 地上一个 + 叼在嘴里一个
 const BALL_C = '#ff8fab';
 function makeBall(r = 0.17) {
   const g = new THREE.Group();
@@ -183,15 +196,18 @@ const dog = makeDogFor('D'); scene.add(dog.root);
 const ballMouth = makeBall(0.15); ballMouth.position.set(0, 0.1, 0.72); dog.raw.headPiv.add(ballMouth);
 const girl = makeGirl('D'); scene.add(girl.root);
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
-const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4c8', 0.8, 7, 0.12); scene.add(sparkRoom);
-const petals = makeSparkles(40, [14, 9, 10], '#ff9fc2', 1.0, 11, -0.35); scene.add(petals);
+const sparkRoom = makeSparkles(60, [14, 8, 10], '#fff4c8', 0.7, 7, 0.12); scene.add(sparkRoom);
+const petals = makeSparkles(30, [14, 9, 10], '#ff9fc2', 0.9, 11, -0.35); scene.add(petals);
+// 眼泪 (3D 小水滴): 从她脸上落到豆豆头上
+const tearMat = std('#a8dcff', { emissive: new THREE.Color('#bfe6ff'), emissiveIntensity: 0.5, roughness: 0.2, transparent: true, opacity: 0.95 });
+const tear = mesh(new THREE.SphereGeometry(0.045, 16, 12), tearMat, false, false); tear.scale.set(1, 1.35, 1); scene.add(tear);
 
-// 站位: 她坐在地毯上 (面朝右前), 豆豆一开始在右后方玩球
-const GIRL = [-0.75, 0, 0.35], GIRL_YAW = 0.3;
-const DOG0 = [1.7, 0, -1.25];
-const playPos = t => [DOG0[0] + 0.4 * Math.sin(t * 2.2), 0, DOG0[2] + 0.25 * Math.cos(t * 1.7)];   // 扑球时豆豆的位置 (按全局时间)
-const STOP_T = STARTS[3] + 0.8, P_STOP = playPos(STOP_T);   // 听到哭声那一刻停住的位置
-const LAP = { pos: [0.08, 0, 0.12], yaw: -0.6 };   // 下巴搁在她腿上时的位置 (预览里调好)
+// 站位
+const GIRL = [-0.75, 0, 0.35], GIRL_YAW = 0.3;          // 她坐在地毯上
+const LAP = { pos: [0.08, 0, 0.12], yaw: -0.6 };        // 下巴搁在她腿上
+const DROP = [-0.28, 0.17, 1.25], OFFER = { pos: [0.35, 0, 0.75], yaw: -0.9 };   // 球放到她手边 / 豆豆坐等的位置
+const THROWER = [-0.6, 0, 0.75], THROW_YAW = 0.8;        // 扔球时她站的位置
+const LAND = [2.3, 0.17, -1.0];                          // 球落地点
 
 // ------------------------------------------------------------------ 2D 叠加层
 function txt(s, x, y, size, fill, stroke = null, sw = 0, align = 'center') {
@@ -201,15 +217,15 @@ function txt(s, x, y, size, fill, stroke = null, sw = 0, align = 'center') {
 }
 function pill(s, x, y, size, bg, fg = '#fff', age = 1) {
   if (age < 0) return;
-  size = Math.max(4, size * back(age / 0.35)); y += 5 * Math.sin(age * 3);
+  size = Math.max(4, size * back(age / 0.35)); y += 4 * Math.sin(age * 3);
   ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 1.1;
   ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - size * 0.78, w, size * 1.56, size * 0.78); ctx.fill();
   txt(s, x, y + 2, size, fg);
 }
-function pop(s, x, y, size, col, age, life = 9) { if (age < 0 || age > life) return; txt(s, x, y + 5 * Math.sin(age * 4), Math.max(4, size * back(age / 0.3)), col, '#ffffff', 10); }
+function pop(s, x, y, size, col, age, life = 9) { if (age < 0 || age > life) return; const k = age > life - 0.25 ? smooth((life - age) / 0.25) : 1; ctx.globalAlpha = k; txt(s, x, y + 4 * Math.sin(age * 4), Math.max(4, size * back(age / 0.3)), col, '#ffffff', 10); ctx.globalAlpha = 1; }
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
-function soundWaves(x, y, dir, gt, n = 4, col = 'rgba(255,255,255,0.9)', reach = 170) {   // 声波: 一圈圈往外传
+function soundWaves(x, y, dir, gt, n = 4, col = 'rgba(255,255,255,0.9)', reach = 170) {
   ctx.strokeStyle = col; ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) {
     const u = ((gt * 0.9) + i / n) % 1, r = 30 + u * reach;
@@ -217,36 +233,6 @@ function soundWaves(x, y, dir, gt, n = 4, col = 'rgba(255,255,255,0.9)', reach =
     ctx.beginPath(); ctx.arc(x, y, r, dir - 0.5, dir + 0.5); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-}
-function scent(x0, y0, x1, y1, gt, k = 1) {   // 气味: 几缕弯弯的淡粉色烟, 从她飘向豆豆的鼻子
-  if (k <= 0) return;
-  ctx.lineCap = 'round';
-  for (let j = 0; j < 3; j++) {
-    ctx.strokeStyle = `rgba(255,196,220,${0.85 * k})`; ctx.lineWidth = 10 - j * 2;
-    ctx.beginPath();
-    for (let s = 0; s <= 24; s++) {
-      const u = s / 24, w = 26 * Math.sin(u * 9 - gt * 5 + j * 2) * Math.sin(Math.PI * u);
-      const x = lerp(x0, x1, u), y = lerp(y0, y1, u) + w + (j - 1) * 22;
-      if (u > ((gt * 0.8 + j * 0.3) % 1) + 0.35 || u < ((gt * 0.8 + j * 0.3) % 1) - 0.1) { ctx.stroke(); ctx.beginPath(); continue; }
-      s ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    }
-    ctx.stroke();
-  }
-}
-// 距离尺: 豆豆的头和她之间的虚线 + “距离 x.x 米”
-function distMeter(age) {
-  if (age < 0) return;
-  const k = smooth(age / 0.3);
-  const [x0, y0] = proj(dog.raw.headPiv, [0, 0.35, 0.3]), [x1, y1] = proj(girl.headG, [0, 0.35, 0]);
-  dog.root.getWorldPosition(v3); const dx = v3.x, dz = v3.z;
-  const d = Math.max(0, Math.hypot(dx - GIRL[0], dz - GIRL[2]) - 1.15);
-  ctx.save(); ctx.globalAlpha = k;
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 7; ctx.setLineDash([18, 14]); ctx.lineDashOffset = -age * 40;
-  if (d > 0.05) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
-  ctx.setLineDash([]);
-  const s = d > 0.05 ? `距离 ${d.toFixed(1)} 米` : '距离 0 ♥';
-  pill(s, clamp((x0 + x1) / 2, 200, 880), Math.min(y0, y1) - 90, 44, d > 0.05 ? 'rgba(66,38,63,0.78)' : PINK, '#fff', age);
-  ctx.restore();
 }
 function drawCaption(sc, lt, delays) {
   const [, , cap, en] = sc; if (!cap) return;
@@ -262,20 +248,26 @@ function chapter(s, lt) {   // 章节牌: 顶部弹出, 1.6 秒后收起
   if (!s || lt > 1.9) return;
   const a = lt < 1.6 ? back(lt / 0.4) : 1 - smooth((lt - 1.6) / 0.3);
   ctx.save(); ctx.translate(540, 300); ctx.scale(a, a);
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-270, -58, 540, 116, 58); ctx.fill();
+  ctx.font = `54px ${FONT}`; const w = Math.max(360, ctx.measureText(s).width + 110);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-w / 2, -58, w, 116, 58); ctx.fill();
   ctx.strokeStyle = '#a98fdc'; ctx.lineWidth = 8; ctx.stroke();
   txt(s, 0, 4, 54, INK); ctx.restore();
 }
 
-// ------------------------------------------------------------------ 光线: 傍晚暖光 + 落地灯
-function lighting(mode) {
-  const L = {
-    dusk: { hemi: ['#ffe6d6', '#c98ab8', 1.45], sun: ['#ffc49a', 2.0], win: 'dusk', sky: ['#ff9fb8', '#ffd7a8'], lamp: 2.2 },
-    cozy: { hemi: ['#fff0dc', '#d49ab8', 1.55], sun: ['#ffd2a8', 2.1], win: 'dusk', sky: ['#ff9fb8', '#ffd7a8'], lamp: 3.2 },
-  }[mode];
-  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
-  sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
-  windowMat.map = WIN[L.win]; setSky(...L.sky); lampLight.intensity = L.lamp;
+// ------------------------------------------------------------------ 光线: 白天 / 傍晚 / 夜里 (可混合), 光跟着情绪走, 但始终明亮
+const LIGHT = {
+  day:   { hemi: ['#fff6ea', '#c99bb8', 1.6], sun: ['#fff0d8', 2.4], sky: ['#79b6f0', '#cfe6fb'], lamp: 0 },
+  dusk:  { hemi: ['#ffe6d6', '#c98ab8', 1.45], sun: ['#ffc49a', 2.0], sky: ['#ff9fb8', '#ffd7a8'], lamp: 2.4 },
+  night: { hemi: ['#e8dcff', '#9a7ab8', 1.15], sun: ['#b8c4ff', 0.9], sky: ['#3a3f86', '#7a68b8'], lamp: 5.0 },
+};
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function lighting(a, b = a, k = 0) {
+  const A = LIGHT[a], B = LIGHT[b];
+  const mix = (x, y) => '#' + _c1.set(x).lerp(_c2.set(y), k).getHexString();
+  hemi.color.set(mix(A.hemi[0], B.hemi[0])); hemi.groundColor.set(mix(A.hemi[1], B.hemi[1])); hemi.intensity = lerp(A.hemi[2], B.hemi[2], k);
+  sun.color.set(mix(A.sun[0], B.sun[0])); sun.intensity = lerp(A.sun[1], B.sun[1], k);
+  windowMat.map = WIN[k < 0.5 ? a : b]; setSky(mix(A.sky[0], B.sky[0]), mix(A.sky[1], B.sky[1]));
+  lampLight.intensity = lerp(A.lamp, B.lamp, k); lampShade.material.emissiveIntensity = lampLight.intensity > 0 ? 0.9 : 0.15;
 }
 
 // ------------------------------------------------------------------ 动作
@@ -283,206 +275,231 @@ function sitGirl(gt, o = {}) {
   girl.root.visible = true; girl.root.position.set(...GIRL); girl.root.rotation.set(0, GIRL_YAW, 0);
   girl.update(gt, { sitFloor: 1, keepPos: true, armLX: -0.55, armRX: -0.55, ...o });
 }
+const COVER = { armLX: -1.9, armRX: -1.9, armLZ: 0.35, armRZ: -0.35 };   // 双手捂着脸
 function dogAt(p, yaw, gt, o = {}) {
   dog.root.visible = true; dog.root.position.set(...p); dog.root.rotation.set(0, yaw, 0); dog.update(gt, o);
 }
-// 下巴搁在腿上: k 0→1 从站着慢慢趴下, 头低下来贴住
-function lapDog(gt, k, o = {}) {
+function lapDog(gt, k, o = {}) {   // 下巴搁在她腿上: k 0→1 从站着慢慢趴下
   const p = LAP.pos;
   dog.root.visible = true; dog.root.position.set(p[0], p[1] - 0.12 * k, p[2]); dog.root.rotation.set(0, LAP.yaw, 0);
-  dog.update(gt, { lie: k, pitch: 0.05 * k, headYaw: 0, tilt: -0.12 * k, eyes: 'worried', wag: 0.6, tongue: false, look: -0.6, lookY: -0.4, ...o });
+  dog.update(gt, { lie: k, pitch: 0.05 * k, headYaw: 0, tilt: -0.12 * k, eyes: 'worried', wag: 0.5, tongue: false, look: -0.6, lookY: -0.4, ...o });
 }
 const lerp3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-// 从 DOG0 一步一步走到 LAP.pos 前面的路径点
-const APPROACH = [P_STOP, [1.75, 0, -0.45], [1.2, 0, 0.15], LAP.pos];
-function along(u) {   // u 0..1 沿折线
-  const seg = APPROACH.length - 1, f = clamp(u) * seg, i = Math.min(seg - 1, Math.floor(f)), k = f - i;
-  const a = APPROACH[i], b = APPROACH[i + 1];
-  return { p: lerp3(a, b, k), yaw: Math.atan2(b[0] - a[0], b[2] - a[2]) };
+// 路径: keys = [[t, x, z, (停住时的朝向)]]; 朝向取运动方向, 用最近 0.2 秒的圆周平均让转身顺滑
+function rawMove(keys, t) {
+  let yaw = keys[0][3] ?? 0;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    const dx = b[1] - a[1], dz = b[2] - a[2], mv = Math.hypot(dx, dz) > 0.05;
+    if (t <= b[0] || i === keys.length - 2) {
+      const k = smooth(clamp((t - a[0]) / (b[0] - a[0])));
+      if (mv && k < 1 && k > 0) yaw = Math.atan2(dx, dz); else if (!mv || k >= 1) yaw = b[3] ?? (mv ? Math.atan2(dx, dz) : yaw);
+      return { p: [lerp(a[1], b[1], k), 0, lerp(a[2], b[2], k)], yaw, moving: mv && k > 0 && k < 1 };
+    }
+    yaw = b[3] ?? (mv ? Math.atan2(dx, dz) : yaw);
+  }
+}
+function move(keys, t) {
+  const r = rawMove(keys, t); let sx = 0, sz = 0;
+  for (let j = 0; j < 5; j++) { const y = rawMove(keys, t - j * 0.05).yaw; sx += Math.sin(y); sz += Math.cos(y); }
+  r.yaw = Math.atan2(sx, sz); return r;
+}
+
+// 扔球 & 捡球 (“平时”和“第二天早上”用完全相同的调度, 角色情绪互换)
+const FETCH = [[0, 0.8, 0.55, 1.6], [0.55, 0.8, 0.55, 1.6], [1.45, 1.75, -0.55], [1.75, 1.75, -0.55], [2.6, 0.45, 1.55], [4.0, 0.45, 1.55, -1.3]];
+function fetchPlay(lt, gt, morning) {
+  // 她: 站着, 0.25-0.55 甩手扔球, 之后笑着拍手
+  girl.root.visible = true; girl.root.position.set(...THROWER); girl.root.rotation.set(0, lerp(THROW_YAW, 0.25, smooth((lt - 1.0) / 0.6)), 0);
+  const sw = clamp((lt - 0.2) / 0.4);
+  const armX = lt < 0.2 ? -0.3 : lerp(0.9, -2.3, smooth(sw)) + (sw >= 1 ? smooth((lt - 0.6) / 0.5) * 1.8 : 0);
+  girl.update(gt, { armRX: armX, happy: lt > 0.7, headYaw: lt > 0.6 && lt < 1.8 ? 0.4 * smooth((lt - 0.6) / 0.4) : 0, armsUp: lt > 2.7 && morning, talk: lt > 1.0 && lt < 1.6 });
+  girl.root.updateMatrixWorld(true);
+  // 球: 手里 → 抛物线 → 落地弹两下 → 叼在嘴里 → 放到她脚边
+  const P = move(FETCH, lt);
+  const has = lt > 1.55 && lt < 2.75;
+  ballMouth.visible = has; ball.visible = !has;
+  if (lt < 0.5) { ball.position.copy(girl.hand(1, new THREE.Vector3())); }
+  else if (lt < 1.55) {
+    const h0 = girl.hand(1, new THREE.Vector3()), u = clamp((lt - 0.5) / 0.75);
+    const b = lt > 1.25 ? 0.35 * Math.abs(Math.sin((lt - 1.25) * 10)) * Math.exp(-(lt - 1.25) * 6) : 0;
+    ball.position.set(lerp(h0.x, LAND[0], u), lerp(h0.y, LAND[1], u) + 2.2 * u * (1 - u) * (u < 1 ? 1 : 0) + b, lerp(h0.z, LAND[2], u));
+    ball.rotation.set(lt * 8, 0, lt * 5);
+  } else if (!has) { ball.position.set(-0.25, 0.17, 1.75); }
+  dogAt(P.p, P.yaw, gt, { run: P.moving ? 1 : 0, sit: lt < 0.55 ? 1 : 0, hop: lt > 2.8 ? 1 : 0, eyes: 'happy', wag: 3.5, perk: 0.5,
+    pitch: lt > 1.45 && lt < 1.7 ? 0.45 : lt > 2.6 && lt < 2.85 ? 0.4 : 0, tongue: !has });
 }
 
 // ------------------------------------------------------------------ 每段场景
-let labels = [], capDelays = null;
+let labels = [], capDelays = null, dim = 0;
 const L = fn => labels.push(fn);
 const drop = lt => (1 - bounce(lt / 0.7)) * 5;
-const HOOKCAM = { camPos: [0.55, 1.95, 6.8], camTgt: [-0.25, 0.8, 0.45], fov: 40 };
-function heartsAt(c, spread, lt, sc = 0.24, h0 = 1.0, rise = 2.4) {
-  hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.4 + i / 14) % 1; h.position.set(c[0] + Math.sin(i * 2.1) * spread, h0 + u * rise, c[2] + Math.cos(i) * 0.5); h.scale.setScalar(sc * Math.sin(Math.PI * u) + 0.01); });
+const HOOKCAM = { camPos: [0.45, 1.75, 5.4], camTgt: [-0.3, 0.85, 0.45], fov: 40 };   // 开头 & 回扣
+const WIDE = { camPos: [0.5, 2.7, 9.6], camTgt: [0.4, 1.0, -0.2], fov: 44 };          // 平时 & 回家 & 第二天
+function heartsAt(c, spread, lt, sc = 0.22, h0 = 1.0, rise = 2.4, n = 14) {
+  hearts.forEach((h, i) => { if (i >= n) return; h.visible = true; const u = (lt * 0.4 + i / n) % 1; h.position.set(c[0] + Math.sin(i * 2.1) * spread, h0 + u * rise, c[2] + Math.cos(i) * 0.5); h.scale.setScalar(sc * Math.sin(Math.PI * u) + 0.01); });
+}
+function tearDrop(lt, t0, from, to, dur = 0.55) {   // 一滴眼泪从 from 落到 to (世界坐标)
+  const u = (lt - t0) / dur;
+  if (u < 0 || u > 1) return false;
+  tear.visible = true; tear.position.set(lerp(from.x, to.x, u), lerp(from.y, to.y, u * u), lerp(from.z, to.z, u));
+  return true;
 }
 
 function setup(name, lt, dur, gt) {
-  room.visible = true; stage.visible = false; dog.root.visible = false; girl.root.visible = false;
+  room.visible = true; stage.visible = false; dog.root.visible = false; girl.root.visible = false; tear.visible = false;
   hearts.forEach(h => h.visible = false); ballMouth.visible = false; ball.visible = true; lamp.visible = true;
   dog.root.position.set(0, 0, 0); dog.root.rotation.set(0, 0, 0); dog.root.scale.setScalar(1);
   girl.root.rotation.set(0, 0, 0); girl.root.position.set(0, 0, 0); girl.root.scale.setScalar(1);
-  camera.fov = 30; capDelays = null; doorLight.intensity = 0; doorPanel.rotation.y = 0;
-  lighting(name === 'hug' || name === 'callback' || name === 'gift' ? 'cozy' : 'dusk');
-  setClock(18, 30 + Math.min(25, gt / 2));
+  camera.fov = 30; capDelays = null; doorLight.intensity = 0; doorPanel.rotation.y = 0; dim = 0;
   curtains.forEach((c, i) => { c.rotation.z = 0.05 * Math.sin(gt * 1.3 + i * 2); c.rotation.x = 0.04 * Math.sin(gt * 0.9 + i); });
-  ball.position.set(2.6, 0.17, -0.7); ball.rotation.set(0, 0, 0);
+  ball.position.set(-0.05, 0.17, 1.6); ball.rotation.set(0, 0, 0);
   let camPos = [0, 2.4, 11.5], camTgt = [0, 1.3, 0], shot = 0, shake = 0;
   switch (name) {
-    case 'hook': {   // 钩子: 她在哭, 豆豆从右边进来, 下巴搁到她腿上; 她睁开泪汪汪的眼睛
-      const k = smooth((lt - 0.2) / 1.2);
-      sitGirl(gt, { cry: lt < 1.7 ? 'sob' : 'teary', headDown: lerp(0.3, 0.1, smooth((lt - 1.6) / 0.5)), headYaw: lt > 1.7 ? 0.35 : 0, look: 0.8 });
-      if (k < 1) { const p = lerp3([0.95, 0, -1.15], LAP.pos, k); dogAt(p, LAP.yaw, gt, { walk: 1, walkHz: 6, eyes: 'worried', wag: 0.5, tongue: false, pitch: 0.1 }); }
-      else lapDog(gt, smooth((lt - 1.4) / 0.6));
+    case 'hook': {   // 夜里: 豆豆趴在她腿上; 一滴眼泪落到它头上, 耳朵一抖, 抬眼看她
+      lighting('night'); setClock(23, 10);
+      ball.position.set(1.6, 0.17, -0.4);
+      const hit = lt > 1.35;
+      const flick = hit ? Math.exp(-(lt - 1.35) * 5) : 0;
+      sitGirl(gt, { cry: 'teary', headDown: 0.42, headYaw: 0.3, look: 0.9 });
+      lapDog(gt, 1, { eyes: 'worried', perk: 0.9 * flick, lookY: hit ? lerp(-0.4, 0.7, smooth((lt - 1.5) / 0.5)) : -0.4, pitch: hit ? lerp(0.05, -0.25, smooth((lt - 1.5) / 0.6)) : 0.05, look: -0.7 });
+      girl.root.updateMatrixWorld(true); dog.root.updateMatrixWorld(true);
+      const from = girl.headG.localToWorld(new THREE.Vector3(0.12, 0.18, 0.4)), to = dog.raw.headPiv.localToWorld(new THREE.Vector3(0, 0.68, 0.15));
+      tearDrop(lt, 0.8, from, to);
       camPos = HOOKCAM.camPos; camTgt = HOOKCAM.camTgt; camera.fov = HOOKCAM.fov;
-      L(() => { const [x, y] = proj(girl.headG, [0.4, 1.1, 0]); pop('呜……', x + 90, y, 56, SKY, lt - 0.1, 1.5); });
-      L(() => { if (lt > 2.0) { const [x, y] = proj(girl.headG, [0, 1.2, 0]); pop('♥', x, y, 80, PINK, lt - 2.1); } });
-      capDelays = [0.1, 1.2];
+      L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 0.8, 0.15]); pop('滴', x + 70, y - 40, 48, SKY, lt - 1.35, 0.8); });
+      capDelays = [0.2, 1.8];
       break;
     }
-    case 'title': {
-      dogAt([0.0, 0, 0.9], -0.15, gt, { sit: 1, tilt: 0.25 * Math.sin(lt * 2.0), headYaw: 0.15 * Math.sin(lt * 1.3), perk: 0.3, eyes: 'worried', wag: 0.6 });
-      camPos = [0, 1.7, 7.6]; camTgt = [0.0, 1.3, 0.6]; camera.fov = 40;
+    case 'title': {  // 同一夜的全景, 两个人静静待着
+      lighting('night'); setClock(23, 12);
+      ball.position.set(1.6, 0.17, -0.4);
+      sitGirl(gt, { cry: 'teary', headDown: 0.42, headYaw: 0.3, look: 0.9, armRX: -1.0, armRZ: 0.2 });
+      lapDog(gt, 1, { eyes: 'normal', lookY: 0.5, pitch: -0.2, look: -0.7 });
+      camPos = [0.6, 2.4, 8.4]; camTgt = [-0.2, 1.3, 0.3]; camera.fov = 40;
       break;
     }
-    case 'home': {   // 门开, 她低着头走进来, 坐到地毯上; 豆豆在右边扑球玩
-      const open = smooth(lt / 0.5) * (1 - smooth((lt - 1.6) / 0.5));
+    case 'before': case 'morning': {   // 同一机位、同一套动作: “平时”是她逗它, “第二天”换她来逗它开心
+      lighting('day'); setClock(8, 10 + lt * 2);
+      fetchPlay(lt, gt, name === 'morning');
+      camPos = WIDE.camPos; camTgt = WIDE.camTgt; camera.fov = WIDE.fov;
+      if (name === 'morning' && lt > 2.6) heartsAt([0.0, 0, 1.0], 1.2, lt - 2.6, 0.22, 1.0, 2.6, 10);
+      L(() => { if (lt > 2.9) { const [x, y] = proj(dog.raw.headPiv, [0, 1.15, 0]); pop(name === 'morning' ? '汪汪！' : '汪！', x, y, 64, ORANGE, lt - 2.95, 1.0); } });
+      capDelays = [0.2, 1.4];
+      break;
+    }
+    case 'home': {   // 门开, 豆豆叼着球迎上去; 她低着头从它身边走过, 坐到地上
+      lighting('dusk'); setClock(18, 30);
+      const open = smooth(lt / 0.5) * (1 - smooth((lt - 1.8) / 0.5));
       doorPanel.rotation.y = -1.2 * open; doorLight.intensity = 3 * open;
-      const w = smooth((lt - 0.2) / 1.5), sit = smooth((lt - 1.9) / 0.6);
+      const w = smooth((lt - 0.2) / 1.6), sit = smooth((lt - 2.0) / 0.6);
       girl.root.visible = true;
       girl.root.position.set(lerp(DOOR.x - 0.2, GIRL[0], w), 0, lerp(-2.9, GIRL[2], w));
-      girl.root.rotation.set(0, lerp(-0.7, GIRL_YAW, smooth((lt - 1.4) / 0.6)), 0);
-      girl.update(gt, { walk: lt > 0.2 && lt < 1.8, walkHz: 5, walkAmp: 0.3, sitFloor: sit, keepPos: true, headDown: 0.3, cry: 'teary', armLX: -0.55 * sit, armRX: -0.55 * sit, headYaw: 0 });
-      // 豆豆扑球: 球滚来滚去, 它跟着蹦
-      const pp = playPos(gt);
-      ball.position.set(pp[0] + 0.2, 0.17, pp[2] + 0.85); ball.rotation.set(gt * 4, 0, -gt * 3);
-      dogAt(pp, 0.25 * Math.sin(gt * 2.2), gt, { hop: 1, eyes: 'happy', wag: 3, perk: 0.4, pitch: 0.25 });
-      camPos = [0.6, 2.9, 9.6]; camTgt = [0.5, 1.0, -0.6]; camera.fov = 44;
-      L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 1.1, 0]); pop('嘿嘿', x, y, 52, ORANGE, lt - 0.6, 1.6); });
-      capDelays = [0.3, 1.6];
+      girl.root.rotation.set(0, lerp(-0.75, GIRL_YAW, smooth((lt - 1.5) / 0.6)), 0);
+      girl.update(gt, { walk: lt > 0.2 && lt < 1.9, walkHz: 5, walkAmp: 0.3, sitFloor: sit, keepPos: true, headDown: 0.32, cry: 'teary', armLX: -0.55 * sit, armRX: -0.55 * sit, headYaw: 0 });
+      // 豆豆: 叼着球蹦过来迎接 → 她走过去了 → 停下, 转身看着她, 尾巴越摇越慢
+      ballMouth.visible = true; ball.visible = false;
+      const gp = girl.root.position, D0 = [1.55, 0, -1.55];
+      const look = Math.atan2(gp.x - D0[0], gp.z - D0[2]);
+      dogAt(D0, look, gt, { hop: lt < 1.4 ? 1 : 0, sit: lt > 1.7 ? 1 : 0, eyes: lt < 1.6 ? 'happy' : 'normal', wag: lerp(3.5, 0.4, smooth((lt - 1.4) / 1.6)), perk: 0.5, tongue: false });
+      camPos = WIDE.camPos; camTgt = WIDE.camTgt; camera.fov = WIDE.fov;
+      capDelays = [0.4, 1.8];
       break;
     }
-    case 'hear': {   // 抽泣声一圈圈传过去, 豆豆停住, 耳朵竖起, 球滚走了
-      sitGirl(gt, { cry: 'sob', headDown: 0.3, armLX: -1.9, armRX: -1.9, armLZ: 0.35, armRZ: -0.35 });   // 双手捂着脸
-      const stop = smooth((lt - 0.7) / 0.3);
-      const pp = playPos(Math.min(gt, STOP_T));
-      if (lt < 0.8) { ball.position.set(pp[0] + 0.2, 0.17, pp[2] + 0.85); ball.rotation.set(gt * 4, 0, -gt * 3); }
-      else { const u = lt - 0.8; ball.position.set(pp[0] + 0.2 + Math.min(1.0, u * 0.8), 0.17, pp[2] + 0.85 + Math.min(0.5, u * 0.4)); ball.rotation.set(STOP_T * 4, 0, -u * 4); }
-      const turn = smooth((lt - 1.2) / 0.6);
-      dogAt(pp, lerp(0.25 * Math.sin(Math.min(gt, STOP_T) * 2.2), -0.45, turn), gt, { hop: 1 - stop, sit: stop, perk: stop, eyes: stop > 0.5 ? 'wide' : 'happy', wag: lerp(3, 0.2, stop), headYaw: -0.6 * turn, tongue: lt < 0.8, look: -0.8 * turn });
-      camPos = [0.9, 2.3, 7.4]; camTgt = [0.45, 1.0, -0.4]; camera.fov = 44;
-      L(() => { if (lt > 0.3) { const [x, y] = proj(dog.raw.headPiv, [0, 0.4, 0.2]), [gx, gy] = proj(girl.headG, [0, 0.4, 0.3]); soundWaves(gx, gy, Math.atan2(y - gy, x - gx), gt, 4, 'rgba(190,225,255,0.95)', 0.85 * Math.hypot(x - gx, y - gy)); } });
-      L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 1.15, 0]); pop('！', x, y, 100, RED, lt - 0.75, 1.0); });
-      L(() => pill('听：哭声和平时不一样', 540, 1330, 44, SKY, '#fff', lt - 1.5));
-      capDelays = [0, 0.9];
+    case 'cry': {    // 她捂着脸哭, 声波传过去, 豆豆耳朵竖起来
+      lighting('dusk'); setClock(18, 34);
+      sitGirl(gt, { cry: 'sob', headDown: 0.3, ...COVER });
+      ballMouth.visible = true; ball.visible = false;
+      const D0 = [1.55, 0, -1.55], perk = smooth((lt - 0.7) / 0.25);
+      dogAt(D0, Math.atan2(GIRL[0] - D0[0], GIRL[2] - D0[2]), gt, { sit: 1, perk, eyes: perk > 0.5 ? 'wide' : 'normal', wag: 0.3, tilt: -0.25 * smooth((lt - 1.4) / 0.5), tongue: false });
+      camPos = [0.6, 2.3, 8.2]; camTgt = [0.45, 1.0, -0.6]; camera.fov = 44;
+      L(() => { if (lt > 0.2) { const [x, y] = proj(dog.raw.headPiv, [0, 0.4, 0.2]), [gx, gy] = proj(girl.headG, [0, 0.4, 0.3]); soundWaves(gx, gy, Math.atan2(y - gy, x - gx), gt, 4, 'rgba(190,225,255,0.95)', 0.85 * Math.hypot(x - gx, y - gy)); } });
+      L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 1.15, 0]); pop('！', x, y, 96, RED, lt - 0.7, 1.2); });
+      capDelays = [0.1, 0.9];
       break;
     }
-    case 'look': {   // ① 豆豆转头看她, 担心的脸 ② 切她哭的脸: 低机位 (狗的眼睛高度)
-      const shot2 = lt > 1.5;
-      sitGirl(gt, { cry: 'sob', headDown: 0.22, look: 0.4, headYaw: shot2 ? -0.15 : 0 });
-      ball.position.set(P_STOP[0] + 1.2, 0.17, P_STOP[2] + 1.35);
-      dogAt(P_STOP, lerp(-0.45, -1.05, smooth(lt / 1.0)), gt, { sit: 1, perk: 0.8 - 0.4 * smooth((lt - 0.6) / 0.8), eyes: 'worried', wag: 0.2, headYaw: -0.6 + 0.6 * smooth(lt / 1.0), tilt: -0.2 * smooth((lt - 0.7) / 0.5), tongue: false, look: -0.9 });
-      if (!shot2) {
-        camPos = [P_STOP[0] - 1.5, 1.5, P_STOP[2] + 4.9]; camTgt = [P_STOP[0] - 0.2, 1.0, P_STOP[2]]; camera.fov = 40;
-        L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 1.05, 0]); pop('……？', x, y, 70, LAV, lt - 0.8, 0.8); });
-      } else {
-        shot = 1.5;
-        camPos = [GIRL[0] + 0.5, 0.95, GIRL[2] + 3.3]; camTgt = [GIRL[0] + 0.05, 1.05, GIRL[2]]; camera.fov = 40;   // 她哭的脸 (低机位, 狗的眼睛高度)
-        L(() => pill('看：它会读你的表情', 540, 1330, 44, LAV, '#fff', lt - 1.8));
-      }
-      capDelays = [0, 0.9];
+    case 'try': {    // 低机位: 豆豆把球叼到她手边放下, 坐好, 摇尾巴, 用鼻子拱一拱, 满怀期待
+      lighting('dusk'); setClock(18, 38);
+      sitGirl(gt, { cry: 'sob', headDown: 0.3, ...COVER });
+      const K = [[0, 1.55, -1.55], [1.2, OFFER.pos[0], OFFER.pos[2], OFFER.yaw], [3.4, OFFER.pos[0], OFFER.pos[2], OFFER.yaw]];
+      const P = move(K, lt), has = lt < 1.45;
+      ballMouth.visible = has; ball.visible = !has; ball.position.set(...DROP);
+      const nudge = lt > 2.3 && lt < 2.7 ? Math.sin((lt - 2.3) / 0.4 * Math.PI) : 0;
+      if (!has) ball.position.x = DROP[0] - 0.08 * smooth((lt - 2.45) / 0.3);
+      dogAt(P.p, P.yaw, gt, { walk: P.moving ? 1 : 0, walkHz: 7, sit: lt > 1.6 ? 1 : 0, eyes: lt > 1.6 ? 'wide' : 'normal', wag: lt > 1.6 ? 2.5 : 1, perk: 0.6, tongue: lt > 1.7 && nudge === 0,
+        pitch: lt > 1.25 && lt < 1.55 ? 0.45 : 0.45 * nudge - (lt > 1.6 ? 0.15 : 0), lookY: lt > 1.6 ? 0.5 : 0, tilt: lt > 2.8 ? -0.2 * smooth((lt - 2.8) / 0.4) : 0, hop: lt > 1.8 && lt < 2.25 ? 0.4 : 0 });
+      camPos = [-0.1, 1.2, 6.3]; camTgt = [-0.05, 0.9, 0.7]; camera.fov = 42;
+      L(() => { if (lt > 1.8 && lt < 2.3) { const [x, y] = proj(dog.raw.headPiv, [0, 1.1, 0]); pop('？', x + 40, y, 70, ORANGE, lt - 1.8, 0.5); } });
+      capDelays = [0.2, 1.7];
       break;
     }
-    case 'smell': {   // 一步一步走过去, 停下来闻; 距离尺缩短
-      sitGirl(gt, { cry: 'sob', headDown: 0.25, look: 0.5 });
-      ball.position.set(P_STOP[0] + 1.2, 0.17, P_STOP[2] + 1.35);
-      const u = lt < 1.2 ? smooth(lt / 1.2) * 0.45 : 0.45 + smooth((lt - 1.9) / 1.1) * 0.35;
-      const a = along(u), walking = lt < 1.2 || lt > 1.9;
-      const sniff = lt > 1.1 && lt < 2.0;
-      dogAt(a.p, a.yaw, gt, { walk: walking ? 1 : 0, walkHz: 6, eyes: 'worried', wag: 0.4, tongue: false, pitch: sniff ? -0.3 + 0.06 * Math.sin(gt * 18) : 0.1, perk: 0.3 });
-      camPos = [-0.2, 2.0, 7.0]; camTgt = [0.5, 0.9, -0.2]; camera.fov = 42;
-      L(() => { if (sniff) { const [x0, y0] = proj(girl.headG, [0, 0.3, 0.3]), [x1, y1] = proj(dog.raw.headPiv, [0, 0.25, 0.7]); scent(x0, y0, x1, y1, gt, smooth((lt - 1.1) / 0.3) * (1 - smooth((lt - 1.8) / 0.2))); } });
-      L(() => { if (sniff) { const [x, y] = proj(dog.raw.headPiv, [0, 1.0, 0.4]); pop('嗅嗅', x, y, 52, PINK, lt - 1.2, 0.8); } });
-      L(() => distMeter(lt - 0.1));
-      L(() => pill('闻：难过、紧张时，气味也会变', 540, 1330, 42, PINK, '#fff', lt - 1.3));
-      capDelays = [0, 1.0];
+    case 'fail': {   // 她没有动; 球慢慢滚走; 豆豆特写: 尾巴停下, 耳朵耷拉. 音乐骤停, 画面微微压暗
+      lighting('dusk'); setClock(18, 40);
+      sitGirl(gt, { cry: 'sob', headDown: 0.3, ...COVER });
+      const roll = smooth(clamp((lt - 0.3) / 2.2));
+      ball.position.set(DROP[0] - 0.08 + 0.15 * roll, 0.17, DROP[2] + 1.1 * roll); ball.rotation.set(roll * 6, 0, 0);
+      const droop = smooth((lt - 0.8) / 1.2);
+      dogAt(OFFER.pos, OFFER.yaw, gt, { sit: 1, eyes: 'worried', wag: lerp(1.2, 0, smooth(lt / 1.0)), perk: 0, tongue: false,
+        look: lt > 0.6 && lt < 1.8 ? 0.6 : -0.3, lookY: lt > 0.6 && lt < 1.8 ? -0.6 : 0.3, pitch: 0.15 * droop, tilt: -0.18 * droop, headYaw: lt > 0.6 && lt < 1.8 ? 0.3 : -0.1 });
+      dog.raw.ears.forEach(e => { e.rotation.z *= 1 - 0.8 * droop; e.rotation.x += 0.3 * droop; });
+      camPos = [OFFER.pos[0] + 0.9, 1.35, OFFER.pos[2] + 4.9]; camTgt = [OFFER.pos[0] - 0.25, 1.0, OFFER.pos[2]]; camera.fov = 40;
+      dim = 0.16 * smooth(lt / 0.8);
+      capDelays = [0.5, 1.5];
       break;
     }
-    case 'near': {   // 最后几步 → 趴下, 下巴搁在她腿上 → 距离 0, 她停止抽泣, 低头看它
-      const u = 0.8 + 0.2 * smooth(lt / 0.8);
-      const lie = smooth((lt - 0.8) / 0.7);
-      if (lt < 0.8) { const a = along(u); dogAt(a.p, lerp(a.yaw, LAP.yaw, smooth(lt / 0.8)), gt, { walk: 1, walkHz: 6, eyes: 'worried', wag: 0.5, tongue: false }); }
+    case 'stay': {   // 回头看一眼球 → 转身绕到她身边 → 趴下, 下巴搁在她腿上 → 她放下手, 低头看它
+      lighting('dusk'); setClock(18, 45);
+      ball.position.set(DROP[0] + 0.07, 0.17, DROP[2] + 1.1);
+      const K = [[0, OFFER.pos[0], OFFER.pos[2], OFFER.yaw], [0.7, OFFER.pos[0], OFFER.pos[2], 2.2], [1.6, 0.95, -0.45], [2.5, LAP.pos[0], LAP.pos[2], LAP.yaw]];
+      const P = move(K, lt), lie = smooth((lt - 2.5) / 0.7);
+      if (lt < 2.5) dogAt(P.p, P.yaw, gt, { walk: P.moving ? 1 : 0, walkHz: 5, sit: lt < 0.5 ? 1 : 0, eyes: 'worried', wag: 0.3, tongue: false, perk: 0.1, headYaw: lt < 0.6 ? 0.5 * smooth(lt / 0.3) : 0, look: lt < 0.6 ? 0.8 : 0 });
       else lapDog(gt, lie);
-      const calm = smooth((lt - 1.6) / 0.5);
-      sitGirl(gt, { cry: calm > 0.5 ? 'teary' : 'sob', headDown: lerp(0.25, 0.42, calm), headYaw: 0.3 * calm, look: 0.9 });
-      ball.position.set(P_STOP[0] + 1.2, 0.17, P_STOP[2] + 1.35);
-      camPos = [1.7, 1.75, 4.6]; camTgt = [-0.1, 0.75, 0.7]; camera.fov = 40;
-      if (lt > 1.8) heartsAt([-0.1, 0, 0.9], 0.8, lt - 1.8, 0.18, 0.9, 1.8);
-      L(() => distMeter(lt));
-      L(() => pill('它把下巴搁在你腿上，安安静静', 540, 1330, 40, MINT, '#fff', lt - 2.0));
-      capDelays = [0, 0.9];
+      const calm = smooth((lt - 3.1) / 0.6);
+      sitGirl(gt, { cry: calm > 0.5 ? 'teary' : 'sob', headDown: lerp(0.3, 0.42, calm), headYaw: 0.3 * calm, look: 0.9,
+        armLX: lerp(COVER.armLX, -0.55, calm), armRX: lerp(COVER.armRX, -0.55, calm), armLZ: lerp(COVER.armLZ, 0, calm), armRZ: lerp(COVER.armRZ, 0, calm) });
+      camPos = [0.8, 2.05, 7.2]; camTgt = [-0.1, 0.85, 0.3]; camera.fov = 40;
+      dim = 0.16 * (1 - smooth(lt / 1.5));
+      capDelays = [0.4, 2.0];
       break;
     }
-    case 'gift': {   // 豆豆起身, 叼来地上的球, 放到她手边; 她破涕为笑, 摸摸它
-      const BALL_NEAR = [1.6, 0.17, 1.8], DROP = [-0.28, 0.17, 1.25];
-      // 0-0.4 起身; 0.4-1.2 跑到球那; 1.2-1.5 叼; 1.5-2.2 跑回; 2.2-3.4 放下 + 摇尾巴
-      const P = [[0, ...LAP.pos], [0.4, ...LAP.pos], [1.1, 1.1, 0, 1.25], [1.45, 1.1, 0, 1.25], [2.2, 0.35, 0, 0.75], [3.4, 0.35, 0, 0.75]];
-      let p = P[0].slice(1), yaw = LAP.yaw, moving = false;
-      for (let i = 0; i < P.length - 1; i++) {
-        const a = P[i], b = P[i + 1];
-        if (lt >= a[0] && lt <= b[0]) { const k = smooth((lt - a[0]) / (b[0] - a[0])); p = lerp3(a.slice(1), b.slice(1), k); const d = Math.hypot(b[1] - a[1], b[3] - a[3]); if (d > 0.05) { yaw = Math.atan2(b[1] - a[1], b[3] - a[3]); moving = true; } }
-      }
-      const Y1 = Math.atan2(1.1 - 0.4, 1.25 - 0.45), Y2 = Math.atan2(0.35 - 1.1, 0.75 - 1.25);
-      if (lt > 0.4 && lt <= 1.1) yaw = lerp(LAP.yaw, Y1, smooth((lt - 0.4) / 0.3));
-      else if (lt > 1.1 && lt <= 1.45) yaw = lerp(Y1, 0.72, smooth((lt - 1.1) / 0.2));
-      else if (lt > 1.45 && lt <= 2.2) yaw = lerp(0.72, Y2, smooth((lt - 1.45) / 0.3));
-      else if (lt > 2.2) yaw = lerp(Y2, -0.9, smooth((lt - 2.2) / 0.4));
-      const has = lt > 1.3 && lt < 2.45;
-      ballMouth.visible = has;
-      if (lt <= 1.3) ball.position.set(...BALL_NEAR);
-      else if (has) ball.visible = false;
-      else { ball.visible = true; ball.position.set(...DROP); }
-      dogAt(p, yaw, gt, { run: moving && lt > 0.4 ? 0.6 : 0, sit: lt > 2.4 ? 1 : 0, eyes: lt > 2.4 ? 'happy' : 'normal', wag: lt > 2.4 ? 3 : 1.5, pitch: lt > 1.15 && lt < 1.35 ? 0.45 : lt > 2.2 && lt < 2.5 ? 0.4 : 0, tongue: !has, perk: 0.4 });
-      const smile = lt > 2.5;
-      sitGirl(gt, { cry: smile ? 'smile' : 'teary', headDown: smile ? 0.1 : 0.2, headYaw: 0.4, look: 0.7, armRX: lt > 2.7 ? -1.05 : -0.55, armRZ: lt > 2.7 ? 0.25 : undefined });
-      if (smile) girl.headG.rotation.z += 0.05 * Math.sin(gt * 10);
-      camPos = [1.6, 2.3, 6.6]; camTgt = [0.4, 0.9, 1.0]; camera.fov = 42;
-      L(() => { if (lt > 2.5) { const [x, y] = proj(girl.headG, [0, 1.2, 0]); pop('噗……', clamp(x, 160, 920), y, 56, ORANGE, lt - 2.55, 1.5); } });
-      L(() => { if (has) { const [x, y] = proj(dog.raw.headPiv, [0, 1.1, 0]); pop('给你！', x, y, 56, PINK, lt - 1.4, 1.0); } });
-      if (lt > 2.6) heartsAt([-0.2, 0, 1.0], 1.0, lt - 2.6, 0.2, 1.0, 2.0);
-      capDelays = [0, 1.6];
+    case 'night': {  // 延时: 她俯身抱住它, 挂钟飞转, 窗外傍晚→夜里, 豆豆睡着了
+      const k = smooth(clamp((lt - 0.4) / 2.8));
+      lighting('dusk', 'night', k);
+      const mins = 18 * 60 + 50 + k * 270; setClock(Math.floor(mins / 60), mins % 60);
+      ball.position.set(DROP[0] + 0.07, 0.17, DROP[2] + 1.1);
+      sitGirl(gt, { cry: 'teary', headDown: 0.55, headYaw: 0.3, look: 0.9, armLX: -1.05, armRX: -1.0, armLZ: 0.32, armRZ: -0.05 + 0.06 * Math.sin(gt * 2) });
+      lapDog(gt, 1, { eyes: lt > 2.2 ? 'sleep' : 'normal', lookY: 0.3, pitch: 0.05, wag: 0.3, perk: 0 });
+      camPos = [0.4, 2.3, 7.4]; camTgt = [-0.25, 0.9, 0.35]; camera.fov = 40;
+      L(() => { if (lt > 2.5) { const [x, y] = proj(dog.raw.headPiv, [0.3, 1.0, 0]); pop('z z z', x + 40, y - 20 * ((lt * 0.6) % 1), 44, LAV, lt - 2.5); } });
+      capDelays = [0.2, 1.8];
       break;
     }
     case 'why': {
-      room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6'); lampLight.intensity = 0;
+      room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
+      lighting('day'); lampLight.intensity = 0; setSky('#a98ae0', '#d8c6f6');
       dog.root.visible = true; dog.root.position.set(0.35, drop(lt), 0); dog.root.rotation.y = -0.35 + 0.15 * Math.sin(lt * 0.7);
-      dog.update(gt, { sit: 1, tilt: 0.25 + 0.06 * Math.sin(lt * 1.6), perk: 0.5, headYaw: 0.15 * Math.sin(lt * 1.1), look: -0.5, wag: 1.2, eyes: lt > 4.5 ? 'happy' : 'normal' });
-      dog.root.position.y = drop(lt);
-      ['研究：狗更常走向正在哭的人', '研究：主人哭时，狗开门过来更快', '它能分辨开心和难过的脸、声音', '研究：它能闻出人紧张时的气味变化']
-        .forEach((s, i) => L(() => pill(s, 540, 330 + i * 140 + (i ? 30 : 0), 46, '#ffffff', INK, lt - 1.3 - i * 0.85)));
+      dog.update(gt, { sit: 1, tilt: 0.2 + 0.06 * Math.sin(lt * 1.6), perk: 0.4, headYaw: 0.15 * Math.sin(lt * 1.1), look: -0.5, wag: 1.2, eyes: lt > 4.5 ? 'happy' : 'normal' });
+      ball.visible = false;
+      ['研究：狗更常走向正在哭的人', '研究：它们多是安静地靠近，闻闻、蹭蹭', '研究：主人在门后哭，狗开门过来更快', '研究：它能闻出人紧张时的气味变化']
+        .forEach((s, i) => L(() => pill(s, 540, 330 + i * 140 + (i ? 30 : 0), 44, '#ffffff', INK, lt - 1.3 - i * 0.85)));
       L(() => { if (lt > 1.6) txt('（哪怕哭的是陌生人，它也会靠过去）', 540, 405, 34, '#ffffff', INK, 7); });
-      L(() => { if (lt > 4.6) txt('是共情，还是被你的情绪感染？科学家还在研究', 540, 870, 36, '#ffffff', INK, 7); });
+      L(() => { if (lt > 1.6 + 0.85) txt('（而不是叼着玩具来找你玩）', 540, 575, 34, '#ffffff', INK, 7); });
+      L(() => { if (lt > 4.7) txt('是共情，还是被你的情绪感染？科学家还在研究', 540, 870, 36, '#ffffff', INK, 7); });
       camPos = [0, 1.9, 8.6]; camTgt = [0, 2.05, 0];
-      capDelays = [0.4, 0.6];
+      capDelays = [0.4, 1.2];
       break;
     }
-    case 'hug': {   // 暖光下她抱住豆豆, 互相看着; 爱心
-      ball.position.set(-0.15, 0.17, 1.15);
-      const hug = smooth((lt - 0.3) / 0.7);
-      sitGirl(gt, { happy: lt > 2.6, cry: lt > 2.6 ? 0 : 'smile', headDown: 0.1, headYaw: 0.5, tilt: -0.22 * hug, look: 0.9,
-        armRX: lerp(-0.55, -0.7, hug), armRZ: lerp(0.1, 0.95, hug) + 0.05 * Math.sin(gt * 3), armLX: -0.9, armLZ: 0.35 });
-      dogAt([0.2, 0, 0.5], -0.35, gt, { sit: 1, eyes: lt > 1.2 ? 'happy' : 'normal', wag: 2, perk: 0.3, headYaw: -0.35, tilt: 0.3 * hug, pitch: -0.1, look: -0.7, lookY: 0.3, tongue: lt > 1.2 });
-      camPos = [0.5, 1.8, 6.3]; camTgt = [-0.1, 1.0, 0.45]; camera.fov = 40;
-      heartsAt([-0.3, 0, 0.8], 1.0, lt, 0.24, 1.2, 2.4);
-      L(() => pill('研究：互相对视时，你和它的“催产素”都会升高', 540, 1320, 36, PINK, '#fff', lt - 1.6));
-      capDelays = [0.2, 1.5];
-      break;
-    }
-    case 'callback': {   // 回扣: 和开头同机位, 这次她在笑, 摸着它的头
-      ball.position.set(-0.15, 0.17, 1.15);
-      sitGirl(gt, { happy: true, headDown: 0.25, headYaw: 0.35, armRX: -0.75, armRZ: 0.55 + 0.1 * Math.sin(gt * 4) });
-      lapDog(gt, 1, { eyes: 'happy', wag: 2.5, tilt: -0.12 + 0.05 * Math.sin(gt * 4) });
+    case 'callback': {   // 回扣: 和开头同一机位, 白天, 她笑着摸它的头
+      lighting('day'); setClock(8, 40);
+      ball.position.set(-0.05, 0.17, 1.6);
+      sitGirl(gt, { happy: true, headDown: 0.3, headYaw: 0.3, armRX: -1.0, armRZ: 0.15 + 0.08 * Math.sin(gt * 4) });
+      lapDog(gt, 1, { eyes: 'happy', wag: 2.5, lookY: 0.5, pitch: -0.2, tilt: -0.12 + 0.05 * Math.sin(gt * 4) });
       camPos = HOOKCAM.camPos; camTgt = HOOKCAM.camTgt; camera.fov = HOOKCAM.fov;
-      heartsAt([-0.2, 0, 0.8], 1.3, lt, 0.24, 1.0, 2.6);
-      L(() => { const [x, y] = proj(dog.raw.headPiv, [0, 1.0, 0]); pop('摸摸', x, y, 52, PINK, lt - 0.6); });
-      capDelays = [0.2, 1.1];
+      heartsAt([-0.2, 0, 0.6], 1.1, lt, 0.18, 1.3, 2.0, 8);
+      capDelays = [0.3, 1.3];
       break;
     }
     case 'end': {
-      room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); setSky('#f597bc', '#ffd0e0'); lampLight.intensity = 0;
+      room.visible = false; stage.visible = true; stage.material.color.set('#f9b6cd'); lighting('day'); setSky('#f597bc', '#ffd0e0'); ball.visible = false;
       dog.root.visible = true; dog.root.position.set(0.85, 0, 0.4); dog.root.scale.setScalar(0.9); dog.root.rotation.y = -0.4 + 0.15 * Math.sin(lt * 1.2);
       dog.update(gt, { hop: 0.5, eyes: 'happy', tilt: 0.2 * Math.sin(lt * 2), wag: 3, perk: 0.4 });
       girl.root.visible = true; girl.root.position.set(-0.8, 0, 0); girl.root.rotation.y = 0.3; girl.update(gt, { wave: true, happy: true, s: 0.8 });
@@ -495,29 +512,29 @@ function setup(name, lt, dur, gt) {
   return { camPos, camTgt, shot, shake };
 }
 
+// 慢推: 情绪段不用冲击式推镜, 只轻轻往前推
+const SOFT = new Set(['hook', 'title', 'fail', 'stay', 'night', 'callback']);
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
   const { camPos, camTgt, shot, shake } = setup(name, lt, dur, gt);
-  // 镜头: 每个镜头先轻轻冲进去再回弹 + 慢推 + 很轻的手持晃动 (温馨版幅度小一点)
-  const st = lt - shot;
-  const push = 1 - 0.06 * (st / dur) - 0.08 * (1 - back(st / 0.5));
+  const st = lt - shot, soft = SOFT.has(name);
+  const push = 1 - (soft ? 0.1 : 0.05) * (st / dur) - (soft ? 0 : 0.08 * (1 - back(st / 0.5)));
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(push));
-  const hand = 0.07;
+  const hand = soft ? 0.04 : 0.07;
   pos.x += hand * Math.sin(lt * 0.9 + i) + shake * Math.sin(gt * 53); pos.y += hand * 0.5 * Math.sin(lt * 1.3 + i * 2) + shake * Math.cos(gt * 47);
   camera.position.copy(pos); camera.lookAt(...camTgt);
   camera.updateMatrixWorld();
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
-  // 暖色暗角 (傍晚的屋子)
-  if (room.visible) { const gr = ctx.createRadialGradient(540, 900, 500, 540, 960, 1250); gr.addColorStop(0, 'rgba(255,170,120,0)'); gr.addColorStop(1, 'rgba(120,50,70,0.28)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
+  if (dim > 0) { ctx.fillStyle = `rgba(40,20,50,${dim})`; ctx.fillRect(0, 0, W, H); }
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.5);
-    ctx.save(); ctx.translate(540, 520); ctx.scale(a, a);
+    ctx.save(); ctx.translate(540, 470); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-430, -150, 860, 300, 36); ctx.fill();
     txt('你哭的时候', 0, -58, 78, INK); txt('狗狗为什么会凑过来？', 0, 52, 74, '#a06ad8'); ctx.restore();
   }
@@ -533,7 +550,9 @@ window.renderAt = (gt) => {
   }
   chapter(sc[4], lt);
   drawCaption(sc, lt, capDelays);
-  if (lt < 0.12 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+  // 转场: 轻快段白闪, 情绪段用柔和的淡入
+  if (lt < 0.12 && i > 0 && !soft) { ctx.fillStyle = `rgba(255,255,255,${0.4 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+  if (lt < 0.3 && i > 0 && soft) { ctx.fillStyle = `rgba(255,248,240,${0.35 * (1 - lt / 0.3)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.95);
 };
