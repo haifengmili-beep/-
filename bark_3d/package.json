@@ -1,0 +1,6 @@
+{
+  "name": "bark-3d",
+  "private": true,
+  "description": "狗狗不同的叫声，分别在说什么 — three.js 3D 版 + 合成狗叫",
+  "dependencies": { "three": "0.165.0" }
+}
