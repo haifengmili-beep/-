@@ -7,10 +7,12 @@ import { makeWoman, makePhone, makeSuitcase, makeJar } from './people.js';
 const W = 1080, H = 1920, HALF = H / 2;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '妈');
+const PHOTO = new Image(); await new Promise((res, rej) => { PHOTO.onload = res; PHOTO.onerror = () => { console.error('photo load failed'); res(); }; PHOTO.src = '/web/photo.jpg'; });   // 用户本人的海边照片 (结尾用)
 
 // ------------------------------------------------------------------ 文案 (时间单位: 秒)
 const INTRO = ['我和妈妈之间，', '隔着一片海，', '还有好几个小时的时差。'];
 const CAPS = [
+  [2.9, 5.9, '我和妈妈之间，隔着一片海，\n还有好几个小时的时差。', 'Between my mom and me: an ocean, and a time difference of many hours.'],
   [6.4, 10.4, '走的那天，妈往我箱子里塞了三瓶辣酱。', 'The day I left, Mom packed three jars of chili sauce into my suitcase.'],
   [10.5, 13.2, '我拿出来，她又偷偷塞回去。', 'I took them out. She quietly put them back.'],
   [13.3, 15.8, '那时候，她的头发还是黑的。', 'Back then, her hair was still black.'],
@@ -560,27 +562,29 @@ const camHome = { pos: [-0.9, 2.7, 10.5], tgt: [-1.6, 1.5, 0], fov: 33 };
 window.renderAt = (gt) => {
   ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   renderer.setClearColor('#000000'); renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.clear();
-  if (gt < 6) {   // ---------------- 开场: 黑底文字 -> 分屏
-    if (gt > 3.0) {
-      const lt = gt - 3.0;
-      view(TOP, 'beach', 'beach', { pos: [1.4, 1.9, 6.8], tgt: [-0.2, 1.65, -2] }, gt, () => poseGirlBeachIntro(gt));
-      view(BOT, 'home', 'homeNight', { pos: lerp3([-0.6, 1.8, 2.4], [-0.4, 1.8, 2.0], lt / 3), tgt: [1.3, 1.9, -2.6] }, gt, () => poseMomWindow(gt, 0.3));
-      blit();
-      ctx.fillStyle = `rgba(0,0,0,${1 - seg(gt, 3.0, 3.9)})`; ctx.fillRect(0, 0, W, H);
-      splitLabels(seg(gt, 3.6, 4.2), '我这边', '妈妈那边');
-      const ta = seg(gt, 3.9, 4.6);
-      ctx.globalAlpha = ta; ctx.fillStyle = 'rgba(20,15,25,0.55)'; ctx.beginPath(); ctx.roundRect(340, HALF - 90, 400, 180, 30); ctx.fill();
-      txt('时  差', 540, HALF - 18, 92, '#fff3dc'); txt('TIME DIFFERENCE', 540, HALF + 54, 26, '#e8d6bb');
-      ctx.globalAlpha = 1;
-    }
-    const fadeTxt = 1 - seg(gt, 2.9, 3.5);
-    if (fadeTxt > 0) {
-      let tt = gt - 0.3;
-      INTRO.forEach((line, i) => {
-        const n = clamp(Math.floor(tt * 8), 0, line.length); tt -= line.length / 8 + 0.15;
-        ctx.globalAlpha = fadeTxt; txt(line.slice(0, n), 540, 820 + i * 100, 60, '#f3ead8', 'center', false); ctx.globalAlpha = 1;
-      });
-    }
+  if (gt < 2.7) {   // ---------------- 开头暴击: 视频里妈妈的头发全白了
+    const k = smooth(gt / 2.7), punch = 1 - (1 - Math.min(1, gt / 0.35)) ** 3;
+    view(FULL, 'home', 'homeNight', { pos: lerp3([-0.6, 2.55, 2.9 - 0.9 * punch], [-0.6, 2.66, 1.75], k), tgt: lerp3([-0.6, 2.45, -0.3], [-0.6, 2.64, -0.3], k), fov: 38, sway: 0.015, fill: 2.2 }, gt, () => poseMomClose(gt + 0.2, gt));
+    view({ x: 770, y: 290, w: 250, h: 380 }, 'beach', 'beach', { pos: [0, 2.45, 1.4], tgt: [0, 2.35, 0], fov: 36, sway: 0.01 }, gt, () => poseGirlPip(3.0 + gt, gt));
+    blit();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(770, 290, 250, 380, 18); ctx.stroke();
+    phoneUI(gt);
+    const hook = (str, y, size, col, t0) => { const u = gt - t0; if (u < 0) return; const sc = 1 + 0.35 * Math.exp(-u * 9) * Math.cos(u * 20);
+      ctx.save(); ctx.translate(540, y); ctx.scale(sc, sc); txt(str, 0, 0, size, col); ctx.restore(); };
+    hook('妈，你的头发', 760, 92, '#ffffff', 0.15);
+    hook('什么时候全白了？', 880, 100, '#ffe066', 0.55);
+    if (gt > 2.55) { ctx.fillStyle = `rgba(255,255,255,${seg(gt, 2.55, 2.7)})`; ctx.fillRect(0, 0, W, H); }
+  } else if (gt < 6) {   // ---------------- 分屏: 我这边 / 妈妈那边
+    const lt = gt - 2.7;
+    view(TOP, 'beach', 'beach', { pos: lerp3([1.1, 1.9, 5.8], [1.4, 1.9, 6.8], smooth(lt / 3.3)), tgt: [-0.2, 1.65, -2] }, gt, () => poseGirlBeachIntro(gt));
+    view(BOT, 'home', 'homeNight', { pos: lerp3([-0.6, 1.8, 2.4], [-0.4, 1.8, 2.0], lt / 3.3), tgt: [1.3, 1.9, -2.6] }, gt, () => poseMomWindow(gt, 0.3));
+    blit();
+    if (lt < 0.25) { ctx.fillStyle = `rgba(255,255,255,${1 - lt / 0.25})`; ctx.fillRect(0, 0, W, H); }
+    splitLabels(seg(lt, 0.1, 0.5), '我这边', '妈妈那边');
+    const ta = seg(lt, 0.3, 0.8);
+    ctx.globalAlpha = ta; ctx.fillStyle = 'rgba(20,15,25,0.55)'; ctx.beginPath(); ctx.roundRect(340, HALF - 90, 400, 180, 30); ctx.fill();
+    txt('时  差', 540, HALF - 18, 92, '#fff3dc'); txt('TIME DIFFERENCE', 540, HALF + 54, 26, '#e8d6bb');
+    ctx.globalAlpha = 1;
   } else if (gt < 16) {   // ---------------- 机场离别
     const lt = gt - 6;
     const cam = lt < 7.3 ? { pos: lerp3([0.5, 3.4, 9.4], [0.3, 3.2, 8.6], lt / 7.3), tgt: [0, 1.15, 0] }
@@ -631,18 +635,22 @@ window.renderAt = (gt) => {
       view(FULL, 'home', 'homeDay', { pos: lerp3(camHome.pos, [-0.5, 2.5, 6.2], k), tgt: lerp3(camHome.tgt, [-1.1, 1.9, 0.45], k), fov: 33 }, gt, () => poseHome(u, gt));
       blit();
     }
-  } else {   // ---------------- 结尾卡
+  } else {   // ---------------- 结尾: 拥抱画面淡入 -> 真实照片 "故事里的女儿, 就是我"
     const lt = gt - 64;
     view(FULL, 'home', 'homeDay', { pos: [-0.5, 2.5, 6.2], tgt: [-1.1, 1.9, 0.45], fov: 33 }, gt, () => poseHome(8.6 + lt, gt));
-    const a = seg(lt, 0, 1.0);
     blit();
-    ctx.globalAlpha = a; ctx.filter = 'blur(12px)'; ctx.drawImage(renderer.domElement, 0, 0); ctx.filter = 'none';
-    ctx.fillStyle = 'rgba(255,240,222,0.7)'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-    const line = (s, y, size, col, t0) => { ctx.globalAlpha = seg(lt, t0, t0 + 0.8); ctx.font = `${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, 540, y - 12 * (1 - ctx.globalAlpha)); ctx.globalAlpha = 1; };
-    line('走得再远，', 780, 76, '#5a3a3a', 0.6);
-    line('也别让妈妈等太久。', 890, 76, '#5a3a3a', 1.3);
-    line('今天，给妈妈打个电话吧。', 1060, 46, '#8a5a4a', 2.4);
-    line("However far you go, don't make Mom wait too long.", 1140, 26, '#9a7a6a', 2.8);
+    const a = seg(lt, 0.1, 1.1);
+    const z = 1 + 0.07 * lt / 6, sc = 0.96 * z;
+    const dx = clamp(540 - 470 * sc, W - PHOTO.width * sc, 0), dy = clamp(760 - 650 * sc, H - PHOTO.height * sc, 0);
+    ctx.globalAlpha = a; ctx.drawImage(PHOTO, dx, dy, PHOTO.width * sc, PHOTO.height * sc);
+    const gr = ctx.createLinearGradient(0, 1150, 0, H); gr.addColorStop(0, 'rgba(30,20,30,0)'); gr.addColorStop(1, 'rgba(30,20,30,0.72)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 1150, W, H - 1150); ctx.globalAlpha = 1;
+    const line = (str, y, size, col, t0) => { const al = seg(lt, t0, t0 + 0.7); if (al <= 0) return; ctx.globalAlpha = al; txt(str, 540, y - 12 * (1 - al), size, col); ctx.globalAlpha = 1; };
+    line('故事里的女儿，就是我。', 1330, 56, '#ffe9b8', 1.0);
+    line('走得再远，', 1470, 78, '#ffffff', 2.0);
+    line('也别让妈妈等太久。', 1570, 78, '#ffffff', 2.5);
+    line('今天，给妈妈打个电话吧。', 1700, 46, '#ffe9b8', 3.4);
+    line("However far you go, don't make Mom wait too long.", 1770, 28, '#eee2d2', 3.7);
   }
   drawCaptions(gt); drawSays(gt);
   post(gt);
