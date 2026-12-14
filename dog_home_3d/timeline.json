@@ -1,0 +1,8 @@
+{ "fps": 30, "dur": 180,
+  "shots": [["leave", 6], ["split", 6],
+    ["sig_keys", 3.3], ["sig_shoe", 3.2], ["sig_bag", 3.2], ["sig_light", 3.3], ["follow", 13],
+    ["close", 7], ["sleep", 10], ["sniff", 5], ["window", 5],
+    ["study", 17], ["reunion", 16],
+    ["scratch", 12], ["signs", 15], ["rec_phone", 5], ["rec_vet", 5],
+    ["tip_walk", 8.5], ["tip_calm", 5.5], ["tip_keys", 6.5], ["tip_toy", 14.5], ["end", 10]],
+  "minor": [98, 135] }
