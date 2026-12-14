@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""《狗狗不同的叫声，分别在说什么？》 配乐 + 狗叫声 + timeline.json.
+"""《狗狗不同的叫声，分别是什么意思？》 配乐 + 狗叫声 + timeline.json.
 时间线只在这里定义一次: 段落时长 + 每一声狗叫 (时间/种类/时长), 再算出狗叫声轨每帧的响度 (vox),
 画面 (web/scene.js) 读 timeline.json: 狗嘴开合、声波、翻译机的波形条都跟真实的叫声对齐.
 配乐全部程序合成, 不配旁白; 狗叫声来自 dogvoice.py (声源-滤波器合成, 无录音素材)."""
@@ -10,8 +10,7 @@ import dogvoice as V
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = V.SR
 FPS = 30
-DURS = [("hook", 3.2), ("title", 3.0), ("alert", 3.6), ("greet", 3.0), ("play", 3.2), ("demand", 3.0), ("whine", 3.0),
-        ("growl", 3.6), ("howl", 3.6), ("alone", 4.6), ("why", 6.0), ("home", 5.0), ("end", 3.6)]
+DURS = [("hook", 3.5), ("alert", 6.0), ("greet", 6.0), ("whine", 6.0), ("growl", 6.0), ("howl", 6.0), ("sum", 6.0), ("end", 4.0)]
 S, acc = {}, 0.0
 for n_, d_ in DURS:
     S[n_] = acc; acc += d_
@@ -20,29 +19,21 @@ TOTAL = round(acc, 3)
 # ------------------------------------------------------------------ 每一声狗叫: (段落, 段内时间, 种类, 参数)
 EV = []
 def ev(scene, lt, kind, **kw): EV.append(dict(s=scene, t=round(S[scene] + lt, 3), k=kind, **kw))
-# 钩子: 同一只狗, 三秒里换四种叫法
-for j, lt in enumerate([0.15, 0.4, 0.65]): ev("hook", lt, "alert", i=j)
-for j, lt in enumerate([1.1, 1.27, 1.44]): ev("hook", lt, "play", i=j)
-ev("hook", 1.8, "whine", d=0.55, lo=900, hi=1300)
-ev("hook", 2.45, "howl", d=0.75)
-ev("title", 1.25, "greet", i=0)
-for j, lt in enumerate([0.75, 0.98, 1.21, 1.44, 2.05, 2.28, 2.51, 2.74]): ev("alert", lt, "alert", i=j)
-ev("greet", 1.35, "greet", i=0); ev("greet", 1.6, "greet", i=1)
-for j, lt in enumerate([0.6, 0.76, 0.92, 1.65, 1.81, 1.97, 2.13]): ev("play", lt, "play", i=j)
-ev("demand", 0.55, "demand"); ev("demand", 1.95, "demand")
-ev("whine", 0.3, "whine", d=0.7, lo=850, hi=1250); ev("whine", 1.15, "whine", d=0.55, lo=950, hi=1400); ev("whine", 1.9, "whine", d=0.9, lo=800, hi=1350)
-ev("growl", 0.2, "growl", d=1.5)
-ev("growl", 1.85, "warn"); ev("growl", 2.25, "warn")
-ev("growl", 2.85, "yelp")
-ev("howl", 0.7, "howl", d=2.6)
-for j, lt in enumerate([2.4, 3.05, 3.7, 4.35]): ev("alone", lt, "lonely", i=j)
-ev("why", 1.45, "greet", i=1)                                 # 音调高
-ev("why", 2.3, "warn")                                        # 音调低
-for j, lt in enumerate([3.15, 3.33, 3.51, 3.69]): ev("why", lt, "alert", i=j)   # 越快越激动
-ev("home", 0.75, "greet", i=0); ev("home", 0.97, "greet", i=2)
-ev("home", 1.4, "pant", n=6)
-ev("home", 3.7, "sigh", d=1.1)
-ev("end", 0.6, "greet", i=1); ev("end", 0.8, "greet", i=2)
+# 每段同一个套路: 先叫一遍 → 底部出“意思” → 再叫一遍 (对着意思再听一次)
+for j, lt in enumerate([0.3, 0.53, 0.76, 0.99]): ev("hook", lt, "alert", i=j)
+for j, lt in enumerate([1.0, 1.23, 1.46, 1.69]): ev("alert", lt, "alert", i=j)
+for j, lt in enumerate([3.9, 4.13, 4.36, 4.59]): ev("alert", lt, "alert", i=j + 4)
+ev("greet", 1.7, "greet", i=0); ev("greet", 1.95, "greet", i=1)
+ev("greet", 4.0, "greet", i=1); ev("greet", 4.25, "greet", i=2)
+ev("whine", 0.8, "whine", d=0.7, lo=850, hi=1250); ev("whine", 1.7, "whine", d=0.8, lo=900, hi=1350)
+ev("whine", 4.0, "whine", d=0.9, lo=800, hi=1300)
+ev("growl", 0.6, "growl", d=1.9)
+ev("growl", 3.6, "warn"); ev("growl", 4.0, "warn")
+ev("howl", 1.0, "howl", d=3.2)
+ev("sum", 0.7, "greet", i=1)
+ev("sum", 2.2, "warn")
+for j, lt in enumerate([3.7, 3.88, 4.06, 4.24]): ev("sum", lt, "alert", i=j)
+ev("end", 0.6, "greet", i=1); ev("end", 0.85, "greet", i=2)
 
 
 def voice(e):
@@ -108,39 +99,25 @@ def main():
     tense = [60, 63, 67, 63, 62, 65, 68, 65]
     tch = [(45, 52, 60), (44, 51, 60)]
 
-    # ---- 音乐: 钩子快 → 标题拨弦 → 翻译段一段比一段快 → 低吼段紧张小调 → 嚎叫段警笛 → 出门静音 → 科普温柔 → 傍晚暖和弦 → 结尾琶音
-    groove(0, S["title"], 150, 158, mel, ch, 0.9)
-    for j, m in enumerate([72, 76, 79, 76, 74, 77, 81, 79]):
-        add(mus, note(mtof(m), 0.4, "pluck"), S["title"] + 0.1 + j * 0.3, 0.15)
-    groove(S["alert"], S["growl"], 112, 150, mel, ch, 0.8)
-    groove(S["growl"], S["howl"], 96, 120, tense, tch, 0.8, lead=False, octave=-12)
-    for j in range(8): add(mus, note(mtof(36), 0.4, "sin", 4), S["growl"] + j * 0.45, 0.25)   # 心跳低音
-    groove(S["howl"], S["alone"] + 0.5, 150, 160, mel, ch, 0.45, kick=True, lead=False)
-    # 出门: 门一关, 音乐全停, 只剩几个低音
-    for j, m in enumerate([67, 64, 60]): add(mus, note(mtof(m), 1.4, "sin", 1.5), S["alone"] + 0.2 + j * 0.45, 0.06)
-    add(mus, note(mtof(45), 2.4, "sin", 0.9), S["alone"] + 2.0, 0.12)
+    # ---- 音乐: 轻一点, 让叫声听得清. 低吼段换紧张小调, 嚎叫段只有警笛, 总结段温柔和弦, 结尾琶音
+    groove(0, S["whine"], 112, 120, mel, ch, 0.5)
+    groove(S["whine"], S["growl"], 96, 100, mel, ch, 0.35, kick=False, lead=False)
+    groove(S["growl"], S["howl"], 92, 104, tense, tch, 0.6, lead=False, octave=-12)
+    for j in range(12): add(mus, note(mtof(36), 0.4, "sin", 4), S["growl"] + j * 0.5, 0.2)   # 心跳低音
     for kk, c in enumerate([(64, 67, 72), (62, 65, 69), (60, 64, 67), (60, 64, 67, 72), (65, 69, 72), (64, 67, 72)]):
-        for jj, m in enumerate(c): add(mus, note(mtof(m), 2.4, "sin"), S["why"] + kk * 1.0 + jj * 0.1, 0.07)
-    for kk, c in enumerate([(60, 64, 67), (65, 69, 72), (64, 67, 72), (65, 69, 72, 77), (60, 64, 67, 72)]):
-        for m in c: add(mus, note(mtof(m), 1.8, "sin", 1.2), S["home"] + 0.3 + kk * 0.95, 0.06)
-    for j, m in enumerate([72, 76, 79, 84, 79, 76]): add(mus, note(mtof(m), 0.35, "pluck"), S["home"] + 1.3 + j * 0.22, 0.10)
-    for j, m in enumerate([60, 64, 67, 72, 76, 79, 84, 88]): add(mus, note(mtof(m), 1.2, "sin", 1.6), S["end"] + 0.2 + j * 0.22, 0.08)
-    for m in (60, 64, 67, 72): add(mus, note(mtof(m), 3.0, "sin", 0.8), S["end"] + 0.2, 0.06)
+        for jj, m in enumerate(c): add(mus, note(mtof(m), 2.4, "sin"), S["sum"] + kk * 1.0 + jj * 0.1, 0.06)
+    for j, m in enumerate([60, 64, 67, 72, 76, 79, 84, 88]): add(mus, note(mtof(m), 1.2, "sin", 1.6), S["end"] + 0.2 + j * 0.25, 0.08)
+    for m in (60, 64, 67, 72): add(mus, note(mtof(m), 3.4, "sin", 0.8), S["end"] + 0.2, 0.06)
 
-    # ---- 音效: 切场景叮, 门铃, 脚步, 扫地机, 警笛, 关门, 开门
+    # ---- 音效: 切段叮, 门铃, 脚步, 扫地机, 警笛
     for name in [d[0] for d in DURS[1:]]: ding(S[name])
-    add(sfx, note(mtof(88), 0.7, "sin", 2.5), S["alert"] + 0.2, 0.16); add(sfx, note(mtof(84), 0.9, "sin", 2.5), S["alert"] + 0.45, 0.16)   # 叮咚
-    for kk in np.arange(0.1, 1.2, 0.3): add(sfx, thump(140, 0.06), S["greet"] + kk, 0.12)   # 脚步
-    k_ = tt(3.0)   # 扫地机器人的嗡嗡声 (越来越近)
-    add(sfx, (np.sin(2 * np.pi * 118 * k_) + 0.4 * np.sin(2 * np.pi * 236 * k_) + 0.3 * V._noise(len(k_), 30)) * np.minimum(1, k_ / 1.5) * np.minimum(1, (3.0 - k_) / 0.1), S["growl"], 0.06)
-    add(sfx, thump(120, 0.1), S["growl"] + 2.82, 0.5)   # 轻轻撞到
-    k_ = tt(3.6)   # 救护车: 两音交替 (远处, 先小后大)
+    add(sfx, note(mtof(88), 0.7, "sin", 2.5), S["alert"] + 0.4, 0.16); add(sfx, note(mtof(84), 0.9, "sin", 2.5), S["alert"] + 0.65, 0.16)   # 叮咚
+    for kk in np.arange(0.3, 1.5, 0.3): add(sfx, thump(140, 0.06), S["greet"] + kk, 0.12)   # 脚步
+    k_ = tt(3.4)   # 扫地机器人的嗡嗡声
+    add(sfx, (np.sin(2 * np.pi * 118 * k_) + 0.4 * np.sin(2 * np.pi * 236 * k_) + 0.3 * V._noise(len(k_), 30)) * np.minimum(1, k_ / 1.5) * np.minimum(1, (3.4 - k_) / 0.2), S["growl"], 0.05)
+    k_ = tt(5.4)   # 救护车: 两音交替
     f = np.where((k_ % 1.0) < 0.5, 950, 760)
-    add(sfx, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, k_ / 1.2) * np.minimum(1, (3.6 - k_) / 0.3), S["howl"], 0.09)
-    k_ = tt(0.06); click = np.sin(2 * np.pi * 1500 * k_) * np.exp(-k_ * 80) + rng.standard_normal(len(k_)) * np.exp(-k_ * 120) * 0.5
-    add(sfx, click, S["alone"] + 1.95, 0.5); add(sfx, thump(50, 0.3), S["alone"] + 1.95, 0.5)
-    add(sfx, click, S["home"] + 0.1, 0.4)
-    add(sfx, note(mtof(88), 0.8, "sin"), S["home"] + 0.05, 0.08)
+    add(sfx, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, k_ / 1.0) * np.minimum(1, (5.4 - k_) / 0.5), S["howl"] + 0.3, 0.07)
 
     # ---- 狗叫声轨
     for e in EV:
@@ -152,9 +129,6 @@ def main():
     env = np.convolve(np.abs(vox), np.ones(int(0.03 * SR)) / int(0.03 * SR), "same")
     duck = np.convolve(np.minimum(1, env * 4), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")
     mus *= 1 - 0.6 * duck
-    cut0, cut1 = int((S["alone"] + 1.95) * SR), int(S["why"] * SR)
-    mus[cut0:cut1] = 0   # 门关上: 音乐全停, 只留一个低音
-    k_ = tt(2.4); mus[int((S["alone"] + 2.0) * SR):int((S["alone"] + 2.0) * SR) + len(k_)] += note(mtof(45), 2.4, "sin", 0.9) * 0.12
     out = mus * 0.85 + sfx + vox * 0.75
     fade, end = int(1.0 * SR), int(TOTAL * SR)
     out[end - fade:end] *= np.linspace(1, 0, fade); out = out[:end]

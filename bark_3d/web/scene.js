@@ -1,5 +1,6 @@
 // 《狗狗不同的叫声，分别在说什么？》 3D 版 — 剧本见 ../SCRIPT.md. window.renderAt(t) 决定性渲染一帧.
-// 时间线 + 每一声狗叫来自 ../timeline.json (make_audio.py 生成): 狗嘴开合 / 声波 / 翻译机波形条都跟真实叫声对齐.
+// 时间线 + 每一声狗叫来自 ../timeline.json (make_audio.py 生成): 狗嘴开合 / 声波都跟真实叫声对齐.
+// 用户反馈“太乱”: 每段只讲一种叫声, 同一个套路 (顶部=哪种叫声, 底部=意思), 画面上同时最多两块字.
 // 用户要求: 画面清晰 (不用景深, bloom 很轻), 不要弹幕, 不要左侧计数器.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -17,45 +18,18 @@ await document.fonts.load(`80px ${FONT}`, '狗汪');
 // ------------------------------------------------------------------ 时间线 (段落时长 + 每一声狗叫都在 timeline.json)
 const TL = await (await fetch('/timeline.json')).json();
 const EVS = TL.events;
-// 字幕 [中文, 英文], 章节牌
-const CAP = {
-  hook: ['同样是“汪”\n意思可能差了十万八千里', 'Same dog, same "woof", completely different meanings.'],
-  alert: ['门铃一响：连续、急促的“汪汪汪”\n是在报警：有情况！', 'Doorbell: fast, repeated barks. That\'s an alarm: something\'s up!'],
-  greet: ['见到你：一两声短短的高音\n是在打招呼', 'Seeing you: one or two short, high barks. That\'s hello.'],
-  play: ['前身压低、屁股翘高，边蹦边叫\n是在邀请你玩', 'Front down, butt up, bouncing and barking: an invitation to play.'],
-  demand: ['盯着你叫一声，停下来等你\n是在提要求', 'One bark, eyes on you, then a pause: it wants something.'],
-  whine: ['鼻子里哼出的“呜呜”声\n是想要、着急，也可能是哪里疼', 'A whine through the nose: wanting, anxious, or possibly in pain.'],
-  growl: ['低沉的吼 + 身体僵硬 + 龇牙\n是警告：别再靠近了', 'Low growl, stiff body, bared teeth: a warning. Back off.'],
-  howl: ['远处响起警笛\n它也仰起头：“嗷呜——”', 'A siren far away, and it lifts its head: "Awoooo!"'],
-  alone: ['主人出门后，一声一声停不下来\n可能是无聊，或者孤单', 'After you leave, bark... bark... bark... It may be bored, or lonely.'],
-  why: ['听懂狗叫，先听三样：\n音调高低 · 快慢 · 长短', 'To understand a bark, listen for three things: pitch, speed, length.'],
-  home: ['其实不用翻译机\n它想说什么，你早就听得懂', 'You never needed a translator. You already understand it.'],
+// 每段同一个套路: 顶部卡片 = 这是哪种叫声 → 小狗叫 → 底部 = 意思 → 再叫一遍
+// SEG: [序号, 顶部卡片, 意思 (底部), 英文, 意思出现的时间, 主题色]
+const SEG = {
+  alert: ['1', '连续、急促的“汪汪汪”', '意思：有情况！它在报警', 'Fast, repeated barks: "Something\'s up!"', 2.4, '#e8404f'],
+  greet: ['2', '一两声、短短的高音“汪！”', '意思：你回来啦！好开心', 'One or two short, high barks: "You\'re back!"', 2.5, '#468cd6'],
+  whine: ['3', '鼻子里哼出的“呜呜”声', '意思：想要、着急，也可能是疼', 'A whine: wanting something, anxious, or in pain.', 2.7, '#7a6fb8'],
+  growl: ['4', '低沉的吼 + 龇牙', '意思：警告！别再靠近了', 'A low growl with bared teeth: "Back off!"', 2.7, '#c23040'],
+  howl: ['5', '仰起头，长长的“嗷呜——”', '意思：在回应远处的声音', 'A long howl: answering a sound far away (like a siren).', 2.8, '#8464c4'],
 };
-const CHAPTER = { alert: '第一章 · 汪语翻译', why: '第二章 · 怎么听懂', home: '第三章 · 傍晚' };
-// 翻译机: [段内时间, 翻译, 叫声类型]
-const TR = {
-  hook: [[0, '有情况！有人来了！', '警戒吠'], [0.95, '快陪我玩！', '邀玩吠'], [1.7, '我想要嘛……', '呜咽'], [2.35, '我在这儿——！', '嚎叫']],
-  alert: [[0, '正在聆听……', ''], [0.7, '有情况！门外有人！', '警戒吠'], [2.0, '有人！有人！有人！', '警戒吠']],
-  greet: [[0, '正在聆听……', ''], [1.3, '你回来啦～！', '打招呼']],
-  play: [[0, '正在聆听……', ''], [0.55, '来玩！快扔球！', '邀玩吠'], [1.6, '快点快点快点！', '邀玩吠']],
-  demand: [[0, '正在聆听……', ''], [0.5, '饭呢？', '提要求'], [1.9, '我说，饭呢？', '提要求']],
-  whine: [[0.25, '想出去嘛……', '呜咽'], [1.85, '求求你了……', '呜咽']],
-  growl: [[0.2, '别过来……', '低吼'], [1.8, '我警告你！', '警告吠'], [2.8, '哎哟！吓死我了！', '尖叫']],
-  howl: [[0, '正在聆听……', ''], [0.65, '远方的朋友，我听到啦——', '嚎叫']],
-  alone: [[2.3, '你什么时候回来……', '孤单吠']],
-  home: [[0.7, '你回来啦！', '打招呼'], [1.35, '好开心好开心！', '玩耍喘气']],
-};
-// 每段的“叫声规则”标签
-const RULE = {
-  alert: ['连续 · 急促 · 中低音 → 警戒', 1.6, '#e8404f'], greet: ['一两声 · 短 · 高音 → 打招呼', 1.9, '#468cd6'],
-  play: ['高音 · 急 · 边叫边蹦 → 想玩', 1.3, '#2ea47c'], demand: ['叫一声，停下来等你 → 有要求', 2.3, '#8464c4'],
-  whine: ['呜咽 → 想要 / 着急 / 疼痛', 1.2, '#7a8fb8'], growl: ['低沉 · 粗 · 身体僵 → 警告', 1.0, '#c23040'],
-  howl: ['嚎叫 → 远距离“喊话”', 1.6, '#8464c4'], alone: ['一声一声、停不下来 → 无聊或孤单', 3.0, '#6a6a8a'],
-};
-// 叫声拟声字 + 颜色
-const WORD = { alert: ['汪！', '#ff3d6e'], play: ['汪！', '#2ea47c'], greet: ['汪！', '#468cd6'], demand: ['汪。', '#8464c4'], lonely: ['汪……', '#7a7a96'],
-  warn: ['汪！！', '#c23040'], growl: ['呜呜呜……', '#c23040'], howl: ['嗷呜——', '#8464c4'], whine: ['呜～', '#7a8fb8'], yelp: ['嗷！', '#ff8a00'],
-  pant: ['哈—哈—', '#e8588a'], sigh: ['呼～', '#c08a5a'] };
+// 一串叫声只弹一个拟声字
+const WORD = { alert: ['汪汪汪汪！', '#e8404f'], greet: ['汪！汪！', '#468cd6'], whine: ['呜～', '#7a6fb8'], growl: ['呜呜呜……', '#c23040'],
+  warn: ['汪！！', '#c23040'], howl: ['嗷呜——', '#8464c4'] };
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', RED = '#ff3d6e';
 const D2R = Math.PI / 180;
 
@@ -356,40 +330,6 @@ function voiceO(gt) {   // 当前这一声叫 → 小狗的嘴 / 眼睛 / 头
 }
 const dogO = (gt, base) => ({ ...base, ...voiceO(gt) });
 
-// ------------------------------------------------------------------ 翻译机 (顶部白卡): 实时波形条 + 翻译
-function translator(name, lt, gt, o = {}) {
-  const list = TR[name]; if (!list) return;
-  let cur = null; for (const r of list) if (lt >= r[0]) cur = r;
-  if (!cur) return;
-  const show = o.alpha ?? 1, age = lt - list[0][0];
-  const a = back(clamp(age / 0.35)) * show;
-  if (a <= 0.01) return;
-  ctx.save(); ctx.translate(540, 330 + 4 * Math.sin(gt * 2.2)); ctx.scale(a, a);
-  ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-450, -130, 900, 260, 40); ctx.fill();
-  ctx.strokeStyle = '#3f7fd6'; ctx.lineWidth = 8; ctx.stroke();
-  // 标题行: 汪语翻译机 ● + 叫声类型
-  ctx.fillStyle = '#3f7fd6'; ctx.beginPath(); ctx.roundRect(-420, -108, 250, 56, 28); ctx.fill();
-  txt('汪语翻译机', -295, -79, 34, '#ffffff');
-  const v = voxAt(gt);
-  ctx.fillStyle = v > 0.08 ? '#ff3d6e' : '#c9c2d6'; ctx.beginPath(); ctx.arc(-145, -80, 12, 0, 7); ctx.fill();
-  if (cur[2]) { ctx.font = `34px ${FONT}`; const w = ctx.measureText(cur[2]).width + 40; ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.roundRect(420 - w, -108, w, 56, 28); ctx.fill(); txt(cur[2], 420 - w / 2, -79, 34, INK); }
-  // 波形条: 最近 0.8 秒的真实叫声响度, 从右往左滚动
-  const N = 44, fineRate = TL.fps * 4;
-  for (let i = 0; i < N; i++) {
-    const tt = gt - (N - 1 - i) * (0.8 / N), amp = voxAt(tt, TL.voxFine, fineRate);
-    const hgt = 6 + 62 * amp, x = -420 + i * (840 / N);
-    ctx.fillStyle = amp > 0.05 ? (i > N - 8 ? '#ff3d6e' : '#ff8fab') : '#e3dcef';
-    ctx.beginPath(); ctx.roundRect(x, -10 - hgt / 2, 840 / N - 6, hgt, 4); ctx.fill();
-  }
-  // 翻译 (每次换句弹一下)
-  const ca = lt - cur[0], txtK = back(clamp(ca / 0.3));
-  let fs = 62; ctx.font = `${fs}px ${FONT}`; while (ctx.measureText(cur[1]).width > 820 && fs > 36) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
-  ctx.save(); ctx.translate(0, 78); ctx.scale(txtK, txtK);
-  txt(cur[1], 0, 0, fs, cur[2] ? INK : '#9a90ac');
-  ctx.restore();
-  if (o.overlay) o.overlay();
-  ctx.restore();
-}
 // 正在叫的时候: 嘴边一圈圈声波 + 拟声字
 function voiceFX(name, gt) {
   const hp = dog.raw.headPiv;
@@ -405,17 +345,20 @@ function voiceFX(name, gt) {
     }
     ctx.globalAlpha = 1;
   }
-  // 拟声字: 这一段里, 最近开始的叫声 (0.75 秒内) 在头顶弹出, 位置左右交替
+  // 拟声字: 一串叫声 (间隔 < 0.5 秒的算一串) 只弹一个, 固定在狗头右上方
+  let shown = 0;
   EVS.forEach((ev, i) => {
-    if (ev.s !== name) return;
-    const age = gt - ev.t, life = Math.max(0.75, ev.d + 0.25);
-    if (age < 0 || age > life) return;
+    if (ev.s !== name || shown) return;
+    const prev = EVS[i - 1];
+    if (prev && prev.s === ev.s && ev.t - (prev.t + prev.d) < 0.5 && prev.k === ev.k) return;
+    let end = ev.t + ev.d; for (let j = i + 1; j < EVS.length && EVS[j].s === ev.s && EVS[j].k === ev.k && EVS[j].t - end < 0.5; j++) end = EVS[j].t + EVS[j].d;
+    const age = gt - ev.t, life = end - ev.t + 0.4;
+    if (age < 0 || age > life || !WORD[ev.k]) return;
+    shown = 1;
     const [w, col] = WORD[ev.k];
-    const [x, y] = proj(hp, [0, 1.05, 0.2]);
-    const side = ev.k === 'howl' ? 1.5 : ['growl', 'whine', 'pant', 'sigh'].includes(ev.k) ? 0 : (i % 2 ? 1 : -1);
-    const big = ev.k === 'warn' ? 1.3 : ev.k === 'howl' || ev.k === 'growl' ? 1.05 : 0.9;
-    ctx.globalAlpha = clamp((life - age) / 0.2);
-    pop(w, clamp(x + side * 120, 60 + w.length * 42, W - 60 - w.length * 42), clamp(y - 30 - age * 60, 520, 1500), 84 * big, col, age, life);
+    const [x, y] = proj(hp, [0, 1.0, 0.2]);
+    ctx.globalAlpha = clamp((life - age) / 0.25);
+    pop(w, clamp(x + 150, 60 + w.length * 45, W - 60 - w.length * 45), clamp(y - 40, 620, 1300), 86, col, age, life);
     ctx.globalAlpha = 1;
   });
 }
@@ -445,155 +388,63 @@ function setup(name, lt, dur, gt) {
   const girlMouth = () => proj(girl.headG, [0, 0.3, 0.4]);
   const v = voxAt(gt);
   switch (name) {
-    case 'hook': {   // 同一只狗, 三秒四种叫法: 警戒 → 邀玩 → 呜咽 → 嚎叫, 每换一种镜头冲一下
-      const seg = lt < 0.95 ? 0 : lt < 1.7 ? 1 : lt < 2.35 ? 2 : 3;
-      shot = [0, 0.95, 1.7, 2.35][seg];
-      const base = [
-        { perk: 1, eyes: 'wide', lean: 0.08, wag: 0.3 },
-        { bow: smooth((lt - 0.95) / 0.15), hop: lt > 1.55 ? 0.6 : 0, eyes: 'happy', wag: 3.5, perk: 0.5 },
-        { sit: 1, eyes: 'worried', wag: 0.2, tilt: -0.2, pitch: 0.12 },
-        { sit: 1, perk: 0.3, wag: 0.5 },
-      ][seg];
-      standDog([0.3, 0, 0.8], seg === 3 ? 0.9 : -0.2 + 0.1 * seg * (seg % 2 ? -1 : 1), gt, dogO(gt, base));
-      if (seg === 2) dog.raw.ears.forEach(e => { e.rotation.z *= 0.2; });
-      camPos = [[0.4, 1.45, 5.6], [1.1, 1.3, 5.4], [-0.4, 1.6, 5.2], [0.2, 1.5, 6.0]][seg]; camTgt = [0.3, [1.2, 1.0, 1.2, 1.4][seg], 0.7]; camera.fov = 42;
-      if (seg === 0 && v > 0.3) shake = 0.025;
-      capDelays = [0.2, 0.9];
+    case 'hook': {   // 开场: 小狗冲着镜头汪汪汪, 标题卡弹出
+      standDog([0.3, 0, 0.9], -0.1, gt, dogO(gt, { perk: 1, eyes: 'wide', lean: 0.06, wag: 0.8 }));
+      camPos = [0.3, 1.45, 5.8]; camTgt = [0.3, 1.3, 0.7]; camera.fov = 42;
       break;
     }
-    case 'title': {
-      standDog([0.0, 0, 0.9], -0.15, gt, dogO(gt, { sit: 1, tilt: lt > 1.0 ? tiltTo(lt, 1.0, 0, 25) : 0.15 * Math.sin(lt * 2.4), headYaw: 0.15 * Math.sin(lt * 1.3), perk: 0.5, wag: 1 }));
-      camPos = [0, 1.7, 7.6]; camTgt = [0.0, 1.3, 0.6]; camera.fov = 40;
+    case 'alert': {  // 门铃 → 站起来前倾, 汪汪汪 (叫两遍)
+      const up = smooth((lt - 0.6) / 0.3);
+      standDog([0.3, 0, 0.9], 0.1, gt, dogO(gt, { sit: 1 - up, perk: smooth((lt - 0.4) / 0.2), eyes: lt > 0.5 ? 'wide' : 'normal', lean: 0.08 * up, wag: 0.4, headYaw: lt < 0.5 ? 0.4 : 0 }));
+      camPos = [-0.2, 1.4, 6.0]; camTgt = [0.3, 1.05, 0.6]; camera.fov = 42;
+      L(() => { if (lt < 1.0) pop('叮咚～', 300, 760, 70, '#3f7fd6', lt - 0.4, 0.6); });
       break;
     }
-    case 'alert': {  // 门铃 (门在镜头这边) → 站起来, 身体前倾, 一串急促的警戒吠
-      const up = smooth((lt - 0.35) / 0.3);
-      standDog([0.3, 0, 0.9], 0.12, gt, dogO(gt, { sit: 1 - up, perk: smooth((lt - 0.25) / 0.2), eyes: lt > 0.3 ? 'wide' : 'normal', lean: 0.1 * up, wag: 0.4, headYaw: lt < 0.3 ? 0.4 : 0.05 * Math.sin(gt * 3) }));
-      camPos = [-0.3, 1.35, 5.6]; camTgt = [0.3, 1.2, 0.6]; camera.fov = 42;
-      if (v > 0.3) shake = 0.03;
-      L(() => pop('叮咚～', 260, 640, 72, '#3f7fd6', lt - 0.15, 1.1));
-      L(() => { if (lt > 0.15 && lt < 1.3) soundWaves(-20, 700, 0, gt, 4, 'rgba(63,127,214,0.85)'); });
-      capDelays = [0.6, 1.4];
-      break;
-    }
-    case 'greet': {  // 她回来了 (从右边进来) → 小狗转身, 蹦着打招呼
-      const w = smooth(lt / 1.2);
+    case 'greet': {  // 她从右边进来 → 小狗转身蹦着叫
+      const w = smooth((lt - 0.2) / 1.3);
       girl.root.visible = true; bag.visible = true;
-      girl.root.position.set(lerp(3.6, 1.7, w), 0, lerp(2.4, 1.0, w)); girl.root.rotation.set(0, lt < 1.1 ? -2.2 : lerp(-2.2, -1.35, smooth((lt - 1.1) / 0.3)), 0);
-      girl.update(gt, { walk: lt < 1.2, happy: lt > 1.4, wave: lt > 1.5, headYaw: 0 });
-      const turn = smooth((lt - 0.2) / 0.5);
-      standDog([-0.2, 0, 0.7], lerp(0.2, 1.0, turn), gt, dogO(gt, { hop: lt > 1.25 ? 0.6 : 0, eyes: lt > 0.6 ? 'happy' : 'wide', wag: lerp(1, 4, turn), perk: 0.6 }));
-      camPos = [-0.5, 2.0, 7.8]; camTgt = [0.75, 1.45, 0.6]; camera.fov = 42;
-      L(() => { if (lt > 1.6) { const [mx, my] = girlMouth(); bubble('我回来啦～', mx - 40, my - 200, mx, my, lt - 1.6, 50, 1.5); } });
-      capDelays = [0.4, 1.4];
+      girl.root.position.set(lerp(3.6, 1.7, w), 0, lerp(2.4, 1.0, w)); girl.root.rotation.set(0, lt < 1.4 ? -2.2 : lerp(-2.2, -0.75, smooth((lt - 1.4) / 0.4)), 0);
+      girl.update(gt, { walk: lt > 0.2 && lt < 1.5, happy: lt > 1.6, wave: lt > 1.8 && lt < 3.0, headYaw: 0 });
+      const turn = smooth((lt - 0.6) / 0.5);
+      standDog([-0.2, 0, 0.7], lerp(0.2, 1.0, turn), gt, dogO(gt, { hop: lt > 1.6 ? 0.6 : 0, eyes: lt > 1.0 ? 'happy' : 'normal', wag: lerp(1, 4, turn), perk: 0.6 }));
+      camPos = [-0.7, 2.2, 9.2]; camTgt = [0.75, 1.65, 0.6]; camera.fov = 42;
       break;
     }
-    case 'play': {   // 玩耍鞠躬 + 高音急促的叫, 中间蹦一下; 最后她把球扔出去, 小狗冲出画面
-      sitGirl(gt, { happy: true, armRX: lt < 2.35 ? -1.2 : lerp(-2.6, -0.6, smooth((lt - 2.35) / 0.3)), headYaw: -0.1 });
-      girl.root.updateMatrixWorld(true);
-      ball.visible = true;
-      if (lt < 2.45) ball.position.copy(girl.hand(1, new THREE.Vector3()));
-      else { const u = clamp((lt - 2.45) / 0.55), h0 = girl.hand(1, new THREE.Vector3()); ball.position.set(lerp(h0.x, 3.4, u), h0.y + 1.6 * Math.sin(Math.PI * u) - 1.2 * u, lerp(h0.z, 3.2, u)); }
-      const chase = smooth((lt - 2.5) / 0.3);
-      const bowK = lt < 0.3 ? smooth(lt / 0.3) : lt > 1.25 && lt < 1.55 ? 0 : lt > 2.45 ? 0 : 1;
-      dog.root.visible = true;
-      dog.root.position.set(lerp(DOG_SIT[0], 3.0, smooth((lt - 2.55) / 0.5)), 0, lerp(DOG_SIT[2], 2.6, smooth((lt - 2.55) / 0.5)));
-      dog.root.rotation.set(0, lerp(-0.85, 0.95, chase), 0);
-      dog.update(gt, dogO(gt, { bow: bowK, hop: lt > 1.25 && lt < 1.55 ? 1 : 0, run: lt > 2.55 ? 1 : 0, eyes: 'happy', wag: 4, perk: 0.6, headYaw: lt > 2.2 && lt < 2.55 ? -0.4 : 0 }));
-      camPos = [1.2, 1.8, 7.0]; camTgt = [-0.1, 1.25, 0.6]; camera.fov = 42;
-      capDelays = [0.4, 1.2];
-      break;
-    }
-    case 'demand': {  // 空饭碗前, 盯着她, 叫一声, 停, 再叫一声
-      bowl.visible = true; bowl.position.set(0.25, 0, 1.6);
-      girl.root.visible = true; girl.root.position.set(-1.35, 0, 0.2); girl.root.rotation.set(0, 0.9, 0);
-      girl.update(gt, { headDown: lt < 1.8 ? 0.35 : 0, look: 0.5, shock: lt > 2.1 && lt < 2.5, happy: lt > 2.5, talk: lt > 2.2 && lt < 2.9, armRX: -0.9, armLX: -0.9 });
-      standDog([0.25, 0, 1.05], -1.0, gt, dogO(gt, { sit: 1, eyes: 'normal', look: -0.8, headYaw: -0.15, wag: 0.6, perk: 0.4, tilt: lt > 1.0 && lt < 1.8 ? tiltTo(lt, 1.0, 0, 12) : 0 }));
-      camPos = [1.6, 1.7, 7.0]; camTgt = [-0.15, 1.3, 0.8]; camera.fov = 42;
-      L(() => { if (lt > 0.9 && lt < 1.9) { const [x, y] = proj(dog.raw.headPiv, [-0.6, 0.6, 0.6]); pop('（盯——）', x - 60, y - 20, 52, INK, lt - 0.95, 0.95); } });
-      L(() => { if (lt > 2.2) { const [mx, my] = girlMouth(); bubble('好好好，马上！', mx + 140, my - 200, mx, my, lt - 2.2, 48, 1.0); } });
-      capDelays = [0.4, 1.4];
-      break;
-    }
-    case 'whine': {  // 叼着牵引绳坐在门边, 鼻子里呜呜叫, 耳朵耷拉
+    case 'whine': {  // 叼着牵引绳坐在门边, 耳朵耷拉, 呜呜
       leashWall.visible = false; leashMouth.visible = true;
       leashMouth.userData.strap.forEach((s, i) => { s.rotation.z = 0.1 * Math.sin(gt * 3 - i * 0.7); });
-      standDog([1.65, 0, -2.25], -0.35, gt, dogO(gt, { sit: 1, eyes: 'worried', wag: 0.5, tilt: tiltTo(lt, 0.9, 0, 18), look: -0.3, perk: 0 }));
+      standDog([1.65, 0, -2.25], -0.35, gt, dogO(gt, { sit: 1, eyes: 'worried', wag: 0.4, tilt: tiltTo(lt, 1.5, 0, 15), look: -0.3, perk: 0 }));
       dog.raw.ears.forEach(e => { e.rotation.z *= 0.2; });
-      { const e = evAt(gt, 0); if (e && e.k === 'whine') dog.raw.headPiv.position.y = 0.96 + 0.015 * Math.sin(gt * 40) * clamp(v * 2); else dog.raw.headPiv.position.y = 0.96; }
-      camPos = [0.85, 1.35, 1.6]; camTgt = [1.85, 1.0, -2.3]; camera.fov = 42;
-      capDelays = [0.3, 1.3];
+      camPos = [0.55, 1.55, 2.6]; camTgt = [1.8, 1.05, -2.3]; camera.fov = 42;
       break;
     }
-    case 'growl': {   // 扫地机器人逼近 → 低吼龇牙, 身体僵直 → 两声低沉的警告吠 → 被轻轻撞到, 尖叫着跳开
+    case 'growl': {   // 扫地机器人慢慢逼近 → 僵直, 耳朵后贴, 龇牙低吼 → 两声低沉的“汪！” → 机器人退走
       robot.visible = true;
-      const ru = smooth(clamp(lt / 2.8)), back_ = lt > 2.85 ? smooth((lt - 2.85) / 0.6) : 0;
-      robot.position.set(lerp(-2.7, -0.05, ru) - 0.5 * back_, 0, lerp(2.5, 1.25, ru) + 0.4 * back_);
-      robot.rotation.y = Math.atan2(2.65, -1.25) + 0.05 * Math.sin(gt * 3);
+      const ru = smooth(clamp(lt / 2.6)), away = smooth((lt - 4.4) / 1.2);
+      robot.position.set(lerp(-2.7, -0.5, ru) - 1.8 * away, 0, lerp(2.5, 1.45, ru) + 0.8 * away);
+      robot.rotation.y = Math.atan2(2.2, -1.05);
       robotLed.emissiveIntensity = 0.6 + 0.8 * (Math.sin(gt * 10) > 0 ? 1 : 0);
-      const jump = lt > 2.85 ? Math.sin(Math.PI * clamp((lt - 2.85) / 0.4)) * 0.5 : 0;
-      dog.root.visible = true; dog.root.position.set(0.6 + 0.45 * smooth((lt - 2.85) / 0.4), jump, 0.9 - 0.2 * smooth((lt - 2.85) / 0.4)); dog.root.rotation.set(0, -1.05, 0);
-      const st = lt < 2.85 ? smooth(lt / 0.4) : 0;
-      dog.update(gt, dogO(gt, { stiff: st, lean: lt < 2.85 ? -0.06 * st : 0, perk: 0.2, eyes: lt < 2.85 ? 'angry' : 'wide', wag: 0, pitch: 0.18 * st, headYaw: 0.15 }));
-      if (lt < 2.85) dog.raw.ears.forEach(e => { e.rotation.z *= 0.1; e.rotation.x += 0.4 * st; });   // 耳朵往后贴
-      camPos = [1.4, 1.5, 6.6]; camTgt = [0.0, 0.9, 1.1]; camera.fov = 42;
-      if (lt > 0.4 && lt < 1.7) shake = 0.008 * v; if (v > 0.3 && lt > 1.8 && lt < 2.7) shake = 0.05; if (lt > 2.8 && lt < 3.1) shake = 0.04;
-      L(() => { if (lt > 2.8) { const [x, y] = proj(robot, [0, 0.4, 0]); pop('咚', x, y - 40, 56, INK, lt - 2.82, 0.7); } });
-      capDelays = [0.4, 1.3];
+      const st = smooth(lt / 0.5) * (1 - smooth((lt - 4.8) / 0.6));
+      standDog([0.6, 0, 0.9], -1.05, gt, dogO(gt, { stiff: st, lean: -0.06 * st, perk: 0.2, eyes: st > 0.3 ? 'angry' : 'normal', wag: 0.4 * (1 - st), pitch: 0.15 * st, headYaw: 0.15 }));
+      dog.raw.ears.forEach(e => { e.rotation.z *= 1 - 0.9 * st; e.rotation.x += 0.4 * st; });
+      camPos = [1.0, 1.7, 7.4]; camTgt = [-0.55, 0.95, 1.1]; camera.fov = 42;
+      if (v > 0.3 && lt > 3.4 && lt < 4.5) shake = 0.03;
       break;
     }
-    case 'howl': {   // 窗外警笛 (红蓝闪) → 仰头嚎叫
-      const fl = Math.floor(gt * 4) % 2;
-      sirenLight.intensity = 6 * smooth(lt / 0.8); sirenLight.color.set(fl ? '#ff4060' : '#4f8bff');
-      windowMat.color.set(fl ? '#ffb0bc' : '#b8ccff');
-      standDog([-0.55, 0, 0.5], lt < 0.6 ? 0.25 : lerp(0.25, 0.95, smooth((lt - 0.6) / 0.4)), gt, dogO(gt, { sit: 1, perk: lt < 0.7 ? smooth(lt / 0.3) : 0.3, eyes: lt < 0.7 ? 'wide' : 'normal', wag: 0.6, headYaw: lt < 0.6 ? -0.5 : 0, pitch: lt < 0.7 ? -0.2 : undefined }));
+    case 'howl': {   // 窗外警笛 (红蓝闪) → 侧过身仰头长嚎
+      const fl = Math.floor(gt * 4) % 2, on = smooth((lt - 0.3) / 0.6) * (1 - smooth((lt - 5.2) / 0.5));
+      sirenLight.intensity = 5 * on; sirenLight.color.set(fl ? '#ff4060' : '#4f8bff');
+      windowMat.color.set('#ffffff').lerp(new THREE.Color(fl ? '#ffb0bc' : '#b8ccff'), on);
+      standDog([-0.55, 0, 0.5], lt < 0.7 ? 0.25 : lerp(0.25, 0.95, smooth((lt - 0.7) / 0.4)), gt, dogO(gt, { sit: 1, perk: lt < 1.0 ? smooth((lt - 0.3) / 0.3) : 0.3, eyes: lt < 1.0 ? 'wide' : 'normal', wag: 0.6, headYaw: lt < 0.9 ? -0.5 : 0 }));
       camPos = [0.1, 1.6, 6.0]; camTgt = [-0.6, 1.5, -0.2]; camera.fov = 44;
-      L(() => { const [x, y] = projP([-1.9, 3.25, -3.3]); pop('喔咿～喔咿～', clamp(x, 220, 860), y - 150, 48, '#e8404f', lt - 0.1, 3.5); });
-      capDelays = [0.3, 1.0];
+      L(() => { if (lt > 0.3 && lt < 1.3) { const [x, y] = projP([-1.9, 3.0, -3.3]); pop('喔咿～喔咿～', clamp(x, 240, 840), y, 50, '#e8404f', lt - 0.4, 0.9); } });
       break;
     }
-    case 'alone': {  // ① 她背上包出门 ② 门关上, 小狗对着空房间一声一声地叫, 画面压暗
-      const shot2 = lt > 2.0;
-      const close = lt < 1.0 ? 0 : lt < 1.4 ? -1.25 * smooth((lt - 1.0) / 0.3) : -1.25 * (1 - smooth((lt - 1.6) / 0.35));
-      doorPanel.rotation.y = close; doorLight.intensity = -close * 2.4;
-      if (lt < 1.75) {
-        const w = smooth((lt - 0.9) / 0.8);
-        girl.root.visible = true; bag.visible = true;
-        girl.root.position.set(lerp(1.7, 2.45, w), 0, lerp(-1.6, -3.4, w)); girl.root.rotation.set(0, lt < 0.9 ? -0.3 : Math.PI - 0.3, 0);
-        girl.update(gt, { walk: lt > 0.9, wave: lt < 0.9, happy: true, talk: lt > 0.1 && lt < 0.9 });
-      }
-      const droop = smooth((lt - 2.3) / 1.6);
-      standDog(shot2 ? [0.55, 0, 0.55] : [-0.5, 0, 0.9], shot2 ? 0.3 : 0.9, gt, dogO(gt, { sit: 1, eyes: shot2 ? 'worried' : 'normal', wag: shot2 ? 0.1 : 1.2, perk: 0.3 * (1 - droop), pitch: 0.1 * droop }));
-      dog.raw.ears.forEach(e => { e.rotation.z *= 1 - 0.7 * droop; });
-      if (!shot2) { camPos = [-0.6, 2.1, 7.4]; camTgt = [0.8, 1.4, -1.2]; camera.fov = 42; L(() => { if (lt < 1.0) { const [mx, my] = girlMouth(); bubble('我出门啦，乖乖的～', mx - 60, my - 190, mx, my, lt - 0.1, 44, 0.9); } }); }
-      else { shot = 2.0; camPos = [0.2, 1.2, 3.7]; camTgt = [0.85, 1.05, -0.6]; camera.fov = 42; }
-      L(() => { const [x, y] = projP([DOOR.x, 1.2, -3.3]); if (!shot2) pop('咔哒', x, y - 60, 54, INK, lt - 1.95, 0.6); });
-      capDelays = [2.2, 2.8];
-      break;
-    }
-    case 'why': {    // 紫色科普台: 每条规则弹出时, 小狗现场叫一次示范
+    case 'sum': {    // 总结: 三句话, 每句配一声示范
       room.visible = false; stage.visible = true; stage.material.color.set('#c7b2f0'); setSky('#a98ae0', '#d8c6f6');
-      dog.root.visible = true; dog.root.position.set(0.0, drop(lt), 0.2); dog.root.rotation.y = -0.2 + 0.12 * Math.sin(lt * 0.7);
-      dog.update(gt, dogO(gt, { sit: 1, perk: 0.6, wag: 1.2, headYaw: 0.12 * Math.sin(lt * 1.1), look: 0.3 * Math.sin(lt) }));
-      const R = [['音调高：兴奋、友好，也可能不安', '#468cd6', 1.3], ['音调低：警告、自信', '#c23040', 2.2], ['越快越密：越激动', '#e8588a', 3.05], ['最重要：同时看尾巴、耳朵和身体', '#2ea47c', 3.95]];
-      R.forEach(([s, col, t0], i) => L(() => pill(s, 540, 400 + i * 108, 44, col, '#fff', lt - t0)));
-      L(() => { ctx.globalAlpha = clamp((lt - 4.7) / 0.3); txt('低吼是咬之前的提醒，别因为它低吼就惩罚它', 540, 845, 34, '#ffffff', INK, 8); txt('叫法突然变了、一碰就尖叫 → 带去看兽医', 540, 900, 34, '#ffffff', INK, 8); ctx.globalAlpha = 1; });
-      camPos = [0, 2.2, 10.5]; camTgt = [0, 2.35, 0];
-      capDelays = [0.3, 0.6];
-      break;
-    }
-    case 'home': {   // 傍晚: 门开, 她回来 → 打招呼的高音汪汪 → 开心地喘 (狗的“笑声”) → 她坐下摸它, 它趴下满足地叹气
-      const open = smooth(lt / 0.5) * (1 - smooth((lt - 2.2) / 0.5));
-      doorPanel.rotation.y = -1.25 * open; doorLight.intensity = 3 * open;
-      const w = smooth((lt - 0.25) / 1.3), sit = smooth((lt - 1.6) / 0.45);
-      girl.root.visible = true; bag.visible = true;
-      girl.root.position.set(lerp(DOOR.x, 2.3, w), 0, lerp(-3.0, -1.6, w)); girl.root.rotation.set(0, lerp(0.1, -1.05, smooth((lt - 1.0) / 0.5)), 0);
-      girl.update(gt, { walk: lt > 0.25 && lt < 1.55, sitFloor: sit, keepPos: true, happy: lt > 0.9, reach: lt > 3.0, headYaw: 0, armLX: -0.5 * sit, armRX: -0.5 * sit });
-      const up = smooth((lt - 0.3) / 0.3), lie = smooth((lt - 3.1) / 0.4);
-      standDog([0.55, 0, -0.55], lerp(0.5, 1.15, up), gt, dogO(gt, { lie: Math.max(1 - up, lie), hop: lt > 0.7 && lt < 3.0 ? 0.7 : 0, eyes: lt > 0.5 ? 'happy' : 'normal', wag: lt < 3.1 ? 4 : 1.2, perk: 0.5 * up * (1 - lie), tilt: lie * 0.15 }));
-      hearts.forEach((h, i) => { if (lt < 3.3) return; h.visible = true; const u = ((lt - 3.3) * 0.45 + i / 14) % 1; h.position.set(1.7 + Math.sin(i * 2.1) * 1.0, 0.8 + u * 2.4, -1.2 + Math.cos(i) * 0.5); h.scale.setScalar(0.24 * Math.sin(Math.PI * u) + 0.01); });
-      camPos = [-0.5, 2.1, 6.8]; camTgt = [1.35, 1.25, -1.0]; camera.fov = 40;
-      capDelays = [3.0, 3.6];
+      dog.root.visible = true; dog.root.position.set(0.0, drop(lt), 0.2); dog.root.rotation.y = -0.2 + 0.1 * Math.sin(lt * 0.7);
+      dog.update(gt, dogO(gt, { sit: 1, perk: 0.6, wag: 1.2, headYaw: 0.1 * Math.sin(lt * 1.1) }));
+      camPos = [0, 2.0, 9.6]; camTgt = [0, 1.9, 0];
       break;
     }
     case 'end': {
@@ -632,42 +483,61 @@ window.renderAt = (gt) => {
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
-  if (name === 'alone' && lt > 2.0) { ctx.fillStyle = `rgba(30,16,40,${0.4 * smooth((lt - 2.0) / 1.5)})`; ctx.fillRect(0, 0, W, H); }   // 情绪低谷: 压暗
-  if (name === 'growl' && lt < 2.85) {   // 紧张: 四周泛红
-    const k = 0.35 * smooth(lt / 1.0);
+  if (name === 'growl') {   // 紧张: 四周微微泛红
+    const k = 0.28 * smooth(lt / 1.0) * (1 - smooth((lt - 4.6) / 0.8));
     const g = ctx.createRadialGradient(540, 960, 500, 540, 960, 1150); g.addColorStop(0, 'rgba(200,30,60,0)'); g.addColorStop(1, `rgba(200,30,60,${k})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   labels.forEach(f => f());
-  if (dog.root.visible) voiceFX(name, gt);
-  // 翻译机
-  if (name === 'home') {
-    translator(name, lt, gt, { alpha: 1 - smooth((lt - 3.9) / 0.3), overlay: lt > 2.9 ? () => {
-      const k = back(clamp((lt - 2.9) / 0.3));
-      ctx.save(); ctx.translate(0, 0); ctx.scale(k, k); ctx.rotate(-0.06);
-      ctx.fillStyle = '#ff3d6e'; ctx.beginPath(); ctx.roundRect(-330, -60, 660, 120, 24); ctx.fill();
-      txt('不用翻译了', 0, 2, 64, '#ffffff'); ctx.restore(); } : null });
-  } else translator(name, lt, gt);
-  if (RULE[name]) { const [s, t0, col] = RULE[name]; pill(s, 540, 1345, 42, col, '#fff', lt - t0); }
-  if (name === 'title') {
-    const a = back(lt / 0.5);
-    ctx.save(); ctx.translate(540, 1180); ctx.scale(a, a);
+  if (dog.root.visible && name !== 'end') voiceFX(name, gt);
+  const S_ = SEG[name];
+  if (S_) {   // 顶部: 第几种 + 这是什么叫声; 底部: 意思 (先叫, 再出意思)
+    const [num, head, mean, en, tm, col] = S_;
+    const a = back(clamp((lt - 0.1) / 0.4));
+    ctx.save(); ctx.translate(540, 320); ctx.scale(a, a);
+    ctx.font = `60px ${FONT}`; const w = Math.max(640, ctx.measureText(head).width + 200);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-w / 2, -70, w, 140, 70); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(-w / 2 + 70, 0, 46, 0, 7); ctx.fill();
+    txt(num, -w / 2 + 70, 3, 60, '#ffffff');
+    txt(head, 45, 3, 60, INK);
+    ctx.restore();
+    if (lt > tm) {
+      const k = back(clamp((lt - tm) / 0.4));
+      let fs = 76; ctx.font = `${fs}px ${FONT}`; while (ctx.measureText(mean).width > 1000) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
+      ctx.save(); ctx.translate(540, 1560); ctx.scale(k, k);
+      txt(mean, 0, 0, fs, '#ffe14a', '#5a2a4a', 16); ctx.restore();
+      ctx.globalAlpha = clamp((lt - tm - 0.3) / 0.3);
+      let ew = 30; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1000) { ew--; ctx.font = `${ew}px ${FONT}`; }
+      txt(en, 540, 1650, ew, '#ffffff', INK, 7); ctx.globalAlpha = 1;
+    }
+  }
+  if (name === 'hook') {
+    const a = back(clamp((lt - 0.6) / 0.5));
+    ctx.save(); ctx.translate(540, 400); ctx.scale(a, a);
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-430, -150, 860, 300, 36); ctx.fill();
     ctx.strokeStyle = '#3f7fd6'; ctx.lineWidth = 10; ctx.setLineDash([30, 18]); ctx.lineDashOffset = -lt * 60; ctx.stroke(); ctx.setLineDash([]);
-    txt('狗狗不同的叫声', 0, -58, 80, INK); txt('分别在说什么？', 0, 52, 86, '#3f7fd6'); ctx.restore();
+    txt('狗狗不同的叫声', 0, -58, 80, INK); txt('分别是什么意思？', 0, 52, 82, '#3f7fd6'); ctx.restore();
+  }
+  if (name === 'sum') {   // 三句话, 一句一句出, 每句配一声示范
+    [['音调高', '→ 开心、兴奋', '#468cd6', 0.5], ['音调低', '→ 警告', '#c23040', 2.0], ['叫得越急', '→ 越激动', '#e8588a', 3.5]].forEach(([a1, b1, col, t0], i) => {
+      const k = back(clamp((lt - t0) / 0.4)); if (k <= 0) return;
+      ctx.save(); ctx.translate(540, 330 + i * 150); ctx.scale(k, k);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-400, -58, 800, 116, 58); ctx.fill();
+      txt(a1, -150, 3, 62, col); txt(b1, 140, 3, 62, INK); ctx.restore();
+    });
+    if (lt > 4.8) { const k = back(clamp((lt - 4.8) / 0.4)); ctx.save(); ctx.translate(540, 1560); ctx.scale(k, k); txt('同时看看它的尾巴和身体', 0, 0, 72, '#ffe14a', '#5a2a4a', 16); ctx.restore();
+      ctx.globalAlpha = clamp((lt - 5.1) / 0.3); txt('Also watch its tail and body.', 540, 1650, 30, '#ffffff', INK, 7); ctx.globalAlpha = 1; }
   }
   if (name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
-    txt('它的每一声', 540, 470, 76, '#ffffff', '#c23f74', 12);
-    txt('都是在跟你说话', 540, 585, 76, '#ffffff', '#c23f74', 12);
-    txt('你家狗最常怎么叫？', 540, 725, 56, INK, '#ffffff', 10);
-    ctx.globalAlpha = clamp((lt - 1) / 0.4);
-    txt('评论区告诉我 ↓', 540, 830, 56, '#3f7fd6', '#ffffff', 10);
+    txt('它的每一声', 540, 470, 80, '#ffffff', '#c23f74', 12);
+    txt('都是在跟你说话', 540, 590, 80, '#ffffff', '#c23f74', 12);
+    ctx.globalAlpha = clamp((lt - 0.9) / 0.4);
+    txt('你家狗最常怎么叫？评论区告诉我', 540, 730, 50, INK, '#ffffff', 10);
     ctx.globalAlpha = 1;
   }
-  if (CHAPTER[name]) chapter(CHAPTER[name], lt, name === 'why' ? 250 : 640);
-  const cap = CAP[name]; if (cap) drawCaption([0, 0, ...cap], lt, capDelays);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCN.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.95);
