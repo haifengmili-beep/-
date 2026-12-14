@@ -1,0 +1,6 @@
+{
+  "name": "xmas-globe-3d",
+  "private": true,
+  "description": "假如全世界的猫咪都在唱圣诞歌 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
