@@ -303,6 +303,15 @@ function resetProps() {
   homeDishes.visible = false; sets.beach.userData.rock.visible = false;
 }
 function girlGear(hat, pack) { girl.extras.hat.visible = hat; girl.extras.pack.visible = pack; girl.extras.straps.forEach(s => s.visible = pack); }
+const _h = new THREE.Vector3();
+function fitSuitcase() {   // 让拉杆顶端正好落在女儿右手里, 箱子轮子着地、向她倾斜
+  girl.root.updateMatrixWorld(true);
+  girl.hands[1].getWorldPosition(_h); girl.root.worldToLocal(_h);
+  const L = 1.45, tilt = Math.acos(clamp((_h.y - 0.08) / L, 0.2, 1));
+  suit.root.rotation.set(tilt, Math.PI, 0);
+  const zt = L * Math.sin(tilt) + 0.1 * Math.cos(tilt);
+  suit.root.position.set(_h.x, 0.02, _h.z - zt);
+}
 function attachSuitcase(tilt = 0.4) {   // 女儿拖着箱子 (挂在她身后右侧)
   girl.root.add(suit.root); suit.root.visible = true;
   suit.root.position.set(0.42, 0, -0.75); suit.root.rotation.set(-tilt, Math.PI, 0);
@@ -311,6 +320,7 @@ function attachSuitcase(tilt = 0.4) {   // 女儿拖着箱子 (挂在她身后�
 // ------------------------------------------------------------------ 渲染工具
 function view(rect, setName, mood, cam, gt, pose) {
   resetProps(); showSet(setName); pose();
+  if (suit.root.parent === girl.root) fitSuitcase();
   applyMood(mood, gt);
   const S = sets[setName];
   (S.userData.sparks || []).forEach(p => p.material.uniforms.uTime.value = gt);

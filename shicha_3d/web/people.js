@@ -118,8 +118,8 @@ export function makeSuitcase() {
   for (const x of [-0.2, 0.2]) { const r_ = box(0.05, 0.98, 0.04, dk, 0.02); r_.position.set(x, 0.5, 0.16); lidPiv.add(r_); }
   const inner = box(0.7, 0.92, 0.02, std('#f4e9dd'), 0.01); inner.position.set(0, 0.6, 0.005); g.add(inner);
   const handleG = new THREE.Group(); g.add(handleG);
-  const handle = box(0.32, 0.06, 0.06, grey, 0.02); handle.position.set(0, 1.78, -0.1); handleG.add(handle);
-  for (const x of [-0.12, 0.12]) { const p = box(0.035, 0.68, 0.035, grey, 0.01); p.position.set(x, 1.42, -0.1); handleG.add(p); }
+  const handle = box(0.32, 0.06, 0.06, grey, 0.02); handle.position.set(0, 1.45, -0.1); handleG.add(handle);
+  for (const x of [-0.12, 0.12]) { const p = box(0.035, 0.42, 0.035, grey, 0.01); p.position.set(x, 1.24, -0.1); handleG.add(p); }
   for (const x of [-0.3, 0.3]) { const w = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 12), grey); w.rotation.z = Math.PI / 2; w.position.set(x, 0.06, -0.1); g.add(w); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return { root: g, lidPiv, handleG };
