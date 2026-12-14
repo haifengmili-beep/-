@@ -92,14 +92,18 @@ def sstep(a, b, x):
 
 
 def meow(f0, dur, fscale=1.0, bright=1.0, rng=None, soft=False, style=''):
-    """一声奶声奶气的小奶猫“咪～呜”: 声道很小 (共振峰偏高), 音色偏“i/e”, 软起音、带气声,
-    音高先往上撒娇似地扬一下再轻轻落下, 颤音快而细 (小奶猫的声音会抖)."""
+    """一声干净的小奶猫“咪～”(照着用户给的参考视频调的):
+    参考里的喵基本是纯音: 基频和二次谐波最强, 三次以上压低 20~35 dB, 几乎没有气声和颤音;
+    音高从低一点平滑往上滑约 1 个半音再停住, 短音是一个小拱形 (先扬后落);
+    起音时像嘴慢慢张开 (二次谐波从弱到强), 收尾时嘴合上 (谐波变暗)."""
     n = int(dur * SR); t = np.arange(n) / SR; u = t / dur
     r = rng if rng is not None else np.random.default_rng(1)
-    scoop = -1.6 * np.exp(-t / 0.05)                                     # 软软地滑上来
-    lift = 0.9 * np.sin(np.pi * np.clip(u / 0.55, 0, 1)) ** 2            # 撒娇似地往上扬
-    wob = (0.32 + 0.1 * r.random()) * np.sin(2 * np.pi * (7.2 + r.random()) * t + r.random() * 6) * sstep(0.08, 0.2, t)
-    fall = -(2.4 if dur > 0.3 else 1.0) * sstep(0.6, 1.0, u)             # 尾音“呜”往下落
+    if dur < 0.36:   # 短音: 小拱形 ∩
+        cont = -1.0 + 1.8 * np.sin(np.pi * np.clip(u / 0.45, 0, 1) * 0.5) - 1.4 * sstep(0.55, 1.0, u)
+    else:            # 长音: 往上滑 ~1.3 个半音, 停住, 结尾轻轻落
+        rise = min(0.3, dur * 0.45)
+        cont = -1.3 + 1.3 * sstep(0, rise, t) - 0.6 * sstep(0.85, 1.0, u)
+    vib = 0.08 * np.sin(2 * np.pi * (5.2 + r.random()) * t + r.random() * 6) * sstep(0.25, 0.45, t)
     extra = 0
     if style == 'crack':     # 破音: 唱到一半突然往上翻, 声音发劈
         extra = 7 * sstep(0.42, 0.47, u) + 1.2 * np.sin(2 * np.pi * 23 * t) * sstep(0.45, 0.5, u)
@@ -107,31 +111,27 @@ def meow(f0, dur, fscale=1.0, bright=1.0, rng=None, soft=False, style=''):
         extra = 3 * sstep(0.0, 0.25, u) - 1.0
     if style == 'fail':      # 够不着: 往上够, 半路泄气掉下来
         extra = -3 + 2.2 * sstep(0, 0.45, u) - 6 * sstep(0.5, 1.0, u)
-    f = f0 * 2 ** ((scoop + lift + wob + fall + extra) / 12)
+    f = f0 * 2 ** ((cont + vib + extra) / 12)
     ph = 2 * np.pi * np.cumsum(f) / SR
-    fs = fscale * 1.32                                                   # 小小的声道
-    k1 = sstep(0.03, 0.22, u); k2 = sstep(0.6, 1.0, u)
-    F1 = (480 + 260 * k1 - 260 * k2) * fs
-    F2 = (1700 + 900 * sstep(0.03, 0.16, u) - 300 * sstep(0.16, 0.5, u) - 700 * k2) * fs
-    F3 = 3300 * fs
+    openm = sstep(0.0, min(0.18, dur * 0.35), t) * (1 - 0.6 * sstep(0.8, 1.0, u))   # 嘴: 张开 → 合上
+    b = bright * (0.9 + 0.2 * (fscale - 1))
+    # 各次谐波的分贝 (张嘴时 / 闭嘴时)
+    lv_open = [0, -2, -18, -24, -28, -31, -34, -38]
+    lv_closed = [0, -22, -38, -46, -52, -56, -60, -64]
     out = np.zeros(n)
-    k = 1
-    while k * f0 < 9000:
-        fk = k * f
-        a = np.exp(-((fk - F1) / 380) ** 2) + 0.85 * np.exp(-((fk - F2) / 480) ** 2) + 0.22 * bright * np.exp(-((fk - F3) / 650) ** 2)
-        out += a * np.sin(k * ph + k * 1.3) / k ** 0.95                  # 高次谐波压低: 声音软、不刺
-        k += 1
-    breath = r.standard_normal(n)                                        # 气声 (奶味的关键)
-    breath = np.convolve(breath, np.ones(5) / 5, 'same') - np.convolve(breath, np.ones(40) / 40, 'same')
-    out = out + breath * 0.11 * (0.6 + 0.4 * np.exp(-t / 0.08))
-    nasal = 0.45 + 0.55 * sstep(0.02, 0.14, u)                           # “m” 很短很轻
-    env = sstep(0, 0.035, t) * nasal * np.minimum(1, (dur - t) / max(0.04, dur * 0.18))
-    env *= 1 + 0.12 * np.sin(2 * np.pi * 9 * t) * sstep(0.1, 0.25, t)    # 一点点抖
+    for k in range(1, 9):
+        if k * f0 > 12000: break
+        db = lv_closed[k - 1] + (lv_open[k - 1] - lv_closed[k - 1]) * openm + (k > 2) * 6 * (b - 1)
+        out += 10 ** (db / 20) * np.sin(k * ph + 0.7 * k)
+    breath = r.standard_normal(n)
+    breath = np.convolve(breath, np.ones(3) / 3, 'same') - np.convolve(breath, np.ones(24) / 24, 'same')
+    out = out + breath * 0.025 * openm
+    env = sstep(0, 0.022, t) * np.minimum(1, (dur - t) / max(0.035, min(0.07, dur * 0.15)))
     if style == 'crack': out *= 1 + 0.6 * np.sin(2 * np.pi * 31 * t) * sstep(0.45, 0.5, u)
     if style == 'fail': env *= 0.75
     if style == 'muffled':   # 嘴里叼着东西: “唔喵”
         out = np.convolve(out, np.ones(14) / 14, 'same') * 1.8
-    return out * env * (0.65 if soft else 1)
+    return out * env * (0.65 if soft else 1) * 0.75
 
 
 def main():
