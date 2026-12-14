@@ -15,7 +15,6 @@ const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', LAV = '#8464c4';
 // ------------------------------------------------------------------ 分镜
 // sec: 幕 (换幕白闪 + 叮), cap/en: 底部字幕, card: [眼神, 内心OS, 出现时间(镜头内)], tag: 时间标签
 const SHOTS = [
-  { id: '0a', sec: 0, d: 2.4, cap: '它这样看着你的时候……', en: 'When your dog looks at you like this...' },
   { id: '0b', sec: 1, d: 3.0 },
   { id: '1a', sec: 2, d: 2.0, tag: '早上 · 摸摸头' },
   { id: '1b', sec: 2, d: 2.6, card: ['眯眼 + 慢慢眨眼', '好舒服，别停～', 0.35], cap: '眼神放松、眯着眼\n通常说明它很安心', en: 'Soft, squinty eyes usually mean a relaxed, safe dog.' },
@@ -352,11 +351,11 @@ window.renderAt = (gt) => {
   overlay.forEach(f => f());
   if (sh.tag) drawTag(sh.tag, lt);
   if (sh.id === '0b') {
-    const a = back((lt - 0.3) / 0.5);
+    const a = back(0.35 + lt / 0.5);
     if (a > 0) { ctx.save(); ctx.translate(540, 420); ctx.scale(a, a);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-430, -160, 860, 320, 40); ctx.fill();
       txt('狗狗看你的眼神', 0, -62, 78, INK); txt('暴露了它的内心', 0, 58, 88, '#e8588a'); ctx.restore(); }
-    if (lt > 1.0) txt('（附 5 种眼神翻译）', 540, 650, 52, '#fff', INK, 10);
+    if (lt > 0.5) txt('（附 5 种眼神翻译）', 540, 650, 52, '#fff', INK, 10);
   }
   if (sh.id === '7') {
     const a = smooth((lt - 0.6) / 0.8);

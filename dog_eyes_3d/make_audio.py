@@ -38,9 +38,6 @@ def main(path):
         k = tt(d); return np.convolve(rng.standard_normal(len(k)), np.ones(smooth) / smooth, "same") * np.exp(-k * dec)
 
     mtof = lambda m: 440 * 2 ** ((m - 69) / 12)
-    # 冷开场: 八音盒两句
-    for i, m in enumerate([76, 79, 84, 83, 79, 76]):
-        add(note(mtof(m), 1.2, "sin", 2.5), 0.15 + i * 0.36, 0.10)
     # 白天: 轻快拨弦 (2.4 → 31.4), 越往后稍快
     day0, day1 = T["0b"], T["6a"]
     melody = [72, 76, 79, 81, 79, 76, 74, 76, 72, 74, 76, 79, 77, 76, 74, 71]
@@ -59,7 +56,7 @@ def main(path):
         if step % 2 == 1: add(noise(0.04, 2, 80), t, 0.03)
         t += beat; step += 1
     # 换幕 叮
-    for s in ["0b", "1a", "2a", "3a", "4a", "5a", "6a", "7"]:
+    for s in ["1a", "2a", "3a", "4a", "5a", "6a", "7"]:
         add(note(mtof(96), 0.5, "sin"), T[s], 0.10); add(note(mtof(103), 0.5, "sin"), T[s] + 0.07, 0.08)
     # 翻译卡弹出: 啵 + 打字声
     for s, c in CARD.items():
