@@ -8,7 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, starTex, makeSparkles,
-         makeCat, makeSharedFaces, COATS, makeHat } from './lib.js';
+         makeCat, makeSharedFaces, COATS, makeHat, drawFace } from './lib.js';
 import { makeGirl, patTex } from './girl.js';
 import { makeCatFor } from './pets.js';
 
@@ -18,10 +18,15 @@ await document.fonts.load(`80px ${FONT}`, '猫喵');
 const TL = await (await fetch('/timeline.json')).json();
 const SCN = TL.scenes, NOTES = TL.notes;
 const S = Object.fromEntries(SCN.map(s => [s.name, s]));
-const SONG = ['one', 'high', 'street', 'market', 'final'];
+const SONG = ['one', 'high', 'street', 'market', 'push', 'final'];
 const SONG_NOTES = NOTES.filter(n => SONG.includes(n.s));
 const CAP = {
-  hook: ['三只小猫挤在一扇窗里\n最小的那只，踮脚够高音', 'Three kittens share one window. The smallest stands on tiptoe for the high note.'],
+  hook: ['三只小奶猫挤在一扇窗里\n最小的那只，够不着高音', "Three tiny kittens share one window. The smallest can't reach the high note."],
+  sleep: ['这扇窗的猫，上班睡着了\n星星只好敲它一下', "This window's cat fell asleep on the job. The star has to bonk it awake."],
+  chase: ['破音的那只恼羞成怒\n一爪子把星星拍飞了', 'The cat who cracked swats the star away… and the plaza pounces on it.'],
+  push: ['还有一只负责打击乐\n每两拍推下去一个礼物', 'One cat is on percussion: a gift off the table every two beats.'],
+  paw: ['家里的猫也想进去唱\n拍了半天玻璃', 'The house cat wants to join the choir. It keeps pawing at the glass.'],
+  reply: ['她也回了一声“喵”\n猫：你会说猫语？！', 'She meows back. Cat: You speak cat?!'],
   one: ['这栋楼就是一张乐谱\n每扇亮灯的窗，住着一个音符', 'This building is a music score. Every lit window is a note, with a cat inside.'],
   high: ['顶楼的猫唱高音\n低楼的猫唱低音', 'Top-floor cats sing high. Lower-floor cats sing low.'],
   street: ['一栋楼唱一小节\n整条街连成一首歌', 'One building per bar. The whole street becomes one song.'],
@@ -236,6 +241,9 @@ const WINS = [];
 buildings.forEach((b, bi) => { for (let f = 0; f < b.floors; f++) for (let c = 0; c < b.cols; c++) WINS.push({ bi, f, c, note: -1 }); });
 const winIndex = new Map(WINS.map((w, i) => [`${w.bi}:${w.f}:${w.c}`, i]));
 const FACES = makeSharedFaces();
+const mkFace = st => canvasTex(520, 440, g => drawFace(g, { open: 1, look: 0, lookY: 0, shine: 1, eyes: 'normal', mouth: 'w', sing: 0, ...st }));
+const FX = { sleep: mkFace({ open: 0 }), yawn: mkFace({ open: 0, mouth: 'sing', sing: 1.25 }), shock: mkFace({ eyes: 'dot', mouth: 'o' }),
+             crack: mkFace({ eyes: 'dot', mouth: 'sing', sing: 1 }), half: mkFace({ eyes: 'half', mouth: 'flat' }) };
 const mkInst = (geo, mat, n, shadow = false) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = shadow; m.receiveShadow = false; town.add(m); return m; };
 const frameI = mkInst(rbox(1.12, 1.0, 0.14, 0.04), std('#ffffff'), WINS.length);
 const glassI = mkInst(new THREE.PlaneGeometry(0.92, 0.8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), WINS.length);
@@ -281,17 +289,17 @@ function makeWinCat(i) {
   const head = mesh(rbox(1.28, 1.06, 1.0, 0.07), std(coat[0], { emissive: new THREE.Color(coat[0]), emissiveIntensity: 0.14 })); head.position.y = 0.53; headPivot.add(head);
   const faceMat = new THREE.MeshStandardMaterial({ map: FACES[0], transparent: true, roughness: 0.6 }); winCatHeadMats.push(faceMat);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), faceMat); face.position.set(0, 0.52, 0.505); headPivot.add(face);
-  const earM = std(coat[2]), earIn = std('#ffe1ea');
+  const earM = std(coat[2]), earIn = std('#ffe1ea'), paws = [];
   for (const sx of [-1, 1]) {
     const e = mesh(new THREE.ConeGeometry(0.3, 0.62, 4, 1), earM); e.rotation.set(0, Math.PI / 4, -sx * 0.14); e.position.set(sx * 0.38, 1.3, 0); headPivot.add(e);
     const ei = mesh(new THREE.ConeGeometry(0.17, 0.42, 4, 1), earIn); ei.rotation.set(0, Math.PI / 4, -sx * 0.14); ei.position.set(sx * 0.38, 1.22, 0.12); headPivot.add(ei);
-    const p = mesh(rbox(0.3, 0.22, 0.34, 0.08), std(coat[1])); p.position.set(sx * 0.3, -0.02, 0.45); g.add(p);
+    const p = mesh(rbox(0.3, 0.22, 0.34, 0.08), std(coat[1])); p.position.set(sx * 0.3, -0.02, 0.45); g.add(p); paws.push(p);
   }
   let hat = null;
   if (i % 3 === 0) { hat = makeHat(); hat.g.position.set(0, 1.04, 0); hat.g.rotation.z = 0.1; headPivot.add(hat.g); }
   g.scale.setScalar(0);
   town.add(g);
-  return { g, headPivot, faceMat, hat };
+  return { g, headPivot, faceMat, hat, paws };
 }
 const winCats = SONG_NOTES.map((n, i) => {
   const c = makeWinCat(i), w = WINS[NOTE_WIN.get(i)];
@@ -300,16 +308,17 @@ const winCats = SONG_NOTES.map((n, i) => {
 });
 
 // ------------------------------------------------------------------ 广场: 大圣诞树 + 集市摊位 + 小火车 + 一群猫
+const stalls = [];
 const bigTree = makeTree(); bigTree.g.scale.setScalar(4); town.add(bigTree.g);
 {
   const stripe = (a, b) => canvasTex(128, 64, (g, w, h) => { for (let x = 0; x < w; x += 32) { g.fillStyle = a; g.fillRect(x, 0, 16, h); g.fillStyle = b; g.fillRect(x + 16, 0, 16, h); } });
   const awn = [stripe('#e8404f', '#ffffff'), stripe('#7fb6ec', '#ffffff'), stripe('#f6c445', '#ffffff'), stripe('#89cfa6', '#ffffff')];
   for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2 + 0.2, g = new THREE.Group(); g.position.set(Math.sin(a) * 14, 0, Math.cos(a) * 14); g.rotation.y = a + Math.PI; town.add(g);
+    const a = i / 9 * Math.PI * 2 + 0.2, g = new THREE.Group(); stalls.push({ g, a, gifts: [] }); g.position.set(Math.sin(a) * 14, 0, Math.cos(a) * 14); g.rotation.y = a + Math.PI; town.add(g);
     const c = box(2.4, 1.0, 1.0, '#f3e2c8', 0.06); c.position.y = 0.5; g.add(c);
     for (const sx of [-1, 1]) { const p = box(0.12, 2.0, 0.12, '#ffffff', 0.03); p.position.set(sx * 1.1, 1.0, -0.4); g.add(p); }
     const aw = mesh(rbox(2.7, 0.18, 1.5, 0.05), std('#ffffff', { map: awn[i % 4] })); aw.position.set(0, 2.05, 0.05); aw.rotation.x = 0.22; g.add(aw);
-    for (let k = 0; k < 3; k++) { const gi = makeGift(0.4, 0.3, 0.4, ['#e8404f', '#7fb6ec', '#f6c445'][k], '#ffffff'); gi.position.set(-0.7 + k * 0.7, 1.0, 0); g.add(gi); }
+    for (let k = 0; k < 3; k++) { const gi = makeGift(0.4, 0.3, 0.4, ['#e8404f', '#7fb6ec', '#f6c445'][k], '#ffffff'); gi.position.set(-0.7 + k * 0.7, 1.0, 0); g.add(gi); stalls[i].gifts.push(gi); }
   }
 }
 const track = mesh(new THREE.TorusGeometry(9.5, 0.08, 6, 96), std('#8a6a5a')); track.rotation.x = Math.PI / 2; track.position.y = 0.06; town.add(track);
@@ -329,6 +338,11 @@ for (let i = 0; i < 16; i++) {
   c.root.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); c.root.rotation.y = a; c.root.scale.setScalar(0.85);
   town.add(c.root); crowd.push(c);
 }
+// 打击乐手: 0 号摊位柜台上的猫, 每两拍推一个礼物下去
+const ST0 = stalls[0]; ST0.gifts.forEach(g => g.visible = false);
+const drummer = makeCat({ maxTails: 1, coat: COATS[4] }); ST0.g.add(drummer.root); drummer.root.position.set(0.35, 1.0, -0.2); drummer.root.scale.setScalar(0.55);
+const pushGifts = [];
+for (let k = 0; k < 6; k++) { const gg = makeGift(0.42, 0.34, 0.42, ['#e8404f', '#7fb6ec', '#f6c445', '#89cfa6', '#bba3ea', '#f39cb4'][k], k % 2 ? '#ffffff' : '#ffd84a'); ST0.g.add(gg); pushGifts.push(gg); gg.visible = false; }
 // 开场老虎窗 + 三只小猫 (在第一栋楼的楼顶)
 const B0 = buildings[0];
 const dormer = new THREE.Group(); B0.g.add(dormer); dormer.position.set(-B0.w / 2 + 2.4, B0.hgt + 0.2, 0.2);
@@ -498,6 +512,32 @@ function hookCam(push = 0) {
   const n = bNormal(B0);
   return townCam(tgt.clone().addScaledVector(n, 9.0 - push).add(new THREE.Vector3(0, 0.9, 0)), tgt.clone().add(new THREE.Vector3(0, 0.5, 0)));
 }
+function winCam(i, dist, dy = 0.6, side = 0, tdy = 0.3) {   // 对着某个音符窗户的近景 (小城坐标)
+  const w = WINS[NOTE_WIN.get(i)], b = buildings[w.bi], p = winPos(w, 0, tdy), n = bNormal(b);
+  const sd = new THREE.Vector3(n.z, 0, -n.x);
+  return townCam(p.clone().addScaledVector(n, dist).addScaledVector(sd, side).add(new THREE.Vector3(0, dy, 0)), p);
+}
+const I_HIGH0 = SONG_NOTES.findIndex(n => n.s === 'high'), I_CRACK = SONG_NOTES.findIndex(n => n.style === 'crack'), I_FIN0 = SONG_NOTES.findIndex(n => n.s === 'final');
+const CRACK_B = WINS[NOTE_WIN.get(I_CRACK)].bi;
+const PILE = (() => { const th = buildings[CRACK_B].th; return new THREE.Vector3(Math.sin(th) * 11.5, 0, Math.cos(th) * 11.5); })();
+const PILERS = crowd.map((c, i) => [i, c.root.position.distanceTo(PILE)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+const crowdHome = crowd.map(c => c.root.position.clone()), crowdRot = crowd.map(c => c.root.rotation.y);
+const toTown = v => v.clone().sub(GLOBE_POS).multiplyScalar(1 / G);
+function pushGiftsAt(gt) {
+  const lt = gt - S.push.start, spb = 60 / S.push.bpm;
+  let swipe = 0;
+      pushGifts.forEach((g, k) => {
+        const tl = 2 * k * spb, tp = tl - 0.42, tin = tp - 2 * spb + 0.25;   // 落地 / 推 / 新礼物冒出来
+        g.visible = lt > tin || k === 0;
+        const r = rng(k * 13 + 3);
+        const gx = -0.15, pile = new THREE.Vector3(-0.9 + r() * 1.8, 0, 1.15 + r() * 0.6);
+        if (lt < tp) { const s_ = k === 0 ? 1 : back(clamp((lt - tin) / 0.25)); g.position.set(gx, 1.0, 0.1); g.scale.setScalar(Math.max(0.001, s_)); g.rotation.set(0, 0, 0); }
+        else if (lt < tl) { const u = (lt - tp) / 0.42; const z = lerp(0.1, pile.z, u), y = 1.0 + 0.25 * u - 1.25 * u * u; g.position.set(lerp(gx, pile.x, u), Math.max(0, y), z); g.rotation.set(u * 2.2, 0, u * 0.8); g.scale.setScalar(1); }
+        else { const bo = 0.12 * Math.abs(Math.sin(Math.PI * clamp((lt - tl) / 0.2))); g.position.set(pile.x, bo, pile.z); g.rotation.set(0.25 * (r() - 0.5), r() * 3, 0); g.scale.setScalar(1); }
+        swipe = Math.max(swipe, Math.exp(-(((lt - tp + 0.05) / 0.1) ** 2)));
+      });
+  return swipe;
+}
 const ROOM_CAM = { camPos: new THREE.Vector3(0.1, 2.7, 5.8), camTgt: new THREE.Vector3(0.15, 2.1, -0.7), k: 1 };
 
 function setup(sc, lt, gt) {
@@ -521,18 +561,90 @@ function setup(sc, lt, gt) {
     const r = singAt(gt - (i % 4) * 0.01, n => SONG.includes(n.s));
     c.update(gt + i, on ? { sing: r.v, bob: bobOf(beat), tilt: 0.12 * Math.sin(beat * Math.PI / 2 + i), yaw: 0 } : { tilt: 0.1 * Math.sin(gt + i) });
   });
-  crowd.forEach(c => c.root.visible = true);
-  // 开场三只小猫
-  const kitUpdate = (happy = false) => kittens.forEach((k, i) => {
-    const r = singAt(gt, n => (n.s === 'hook' || n.s === 'end') && n.who === i);
-    const tip = i === 2 ? smooth(clamp((gt - (S.hook.start + 1.75)) / 0.25)) * (1 - smooth(clamp((gt - (S.hook.start + 3.0)) / 0.2))) : 0;
-    k.update(gt + i * 0.7, { sing: r.v, eyes: happy || (r.n && r.a > 0.25 && r.n.d > 0.6) ? 'happy' : 'normal', tiptoe: tip, yaw: (1 - i) * 0.15 + 0.1 * Math.sin(gt * 1.3 + i), tilt: 0.1 * Math.sin(gt * 2 + i) });
-    if (r.n) singers.push({ obj: kitRaw(i).headPivot, v: r.v, n: r.n, size: [0.9, 0.85, 0.8][i] });
-  });
+  crowd.forEach((c, i) => { c.root.visible = true; c.root.position.copy(crowdHome[i]); c.root.rotation.set(0, crowdRot[i], 0); });
+  starG.scale.setScalar(1); pushGiftsAt(gt); drummer.update(gt, { eyes: 'half', mouth: 'flat', yaw: 0.25 }); drummer.legs[0].rotation.z = 0;
+  // 开场三只小猫: 最小的够不着高音 → 踩着两个哥哥的头爬上去; 结尾三只叠成一摞
+  const kitUpdate = (happy = false) => {
+    const hk = S.hook.start, H0 = 1.77 * KIT[0][1], H1 = 1.77 * KIT[1][1];
+    const stackAll = gt >= S.end.start;
+    const pos = KIT.map(k => [k[0], 0.39]);
+    if (stackAll) { pos[0] = [-0.25, 0.39]; pos[1] = [-0.25, 0.39 + H0]; pos[2] = [-0.25, 0.39 + H0 + H1]; }
+    else {
+      const j1 = clamp((gt - hk - 2.45) / 0.3), j2 = clamp((gt - hk - 2.75) / 0.3);
+      const a = [0.95, 0.39], b = [-0.05, 0.39 + H1], c = [-1.0, 0.39 + H0];
+      if (j2 > 0) pos[2] = [lerp(b[0], c[0], j2), lerp(b[1], c[1], j2) + Math.sin(Math.PI * j2) * 0.35];
+      else if (j1 > 0) pos[2] = [lerp(a[0], b[0], j1), lerp(a[1], b[1], j1) + Math.sin(Math.PI * j1) * 0.45];
+    }
+    const lt2 = gt - hk;
+    kittens.forEach((k, i) => {
+      const r = singAt(gt, n => (n.s === 'hook' || n.s === 'end') && n.who === i);
+      const wob = stackAll ? 0.06 * Math.sin(gt * 3.1) * (i + 0.3) : 0;
+      k.root.position.set(pos[i][0] + wob * 0.5, pos[i][1], 1.0 + (i === 2 && !stackAll && lt2 > 2.75 ? 0.05 : 0)); k.root.rotation.z = -wob * 0.4;
+      let o = { sing: r.v, eyes: happy || (r.n && r.a > 0.25 && r.n.d > 0.6) ? 'happy' : 'normal', yaw: (1 - i) * 0.15 + 0.1 * Math.sin(gt * 1.3 + i), tilt: 0.1 * Math.sin(gt * 2 + i) };
+      if (!stackAll && lt2 < 4.6) {
+        if (i === 2) {
+          if (lt2 > 1.7 && lt2 < 2.0) Object.assign(o, { tiptoe: smooth((lt2 - 1.7) / 0.2), eyes: 'closed' });
+          if (lt2 >= 2.0 && lt2 < 2.42) Object.assign(o, { tiptoe: 1 - smooth((lt2 - 2.25) / 0.15), eyes: lt2 > 2.2 ? 'dot' : 'closed', ears: lt2 > 2.2 ? 0.8 : 0 });
+          if (lt2 > 3.1) Object.assign(o, { tiptoe: smooth((lt2 - 3.1) / 0.15) });
+        } else if (lt2 > 2.1 && lt2 < 2.45) Object.assign(o, { yaw: i === 0 ? -0.6 : -0.7, eyes: 'dot' });   // 两个哥哥扭头看它
+        if (i === 0 && lt2 > 3.0) Object.assign(o, { eyes: 'closed', ears: 0.9, pitch: 0.15, yaw: 0, tilt: 0.05 * Math.sin(gt * 9) });   // 被踩头: 闭眼忍着
+        if (i === 1 && lt2 > 2.6 && lt2 < 2.85) Object.assign(o, { eyes: 'closed', ears: 0.9 });
+        if (i === 1 && lt2 > 3.25) Object.assign(o, { eyes: 'happy', yaw: -0.5, pitch: -0.3 });
+      }
+      if (stackAll && i < 2 && !r.n) o = { ...o, eyes: i === 0 ? 'closed' : 'normal', ears: i === 0 ? 0.7 : 0 };
+      k.update(gt + i * 0.7, o);
+      if (r.n) singers.push({ obj: kitRaw(i).headPivot, v: r.v, n: r.n, size: [0.9, 0.85, 0.8][i] });
+    });
+  };
   switch (name) {
     case 'hook': {
       updateWindows(gt, 'dim'); updateWinCats(gt, 'none'); crowdSing(false); kitUpdate();
       camera.fov = 40; cam = hookCam(0.8 * smooth(lt / dur));
+      L(() => { if (lt > 2.1 && lt < 2.9) { const [x, y] = proj(kitRaw(2).headPivot, [0, 2.2, 0]); pill('够不着…', x + 170, y + 40, 40, '#ffffff', INK, lt - 2.1); } });
+      L(() => { if (lt > 3.3) { const [x, y] = proj(kitRaw(0).headPivot, [0, 0.4, 1.0]); pill('大哥：……', x + 150, y + 60, 34, '#ffffff', INK, lt - 3.3); } });
+      break;
+    }
+    case 'sleep': {   // 这扇窗的猫上班睡着了: 鼻涕泡 → 星星敲头 → 惊醒“喵！”
+      updateWindows(gt, 'song'); updateWinCats(gt, 'song', sc); crowdSing(false); kitUpdate();
+      const c = winCats[I_HIGH0], wi = NOTE_WIN.get(I_HIGH0);
+      glassI.setColorAt(wi, _c.set('#e9b98a')); glassI.instanceColor.needsUpdate = true;
+      c.g.scale.setScalar(0.5);
+      const r = singAt(gt, n => n.who === 'win');
+      const snore = 0.5 + 0.5 * Math.sin(lt * Math.PI / 0.85 * 2 - 1.2);
+      if (lt < 1.4) { c.faceMat.map = FX.sleep; c.headPivot.rotation.set(0.32 + 0.08 * snore, 0, 0.25); }
+      else if (r.n) { c.faceMat.map = r.v > 0.5 ? FX.crack : FX.shock; c.headPivot.rotation.set(-0.3, 0, 0); c.g.position.y; }
+      else if (lt < 1.55) { c.faceMat.map = FX.shock; c.headPivot.rotation.set(-0.2, 0, 0); }
+      else { c.faceMat.map = FX.half; c.headPivot.rotation.set(0, 0.25 * Math.sin(lt * 3), -0.15); }
+      const jump = lt > 1.4 ? 0.35 * Math.max(0, Math.sin(Math.PI * clamp((lt - 1.4) / 0.35))) : 0;
+      c.headPivot.position.y = jump * 1.2;
+      // 星星: 从上一扇窗飞过来, 悬停, 敲头, 弹起, 回到窗口等着
+      starG.visible = true;
+      const home = noteWorldish(I_HIGH0), head = winPos(WINS[wi], 0.6, 0.15);
+      const from = noteWorldish(I_HIGH0 - 1);
+      let sp;
+      if (lt < 0.8) { const u = smooth(lt / 0.8); sp = from.clone().lerp(home, u).add(new THREE.Vector3(0, 1.2 * Math.sin(Math.PI * u), 0)); }
+      else if (lt < 1.25) sp = home.clone().add(new THREE.Vector3(0.15 * Math.sin(lt * 9), 0.1 * Math.sin(lt * 6), 0));
+      else if (lt < 1.4) sp = home.clone().lerp(head, smooth((lt - 1.25) / 0.15));
+      else { const u = clamp((lt - 1.4) / 0.6); sp = head.clone().lerp(home, smooth(u)).add(new THREE.Vector3(0, 1.0 * Math.sin(Math.PI * u), 0)); }
+      starG.position.copy(sp); starG.rotation.set(0, buildings[0].th + Math.PI + (lt > 1.4 ? lt * 8 : 0.3 * Math.sin(gt * 3)), 0.3 * Math.sin(gt * 5));
+      camera.fov = 36; cam = winCam(I_HIGH0, 6.8, 0.3, 0.5, 0.35);
+      L(() => {   // 鼻涕泡 + Zzz
+        if (lt < 1.4) {
+          const [x, y] = proj(c.headPivot, [0.15, 0.38, 0.6]); const rr = 10 + 26 * snore;
+          ctx.fillStyle = 'rgba(190,230,255,0.55)'; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(x + rr * 0.6, y + rr * 0.2, rr, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + rr * 0.3, y - rr * 0.3, rr * 0.2, 0, 7); ctx.fill();
+          const [zx, zy] = proj(c.headPivot, [0.5, 1.6, 0]);
+          for (let k = 0; k < 3; k++) { const u = (lt * 0.7 + k / 3) % 1; ctx.globalAlpha = Math.sin(Math.PI * u); txt('Z', zx + 40 * u + k * 6, zy - 120 * u, 40 + 26 * u, '#ffffff', LAV, 8); }
+          ctx.globalAlpha = 1;
+        } else if (lt < 1.75) {   // 泡泡破了 + “咚”
+          const [x, y] = proj(c.headPivot, [0, 1.2, 0]); const u = (lt - 1.4) / 0.35;
+          txt('咚！', x, y - 60 - 30 * u, 90 * back(clamp(u * 2.5)), '#ffe14a', '#c23f74', 14);
+          ctx.strokeStyle = `rgba(255,255,255,${1 - u})`; ctx.lineWidth = 5;
+          for (let k = 0; k < 8; k++) { const a_ = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(a_) * (30 + 60 * u), y + 60 + Math.sin(a_) * (30 + 60 * u)); ctx.lineTo(x + Math.cos(a_) * (50 + 90 * u), y + 60 + Math.sin(a_) * (50 + 90 * u)); ctx.stroke(); }
+        }
+        if (lt > 1.8) { const [x, y] = proj(c.headPivot, [0, 2.4, 0]); pill('醒了醒了', x, y, 38, '#ffffff', INK, lt - 1.8); }
+      });
       break;
     }
     case 'one': case 'high': case 'street': {
@@ -542,7 +654,55 @@ function setup(sc, lt, gt) {
       const land = SONG_NOTES.find(n => gt >= n.t && gt < n.t + 0.12); starG.scale.set(1, land ? 0.75 : 1, 1);
       if (name === 'one') { camera.fov = 36; cam = followCam(gt, 12, 'star', 0, [0.3, 0.15, 0]); }
       else if (name === 'high') { camera.fov = 46; cam = followCam(gt, 13, 'fixed', 5.8, [0.5, 0.3, 0.1]); }
-      else { camera.fov = 52; cam = followCam(gt, 14, 'fixed', 6.4, [0.6, 0.35, 0.1]); }
+      else {
+        const cn = SONG_NOTES[I_CRACK], ca = gt - cn.t;
+        if (ca < -0.15) { camera.fov = 52; cam = followCam(gt, 14, 'fixed', 6.4, [0.6, 0.35, 0.1]); }
+        else {   // 破音: 急推到这扇窗, 邻居齐刷刷转头看它
+          camera.fov = 40; cam = winCam(I_CRACK, lerp(9, 6.5, smooth(clamp((ca + 0.15) / 0.3))), 0.4, -0.6, 0.0);
+          const cc = winCats[I_CRACK], cw = WINS[NOTE_WIN.get(I_CRACK)];
+          cc.faceMat.map = ca > 0.38 && ca < cn.d ? FX.crack : ca >= cn.d ? FX.shock : cc.faceMat.map;
+          if (ca > 0.38) cc.headPivot.rotation.z += 0.08 * Math.sin(gt * 40) * clamp(1 - (ca - 0.4) / 0.6);
+          SONG_NOTES.forEach((n, j) => { if (j === I_CRACK || n.bar !== cn.bar) return; const w = WINS[NOTE_WIN.get(j)];
+            const turn = smooth(clamp((ca - 0.72) / 0.1)); winCats[j].headPivot.rotation.y = Math.sign(cw.c - w.c) * 0.85 * turn; if (turn > 0.5) winCats[j].faceMat.map = FX.shock; });
+          L(() => { if (ca > 0.4) { const [x, y] = proj(cc.headPivot, [0, 2.3, 0]); pill('破音了！', x, y, 46, RED, '#fff', ca - 0.4); } });
+        }
+      }
+      break;
+    }
+    case 'chase': {   // 破音的猫恼羞成怒, 一爪子拍飞星星; 广场上的猫扑上去叠罗汉
+      updateWindows(gt, 'song'); updateWinCats(gt, 'song', sc); crowdSing(false); kitUpdate();
+      const cc = winCats[I_CRACK], cn = WINS[NOTE_WIN.get(I_CRACK)];
+      cc.faceMat.map = lt < 0.6 ? FX.half : FX.sleep; cc.headPivot.rotation.set(0, 0, lt < 0.6 ? 0.15 : -0.1);
+      const sw = lt > 0.2 && lt < 0.7 ? Math.sin(Math.PI * clamp((lt - 0.2) / 0.5)) : 0;
+      cc.paws[1].position.set(0.3 - 0.2 * sw, -0.02 + 0.9 * sw, 0.45 + 0.4 * sw);
+      starG.visible = true;
+      const home = noteWorldish(I_CRACK), wcat = cc.g.position;
+      let sp;
+      if (lt < 0.5) sp = home.clone().add(new THREE.Vector3(0, 0.1 * Math.sin(lt * 8), 0));
+      else if (lt < 1.35) { const u = (lt - 0.5) / 0.85; sp = home.clone().lerp(PILE.clone().add(new THREE.Vector3(0, 0.4, 0)), u).add(new THREE.Vector3(0, 9 * Math.sin(Math.PI * u), 0)); }
+      else sp = PILE.clone().add(new THREE.Vector3(0, 0.4 + 0.5 * Math.abs(Math.sin(Math.PI * clamp((lt - 1.35) / 0.25))), 0));
+      starG.position.copy(sp); starG.rotation.set(lt * (lt > 0.5 && lt < 1.35 ? 14 : 2), lt * 3, 0);
+      // 三只猫扑上去, 一只叠一只
+      const toP = Math.atan2(PILE.x, PILE.z);
+      PILERS.forEach((ci, j) => {
+        const c = crowd[ci], t0 = 1.35 + j * 0.15, u = clamp((gt - S.chase.start - t0) / 0.35);
+        const dst = PILE.clone().add(new THREE.Vector3(0, j * 1.42, 0));
+        c.root.position.copy(crowdHome[ci].clone().lerp(dst, smooth(u))).add(new THREE.Vector3(0, 2.2 * Math.sin(Math.PI * u), 0));
+        c.root.rotation.y = lt < t0 ? Math.atan2(PILE.x - crowdHome[ci].x, PILE.z - crowdHome[ci].z) : toP + Math.PI + 0.15 * Math.sin(gt * 5 + j);
+        const rr = singAt(gt, n => n.who === 'crowd');
+        c.update(gt + ci, { sing: j === 2 ? rr.v * 0.5 : 0, ears: lt > 1.0 && lt < t0 + 0.35 ? 0.7 : 0, run: u > 0 && u < 1 ? 0.6 : 0, tilt: 0.15 * Math.sin(gt * 4 + j) });
+        if (j === 2 && rr.n) singers.push({ obj: c.headPivot, v: rr.v, n: { ...rr.n, d: 0.9 }, size: 0.9 });
+      });
+      const top = crowd[PILERS[2]];
+      if (lt > 2.0) { starG.position.copy(top.root.position).add(new THREE.Vector3(0, 0.75, 0).add(new THREE.Vector3(Math.sin(toP + Math.PI), 0, Math.cos(toP + Math.PI)).multiplyScalar(0.75))); starG.scale.setScalar(0.6); starG.rotation.set(0, toP, 0.3); }
+      else if (lt > 1.7) starG.visible = false;
+      crowd.forEach((c, i) => { if (PILERS.includes(i)) return; c.update(gt + i, { yaw: 0, ears: 0, tilt: 0.1 * Math.sin(gt + i), eyes: 'dot' }); });
+      if (lt < 0.95) { camera.fov = 40; cam = winCam(I_CRACK, 7, 0.0, 0.8, -0.2); }
+      else {
+        const dirIn = PILE.clone().normalize(), sd = new THREE.Vector3(dirIn.z, 0, -dirIn.x);
+        camera.fov = 44; cam = townCam(PILE.clone().addScaledVector(sd, 6.5).addScaledVector(dirIn, -2.5).add(new THREE.Vector3(0, 3.2 + 0.4 * smooth((lt - 0.95) / 1.8), 0)), PILE.clone().add(new THREE.Vector3(0, 1.7, 0)));
+        if (lt > 2.2) L(() => { const [x, y] = proj(top.headPivot, [0, 2.0, 0]); pill('我的！', x + 80, y, 44, '#ffffff', PINK, lt - 2.2); });
+      }
       break;
     }
     case 'market': {
@@ -555,11 +715,29 @@ function setup(sc, lt, gt) {
       camera.fov = 56; cam = townCam(pos, tgt);
       break;
     }
+    case 'push': {    // 打击乐手: 每两拍推一个礼物下桌, 面无表情看着镜头
+      updateWindows(gt, 'song'); updateWinCats(gt, 'song', sc); crowdSing(true); kitUpdate();
+      const swipe = pushGiftsAt(gt);
+      drummer.update(gt, { eyes: 'half', mouth: 'flat', yaw: 0.25 - 0.45 * swipe, pitch: 0.05, tilt: 0.06 * Math.sin(gt * 2) });
+      drummer.legs[0].rotation.x = -1.3 * swipe; drummer.legs[0].rotation.z = 0.5 * swipe;
+      // 机位: 广场这一侧, 对着摊位, 背景是楼
+      const a = ST0.a, sp = new THREE.Vector3(Math.sin(a) * 14, 0, Math.cos(a) * 14), inw = sp.clone().normalize().multiplyScalar(-1);
+      const side = new THREE.Vector3(inw.z, 0, -inw.x);
+      camera.fov = 42; cam = townCam(sp.clone().addScaledVector(inw, 5.4).addScaledVector(side, 0.8).add(new THREE.Vector3(0, 1.75, 0)), sp.clone().add(new THREE.Vector3(0, 1.45, 0)));
+      const nPushed = pushGifts.filter((g, k) => lt >= 2 * k * 60 / sc.bpm).length;
+      L(() => { if (nPushed > 0) { const [x, y] = proj(drummer.headPivot, [0, 2.1, 0]); pill(`咚 ×${nPushed}`, x, y, 44, '#ffffff', RED, 0.5 + lt); } });
+      L(() => { if (lt > 2.4) { const [x, y] = proj(drummer.headPivot, [-1.6, 0.5, 0]); pill('节奏很稳', x - 120, y + 160, 36, LAV, '#fff', lt - 2.4); } });
+      break;
+    }
     case 'final': {
       updateWindows(gt, 'song'); updateWinCats(gt, 'song', sc); crowdSing(true); kitUpdate(true);
       starG.visible = true; starG.position.copy(starAt(gt)); starG.rotation.set(0, gt * 2, 0);
       const fin = SONG_NOTES[SONG_NOTES.length - 1], k = smooth(clamp((gt - fin.t) / (S.final.start + dur - fin.t)));
       fireworks.visible = true; updateFireworks(gt - fin.t, 0.2);
+      // 唱困了: 第一只猫唱完打个大哈欠
+      { const n0 = SONG_NOTES[I_FIN0], ya = gt - (n0.t + n0.d + 0.05), yc = winCats[I_FIN0];
+        if (ya > 0 && gt < fin.t - 0.05) { yc.faceMat.map = FX.yawn; yc.headPivot.rotation.set(-0.35, 0, 0.2 * Math.sin(ya * 3)); yc.g.scale.y = 0.5 * (1 + 0.08 * Math.sin(Math.PI * clamp(ya / 0.8))); 
+          L(() => { const [x, y] = proj(yc.headPivot, [0, 2.3, 0]); pill('唱困了，打个哈欠', x, y, 38, '#ffffff', LAV, ya); }); } }
       const sp = starAt(gt - 0.4), a = Math.atan2(sp.x, sp.z) - 0.55;
       const pos = new THREE.Vector3(Math.sin(a) * lerp(9.5, 20, k), lerp(6.5, 26, k), Math.cos(a) * lerp(9.5, 20, k));
       const tgt = new THREE.Vector3(Math.sin(a + 0.55) * lerp(15, 0, k), lerp(5.5, 6, k), Math.cos(a + 0.55) * lerp(15, 0, k));
@@ -587,6 +765,60 @@ function setup(sc, lt, gt) {
       pet.update(gt, { yaw: 0.2, pitch: 0.1, look: -1 });
       keyG.rotation.x = -gt * 6 * Math.max(0, 1 - lt / 3.2);
       sparkRoom.visible = k > 0.6; petals.visible = k > 0.6;
+      break;
+    }
+    case 'paw': {     // 家里的猫拍玻璃: 外面看 → 球里看 (巨大的爪子)
+      camera.near = 0.01; camera.far = 80;
+      setSun(new THREE.Vector3(0, 1.8, -0.5), new THREE.Vector3(4, 9, 6).normalize(), 3, 10);
+      updateWindows(gt, 'all'); updateWinCats(gt, 'all', sc); kitUpdate(true);
+      innerSky.material.uniforms.uA.value = 0; glassMat.uniforms.uA.value = 0.9;
+      const CL = [0.35, 0.7, 1.0, 1.25, 1.5, 1.7];
+      const tap = Math.max(...CL.map(c => Math.exp(-(((lt - c + 0.04) / 0.09) ** 2))));
+      const lastHit = Math.max(-9, ...CL.filter(c => c <= lt)), since = lt - lastHit;
+      pet.root.visible = true; pet.root.position.set(0.66, DESK_Y, -0.42); pet.root.rotation.y = -Math.PI / 2 - 0.15; pet.root.scale.setScalar(0.4);
+      pet.update(gt, { tiptoe: 0.8, pitch: -0.15, yaw: -0.1, eyes: 'normal', look: -0.4, lookY: -0.6, ears: 0, mouth: lt > 1.75 ? 'o' : 'w' });
+      pet.raw.legs[1].rotation.x = -1.35 - 0.5 * tap; pet.raw.legs[1].scale.y = 1.8;
+      girl.root.visible = true; girl.root.position.set(1.25, 0, -1.6); girl.root.rotation.y = -0.6;
+      girl.update(gt, { headYaw: -0.4, happy: true, headDown: 0.1, nod: true });
+      // 球里的猫: 被吓到, 抬头看
+      crowd.forEach((c, i) => { const towards = Math.atan2(toTown(pet.root.position).x - c.root.position.x, toTown(pet.root.position).z - c.root.position.z);
+        c.root.rotation.y = towards; c.root.position.y = since < 0.25 ? 0.35 * Math.sin(Math.PI * since / 0.25) * ((i % 3) ? 1 : 0.5) : 0;
+        c.update(gt + i, { pitch: -0.55, ears: since < 0.4 ? 0.9 : 0.3, tilt: 0.1 * Math.sin(gt * 3 + i) }); });
+      if (lt < 1.55) { camera.fov = 30; cam = { camPos: new THREE.Vector3(-1.95, 2.4, 2.25), camTgt: new THREE.Vector3(0.35, 1.95, -0.45), k: 1 }; }
+      else {
+        const ph = toTown(pet.raw.headPivot.getWorldPosition(new THREE.Vector3())), d = new THREE.Vector3(ph.x, 0, ph.z).normalize();
+        camera.near = 0.002; camera.far = 6; camera.fov = 50;
+        const sh = since < 0.15 ? 0.5 * (1 - since / 0.15) : 0;
+        cam = townCam(d.clone().multiplyScalar(-4).add(new THREE.Vector3(sh * Math.sin(gt * 60), 19 + sh, 0)), ph.clone().add(new THREE.Vector3(0, -4, 0)));
+        L(() => { const u = lt - 1.55; pill('地震了？！', 540, 520, 54, '#ffffff', RED, u); });
+      }
+      L(() => { if (since < 0.3 && lt < 1.55) { v3.set(0.38, 2.0, -0.4).project(camera); const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H; txt('叮', x, y - 40 - 60 * since, 54 * back(since / 0.12), '#ffffff', SKY, 10); } });
+      sparkRoom.visible = true; petals.visible = true;
+      break;
+    }
+    case 'reply': {   // 她学猫叫 → 猫愣住看镜头 → 回她一声“喵！”
+      camera.near = 0.01; camera.far = 80;
+      setSun(new THREE.Vector3(0, 1, -0.5), new THREE.Vector3(4, 9, 6).normalize(), 5, 12);
+      glassMat.uniforms.uA.value = 1; innerSky.material.uniforms.uA.value = 0;
+      hemi.color.set('#ffe9de');
+      updateWindows(gt, 'all'); updateWinCats(gt, 'all', sc); kitUpdate(true);
+      sparkRoom.visible = true; petals.visible = true;
+      const rg = singAt(gt, n => n.who === 'girl'), rp = singAt(gt, n => n.who === 'pet');
+      girl.root.visible = true; girl.root.position.set(1.35, 0, -1.55); girl.root.rotation.y = -0.55;
+      girl.update(gt, { headYaw: 0.3, happy: lt > 2.2, headDown: 0.15, look: 0.6, talk: !!rg.n, tilt: rg.n ? 0.15 : 0 });
+      pet.root.visible = true; pet.root.position.set(0.85, DESK_Y, -0.5); pet.root.rotation.y = 0.5; pet.root.scale.setScalar(0.34);
+      const frz = lt > 1.05 && lt < 2.0;
+      const hop = rp.n ? 0.25 * Math.sin(Math.PI * clamp(rp.a / 0.4)) : 0;
+      pet.update(gt, frz ? { eyes: 'dot', ears: 0.9, yaw: 0, pitch: 0, tilt: 0, mouth: 'o' }
+        : lt < 1.05 ? { yaw: 0.9, pitch: -0.1, look: 1, ears: lt > 0.3 ? 0.0 : 0, tilt: 0.25 * smooth(clamp((lt - 0.4) / 0.3)) }
+        : { sing: rp.v, eyes: 'happy', yaw: 0.6, pitch: -0.15, dropY: hop, tilt: 0.1 * Math.sin(gt * 4) });
+      if (rp.n) singers.push({ obj: pet.raw.headPivot, v: rp.v, n: rp.n, size: 1.1 });
+      if (lt < 1.05) { camera.fov = 34; cam = { camPos: new THREE.Vector3(-0.75, 3.0, 1.9), camTgt: new THREE.Vector3(1.3, 2.65, -1.55), k: 1 };
+        L(() => { if (rg.n || lt > 0.3) { const [x, y] = proj(girl.root, [0, 3.55, 0]); pill('喵～', x - 60, y, 56, '#ffffff', PINK, lt - 0.3); } }); }
+      else if (lt < 2.0) { camera.fov = 30; const z = smooth(clamp((lt - 1.05) / 0.25)); cam = { camPos: new THREE.Vector3(lerp(2.15, 1.9, z), lerp(2.35, 2.2, z), lerp(1.75, 1.35, z)), camTgt: new THREE.Vector3(0.85, 1.85, -0.5), k: 1 };
+        L(() => { const [x, y] = proj(pet.raw.headPivot, [0.6, 1.5, 0]); txt('？！', x, y, 110 * back(clamp((lt - 1.1) / 0.25)), '#ffe14a', '#c23f74', 14); }); }
+      else { camera.fov = 38; cam = { camPos: new THREE.Vector3(0.1, 2.65, 4.6), camTgt: new THREE.Vector3(0.6, 2.15, -0.9), k: 1 };
+        hearts.forEach((h, i) => { h.visible = true; const u = ((lt - 2.0) * 0.5 + i / 12) % 1; h.position.set(1.0 + Math.sin(i * 2.1) * 0.8, 1.9 + u * 1.8, -0.7 + Math.cos(i) * 0.3); h.scale.setScalar(0.2 * Math.sin(Math.PI * u) + 0.01); }); }
       break;
     }
     case 'why': {
@@ -640,6 +872,7 @@ function setup(sc, lt, gt) {
 }
 
 const SHAKE = { final: 0.012 };
+const CUTS = { chase: [0.95], paw: [1.55], reply: [1.05, 2.0] };
 window.renderAt = (gt) => {
   let i = SCN.length - 1; while (i > 0 && gt < SCN[i].start) i--;
   const sc = SCN[i], name = sc.name, dur = sc.dur, lt = gt - sc.start;
@@ -686,6 +919,7 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = 1;
   }
   drawCaption(name, lt);
+  for (const c of (CUTS[name] || [])) { const u = lt - c; if (u >= 0 && u < 0.12) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - u / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
   if (lt < 0.15 && i > 0 && name !== 'reveal') { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCN.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.95);

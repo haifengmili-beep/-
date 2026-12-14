@@ -25,20 +25,31 @@ THIRD_BELOW = {64: 60, 67: 64, 60: 57, 62: 59, 65: 62}
 
 # 场景: (名字, 小节区间, bpm, 歌手数, 额外拖长秒数) ; 非唱歌段: (名字, None, 时长)
 PLAN = [
-    ('hook', None, 3.2),
+    ('hook', None, 4.6),
     ('one', (0, 2), 120, 1, 0.0),
+    ('sleep', None, 2.4),           # 笑点: 睡着了 (音乐停)
     ('high', (2, 4), 124, 1, 0.0),
-    ('street', (4, 8), 132, 3, 0.0),
-    ('market', (8, 14), 144, 8, 0.0),
+    ('street', (4, 8), 132, 3, 0.0),  # 最后一个高音破音
+    ('chase', None, 2.8),           # 笑点: 扑星星 (音乐停)
+    ('market', (8, 11), 144, 8, 0.0),
+    ('push', (11, 14), 144, 8, 0.0),  # 笑点: 每拍推一个礼物下桌
     ('final', (14, 16), 150, 14, 1.4),
     ('reveal', None, 3.6),
+    ('paw', None, 2.8),             # 笑点: 拍玻璃
     ('why', None, 4.2),
     ('back', 'soft', 92, 1, 0.6),
+    ('reply', None, 3.2),           # 笑点: 女孩学猫叫
     ('end', None, 3.4),
 ]
-# 开场三只小猫: (秒, 时长, 音, 谁: 0 大 1 中 2 小)
-HOOK = [(0.55, 0.42, 60, 0), (1.0, 0.42, 64, 1), (1.45, 0.42, 67, 2), (1.95, 1.0, 72, 2)]
-END = [(0.3, 1.3, 60, 0), (0.3, 1.3, 64, 1), (0.3, 1.3, 67, 2), (0.75, 1.0, 72, 2)]
+# 特殊的叫声: (场景, 秒, 时长, 音, 谁, 风格)  谁: 0 大 1 中 2 小 / 'win' 窗户猫 / 'girl' 女孩 / 'pet' 家里的猫
+EXTRA = [
+    ('hook', 0.55, 0.42, 60, 0, ''), ('hook', 1.0, 0.42, 64, 1, ''), ('hook', 1.45, 0.42, 67, 2, ''),
+    ('hook', 2.0, 0.42, 72, 2, 'fail'), ('hook', 3.25, 1.15, 72, 2, ''),
+    ('sleep', 1.55, 0.45, 76, 'win', 'startle'),
+    ('chase', 2.15, 0.55, 64, 'crowd', 'muffled'),
+    ('reply', 0.3, 0.7, 64, 'girl', 'girl'), ('reply', 2.05, 0.5, 72, 'pet', 'startle'),
+    ('end', 0.3, 1.3, 60, 0, ''), ('end', 0.3, 1.3, 64, 1, ''), ('end', 0.3, 1.3, 67, 2, ''), ('end', 0.75, 1.0, 72, 2, ''),
+]
 
 
 def build_timeline():
@@ -64,8 +75,10 @@ def build_timeline():
         dur = len(seq) * 4 * spb + extra
         scenes.append(dict(name=name, start=t, dur=dur, bpm=bpm, singers=singers, chords=chords)); t += dur
     S = {s['name']: s for s in scenes}
-    for (dt, d, m, who) in HOOK: notes.append(dict(t=round(S['hook']['start'] + dt, 4), d=d, m=m, s='hook', ch='C', who=who))
-    for (dt, d, m, who) in END: notes.append(dict(t=round(S['end']['start'] + dt, 4), d=d, m=m, s='end', ch='C', who=who))
+    for (sc, dt, d, m, who, style) in EXTRA:
+        notes.append(dict(t=round(S[sc]['start'] + dt, 4), d=d, m=m, s=sc, ch='C', who=who, style=style))
+    for n in notes:   # 一条街最后那个高音: 破音
+        if n['s'] == 'street' and n.get('bar') == 7 and n['m'] == G: n['style'] = 'crack'
     notes.sort(key=lambda n: n['t'])
     return scenes, notes, t
 
@@ -78,32 +91,47 @@ def sstep(a, b, x):
     x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 
 
-def meow(f0, dur, fscale=1.0, bright=1.0, rng=None, soft=False):
-    """一声“喵”: m → i → a → o 的共振峰滑动 + 起音上滑 + 颤音 + 尾音下坠."""
+def meow(f0, dur, fscale=1.0, bright=1.0, rng=None, soft=False, style=''):
+    """一声奶声奶气的小奶猫“咪～呜”: 声道很小 (共振峰偏高), 音色偏“i/e”, 软起音、带气声,
+    音高先往上撒娇似地扬一下再轻轻落下, 颤音快而细 (小奶猫的声音会抖)."""
     n = int(dur * SR); t = np.arange(n) / SR; u = t / dur
-    scoop = -2.2 * np.exp(-t / 0.035)                                   # 起音从下面滑上来
-    vib = 0.25 * np.sin(2 * np.pi * 5.6 * t) * sstep(0.15, 0.3, t)     # 颤音
-    fall = -(1.8 if dur > 0.3 else 0.8) * sstep(0.72, 1.0, u)           # “ow” 往下掉
-    f = f0 * 2 ** ((scoop + vib + fall) / 12)
+    r = rng if rng is not None else np.random.default_rng(1)
+    scoop = -1.6 * np.exp(-t / 0.05)                                     # 软软地滑上来
+    lift = 0.9 * np.sin(np.pi * np.clip(u / 0.55, 0, 1)) ** 2            # 撒娇似地往上扬
+    wob = (0.32 + 0.1 * r.random()) * np.sin(2 * np.pi * (7.2 + r.random()) * t + r.random() * 6) * sstep(0.08, 0.2, t)
+    fall = -(2.4 if dur > 0.3 else 1.0) * sstep(0.6, 1.0, u)             # 尾音“呜”往下落
+    extra = 0
+    if style == 'crack':     # 破音: 唱到一半突然往上翻, 声音发劈
+        extra = 7 * sstep(0.42, 0.47, u) + 1.2 * np.sin(2 * np.pi * 23 * t) * sstep(0.45, 0.5, u)
+    if style == 'startle':   # 惊醒/惊讶: 一下子冲上去
+        extra = 3 * sstep(0.0, 0.25, u) - 1.0
+    if style == 'fail':      # 够不着: 往上够, 半路泄气掉下来
+        extra = -3 + 2.2 * sstep(0, 0.45, u) - 6 * sstep(0.5, 1.0, u)
+    f = f0 * 2 ** ((scoop + lift + wob + fall + extra) / 12)
     ph = 2 * np.pi * np.cumsum(f) / SR
-    # 共振峰轨迹 (猫的声道小, 整体偏高)
-    k1 = sstep(0.04, 0.25, u); k2 = sstep(0.65, 1.0, u)
-    F1 = (420 + (1050 - 420) * k1 - (1050 - 650) * k2) * fscale
-    F2 = (1500 + (2600 - 1500) * sstep(0.04, 0.14, u) - (2600 - 1750) * sstep(0.14, 0.4, u) - (1750 - 1150) * k2) * fscale
-    F3 = 3200 * fscale
+    fs = fscale * 1.32                                                   # 小小的声道
+    k1 = sstep(0.03, 0.22, u); k2 = sstep(0.6, 1.0, u)
+    F1 = (480 + 260 * k1 - 260 * k2) * fs
+    F2 = (1700 + 900 * sstep(0.03, 0.16, u) - 300 * sstep(0.16, 0.5, u) - 700 * k2) * fs
+    F3 = 3300 * fs
     out = np.zeros(n)
     k = 1
-    while k * f0 < 7500:
+    while k * f0 < 9000:
         fk = k * f
-        a = np.exp(-((fk - F1) / 420) ** 2) + 0.75 * np.exp(-((fk - F2) / 520) ** 2) + 0.25 * bright * np.exp(-((fk - F3) / 700) ** 2)
-        out += a * np.sin(k * ph + (k * 1.3)) / k ** 0.45
+        a = np.exp(-((fk - F1) / 380) ** 2) + 0.85 * np.exp(-((fk - F2) / 480) ** 2) + 0.22 * bright * np.exp(-((fk - F3) / 650) ** 2)
+        out += a * np.sin(k * ph + k * 1.3) / k ** 0.95                  # 高次谐波压低: 声音软、不刺
         k += 1
-    nasal = 0.35 + 0.65 * sstep(0.03, 0.16, u)                          # “m” 闭着嘴, 小声
-    env = np.minimum(1, t / 0.012) * nasal * np.minimum(1, (dur - t) / max(0.03, dur * 0.12))
-    if rng is not None:
-        out += rng.standard_normal(n) * 0.04 * np.exp(-((F2 - 2000) / 2000) ** 2)
-    out *= env * (0.6 if soft else 1)
-    return out
+    breath = r.standard_normal(n)                                        # 气声 (奶味的关键)
+    breath = np.convolve(breath, np.ones(5) / 5, 'same') - np.convolve(breath, np.ones(40) / 40, 'same')
+    out = out + breath * 0.11 * (0.6 + 0.4 * np.exp(-t / 0.08))
+    nasal = 0.45 + 0.55 * sstep(0.02, 0.14, u)                           # “m” 很短很轻
+    env = sstep(0, 0.035, t) * nasal * np.minimum(1, (dur - t) / max(0.04, dur * 0.18))
+    env *= 1 + 0.12 * np.sin(2 * np.pi * 9 * t) * sstep(0.1, 0.25, t)    # 一点点抖
+    if style == 'crack': out *= 1 + 0.6 * np.sin(2 * np.pi * 31 * t) * sstep(0.45, 0.5, u)
+    if style == 'fail': env *= 0.75
+    if style == 'muffled':   # 嘴里叼着东西: “唔喵”
+        out = np.convolve(out, np.ones(14) / 14, 'same') * 1.8
+    return out * env * (0.65 if soft else 1)
 
 
 def main():
@@ -162,7 +190,7 @@ def main():
         add(mbox(mtof(m + 12)), 0.1 + j * 0.12, 0.06)
 
     # 歌曲伴奏 (进行曲: 低音号 oom-pah + 军鼓 + 铃铛 + 音乐盒旋律)
-    SONG = ['one', 'high', 'street', 'market', 'final']
+    SONG = ['one', 'high', 'street', 'market', 'push', 'final']
     for si, name in enumerate(SONG):
         sc = S[name]; spb = 60 / sc['bpm']; nb = len(sc['chords']) * 4
         lvl = si / (len(SONG) - 1)
@@ -179,7 +207,7 @@ def main():
             if si >= 2 and b % 4 == 3:   # 进行曲小军鼓滚奏
                 for r_ in range(3): add(snare(0.08), t0 + spb * (0.25 + r_ * 0.25), 0.08 + 0.05 * lvl)
             if si >= 3 and b % 2 == 1: add(clap(), t0, 0.12 + 0.06 * lvl)
-        if name != 'one':   # 切场景 叮
+        if name not in ('one', 'push'):   # 切场景 叮
             add(tone(mtof(96), 0.5, 'bell', 5), sc['start'], 0.09); add(tone(mtof(103), 0.5, 'bell', 5), sc['start'] + 0.06, 0.07)
     add(crash(), S['market']['start'], 0.2)
     fin = S['final']; last_t = fin['start'] + fin['dur'] - 1.4 - 4 * 60 / 150
@@ -196,14 +224,56 @@ def main():
     k = tt(0.05); add(rng.standard_normal(len(k)) * np.exp(-k * 120), min(tcur, rv['start'] + rv['dur'] - 0.4), 0.25)  # 咔哒
     add(tone(mtof(96), 0.6, 'bell', 5), S['why']['start'], 0.08)
 
+    # ------------------------------------------------ 笑点音效
+    def wood(f=820, d=0.18):   # 木鱼 咚
+        k = tt(d); return (np.sin(2 * np.pi * f * k) + 0.5 * np.sin(2 * np.pi * f * 2.3 * k)) * np.exp(-k * 28)
+    def whoosh(d=0.5):
+        k = tt(d); nz = rng.standard_normal(len(k)); nz = nz - np.convolve(nz, np.ones(8) / 8, 'same')
+        return nz * np.sin(np.pi * k / d) ** 2
+    def boing(d=0.5, f0=220, f1=700):
+        k = tt(d); return np.sin(2 * np.pi * (f0 + (f1 - f0) * k / d) * k) * np.exp(-k * 4)
+    def clink(f=2600):
+        k = tt(0.35); return (np.sin(2 * np.pi * f * k) + 0.5 * np.sin(2 * np.pi * f * 1.48 * k)) * np.exp(-k * 14)
+    def snore(d=0.9):   # 呼噜: 低沉的气声, 一呼一吸
+        k = tt(d); nz = np.convolve(rng.standard_normal(len(k)), np.ones(60) / 60, 'same') * 6
+        return (nz * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * k)) + 0.4 * np.sin(2 * np.pi * 95 * k)) * np.sin(np.pi * k / d) ** 2
+    hk = S['hook']['start']
+    add(boing(0.35, 300, 520), hk + 2.55, 0.12); add(boing(0.3, 360, 620), hk + 2.85, 0.12)   # 踩头往上爬
+    k = tt(0.15); add(np.sin(2 * np.pi * 180 * k) * np.exp(-k * 30), hk + 3.05, 0.2)          # 踩到大哥头上 噗
+    sl = S['sleep']['start']
+    add(snore(0.8), sl + 0.1, 0.25); add(snore(0.7), sl + 0.95 - 0.1, 0.2)
+    add(wood(), sl + 1.4, 0.35); add(wood(1300, 0.1), sl + 1.42, 0.15)
+    st_ = S['street']; crack_t = [n['t'] for n in notes if n.get('style') == 'crack'][0]
+    add(whoosh(0.25), crack_t + 0.75, 0.1); add(whoosh(0.25), crack_t + 0.82, 0.1)       # 邻居齐刷刷转头
+    ch_ = S['chase']['start']
+    add(whoosh(0.35), ch_ + 0.35, 0.35); k = tt(0.06); add(rng.standard_normal(len(k)) * np.exp(-k * 80), ch_ + 0.5, 0.4)  # 啪
+    add(whoosh(0.7), ch_ + 0.6, 0.18)
+    for j in range(3): add(boing(0.4, 250 + 60 * j, 600 + 80 * j), ch_ + 1.35 + j * 0.15, 0.13)
+    k = tt(0.2); add(np.sin(2 * np.pi * 90 * k) * np.exp(-k * 15), ch_ + 1.85, 0.4)       # 叠罗汉 噗通
+    ps = S['push']; spb = 60 / ps['bpm']
+    for b in range(int(len(ps['chords']) * 4)):
+        if b % 2 == 0:   # 每两拍推下一个礼物: 先“嗖”再“咚”
+            add(whoosh(0.18), ps['start'] + b * spb - 0.12, 0.07)
+            k = tt(0.25); add(np.sin(2 * np.pi * (140 - 60 * k) * k) * np.exp(-k * 18), ps['start'] + b * spb, 0.3); add(wood(500, 0.1), ps['start'] + b * spb, 0.09)
+    pw = S['paw']['start']
+    for j, dt in enumerate([0.35, 0.7, 1.0, 1.25, 1.5, 1.7]): add(clink(2400 + 300 * (j % 3)), pw + dt, 0.12)
+    add(whoosh(1.2), pw + 0.5, 0.06)
+    rp = S['reply']['start']
+    k = tt(0.35); add(np.sin(2 * np.pi * (900 + 1600 * k / 0.35) * k) * np.exp(-k * 3), rp + 1.15, 0.08)  # 愣住: 上滑音
+
     # 猫的合唱: 每个场景歌手数不同 (主旋律 + 三度和声 + 低八度), 越往后越多
     for ni, nt in enumerate(notes):
         sc = S[nt['s']]; singers = max(1, sc.get('singers', 0) or 1)
         soft = nt['s'] in ('back',)
-        if nt['s'] in ('hook', 'end'):   # 三只小猫: 越小声音越细
-            who = nt['who']; fsc = [0.95, 1.12, 1.32][who]
-            sig = meow(mtof(nt['m'] + 12), nt['d'] * 0.92, fsc, bright=1.2, rng=rng, soft=who == 2 and nt['m'] < 72)
-            add(sig, nt['t'], [0.3, 0.27, 0.25][who], pan=[-0.4, 0.0, 0.4][who], vox=True); continue
+        if 'who' in nt:   # 单独的叫声: 三只小奶猫 / 惊醒 / 叼着东西 / 女孩学猫叫 / 家里的猫
+            who, style = nt['who'], nt.get('style', '')
+            if who == 'girl':   # 女孩学猫叫: 人的嗓子, 低一些、宽一些
+                sig = meow(mtof(nt['m']), nt['d'], 0.72, bright=0.6, rng=rng, style='')
+                add(sig, nt['t'], 0.3, pan=0.2, vox=True); continue
+            if isinstance(who, int): fsc, gain, pan = [0.95, 1.12, 1.32][who], [0.3, 0.27, 0.25][who], [-0.4, 0.0, 0.4][who]
+            else: fsc, gain, pan = 1.15, 0.32, 0.0
+            sig = meow(mtof(nt['m'] + 12), nt['d'] * 0.92, fsc, bright=1.2, rng=rng, style=style)
+            add(sig, nt['t'], gain, pan=pan, vox=True); continue
         for v in range(singers):
             part = 0 if v == 0 else (1 if v % 3 == 1 else (2 if v % 3 == 2 else 0))
             m = nt['m'] + 12
@@ -215,7 +285,7 @@ def main():
             det = 0 if v == 0 else vr.uniform(-14, 14)
             jit = 0 if v == 0 else vr.uniform(0, 0.025)
             d = min(nt['d'] * 0.92, nt['d'] - 0.03) if nt['d'] < 1 else nt['d'] * 0.95
-            sig = meow(mtof(m + det / 100), d, fsc, bright=1 + 0.3 * part, rng=rng, soft=soft)
+            sig = meow(mtof(m + det / 100), d, fsc, bright=1 + 0.3 * part, rng=rng, soft=soft, style=nt.get('style', '') if v == 0 else '')
             gain = (0.30 if v == 0 else 0.2 / np.sqrt(1 + 0.15 * v))
             pan = (vr.uniform(-0.3, 0.3) if v == 0 else vr.uniform(-0.8, 0.8))
             add(sig, nt['t'] + jit, gain, pan=pan, vox=True)
