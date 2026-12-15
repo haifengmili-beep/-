@@ -640,22 +640,40 @@ export function makeTreat() {
   for (const [x, y] of [[-0.1, -0.035], [-0.1, 0.035], [0.1, -0.035], [0.1, 0.035]]) { const s = mesh(new THREE.SphereGeometry(0.045, 10, 8), m); s.position.set(x, y, 0); g.add(s); }
   return g;
 }
-// 拔河绳: 一串彩色小段, 每帧按两个端点沿曲线摆好
-export function makeRope(n = 14) {
-  const g = new THREE.Group(), cols = ['#ff5d73', '#ffffff', '#4f9ef0', '#ffd34d'];
+// 拔河绳 (同款造型): 黄色编织绳 + 一头黄色拉环 + 一头白色彩点小球, 每帧按两个端点沿曲线摆好
+const ropeTex = canvasTex(64, 64, (g, w, h) => {
+  g.fillStyle = '#ffd23a'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#3a2a1a'; g.lineWidth = 3;
+  for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 20, 0); g.lineTo(i * 20 + 32, h); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 4;
+  for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 20 + 9, 0); g.lineTo(i * 20 + 41, h); g.stroke(); }
+});
+const speckTex2 = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  const r = rng(44), cols = ['#ff5d73', '#4f9ef0', '#ffd23a', '#3fb07a', '#2a2a2a'];
+  for (let i = 0; i < 90; i++) { g.fillStyle = cols[i % 5]; g.fillRect(r() * w, r() * h, 4 + r() * 4, 4 + r() * 4); }
+});
+export function makeRope(n = 16) {
+  const g = new THREE.Group(), m = std('#ffffff', { map: ropeTex, roughness: 0.9 });
   const segs = [];
-  for (let i = 0; i < n; i++) { const m = mesh(rbox(0.12, 0.12, 0.13, 0.04), std(cols[i % 4])); g.add(m); segs.push(m); }
-  const knots = [0, 1].map(() => { const k = mesh(rbox(0.24, 0.24, 0.24, 0.08), std('#ff5d73')); g.add(k); return k; });
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), mid = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const s = mesh(rbox(0.11, 0.11, 0.14, 0.045), m); g.add(s); segs.push(s); }
+  const loop = mesh(new THREE.TorusGeometry(0.16, 0.05, 10, 24), m); g.add(loop);                       // 拉环 (主人这头)
+  const tipL = mesh(rbox(0.06, 0.06, 0.1, 0.02), std('#2a2230')); g.add(tipL);
+  const ball = mesh(new THREE.SphereGeometry(0.15, 24, 16), std('#ffffff', { map: speckTex2, roughness: 0.6 })); g.add(ball);   // 彩点小球 (狗这头)
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), mid = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3(), d = new THREE.Vector3();
   return {
     root: g,
-    // p0/p1 世界坐标, sag 下垂, wig 抖动
+    // p0 (主人/拉环端), p1 (狗/小球端) 世界坐标; sag 下垂, wig 抖动
     set(p0, p1, sag = 0.2, t = 0, wig = 0) {
       a.copy(p0); b.copy(p1); mid.addVectors(a, b).multiplyScalar(0.5); mid.y -= sag;
       const at = (u, out) => { const k = 1 - u; out.set(k * k * a.x + 2 * k * u * mid.x + u * u * b.x, k * k * a.y + 2 * k * u * mid.y + u * u * b.y, k * k * a.z + 2 * k * u * mid.z + u * u * b.z);
         out.y += wig * Math.sin(t * 14 + u * 9) * Math.sin(Math.PI * u); return out; };
-      segs.forEach((s, i) => { const u = (i + 1) / (n + 1); at(u, p); at(Math.min(1, u + 0.02), q); s.position.copy(p); s.lookAt(q); });
-      knots[0].position.copy(at(0, p)); knots[1].position.copy(at(1, p));
+      segs.forEach((s, i) => { const u = (i + 0.5) / n; at(u, p); at(Math.min(1, u + 0.02), q); s.position.copy(p); s.lookAt(q); s.rotateZ(u * 6); });
+      at(0, p); at(0.03, q); d.subVectors(p, q).normalize();
+      loop.position.copy(p).addScaledVector(d, 0.12); loop.lookAt(q); loop.rotateY(Math.PI / 2);
+      tipL.position.copy(p); tipL.lookAt(q);
+      at(1, p); at(0.97, q); d.subVectors(p, q).normalize();
+      ball.position.copy(p).addScaledVector(d, 0.16); ball.rotation.set(t * 0.5, t * 0.8, 0);
     },
   };
 }

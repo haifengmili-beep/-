@@ -375,8 +375,8 @@ function shopBadge(x, y, age, gt) {
   ctx.fillStyle = PINK; ctx.beginPath(); ctx.roundRect(-150, -36, 64, 60, 10); ctx.fill();
   ctx.strokeStyle = PINK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(-118, -36, 16, Math.PI, 0); ctx.stroke();
   // 迷你拔河绳
-  const cols = ['#ff5d73', '#ffffff', '#4f9ef0', '#ffd34d'];
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(-142 + i * 8, -6 + 4 * Math.sin(i + gt * 4), 8, 8); }
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#f2bd1c' : '#ffd23a'; ctx.fillRect(-146 + i * 8, -6 + 4 * Math.sin(i + gt * 4), 8, 8); }
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-92, -2 + 4 * Math.sin(6 + gt * 4), 8, 0, 7); ctx.fill();
   txt('同款拔河绳', 40, -26, 38, INK);
   const p = 1 + 0.06 * Math.sin(gt * 6);
   ctx.save(); ctx.translate(40, 30); ctx.scale(p, p);
