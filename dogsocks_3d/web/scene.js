@@ -732,7 +732,7 @@ function setup(name, lt, dur, gt) {
       heartsAt(0.0, 1.6, 0.6, lt, 1.6, 14, 0.3);
       hemi.color.set('#ffe6d6');
       const pb = smooth(lt / dur);
-      camPos = [0.1, lerp(1.6, 2.2, pb), lerp(6.4, 9.0, pb)]; camTgt = [0.0, lerp(1.15, 1.4, pb), 0.5];
+      camPos = [0.1, lerp(1.9, 2.3, pb), lerp(7.2, 9.4, pb)]; camTgt = [0.0, lerp(1.45, 1.5, pb), 0.5];
       break;
     }
   }
