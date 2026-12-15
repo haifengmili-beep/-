@@ -355,6 +355,34 @@ function drawPortraitText(gt) {
     }
   }
   ptxt('动画演绎，仅供科普参考', 540, PH - 140, 30, '#8a8a8a');
+  if (gt >= 142.8 && gt < 160) {
+    const u = gt - 142.8, k = back(u / 0.4) * (1 + 0.04 * Math.sin(gt * 5));
+    pctx.save(); pctx.translate(540, FY + FH + 330); pctx.scale(k, k);
+    pctx.fillStyle = PINK; pctx.beginPath(); pctx.roundRect(-330, -50, 660, 100, 50); pctx.fill();
+    ptxt('同款拔河绳 · 橱窗有售', 0, 3, 54, '#ffffff'); pctx.restore();
+  }
+}
+
+// 橱窗提示: 同款拔河绳 · 橱窗有售 (只放橱窗, 不挂小黄车)
+function shopBadge(x, y, age, gt) {
+  if (age < 0) return;
+  const k = back(age / 0.4);
+  ctx.save(); ctx.translate(x, y + 6 * Math.sin(gt * 2.4)); ctx.scale(k, k);
+  ctx.fillStyle = 'rgba(66,38,63,0.3)'; ctx.beginPath(); ctx.roundRect(-175 + 6, -78 + 8, 350, 156, 28); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-175, -78, 350, 156, 28); ctx.fill();
+  ctx.strokeStyle = PINK; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(-175, -78, 350, 156, 28); ctx.stroke();
+  // 小购物袋图标
+  ctx.fillStyle = PINK; ctx.beginPath(); ctx.roundRect(-150, -36, 64, 60, 10); ctx.fill();
+  ctx.strokeStyle = PINK; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(-118, -36, 16, Math.PI, 0); ctx.stroke();
+  // 迷你拔河绳
+  const cols = ['#ff5d73', '#ffffff', '#4f9ef0', '#ffd34d'];
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(-142 + i * 8, -6 + 4 * Math.sin(i + gt * 4), 8, 8); }
+  txt('同款拔河绳', 40, -26, 38, INK);
+  const p = 1 + 0.06 * Math.sin(gt * 6);
+  ctx.save(); ctx.translate(40, 30); ctx.scale(p, p);
+  ctx.fillStyle = PINK; ctx.beginPath(); ctx.roundRect(-110, -24, 220, 48, 24); ctx.fill();
+  txt('橱窗有售 →', 0, 2, 32, '#ffffff'); ctx.restore();
+  ctx.restore();
 }
 
 // ------------------------------------------------------------------ 每个镜头
@@ -745,6 +773,7 @@ function setup(name, lt, dur, gt) {
       L(() => { if (tug) { const [x, y] = projP(mp); pop('嘿咻！', x + 40, y - 170, 48, ORANGE, (cyc - 1.6) % 2.2, 1.6); } });
       L(() => { if (rel && cyc > 8.3) { const [x, y] = projP(mp); pop('奖励！', x + 60, y - 180, 50, PINK, cyc - 8.3, 1.4); } });
       L(() => { if (tug) pill('左右拉，别往上猛提', 1240, 840, 34, '#8a7090', '#fff', cyc - 2.4, 4.6); });
+      L(() => shopBadge(1715, 420, lt - 0.8, gt));
       const T = k => subAt(5, k) - 142;
       L(() => pill('英国研究：14只金毛和人玩拔河', 1240, 230, 36, LAV, '#fff', lt - T(12), T(16) - T(12)));
       L(() => pill('赢或输，都没变得更“霸道”', 1240, 310, 36, PINK, '#fff', lt - T(14), T(16) - T(14)));
