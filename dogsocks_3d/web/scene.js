@@ -327,6 +327,36 @@ function drawDanmaku(gt, start, end, list, seed, y0 = 460) {
   }
 }
 
+// ------------------------------------------------------------------ 竖屏版排版 (1080×1920, 横屏画面放中间)
+const PW = 1080, PH = 1920, FH = Math.round(PW * H / W), FY = Math.round((PH - FH) / 2 - 40);
+const port = document.createElement('canvas'); port.width = PW; port.height = PH;
+const pctx = port.getContext('2d');
+function ptxt(s, x, y, size, fill, stroke = null, sw = 0) {
+  pctx.font = `${size}px ${FONT}`; pctx.textAlign = 'center'; pctx.textBaseline = 'middle'; pctx.lineJoin = 'round';
+  if (stroke) { pctx.strokeStyle = stroke; pctx.lineWidth = sw; pctx.strokeText(s, x, y); }
+  pctx.fillStyle = fill; pctx.fillText(s, x, y);
+}
+function drawPortraitText(gt) {
+  const k = 0.9 + 0.1 * back(gt / 0.6);
+  pctx.save(); pctx.translate(540, 0);
+  ptxt('狗狗为什么', 0, FY - 390, 112 * k, '#ffffff', '#ffffff', 5);
+  ptxt('爱叼你的鞋和袜子', 0, FY - 255, 112 * k, '#ffffff', '#ffffff', 5);
+  ptxt('3个原因 + 3招改掉偷袜子', 0, FY - 110, 58, '#ffe14a', '#ffe14a', 2);
+  pctx.restore();
+  // 下方字幕 (跟口播同步)
+  for (let si = 0; si < SUBS.length; si++) {
+    const lines = SUBS[si][2];
+    for (let li = 0; li < lines.length; li++) {
+      const [t0, t1] = SUBT[si][li]; if (gt < t0 || gt >= t1) continue;
+      const [zh, en] = lines[li];
+      let fs = 64; pctx.font = `${fs}px ${FONT}`; while (pctx.measureText(zh).width > 1000) { fs -= 2; pctx.font = `${fs}px ${FONT}`; }
+      ptxt(zh, 540, FY + FH + 110, fs, '#ffffff', '#ffffff', 2);
+      ptxt(en, 540, FY + FH + 190, 30, '#bdbdbd');
+    }
+  }
+  ptxt('动画演绎，仅供科普参考', 540, PH - 140, 30, '#8a8a8a');
+}
+
 // ------------------------------------------------------------------ 每个镜头
 let labels = [];
 const L = fn => labels.push(fn);
@@ -790,9 +820,17 @@ window.renderAt = (gt) => {
     }
   }
   txt('动画演绎，仅供科普参考', 1890, 36, 24, '#ffffff', INK, 5, 'right');
-  drawSubs(gt);
   for (const c of CUTS) { const u = gt - c; if (u >= 0 && u < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - u / 0.15)})`; ctx.fillRect(0, 0, W, H); } }
-  if (gt > DUR - 0.9) { ctx.fillStyle = `rgba(255,255,255,${clamp((gt - DUR + 0.9) / 0.9)})`; ctx.fillRect(0, 0, W, H); }
-  return out.toDataURL('image/jpeg', 0.9);
+  // 竖屏版: 黑底 + 上方大标题 + 中间横屏画面 + 下方大字幕
+  pctx.fillStyle = '#000'; pctx.fillRect(0, 0, PW, PH);
+  pctx.drawImage(out, 0, FY, PW, FH);
+  drawPortraitText(gt);
+  drawSubs(gt);
+  if (gt > DUR - 0.9) {
+    const a = clamp((gt - DUR + 0.9) / 0.9);
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(0, 0, W, H);
+    pctx.fillStyle = `rgba(255,255,255,${a})`; pctx.fillRect(0, 0, PW, PH);
+  }
+  return { a: out.toDataURL('image/jpeg', 0.9), b: port.toDataURL('image/jpeg', 0.9) };
 };
 window.READY = true;

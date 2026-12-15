@@ -26,14 +26,16 @@ function serve() {
   await page.goto(`http://localhost:${srv.address().port}/web/index.html`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
   const tl = JSON.parse(fs.readFileSync(path.join(ROOT, 'timeline.json')));
+  // 每帧同时出两张: 横屏 (frames/) + 竖屏 (frames_v/, 横屏画面放中间)
   const save = async (t, file) => {
-    const url = await page.evaluate(t => window.renderAt(t), t);
-    fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+    const r = await page.evaluate(t => window.renderAt(t), t);
+    fs.writeFileSync(file.replace('.jpg', '_v.jpg').replace(`${path.sep}frames${path.sep}`, `${path.sep}frames_v${path.sep}`), Buffer.from(r.b.split(',')[1], 'base64'));
+    fs.writeFileSync(file, Buffer.from(r.a.split(',')[1], 'base64'));
   };
   if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
-    const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(path.join(ROOT, 'output', 'frames_v'), { recursive: true });
     const N = Math.round(tl.fps * tl.dur);
     const s = +(args[0] || 0), e = Math.min(+(args[1] || N), N);
     const t0 = Date.now();
