@@ -1,0 +1,6 @@
+{
+  "name": "tiger-dream-3d",
+  "private": true,
+  "description": "猫梦里变成老虎 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
