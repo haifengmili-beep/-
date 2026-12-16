@@ -1,0 +1,6 @@
+{
+  "name": "dog-circle-3d",
+  "private": true,
+  "description": "狗狗为什么转几圈才趴下 (横屏) — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}

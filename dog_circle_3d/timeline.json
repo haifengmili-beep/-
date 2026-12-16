@@ -1,0 +1,5 @@
+{ "fps": 30, "dur": 170,
+  "shots": [[0, "title"], [6, "flop"], [12, "wild"], [24, "press"], [27, "pebble"], [30, "bugs"], [33, "today"],
+            [40, "pen"], [52, "split"], [65, "chart"], [80, "safety"], [92, "warm"], [105, "compass"],
+            [120, "toomuch"], [140, "film"], [147.5, "vet"], [155, "end"]],
+  "sections": [0, 12, 40, 80, 120, 155, 170] }
