@@ -1,0 +1,13 @@
+{ "cps": 4.4, "pause": 0.7, "tail": 2.6,
+  "beats": [
+  { "shot": "open", "zh": "狗狗睡前要转几圈才趴下，目前还没有定论；比较认可的说法是：这是祖先留下的本能。", "en": "Why dogs circle before lying down isn't settled. The leading idea: an instinct from their ancestors." },
+  { "shot": "wild", "zh": "祖先睡在野外，转几圈、踩几下，能把草压平，", "en": "Sleeping outdoors, a few turns and stomps flattened the grass," },
+  { "shot": "bugs", "zh": "拨开石子，赶走虫子。", "en": "pushed pebbles aside and chased out bugs." },
+  { "shot": "today", "zh": "今天睡在软垫上，这个动作还留着。", "en": "Today they sleep on cushions, but the move has stayed." },
+  { "shot": "chart", "zh": "心理学教授科伦做过一个小实验：平整地毯上约两成的狗转了圈，坑洼地毯上超过一半。", "en": "In a small test by psychologist Stanley Coren, about 1 in 5 dogs circled on a flat rug, over half on a lumpy one." },
+  { "shot": "caveat", "zh": "不过这只是小规模测试，没有发表在学术期刊上。", "en": "But it was a small test, not published in a journal." },
+  { "shot": "warm", "zh": "也有说法认为，转圈是为了检查四周，或者蜷起来更保暖，证据更少。", "en": "Other ideas, a safety check or curling up for warmth, have even less evidence." },
+  { "shot": "toomuch", "zh": "但如果它转得比平时多很多、怎么也趴不下，或者突然出现，还走路不稳，", "en": "But if it circles far more than usual, can't settle, or it starts suddenly with wobbly walking," },
+  { "shot": "vet", "zh": "先录一段视频，带去给兽医看。", "en": "film a short video and show it to your vet." },
+  { "shot": "end", "zh": "下次它转圈，别催它，它只是在铺床。", "en": "Next time it circles, don't rush it. It's just making its bed." }
+  ] }
