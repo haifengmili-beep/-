@@ -1,5 +1,480 @@
-{ "fps": 30, "dur": 170,
-  "shots": [[0, "title"], [6, "flop"], [12, "wild"], [24, "press"], [27, "pebble"], [30, "bugs"], [33, "today"],
-            [40, "pen"], [52, "split"], [65, "chart"], [80, "safety"], [92, "warm"], [105, "compass"],
-            [120, "toomuch"], [140, "film"], [147.5, "vet"], [155, "end"]],
-  "sections": [0, 12, 40, 80, 120, 155, 170] }
+{
+ "fps": 30,
+ "dur": 166.24,
+ "shots": [
+  [
+   0,
+   "open",
+   [
+    0.4
+   ]
+  ],
+  [
+   9.057,
+   "wild",
+   [
+    0.0,
+    7.467
+   ]
+  ],
+  [
+   20.895,
+   "press",
+   [
+    0.0
+   ]
+  ],
+  [
+   24.552,
+   "pebble",
+   [
+    0.0
+   ]
+  ],
+  [
+   27.495,
+   "bugs",
+   [
+    0.0
+   ]
+  ],
+  [
+   31.152,
+   "today",
+   [
+    0.0
+   ]
+  ],
+  [
+   36.476,
+   "pen",
+   [
+    0.0,
+    6.991
+   ]
+  ],
+  [
+   55.695,
+   "chart",
+   [
+    0.0
+   ]
+  ],
+  [
+   63.638,
+   "split",
+   [
+    0.0
+   ]
+  ],
+  [
+   71.581,
+   "caveat",
+   [
+    -0.0
+   ]
+  ],
+  [
+   81.905,
+   "safety",
+   [
+    -0.0
+   ]
+  ],
+  [
+   92.943,
+   "warm",
+   [
+    -0.0
+   ]
+  ],
+  [
+   102.314,
+   "compass",
+   [
+    0.0
+   ]
+  ],
+  [
+   115.019,
+   "normal",
+   [
+    0.0
+   ]
+  ],
+  [
+   119.867,
+   "toomuch",
+   [
+    -0.0,
+    14.371
+   ]
+  ],
+  [
+   141.943,
+   "film",
+   [
+    -0.0
+   ]
+  ],
+  [
+   145.838,
+   "vet",
+   [
+    0.0
+   ]
+  ],
+  [
+   151.162,
+   "end",
+   [
+    -0.0,
+    6.514
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.4,
+   3.783,
+   "狗狗睡前要在原地转几圈才趴下",
+   "Why dogs circle before lying down has not been settled by any large study."
+  ],
+  [
+   3.783,
+   8.817,
+   "这个习惯目前还没有哪项大型研究给出定论",
+   "Why dogs circle before lying down has not been settled by any large study."
+  ],
+  [
+   9.057,
+   12.606,
+   "兽医和行为学家比较认可的说法是",
+   "Vets and behaviorists mostly see it as an instinct handed down from ancestors."
+  ],
+  [
+   12.606,
+   16.284,
+   "这是从祖先那里留下来的本能",
+   "Vets and behaviorists mostly see it as an instinct handed down from ancestors."
+  ],
+  [
+   16.524,
+   20.655,
+   "狗狗的祖先睡在野外，没有现成的窝",
+   "Their ancestors slept outdoors, with no ready-made bed."
+  ],
+  [
+   20.895,
+   24.312,
+   "转几圈，踩几下，可以把草压平",
+   "A few turns and stomps flatten the grass,"
+  ],
+  [
+   24.552,
+   27.255,
+   "把小树枝和石子拨开",
+   "push aside twigs and pebbles,"
+  ],
+  [
+   27.495,
+   30.912,
+   "顺便把藏在草里的虫子赶走",
+   "and chase out the bugs hiding in it."
+  ],
+  [
+   31.152,
+   33.517,
+   "今天的狗狗睡在软垫上",
+   "Today's dogs sleep on soft cushions, but the move has stayed."
+  ],
+  [
+   33.517,
+   36.236,
+   "这个动作还一直留着",
+   "Today's dogs sleep on soft cushions, but the move has stayed."
+  ],
+  [
+   36.476,
+   38.095,
+   "有没有证据呢？",
+   "Any evidence? Canadian psychology professor Stanley Coren ran a small test."
+  ],
+  [
+   38.095,
+   41.048,
+   "加拿大心理学教授斯坦利·科伦",
+   "Any evidence? Canadian psychology professor Stanley Coren ran a small test."
+  ],
+  [
+   41.048,
+   43.227,
+   "做过一个小实验",
+   "Any evidence? Canadian psychology professor Stanley Coren ran a small test."
+  ],
+  [
+   43.467,
+   45.266,
+   "他找了62只狗",
+   "62 dogs: half on a flat thin rug, half on a deliberately lumpy shag rug. Would they circle before lying down?"
+  ],
+  [
+   45.266,
+   47.911,
+   "一半放在平整的薄地毯上",
+   "62 dogs: half on a flat thin rug, half on a deliberately lumpy shag rug. Would they circle before lying down?"
+  ],
+  [
+   47.911,
+   52.25,
+   "另一半放在故意铺得坑坑洼洼的长毛地毯上",
+   "62 dogs: half on a flat thin rug, half on a deliberately lumpy shag rug. Would they circle before lying down?"
+  ],
+  [
+   52.25,
+   55.455,
+   "看它们趴下之前转不转圈",
+   "62 dogs: half on a flat thin rug, half on a deliberately lumpy shag rug. Would they circle before lying down?"
+  ],
+  [
+   55.695,
+   56.42,
+   "结果",
+   "About 1 in 5 circled on the flat rug. Over half did on the lumpy one,"
+  ],
+  [
+   56.42,
+   59.629,
+   "平整地毯上大约两成的狗转了圈",
+   "About 1 in 5 circled on the flat rug. Over half did on the lumpy one,"
+  ],
+  [
+   59.629,
+   63.398,
+   "坑洼地毯上超过一半的狗转了圈",
+   "About 1 in 5 circled on the flat rug. Over half did on the lumpy one,"
+  ],
+  [
+   63.638,
+   67.21,
+   "有的还先用爪子刨了几下，也就是说",
+   "some pawing at it first. The bumpier the ground, the more a dog wants to make its bed."
+  ],
+  [
+   67.21,
+   71.341,
+   "地面越不平，狗越想先整理一下床铺",
+   "some pawing at it first. The bumpier the ground, the more a dog wants to make its bed."
+  ],
+  [
+   71.581,
+   74.583,
+   "不过这只是一个小规模的测试",
+   "But it was a small test, not published in a journal. Coren himself says bed-making may not be the only reason."
+  ],
+  [
+   74.583,
+   76.964,
+   "没有发表在学术期刊上",
+   "But it was a small test, not published in a journal. Coren himself says bed-making may not be the only reason."
+  ],
+  [
+   76.964,
+   78.517,
+   "科伦自己也说",
+   "But it was a small test, not published in a journal. Coren himself says bed-making may not be the only reason."
+  ],
+  [
+   78.517,
+   81.665,
+   "铺床不一定是唯一的原因",
+   "But it was a small test, not published in a journal. Coren himself says bed-making may not be the only reason."
+  ],
+  [
+   81.905,
+   84.414,
+   "还有几种说法，证据更少",
+   "Other ideas have even less evidence. One: a safety check, a last look around and a sniff for danger."
+  ],
+  [
+   84.414,
+   86.923,
+   "一种是安全检查，转一圈",
+   "Other ideas have even less evidence. One: a safety check, a last look around and a sniff for danger."
+  ],
+  [
+   86.923,
+   89.634,
+   "等于睡前最后再看一眼四周",
+   "Other ideas have even less evidence. One: a safety check, a last look around and a sniff for danger."
+  ],
+  [
+   89.634,
+   92.703,
+   "闻一闻有没有危险的气味",
+   "Other ideas have even less evidence. One: a safety check, a last look around and a sniff for danger."
+  ],
+  [
+   92.943,
+   95.603,
+   "一种是保暖，转完蜷成一团",
+   "Two: warmth. Curled up with the nose in the tail, it loses less heat. On cold days it curls tighter."
+  ],
+  [
+   95.603,
+   98.854,
+   "鼻子埋进尾巴里，热量不容易散掉",
+   "Two: warmth. Curled up with the nose in the tail, it loses less heat. On cold days it curls tighter."
+  ],
+  [
+   98.854,
+   102.074,
+   "天冷的时候，它会蜷得更紧",
+   "Two: warmth. Curled up with the nose in the tail, it loses less heat. On cold days it curls tighter."
+  ],
+  [
+   102.314,
+   105.397,
+   "还有一种说法跟地球磁场有关",
+   "Three: Earth's magnetic field. But that study looked at how dogs face when they poop, not how they lie down."
+  ],
+  [
+   105.397,
+   110.18,
+   "但那项研究看的是狗狗上厕所时身体朝哪个方向",
+   "Three: Earth's magnetic field. But that study looked at how dogs face when they poop, not how they lie down."
+  ],
+  [
+   110.18,
+   112.412,
+   "并没有研究趴下睡觉",
+   "Three: Earth's magnetic field. But that study looked at how dogs face when they poop, not how they lie down."
+  ],
+  [
+   112.412,
+   114.779,
+   "所以先听听就好",
+   "Three: Earth's magnetic field. But that study looked at how dogs face when they poop, not how they lie down."
+  ],
+  [
+   115.019,
+   118.007,
+   "大多数狗狗转个一两圈，三四圈",
+   "One to four circles is normal for most dogs."
+  ],
+  [
+   118.007,
+   119.627,
+   "都很正常",
+   "One to four circles is normal for most dogs."
+  ],
+  [
+   119.867,
+   122.622,
+   "但如果它比平时转得多很多",
+   "But if it circles far more than usual, can't settle, or it started suddenly with wobbly walking, a head tilt or low energy, take note."
+  ],
+  [
+   122.622,
+   125.989,
+   "蹲下又站起来好几次还是趴不下去",
+   "But if it circles far more than usual, can't settle, or it started suddenly with wobbly walking, a head tilt or low energy, take note."
+  ],
+  [
+   125.989,
+   128.744,
+   "或者转圈是最近突然出现的",
+   "But if it circles far more than usual, can't settle, or it started suddenly with wobbly walking, a head tilt or low energy, take note."
+  ],
+  [
+   128.744,
+   132.112,
+   "还伴随走路不稳，歪头，精神变差",
+   "But if it circles far more than usual, can't settle, or it started suddenly with wobbly walking, a head tilt or low energy, take note."
+  ],
+  [
+   132.112,
+   133.998,
+   "就要留意了",
+   "But if it circles far more than usual, can't settle, or it started suddenly with wobbly walking, a head tilt or low energy, take note."
+  ],
+  [
+   134.238,
+   137.058,
+   "兽医资料提到，关节疼，背疼",
+   "Vets note that joint or back pain, or nerve and ear problems, can cause this."
+  ],
+  [
+   137.058,
+   139.295,
+   "或者神经和耳朵的问题",
+   "Vets note that joint or back pain, or nerve and ear problems, can cause this."
+  ],
+  [
+   139.295,
+   141.703,
+   "都可能让狗狗这样",
+   "Vets note that joint or back pain, or nerve and ear problems, can cause this."
+  ],
+  [
+   141.943,
+   145.598,
+   "这时候别自己猜，先录一段视频",
+   "Don't guess. Film a short video,"
+  ],
+  [
+   145.838,
+   148.887,
+   "带去给兽医看，上了年纪的狗狗",
+   "and show it to your vet. Keep a closer eye on older dogs."
+  ],
+  [
+   148.887,
+   150.922,
+   "尤其要多注意",
+   "and show it to your vet. Keep a closer eye on older dogs."
+  ],
+  [
+   151.162,
+   154.121,
+   "所以下次看到它转圈，别催它",
+   "So next time it circles, don't rush it. It's making its bed the old way."
+  ],
+  [
+   154.121,
+   157.436,
+   "它只是在按祖传的方法铺床",
+   "So next time it circles, don't rush it. It's making its bed the old way."
+  ],
+  [
+   157.676,
+   160.355,
+   "你家狗狗睡前一般转几圈？",
+   "How many circles does your dog do before bed? Tell me in the comments."
+  ],
+  [
+   160.355,
+   162.998,
+   "欢迎在评论区告诉我",
+   "How many circles does your dog do before bed? Tell me in the comments."
+  ]
+ ],
+ "chapters": [
+  [
+   9.057,
+   "① 祖先留下来的习惯"
+  ],
+  [
+   36.476,
+   "② 一个小实验"
+  ],
+  [
+   81.905,
+   "③ 其他几种说法"
+  ],
+  [
+   115.019,
+   "④ 转太多要留意"
+  ]
+ ]
+}
