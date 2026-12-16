@@ -1,0 +1,6 @@
+{
+  "name": "cat-mom-3d",
+  "private": true,
+  "description": "猫把你当妈咪 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
