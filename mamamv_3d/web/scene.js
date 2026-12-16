@@ -500,6 +500,7 @@ function drawHUD(sc, lt, gt) {
   txt(v >= 100 ? '认证妈妈' : '黏人 +1', x + 110, y + 360, 28, '#fff');
   ctx.globalAlpha = 1;
 }
+const LYRICS_ONLY_EN = true;   // 不显示英文翻译
 function drawLyric(sc, lt) {
   const { cap, en } = sc; if (!cap) return;
   const fade = clamp((sc.d - lt) / 0.25);
@@ -512,7 +513,7 @@ function drawLyric(sc, lt) {
   let xx = 540 - tw / 2;
   chars.forEach((c, i) => { const u = lt - i * per; if (u > 0) txt(c, xx + cw[i] / 2, y0 - 10 * (1 - smooth(u / 0.2)), Math.max(8, fs * back(u / 0.3)), '#ffe14a', '#5a2a4a', 14); xx += cw[i]; });
   let ew = 30; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
-  if (lt > 0.25) { ctx.globalAlpha = fade * clamp((lt - 0.25) / 0.3); txt(en, 540, y0 + 74, ew, '#fff', INK, 6); }
+  if (!LYRICS_ONLY_EN && lt > 0.25) { ctx.globalAlpha = fade * clamp((lt - 0.25) / 0.3); txt(en, 540, y0 + 74, ew, '#fff', INK, 6); }
   ctx.globalAlpha = 1;
 }
 
@@ -938,8 +939,9 @@ window.renderAt = (gt) => {
   sparkRoom.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
   composer.render();
   ctx.drawImage(renderer.domElement, 0, 0);
-  labels.forEach(f => f());
-  if (name === 'intro') {   // 开场标题卡
+  const LYRICS_ONLY = true;   // 屏幕上只留歌词: 不画标签/气泡/HUD/弹幕/标题卡
+  if (!LYRICS_ONLY) labels.forEach(f => f());
+  if (!LYRICS_ONLY && name === 'intro') {   // 开场标题卡
     const a = back((lt - 0.3) / 0.5), out_ = 1 - smooth((lt - 4.7) / 0.6);
     if (lt > 0.3) {
       ctx.save(); ctx.globalAlpha = out_; ctx.translate(540, 1250 + 8 * Math.sin(lt * 2)); ctx.scale(a, a);
@@ -949,7 +951,7 @@ window.renderAt = (gt) => {
       txt('词曲 · 演唱：珍妮', 0, 118, 30, '#9a7a92'); ctx.restore(); ctx.globalAlpha = 1;
     }
   }
-  if (name === 'end') {
+  if (!LYRICS_ONLY && name === 'end') {
     const a = smooth(lt / 0.8);
     ctx.globalAlpha = a;
     ctx.save(); ctx.translate(540, 480); ctx.scale(back(lt / 0.5), back(lt / 0.5));
@@ -961,8 +963,8 @@ window.renderAt = (gt) => {
     txt('你家猫也这样黏你吗？', 540, 620, 54, INK, '#ffffff', 10);
     ctx.globalAlpha = 1;
   }
-  if (gt >= 106.3 && gt < 129.2) { ctx.globalAlpha = clamp((gt - 106.3) / 0.5) * clamp((129.2 - gt) / 0.5); danmakuMV(gt, gt - 105.95); ctx.globalAlpha = 1; }
-  drawHUD(sc, lt, gt);
+  if (!LYRICS_ONLY && gt >= 106.3 && gt < 129.2) { ctx.globalAlpha = clamp((gt - 106.3) / 0.5) * clamp((129.2 - gt) / 0.5); danmakuMV(gt, gt - 105.95); ctx.globalAlpha = 1; }
+  if (!LYRICS_ONLY) drawHUD(sc, lt, gt);
   drawLyric(sc, lt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.4 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (shot && lt - shot >= 0 && lt - shot < 0.12) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - (lt - shot) / 0.12)})`; ctx.fillRect(0, 0, W, H); }
