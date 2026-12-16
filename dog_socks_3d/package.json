@@ -1,0 +1,6 @@
+{
+  "name": "dog-socks-3d",
+  "private": true,
+  "description": "你家的狗喜欢叼你的鞋和袜子吗 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
