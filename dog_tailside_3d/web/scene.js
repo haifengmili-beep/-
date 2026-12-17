@@ -401,8 +401,7 @@ function setup(name, lt, dur, gt, B) {
       const orb = lerp(-1.1, 0, smooth(lt / 3.5));   // 从侧后方绕到正后方
       L(() => { const [x, y] = projW(-1.9, 0.05, 0.2); pill('狗的右', x, y + 60, 46, RIGHT_C, '#fff', lt - 1.4); });
       L(() => { const [x, y] = projW(1.9, 0.05, 0.2); pill('狗的左', x, y + 60, 46, LEFT_C, '#fff', lt - 1.4); });
-      L(() => card('左右按狗狗自己的身体算', lt - 0.8, 0, LAV));
-      L(() => card('站在它身后：它的右 ＝ 你的右', lt - b(1) - 0.5, 1, RIGHT_C));
+      L(() => card('左右 ＝ 狗狗自己的左右', lt - 0.8, 0, LAV));
       L(() => { if (lt > b(1) + 2) gauge(dog.tailAngle(gt, o), o.wagSide, lt - b(1) - 2); });
       return { camPos: [Math.sin(orb) * 5.8, 3.2, -Math.cos(orb) * 5.8], camTgt: [0, 0.9, 0.3] };
     }
