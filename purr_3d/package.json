@@ -1,0 +1,6 @@
+{
+  "name": "purr-3d",
+  "private": true,
+  "description": "假如猫的呼噜声每分钟大一倍 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
