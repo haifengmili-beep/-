@@ -33,8 +33,8 @@ const LINES = [
   [93.9, 100.4, '혼자서도 하루는 흘러가는데', '一个人的日子，也在慢慢流走'],
   [101.4, 107.4, '빈자리는 점점 커져만 가', '可身边的空位，越来越大'],
   [107.9, 114.4, '이 밤이 지나도 난 여기 있을게', '就算今夜过去，我也会在这里'],
-  [114.9, 122.4, '고양이만 내 마음을 알아줘', '只有猫，懂我的心'],
-  [122.9, 130.9, '따뜻한 털 위로 눈물이 떨어져', '眼泪落在它暖暖的毛上'],
+  [114.9, 122.4, '친구가 말없이 곁에 있어 줘', '朋友什么也没说，只是陪着我'],
+  [122.9, 130.9, '네 어깨 위로 눈물이 떨어져', '眼泪落在你的肩膀上'],
   [131.4, 137.9, '내 마음은 아직 이 강가에 있어', '我的心，还留在这条江边'],
   [138.4, 144.9, '언젠가 네가 뒤돌아본다면', '如果有一天，你回头看'],
   [145.4, 151.9, '불빛을 따라 이 길로 와 줘', '就顺着灯光，走到这条路上'],
@@ -221,7 +221,7 @@ const fBase = new THREE.Mesh(rbox(28, 0.2, 0.6, 0.05), std('#5a4a8a', { emissive
 
 // ------------------------------------------------------------------ 角色 + 粒子
 const girl = makeGirlE({ cap: 'pink' }); scene.add(girl.root);
-const cat = makeCat(); scene.add(cat.root);
+const friend = makePerson(); scene.add(friend.root);   // 好朋友 (青绿连衣裙 + 蝴蝶结)
 const boy = makeBoy(); scene.add(boy.root);
 const walkers = Array.from({ length: 7 }, (_, i) => { const w = makeWalker(i * 13 + 5); scene.add(w.root); return w; });
 const G = new THREE.Vector3(0.95, 0, -0.35), PILLAR = new THREE.Vector3(0, 1.26, -1.0);
@@ -340,14 +340,14 @@ function setup(sec, lt, sd, t) {
   const p = clamp(lt / sd), e = smooth(p);
   // 默认状态
   girl.root.position.copy(G); girl.root.rotation.set(0, Math.PI, 0); girl.root.scale.setScalar(1);
-  cat.root.position.copy(PILLAR); cat.root.rotation.set(0, Math.PI, 0); cat.root.scale.setScalar(0.5);
+  friend.root.position.set(0, -50, 0); friend.root.rotation.set(0, Math.PI, 0);
   boy.root.visible = false; walkers.forEach(w => w.root.visible = false);
   Object.values(SEASON).forEach(s => s.visible = false);
   gather.visible = false; orb.visible = false; lantern.visible = false; lanternGlow.visible = false;
   hearts.forEach(h => h.visible = false); tears.forEach(s => s.visible = false);
   pathL.forEach(l => { l.g.visible = false; });
   setSky(SKY.night, SKY.night, 0);
-  let go = { headYaw: 0.12 * Math.sin(t * 0.5), look: 0 }, co = { yaw: -0.25 + 0.15 * Math.sin(t * 0.7), tilt: 0.1 * Math.sin(t * 0.9), tails: { mode: 'single' } };
+  let go = { headYaw: 0.12 * Math.sin(t * 0.5), look: 0 }, fo = null;
   let pos = V(0, 3, 8), tgt = V(0, 2, -10), fov = 36;
   switch (sec) {
     case 'intro': {
@@ -410,7 +410,6 @@ function setup(sec, lt, sd, t) {
       orb.visible = true; orb.position.copy(hand); orb.scale.setScalar(0.3 + 1.1 * smooth(lt / 6) + 0.1 * Math.sin(t * 4));
       pos = LV(V(2.6, 2.6, -4.8), V(2.2, 2.4, -4.2), e); tgt = V(0.95, 1.85, -0.4); fov = 36;
       go = { cup: smooth(lt / 0.8), headPitch: 0.3, headYaw: 0, look: 0 };
-      co = { ...co, yaw: 0.4, pitch: -0.2 };
       break;
     }
     case 'c1d': {      // 放飞爱心灯笼
@@ -420,7 +419,6 @@ function setup(sec, lt, sd, t) {
       orb.visible = lt < 1.0; orb.position.copy(lp); orb.scale.setScalar(1.3);
       pos = LV(V(1.6, 1.5, 5.2), V(1.4, 1.7, 4.6), e); tgt = LV(V(0.95, 2.6, -2), lp, 0.6 + 0.4 * up); fov = 40;
       go = { release: rl * (1 - smooth((lt - 3.0) / 1.0)), headPitch: -0.35 * up, look: 0 };
-      co = { ...co, pitch: -0.4, yaw: 0 };
       break;
     }
     case 'c1e': {      // 航拍全景
@@ -432,47 +430,44 @@ function setup(sec, lt, sd, t) {
     case 'walk': {     // 她独自沿江走, 猫跟着
       const x = lerp(5, -5.8, lt / sd);
       girl.root.position.set(x, 0, 0.9); girl.root.rotation.y = -Math.PI / 2;
-      cat.root.position.set(x + 1.8, 0, 1.15); cat.root.rotation.y = -Math.PI / 2; cat.root.scale.setScalar(0.42);
       pos = V(x - 1.2, 2.4, 7.0); tgt = V(x - 1.6, 1.9, 0.4); fov = 36;
       go = { walk: 1, headYaw: 0.1 * Math.sin(t), headPitch: 0.12, look: 0 };
-      co = { walk: 1, yaw: -0.3, tails: { mode: 'single' } };
       break;
     }
     case 'bench': {    // 空长椅, 他的轮廓一闪一闪
       girl.root.position.set(-5.6, 0, 1.0); girl.root.rotation.y = -Math.PI / 2 - 0.5;
-      cat.root.position.set(-4.6, 0, 1.6); cat.root.rotation.y = -Math.PI / 2 - 0.3; cat.root.scale.setScalar(0.42);
       const fl = Math.max(0, Math.sin(lt * 1.3)) * (0.35 + 0.15 * Math.sin(t * 13)) * (lt < 5 ? 1 : 0);
       boy.root.position.set(-7.6, 0, 0.75); boy.root.rotation.y = 0.2; boy.update(t, { a: fl });
       pos = LV(V(-6.4, 2.3, 7.0), V(-6.6, 2.2, 6.2), e); tgt = V(-6.8, 1.5, 0.5); fov = 36;
       go = { headYaw: 0.3, headPitch: 0.3, look: 0.6 };
-      co = { yaw: 0.3, pitch: -0.2, tails: { mode: 'single' } };
       break;
     }
     case 'c2low': {    // 贴着水面看喷泉
       pos = LV(V(4.5, -0.35, -3.2), V(-3.5, -0.3, -3.4), e); tgt = V(0, 3.2, -10); fov = 46;
-      girl.root.position.set(-5.6, 0, 1.0); girl.root.rotation.y = Math.PI; cat.root.position.copy(PILLAR);
+      girl.root.position.set(-5.6, 0, 1.0); girl.root.rotation.y = Math.PI;
       break;
     }
-    case 'cat': {      // 只有猫懂她: 猫抬头看她, 她伸手摸
-      pos = LV(V(-1.2, 2.2, -3.9), V(-0.9, 2.1, -3.4), e); tgt = V(0.25, 1.6, -0.9); fov = 34;
-      go = { pet: lt > 1.2, headYaw: 0.5, headPitch: 0.35, look: 1 };
-      co = { yaw: 0.7 + 0.25 * Math.sin(t * 2.2), pitch: -0.35, tilt: 0.25 * Math.sin(t * 1.7), eyes: lt > 2 ? 'happy' : 'normal', tails: { mode: 'single' } };
-      if (lt > 2.5) hearts.slice(0, 5).forEach((h, i) => { h.visible = true; const u = ((lt - 2.5) * 0.35 + i / 5) % 1; h.position.set(0.2 + 0.4 * Math.sin(i * 2), 2.2 + u * 1.6, -1.0); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
+    case 'cat': {      // 朋友走过来, 默默站在她身边, 拍拍她的肩
+      const FX = G.x + 1.15, k = smooth(lt / 2.4), fx = lerp(G.x + 6, FX, k);
+      friend.root.position.set(fx, 0, G.z); friend.root.rotation.y = k < 1 ? lerp(-Math.PI / 2, -Math.PI, smooth((lt - 1.8) / 0.6)) : Math.PI;
+      pos = LV(V(4.6, 2.8, -7.4), V(4.0, 2.7, -6.5), e); tgt = V(G.x + 0.8, 1.9, -0.4); fov = 36;
+      go = { headYaw: lt > 2.2 ? -0.45 : 0.1 * Math.sin(t * 0.6), headPitch: lt > 2.2 ? 0.1 : 0.2, look: lt > 2.2 ? 1 : 0 };
+      fo = { walk: k < 1 ? 1 : 0, reach: lt > 3.0, headYaw: k < 1 ? 0 : 0.45 };
       break;
     }
-    case 'hug': {      // 抱着猫, 眼泪闪光
-      cat.root.position.set(G.x, 1.3, G.z - 0.45); cat.root.rotation.set(0, Math.PI, 0); cat.root.scale.setScalar(0.42);
-      pos = LV(V(1.9, 2.9, -4.3), V(1.6, 2.8, -3.6), e); tgt = V(0.95, 2.05, -0.4); fov = 34;
-      go = { hug: 1, headPitch: 0.25, headTilt: 0.15, headYaw: 0, look: 0 };
-      co = { yaw: 0, pitch: -0.1, eyes: 'happy', tails: { mode: 'single' } };
-      tears.forEach((s, i) => { const u = ((lt * 0.45 + i / 6) % 1); s.visible = lt > 1.5; s.position.set(G.x + (i % 2 ? -0.18 : 0.18), 2.55 - u * 1.0, G.z - 0.42); s.material.opacity = 1 - u; });
+    case 'hug': {      // 朋友从侧面抱住她, 她低头流泪
+      friend.root.position.set(G.x + 0.78, 0, G.z + 0.05); friend.root.rotation.y = -Math.PI / 2;
+      pos = LV(V(G.x + 1.0, 2.6, -6.6), V(G.x + 0.8, 2.55, -5.7), e); tgt = V(G.x + 0.4, 1.85, G.z); fov = 36;
+      go = { headPitch: 0.28, headTilt: -0.12, headYaw: 0.1, look: 0 };
+      fo = { hug: 1, headPitch: 0.12, headYaw: 0, headTilt: 0.15 };
+      tears.forEach((s, i) => { const u = ((lt * 0.45 + i / 6) % 1); s.visible = lt > 1.5; s.position.set(G.x + (i % 2 ? -0.17 : 0.17), 2.4 - u * 0.9, G.z - 0.45); s.material.opacity = 1 - u; });
       break;
     }
-    case 'heart': {    // 大屏亮出大爱心
-      cat.root.position.set(G.x, 1.3, G.z - 0.45); cat.root.scale.setScalar(0.42);
+    case 'heart': {    // 两个人并肩, 大屏亮出大爱心
+      friend.root.position.set(G.x + 1.15, 0, G.z);
       pos = LV(V(0.2, 2.4, 5.8), V(0.8, 2.7, 4.8), e); tgt = V(4, 5, -26); fov = 38;
-      go = { hug: 1, headPitch: -0.1, look: 0 };
-      co = { yaw: 0, eyes: 'happy', tails: { mode: 'single' } };
+      go = { headPitch: -0.1, headYaw: -0.15, look: 0 };
+      fo = { headPitch: -0.1, headYaw: 0.1, wave: lt > 3.5 };
       break;
     }
     case 'lanterns': { // 灯笼一盏盏亮起, 铺成一条路
@@ -491,7 +486,6 @@ function setup(sec, lt, sd, t) {
       boy.root.position.set(-36, 0, 1.8); boy.root.rotation.y = Math.PI / 2; boy.update(t, { a: 0.35 * smooth((lt - 2) / 2) });
       pos = LV(V(4.5, 2.8, 4.6), V(4.0, 2.6, 4.0), e); tgt = V(-16, 1.8, 0.6); fov = 38;
       go = { headYaw: 1.0, look: 1 };
-      co = { yaw: -0.9, tails: { mode: 'single' } };
       break;
     }
     case 'finale': {   // 喷泉全开, 爱心灯笼升空, 摇臂升起
@@ -499,18 +493,17 @@ function setup(sec, lt, sd, t) {
       hearts.forEach((h, i) => { h.visible = true; const u = (lt * 0.18 + i / 24) % 1; h.position.set(-12 + (i * 5.3) % 24, 1 + u * 14, -3 - (i * 3.7) % 10); h.scale.setScalar(0.5 * Math.sin(Math.PI * u) + 0.02); });
       pos = LV(V(1.6, 2.6, 6.2), V(0, 14, 18), e); tgt = LV(V(0.6, 2.4, -5), V(0, 7, -34), e); fov = 40;
       go = { headPitch: -0.2, headYaw: 0, look: 0 };
-      co = { pitch: -0.3, yaw: 0, eyes: 'happy', tails: { mode: 'single' } };
       break;
     }
   }
-  return { pos, tgt, fov, go, co };
+  return { pos, tgt, fov, go, fo };
 }
 
 window.renderAt = (t) => {
   let si = SECS.length - 1; while (si > 0 && t < SECS[si][1]) si--;
   const [sec, s0] = SECS[si], s1 = si + 1 < SECS.length ? SECS[si + 1][1] : TOTAL, lt = t - s0, sd = s1 - s0;
   const cam = setup(sec, lt, sd, t);
-  girl.update(t, cam.go); cat.update(t, cam.co);
+  girl.update(t, cam.go); if (cam.fo) friend.update(t, cam.fo); friend.root.visible = !!cam.fo;
   const beat = choreograph(t, sec, clamp(lt / sd));
   // 镜头: 缓慢推轨 + 轻微手持晃动; 副歌随鼓点轻颤
   camera.fov = cam.fov; camera.updateProjectionMatrix();
