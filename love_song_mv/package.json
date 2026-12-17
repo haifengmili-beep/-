@@ -1,0 +1,6 @@
+{
+  "name": "love-song-mv",
+  "private": true,
+  "description": "내 사랑은 아직 끝나지 않았어 — 韩中双语 3D 歌词 MV",
+  "dependencies": { "three": "0.165.0" }
+}
