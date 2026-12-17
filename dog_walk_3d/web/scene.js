@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
          makeDog, makePerson } from './lib.js';
+import { makeGirl, patTex } from './girl.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -180,9 +181,39 @@ const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff')
 
 // ------------------------------------------------------------------ 角色
 const dog = makeDog(); scene.add(dog.root);
+// 造型 E2: 狗狗戴同款蓝色棒球帽 + 天空蓝爱心领巾 (和主人的爱心大T 配套)
+let dogBandana;
+{
+  dog.tag.visible = false;
+  const cap = new THREE.Group(), cm = std('#3f7fd6'), w = 0.82, d = 0.72;
+  const crown = box(w, w * 0.32, d, cm, w * 0.14); crown.position.y = w * 0.1; cap.add(crown);
+  const brim = box(w * 0.8, w * 0.05, d * 0.5, cm, 0.02); brim.position.set(0, -w * 0.03, d * 0.68); brim.rotation.x = 0.12; cap.add(brim);
+  const btn = box(w * 0.1, w * 0.06, w * 0.1, '#ffffff', 0.01); btn.position.y = w * 0.28; cap.add(btn);
+  const logo = box(w * 0.22, w * 0.16, 0.02, '#ffffff', 0.01); logo.position.set(0, w * 0.12, d / 2 + 0.005); cap.add(logo);
+  const hrt = box(w * 0.09, w * 0.09, 0.02, '#ff6f91', 0.01); hrt.position.set(0, w * 0.12, d / 2 + 0.015); hrt.rotation.z = Math.PI / 4; cap.add(hrt);
+  cap.position.set(0, 0.97, 0.06); cap.rotation.z = 0.12; dog.headPivot.add(cap);
+  const bt = patTex('heart', '#86bdf0', ['#ffffff', '#ff8fab']);
+  dogBandana = mesh(new THREE.ConeGeometry(0.5, 0.56, 3), std('#ffffff', { map: bt, emissive: new THREE.Color('#86bdf0'), emissiveIntensity: 0.15 }));
+  dogBandana.scale.z = 0.22; dogBandana.rotation.set(Math.PI, 0, 0); dogBandana.position.set(0, 0.92, 0.46); dog.bodyPivot.add(dogBandana);
+  dog.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
 const bigDog = makeDog({ body: '#9a8fae', head: '#b3a9c6', ear: '#5e5472', muzzle: '#e9e4f2', tail: '#9a8fae', tip: '#5e5472', paw: '#e9e4f2', collar: '#3d3550' });
 bigDog.root.scale.setScalar(1.45); scene.add(bigDog.root);
-const person = makePerson(); scene.add(person.root);
+// 主人: 造型 E2 女生 (长卷发 + 蓝色棒球帽 + 爱心大T + 牛仔短裤), 包一层和原来一样的接口 (hold / pull / walk / worry)
+const girl = makeGirl('E2'); scene.add(girl.root);
+const person = {
+  root: girl.root, hand: new THREE.Object3D(),
+  update(t, o = {}) {
+    const q = { headYaw: o.headYaw, wave: o.wave, shock: o.shock };
+    if (o.walk) Object.assign(q, { walk: true, walkAmp: 0.45 * o.walk, walkHz: 8 });
+    if (o.hold) Object.assign(q, { armRZ: 0.2, armRX: -0.75 + (o.pull || 0) * 0.5 + 0.05 * Math.sin(t * 3) });
+    if (o.worry) Object.assign(q, { armLZ: -0.5, armLX: -1.1 + 0.08 * Math.sin(t * 4) });
+    girl.root.visible = true; girl.update(t, q);
+    if (o.walk) girl.root.position.y += o.walk * 0.04 * Math.abs(Math.sin(t * 8));
+    girl.root.rotation.x = -(o.pull || 0) * 0.12;
+  },
+};
+person.hand.position.set(0, -0.86, 0.02); girl.arms[1].add(person.hand);
 const strangers = [
   makePerson({ dress: '#f6b93b', dressDk: '#d99a1f', hair: '#2a2028', hairHi: '#3e3040', shoe: '#5b8fe0', bow: '#5b8fe0' }),
   makePerson({ dress: '#8f7be0', dressDk: '#7262c4', hair: '#d9a35c', hairHi: '#e8b874', shoe: '#ffffff', bow: '#ffd34d' }),
@@ -338,7 +369,7 @@ function setup(name, lt, dur, gt) {
       dog.update(gt, { crouch: k, yaw: lerp(0, -0.7, k), pitch: 0.15 * k, ears: 0.5 * k, tuck: 0.3, wag: 0.05, eyes: k > 0.5 ? 'normal' : 'normal', brow: 'worry', mouth: 'flat', tug: 0.25 * pull });
       setLeash(0.15);
       camPos = [0.2, 2.1, 8.6]; camTgt = [0.1, 1.1, -0.5];
-      L(() => { const [x, y] = proj(person.root, [0, 3.6, 0]); bubble('出门啦～', x, y, 46, lt - 0.1); });
+      L(() => { const [x, y] = proj(person.root, [0, 4.1, 0]); bubble('出门啦～', Math.min(x, 900), y, 46, lt - 0.1); });
       L(() => { const [x, y] = proj(dog.root, [0, 2.0, 0]); pop('不去！', x + 170, y + 60, 84, RED, lt - 1.0); });
       L(() => pill('趴地刹车 ×1', 540, 1260, 44, PINK, '#fff', lt - 1.7));
       break;
@@ -479,12 +510,14 @@ function setup(name, lt, dur, gt) {
   return { camPos, camTgt };
 }
 
+function swayBandana(gt) { dogBandana.rotation.z = 0.06 * Math.sin(gt * 4); }
 const SHAKE = { noise: 0.025, harness: 0.035 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
   labels = [];
   const { camPos, camTgt } = setup(name, lt, dur, gt);
+  swayBandana(gt);
   // 镜头: 冲进去回弹 + 慢推 + 手持晃动
   const push = 1 - 0.05 * (lt / dur) - 0.14 * (1 - back(lt / 0.45));
   let sh = SHAKE[name] || 0;

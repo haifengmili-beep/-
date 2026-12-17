@@ -76,8 +76,8 @@ export function makeSparkles(n, boxSize, color, size, seed, rise = 0.12) {
 }
 
 
-// ------------------------------------------------------------------ 奶油色方块狗 (大方头 + 方眼白高光 + 垂耳 + 嘴套; 身上是小骨头/小爪印花纹)
-export const DOG = { head: '#fdeedd', body: '#fbe3c8', ear: '#e7a676', earIn: '#f6c9a3', muzzle: '#fff8ef', tail: '#f7d6b3', tip: '#e7a676', paw: '#fff3e6' };
+// ------------------------------------------------------------------ 浅棕方块狗 (造型 E2: 大方头 + 方眼白高光 + 垂耳 + 白嘴套; 身上是白/天蓝/粉色小骨头)
+export const DOG = { head: '#f6d3a4', body: '#f6d3a4', ear: '#e6b57e', earIn: '#f7b0a0', muzzle: '#fff6ea', tail: '#f6d3a4', tip: '#e6b57e', paw: '#fff6ea', nose: '#4a2c2c' };
 
 function drawDogFace(g, s) {
   const w = 520, h = 440; g.clearRect(0, 0, w, h);
@@ -137,10 +137,12 @@ function drawMouth(g, s) {   // 嘴套正面: 嘴 + 舌头
 // 身体花纹: 小骨头 + 小爪印
 const dogTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = DOG.body; g.fillRect(0, 0, w, h);
-  const r = rng(12), cols = ['#f2a37b', '#ffffff', '#a6cdf2', '#f59fb5'];
-  const bone = (x, y, a, c) => {
-    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c;
-    g.fillRect(-14, -4, 28, 8); for (const bx of [-14, 14]) for (const by of [-5, 5]) { g.beginPath(); g.arc(bx, by, 6, 0, 7); g.fill(); }
+  const r = rng(12), cols = ['#ffffff', '#86bdf0', '#ff8fab', '#ffffff'];
+  const bone = (x, y, a, c) => {   // 带深色描边的小骨头
+    g.save(); g.translate(x, y); g.rotate(a);
+    const shape = () => { g.beginPath(); g.rect(-15, -4.5, 30, 9); for (const bx of [-15, 15]) for (const by of [-5.5, 5.5]) { g.moveTo(bx + 6.5, by); g.arc(bx, by, 6.5, 0, 7); } };
+    g.fillStyle = '#b98a68'; g.save(); g.scale(1.14, 1.3); shape(); g.fill(); g.restore();
+    g.fillStyle = c; shape(); g.fill();
     g.restore();
   };
   const paw = (x, y, a, c) => {
@@ -151,7 +153,7 @@ const dogTex = canvasTex(256, 256, (g, w, h) => {
   };
   for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) {
     const x = gx * 128 + 40 + (gy % 2) * 46 + r() * 20, y = gy * 128 + 44 + r() * 36, a = (r() - 0.5) * 1.8;
-    const c = cols[(gx + gy * 2) % cols.length], fn = (gx + gy) % 2 ? paw : bone;
+    const c = cols[(gx + gy * 2) % cols.length], fn = bone;
     for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) fn(x + dx, y + dy, a, c);
   }
 });
@@ -180,12 +182,12 @@ export function makeDog(c = {}) {
     for (let i = 0; i < 5; i++) { const s = new THREE.Group(); s.position.y = i ? 0.16 : 0; const m = mesh(rbox(0.15 - i * 0.012, 0.2, 0.15 - i * 0.012, 0.05), i >= 3 ? tipMat : tailMat); m.position.y = 0.08; s.add(m); p.add(s); p = s; tsegs.push(s); } }
   // 项圈 / 胸背带
   const collar = new THREE.Group(); bodyPivot.add(collar);
-  const col = mesh(rbox(0.82, 0.14, 0.72, 0.06), std(c.collar || '#e8476a')); col.position.set(0, 1.18, 0.08); collar.add(col);
+  const col = mesh(rbox(0.82, 0.14, 0.72, 0.06), std(c.collar || '#7aa9d8')); col.position.set(0, 1.18, 0.08); collar.add(col);
   const tag = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 16), std('#ffd24a', { metalness: 0.4, roughness: 0.3 })); tag.rotation.x = Math.PI / 2; tag.position.set(0, 1.06, 0.45); collar.add(tag);
   const anchor = new THREE.Object3D(); anchor.position.set(0, 1.22, 0.1); bodyPivot.add(anchor);
   const harness = new THREE.Group(); bodyPivot.add(harness);
-  for (const z of [-0.05, -0.55]) { const b = mesh(rbox(0.96, 0.78, 0.14, 0.08), std('#4fb6e8')); b.position.set(0, 0.86, z); harness.add(b); }
-  const hb = mesh(rbox(0.3, 0.06, 0.64, 0.03), std('#4fb6e8')); hb.position.set(0, 1.24, -0.3); harness.add(hb);
+  for (const z of [-0.05, -0.55]) { const b = mesh(rbox(0.96, 0.78, 0.14, 0.08), std('#ff8fab')); b.position.set(0, 0.86, z); harness.add(b); }
+  const hb = mesh(rbox(0.3, 0.06, 0.64, 0.03), std('#ff8fab')); hb.position.set(0, 1.24, -0.3); harness.add(hb);
   const ring = mesh(new THREE.TorusGeometry(0.07, 0.025, 8, 16), std('#ffd24a', { metalness: 0.4 })); ring.position.set(0, 1.3, -0.3); harness.add(ring);
   harness.visible = false;
   // 头
@@ -195,7 +197,7 @@ export function makeDog(c = {}) {
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.88), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
   face.position.set(0, 0.42, 0.502); headPivot.add(face);
   const muz = mesh(rbox(0.56, 0.36, 0.34, 0.08), muzMat); muz.position.set(0, 0.16, 0.62); headPivot.add(muz);
-  const nose = mesh(rbox(0.24, 0.14, 0.1, 0.04), std('#2a1a22', { roughness: 0.3 })); nose.position.set(0, 0.29, 0.79); headPivot.add(nose);
+  const nose = mesh(rbox(0.24, 0.14, 0.1, 0.04), std(C.nose, { roughness: 0.3 })); nose.position.set(0, 0.29, 0.79); headPivot.add(nose);
   const mouthTex = canvasTex(256, 128, () => {});
   const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshStandardMaterial({ map: mouthTex, transparent: true, roughness: 0.6 }));
   mouth.position.set(0, 0.1, 0.792); headPivot.add(mouth);
@@ -208,7 +210,7 @@ export function makeDog(c = {}) {
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, shine: 0, brow: '', mouth: 'smile', tear: 0, t: 0 };
   return {
-    root, bodyPivot, headPivot, legs, ears, collar, harness, anchor, st,
+    root, bodyPivot, headPivot, legs, ears, collar, tag, harness, anchor, st,
     // o: yaw/pitch/tilt, eyes, brow, mouth, look, ears(0..1 后压), wag(0..1), tuck(0..1 夹尾巴), walk, hop, dropY,
     //    crouch(0..1 趴下), shake(发抖), pawLift(热地面抬脚), limp(瘸), harness(true=胸背带), tug(被拽 0..1)
     update(t, o = {}) {
@@ -256,7 +258,7 @@ export function makeDog(c = {}) {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';
