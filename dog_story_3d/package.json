@@ -1,0 +1,6 @@
+{
+  "name": "dog-story-3d",
+  "private": true,
+  "description": "狗狗见面的礼仪 (剧情版) — three.js 3D",
+  "dependencies": { "three": "0.165.0" }
+}
