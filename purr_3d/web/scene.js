@@ -5,7 +5,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson } from './lib.js';
+         makeCat } from './lib.js';
+import { makeGirl } from './girl.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -208,7 +209,8 @@ function waves(gt, pos, level, maxS, op = 1) {   // level 1..7: 圈数、速度�
 }
 
 const cat = makeCat(); scene.add(cat.root);
-const person = makePerson(); scene.add(person.root);
+const person = makeGirl('F'); scene.add(person.root);   // 主人: 低麻花辫 · 波点开衫 + 格纹裙
+{ const up = person.update; person.update = (t, o) => { person.root.visible = true; up(t, o); }; }
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 const stageBed = makeBed(); stageBed.scale.setScalar(1.05); scene.add(stageBed);
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }

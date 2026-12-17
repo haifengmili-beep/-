@@ -259,7 +259,7 @@ export function makeCat() {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';
