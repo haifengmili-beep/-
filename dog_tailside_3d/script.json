@@ -2,7 +2,7 @@
   "beats": [
   { "shot": "open", "zh": "狗狗摇尾巴，就一定是开心吗？还真不一定。", "en": "Does a wagging tail always mean a happy dog? Not necessarily." },
   { "shot": "compare", "zh": "意大利的研究者发现，狗狗尾巴更偏右边摇，和更偏左边摇，背后的情绪可能不一样。", "en": "Italian researchers found that wagging more to the right or more to the left may reflect different feelings." },
-  { "shot": "behind", "zh": "先说一句：我们说的左右，都是狗狗自己的左右。", "en": "Quick note: left and right here always mean the dog's own." },
+  { "shot": "behind", "zh": "这里说的左和右，都是以狗狗自己的方向来说的。", "en": "Left and right here are from the dog's own point of view." },
   { "shot": "lab", "chapter": "① 2007年的实验", "zh": "2007年，意大利巴里大学和的里雅斯特大学的研究者，在期刊《当代生物学》上发表了一项研究。", "en": "In 2007, researchers from the universities of Bari and Trieste published a study in Current Biology." },
   { "shot": "lab", "zh": "他们找了30只家养的狗，让它们待在笼子里，前面依次出现四种情况：自己的主人、一个陌生人、一只猫，还有一只陌生的、气势很强的大狗。", "en": "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog." },
   { "shot": "lab", "zh": "摄像机记录下尾巴每次摆动的角度。", "en": "Cameras recorded the angle of every wag." },

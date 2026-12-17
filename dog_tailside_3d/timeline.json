@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "dur": 144.1,
+ "dur": 144.3,
  "shots": [
   [
    0,
@@ -24,7 +24,7 @@
    ]
   ],
   [
-   16.5,
+   16.7,
    "lab",
    [
     0.0,
@@ -33,35 +33,35 @@
    ]
   ],
   [
-   41.2,
+   41.4,
    "owner",
    [
     0.0
    ]
   ],
   [
-   46.5,
+   46.7,
    "stranger",
    [
-    0.0
+    -0.0
    ]
   ],
   [
-   50.0,
+   50.2,
    "cat",
    [
-    0.0
+    -0.0
    ]
   ],
   [
-   53.7,
+   53.9,
    "bigdog",
    [
     0.0
    ]
   ],
   [
-   57.8,
+   58.0,
    "brain",
    [
     0.0,
@@ -69,21 +69,21 @@
    ]
   ],
   [
-   74.6,
+   74.8,
    "doubt",
    [
     0.0
    ]
   ],
   [
-   82.5,
+   82.7,
    "video",
    [
     0.0
    ]
   ],
   [
-   94.6,
+   94.8,
    "splitv",
    [
     0.0,
@@ -91,14 +91,14 @@
    ]
   ],
   [
-   109.0,
+   109.2,
    "robot",
    [
     0.0
    ]
   ],
   [
-   115.9,
+   116.1,
    "whole",
    [
     0.0,
@@ -106,14 +106,14 @@
    ]
   ],
   [
-   130.1,
+   130.3,
    "meet",
    [
     0.0
    ]
   ],
   [
-   135.0,
+   135.2,
    "end",
    [
     0.0
@@ -153,344 +153,344 @@
   ],
   [
    12.0,
-   14.065,
-   "先说一句，我们说的左右",
-   "Quick note: left and right here always mean the dog's own."
+   13.478,
+   "这里说的左和右",
+   "Left and right here are from the dog's own point of view."
   ],
   [
-   14.065,
-   16.29,
-   "都是狗狗自己的左右",
-   "Quick note: left and right here always mean the dog's own."
+   13.478,
+   16.49,
+   "都是以狗狗自己的方向来说的",
+   "Left and right here are from the dog's own point of view."
   ],
   [
-   16.5,
-   17.674,
+   16.7,
+   17.874,
    "2007年",
    "In 2007, researchers from the universities of Bari and Trieste published a study in Current Biology."
   ],
   [
-   17.674,
-   21.377,
+   17.874,
+   21.577,
    "意大利巴里大学和的里雅斯特大学的研究者",
    "In 2007, researchers from the universities of Bari and Trieste published a study in Current Biology."
   ],
   [
-   21.377,
-   25.39,
+   21.577,
+   25.59,
    "在期刊《当代生物学》上发表了一项研究",
    "In 2007, researchers from the universities of Bari and Trieste published a study in Current Biology."
   ],
   [
-   25.6,
-   27.705,
+   25.8,
+   27.905,
    "他们找了30只家养的狗",
    "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog."
   ],
   [
-   27.705,
-   29.305,
+   27.905,
+   29.505,
    "让它们待在笼子里",
    "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog."
   ],
   [
-   29.305,
-   32.253,
+   29.505,
+   32.453,
    "前面依次出现四种情况，自己的主人",
    "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog."
   ],
   [
-   32.253,
-   34.021,
+   32.453,
+   34.221,
    "一个陌生人，一只猫",
    "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog."
   ],
   [
-   34.021,
-   37.29,
+   34.221,
+   37.49,
    "还有一只陌生的，气势很强的大狗",
    "30 pet dogs waited in a cage. In front, one at a time: their owner, a stranger, a cat, and an unfamiliar, dominant big dog."
   ],
   [
-   37.5,
-   40.99,
+   37.7,
+   41.19,
    "摄像机记录下尾巴每次摆动的角度",
    "Cameras recorded the angle of every wag."
   ],
   [
-   41.2,
-   43.254,
+   41.4,
+   43.454,
    "结果是这样的，看到主人",
    "The results: seeing their owner, dogs wagged hard, clearly to the right;"
   ],
   [
-   43.254,
-   46.29,
+   43.454,
+   46.49,
    "狗狗尾巴摇得很起劲，明显偏右",
    "The results: seeing their owner, dogs wagged hard, clearly to the right;"
   ],
   [
-   46.5,
-   49.79,
+   46.7,
+   49.99,
    "看到陌生人，也偏右，但幅度小一些",
    "a stranger: also to the right, but smaller;"
   ],
   [
-   50.0,
-   52.175,
+   50.2,
+   52.375,
    "看到猫，还是偏右，但摇得慢",
    "a cat: still to the right, but slow and restrained;"
   ],
   [
-   52.175,
-   53.49,
+   52.375,
+   53.69,
    "动作收着",
    "a cat: still to the right, but slow and restrained;"
   ],
   [
-   53.7,
-   55.485,
+   53.9,
+   55.685,
    "而看到那只陌生大狗",
    "and the strange big dog: the wag shifted to the left."
   ],
   [
-   55.485,
-   57.59,
+   55.685,
+   57.79,
    "尾巴就变成了偏左",
    "and the strange big dog: the wag shifted to the left."
   ],
   [
-   57.8,
-   59.969,
+   58.0,
+   60.169,
    "研究者的解释和大脑有关",
    "The researchers point to the brain. One idea: the left side handles 'approach', the right side 'withdraw'."
   ],
   [
-   59.969,
-   63.005,
+   60.169,
+   63.205,
    "一种说法是，左脑更多管“想靠近”",
    "The researchers point to the brain. One idea: the left side handles 'approach', the right side 'withdraw'."
   ],
   [
-   63.005,
-   65.49,
+   63.205,
+   65.69,
    "右脑更多管“想躲开”",
    "The researchers point to the brain. One idea: the left side handles 'approach', the right side 'withdraw'."
   ],
   [
-   65.7,
-   67.75,
+   65.9,
+   67.95,
    "大脑控制身体又是交叉的",
    "The brain controls the body crosswise. So wanting to approach: tail to the right. Wanting to back off: to the left."
   ],
   [
-   67.75,
-   70.456,
+   67.95,
+   70.656,
    "左脑管右半边，所以想靠近的时候",
    "The brain controls the body crosswise. So wanting to approach: tail to the right. Wanting to back off: to the left."
   ],
   [
-   70.456,
-   72.998,
+   70.656,
+   73.198,
    "尾巴偏右，想后退，紧张的时候",
    "The brain controls the body crosswise. So wanting to approach: tail to the right. Wanting to back off: to the left."
   ],
   [
-   72.998,
-   74.39,
+   73.198,
+   74.59,
    "尾巴偏左",
    "The brain controls the body crosswise. So wanting to approach: tail to the right. Wanting to back off: to the left."
   ],
   [
-   74.6,
-   76.289,
+   74.8,
+   76.489,
    "不过这还只是推测",
    "But it's only a hypothesis. The study never measured brains, and some scientists find it too simple."
   ],
   [
-   76.289,
-   79.044,
+   76.489,
+   79.244,
    "研究并没有直接去测狗狗的大脑",
    "But it's only a hypothesis. The study never measured brains, and some scientists find it too simple."
   ],
   [
-   79.044,
-   82.29,
+   79.244,
+   82.49,
    "也有学者觉得这个解释太简单了",
    "But it's only a hypothesis. The study never measured brains, and some scientists find it too simple."
   ],
   [
-   82.5,
-   85.546,
+   82.7,
+   85.746,
    "2013年，同一个团队又做了实验",
    "In 2013 the same team showed 43 dogs videos of dogs wagging left or right, while vests tracked the watchers' heart rates."
   ],
   [
-   85.546,
-   87.547,
+   85.746,
+   87.747,
    "他们让43只狗看视频",
    "In 2013 the same team showed 43 dogs videos of dogs wagging left or right, while vests tracked the watchers' heart rates."
   ],
   [
-   87.547,
-   89.897,
+   87.747,
+   90.097,
    "视频里的狗有的偏左摇尾巴",
    "In 2013 the same team showed 43 dogs videos of dogs wagging left or right, while vests tracked the watchers' heart rates."
   ],
   [
-   89.897,
-   90.854,
+   90.097,
+   91.054,
    "有的偏右",
    "In 2013 the same team showed 43 dogs videos of dogs wagging left or right, while vests tracked the watchers' heart rates."
   ],
   [
-   90.854,
-   94.39,
+   91.054,
+   94.59,
    "同时给看视频的狗穿上测心跳的背心",
    "In 2013 the same team showed 43 dogs videos of dogs wagging left or right, while vests tracked the watchers' heart rates."
   ],
   [
-   94.6,
-   97.312,
+   94.8,
+   97.512,
    "结果看到偏左摇的，狗狗心跳变快",
    "Left wags: heart rates rose and dogs looked more anxious. Right wags: they stayed much calmer."
   ],
   [
-   97.312,
-   99.532,
+   97.512,
+   99.732,
    "更容易紧张，看到偏右摇的",
    "Left wags: heart rates rose and dogs looked more anxious. Right wags: they stayed much calmer."
   ],
   [
-   99.532,
-   101.09,
+   99.732,
+   101.29,
    "就放松得多",
    "Left wags: heart rates rose and dogs looked more anxious. Right wags: they stayed much calmer."
   ],
   [
-   101.3,
-   102.806,
+   101.5,
+   103.006,
    "研究者自己也说",
    "The researchers say this doesn't mean dogs wag on purpose to talk; it may just be the body showing emotion."
   ],
   [
-   102.806,
-   105.553,
+   103.006,
+   105.753,
    "这不代表狗狗在故意用尾巴传话",
    "The researchers say this doesn't mean dogs wag on purpose to talk; it may just be the body showing emotion."
   ],
   [
-   105.553,
-   108.79,
+   105.753,
+   108.99,
    "可能只是情绪带出来的身体反应",
    "The researchers say this doesn't mean dogs wag on purpose to talk; it may just be the body showing emotion."
   ],
   [
-   109.0,
-   111.882,
+   109.2,
+   112.082,
    "加拿大还有一项用机器狗做的实验",
    "A Canadian study with a robot dog found something different, so this isn't settled yet."
   ],
   [
-   111.882,
-   113.192,
+   112.082,
+   113.392,
    "结果不太一样",
    "A Canadian study with a robot dog found something different, so this isn't settled yet."
   ],
   [
-   113.192,
-   115.69,
+   113.392,
+   115.89,
    "所以这件事还没有定论",
    "A Canadian study with a robot dog found something different, so this isn't settled yet."
   ],
   [
-   115.9,
-   117.186,
+   116.1,
+   117.386,
    "所以平时看狗",
    "So day to day, don't fixate on wag direction. The studies used cameras; your eyes may not catch it."
   ],
   [
-   117.186,
-   119.157,
+   117.386,
+   119.357,
    "别只盯着尾巴往哪边摇",
    "So day to day, don't fixate on wag direction. The studies used cameras; your eyes may not catch it."
   ],
   [
-   119.157,
-   121.3,
+   119.357,
+   121.5,
    "研究里是靠摄像机测角度",
    "So day to day, don't fixate on wag direction. The studies used cameras; your eyes may not catch it."
   ],
   [
-   121.3,
-   123.59,
+   121.5,
+   123.79,
    "肉眼不一定看得出来",
    "So day to day, don't fixate on wag direction. The studies used cameras; your eyes may not catch it."
   ],
   [
-   123.8,
-   125.437,
+   124.0,
+   125.637,
    "更靠谱的是看整体",
    "Read the whole dog: tail high or low, ears and body relaxed or stiff."
   ],
   [
-   125.437,
-   127.074,
+   125.637,
+   127.274,
    "尾巴放得高还是低",
    "Read the whole dog: tail high or low, ears and body relaxed or stiff."
   ],
   [
-   127.074,
-   129.89,
+   127.274,
+   130.09,
    "耳朵和身体是放松还是僵硬",
    "Read the whole dog: tail high or low, ears and body relaxed or stiff."
   ],
   [
-   130.1,
-   132.704,
+   130.3,
+   132.904,
    "遇到陌生狗狗，就算它在摇尾巴",
    "With a dog you don't know, even if it's wagging, don't rush to pet it."
   ],
   [
-   132.704,
-   134.79,
+   132.904,
+   134.99,
    "也先别急着伸手摸",
    "With a dog you don't know, even if it's wagging, don't rush to pet it."
   ],
   [
-   135.0,
-   137.337,
+   135.2,
+   137.537,
    "你注意过狗狗尾巴偏哪边吗？",
    "Have you noticed which way your dog wags? Tell me in the comments, and follow for more."
   ],
   [
-   137.337,
-   139.191,
+   137.537,
+   139.391,
    "评论区告诉我，关注我",
    "Have you noticed which way your dog wags? Tell me in the comments, and follow for more."
   ],
   [
-   139.191,
-   140.89,
+   139.391,
+   141.09,
    "一起读懂狗狗",
    "Have you noticed which way your dog wags? Tell me in the comments, and follow for more."
   ]
  ],
  "chapters": [
   [
-   16.5,
+   16.7,
    "① 2007年的实验"
   ],
   [
-   57.8,
+   58.0,
    "② 为什么会这样"
   ],
   [
-   82.5,
+   82.7,
    "③ 狗狗自己看得懂吗"
   ],
   [
-   115.9,
+   116.1,
    "④ 日常怎么看狗"
   ]
  ]
