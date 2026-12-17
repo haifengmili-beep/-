@@ -1,0 +1,6 @@
+{
+  "name": "dog-manners-3d",
+  "private": true,
+  "description": "狗狗的礼仪 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
