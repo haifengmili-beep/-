@@ -1,0 +1,6 @@
+{
+  "name": "dog-walk-3d",
+  "private": true,
+  "description": "狗狗为什么不喜欢出门 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
