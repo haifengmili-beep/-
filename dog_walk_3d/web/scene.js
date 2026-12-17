@@ -30,8 +30,6 @@ const SCENES = [
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['我家狗就这样', '原来不是懒', '刹车狗实锤', '马上换胸背带', '夏天先摸地面', '心疼狗狗', '涨知识了', '+1',
-  '汪汪汪', '慢慢来', '别再猛拽了', '它只是害怕', '哈哈哈哈', '学到了', '原来要看兽医'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', RED = '#ff3d5e', ORANGE = '#f07a2e';
 
 // ------------------------------------------------------------------ renderer + 调色
@@ -294,19 +292,6 @@ function drawCaption(sc, lt) {
   let ew = 28; ctx.font = `${ew}px ${FONT}`; while (ew > 18 && ctx.measureText(en).width > 1020) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (lt > 0.2) txt(en, 540, y0 + lines.length * 84 - 22, ew, '#fff', INK, 6);
 }
-function drawDanmaku(gt) {
-  const start = STARTS[IDX.harness], end = STARTS[IDX.why] + 0.3;
-  if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 1.6), r = rng(2027);
-  const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 60; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 300 + r() * 160, y = 130 + Math.floor(r() * 7) * 50;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
-    const x = W - (gt - t0) * sp;
-    if (x < -500 || x > W || !keep) continue;
-    txt(s, x, y, 38, col, INK, 6, 'left');
-  }
-}
 function soundRings(x, y, age, col = '#ffffff') {   // 声波
   ctx.lineCap = 'round';
   for (let k = 0; k < 4; k++) {
@@ -554,7 +539,6 @@ window.renderAt = (gt) => {
   }
   drawHUD(sc, lt, dur);
   drawCaption(sc, lt);
-  drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.97);
