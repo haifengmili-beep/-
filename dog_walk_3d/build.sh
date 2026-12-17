@@ -8,6 +8,6 @@ mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-0}" = 1 ] || rm -rf output/frames
 node render.js frames 0 299 & node render.js frames 299 597 & node render.js frames 597 896 & node render.js frames 896 1194 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
-  -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart \
+  -c:v libx264 -preset slow -crf 15 -tune animation -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/dog_walk_3d.mp4
 echo "done -> output/dog_walk_3d.mp4"

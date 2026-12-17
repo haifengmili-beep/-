@@ -20,7 +20,7 @@ export function canvasTex(w, h, draw, srgb = true) {
   const g = c.getContext('2d'); draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4; t.userData = { canvas: c, g };
+  t.anisotropy = 16; t.userData = { canvas: c, g };
   return t;
 }
 export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...o });

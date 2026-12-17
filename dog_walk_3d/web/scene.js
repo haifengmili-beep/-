@@ -36,14 +36,15 @@ const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV 
 
 // ------------------------------------------------------------------ renderer + 调色
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+const SS = 2;   // 超采样: 3D 画面按 2 倍分辨率 (2160×3840) 渲染再缩到 1080×1920, 边缘和贴图更清晰
+renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 900);
 const scene = new THREE.Scene();
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * SS, H * SS, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.18, 0.5, 1.0));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * SS / 2, H * SS / 2), 0.18, 0.5, 1.0));
 composer.addPass(new OutputPass());
 // 回忆(褐色) / 热浪(扭曲 + 暖色) / 暗角
 const grade = new ShaderPass({
@@ -66,7 +67,7 @@ const G = grade.uniforms;
 const out = document.getElementById('out'); const ctx = out.getContext('2d');
 
 const hemi = new THREE.HemisphereLight('#fff2f6', '#c99bb8', 1.5); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#fff0e0', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+const sun = new THREE.DirectionalLight('#fff0e0', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 { const c = sun.shadow.camera; c.left = -8; c.right = 8; c.top = 8; c.bottom = -8; c.near = 0.5; c.far = 40; }
@@ -236,8 +237,8 @@ function setLeash(sag) {
 const glowTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 60); gr.addColorStop(0, 'rgba(255,60,80,1)'); gr.addColorStop(0.5, 'rgba(255,60,80,0.5)'); gr.addColorStop(1, 'rgba(255,60,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
 const glows = [0, 1].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthTest: false, blending: THREE.AdditiveBlending })); scene.add(s); return s; });
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
-const sparkle = makeSparkles(90, [16, 9, 12], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkle);
-const petals = makeSparkles(55, [16, 9, 12], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
+const sparkle = makeSparkles(90, [16, 9, 12], '#fff4fa', 0.9 * SS, 7, 0.12); scene.add(sparkle);
+const petals = makeSparkles(55, [16, 9, 12], '#ff9fc2', 1.1 * SS, 11, -0.35); scene.add(petals);
 const heatPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 4), new THREE.MeshBasicMaterial({ color: '#ff7a3c', transparent: true, opacity: 0, depthWrite: false }));
 heatPlane.rotation.x = -Math.PI / 2; heatPlane.position.set(0, 0.07, 0.5); town.add(heatPlane);
 
@@ -531,7 +532,8 @@ window.renderAt = (gt) => {
   sparkle.position.x = petals.position.x = camTgt[0];
   G.uTime.value = gt;
   composer.render();
-  ctx.drawImage(renderer.domElement, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(renderer.domElement, 0, 0, W, H);
   labels.forEach(f => f());
   if (name === 'title') {
     const a = back(lt / 0.5);
@@ -555,6 +557,6 @@ window.renderAt = (gt) => {
   drawDanmaku(gt);
   if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > dur - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - dur + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
-  return out.toDataURL('image/jpeg', 0.9);
+  return out.toDataURL('image/jpeg', 0.97);
 };
 window.READY = true;
