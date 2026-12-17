@@ -752,3 +752,82 @@ export function makeWalker(seed) {
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return { root, update(t) { legs.forEach((l, i) => { l.position.z = (i ? 1 : -1) * 0.2 * Math.sin(t * 9); }); b.position.y = 1.35 + 0.03 * Math.abs(Math.sin(t * 9)); } };
 }
+
+// ------------------------------------------------------------------ 男主 “他”: 实体方块男生 (黑短发, 白T + 藏青夹克, 牛仔裤, 白球鞋)
+function drawBoyFace(g, s) {
+  const w = 300, h = 280; g.clearRect(0, 0, w, h);
+  g.fillStyle = 'rgba(240,140,140,0.35)';
+  for (const x of [56, 244]) { g.beginPath(); g.ellipse(x, 192, 26, 12, 0, 0, 7); g.fill(); }
+  for (const ex of [97, 203]) {
+    const ey = 142;
+    if (s.blink) { g.strokeStyle = '#2a1e22'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(ex, ey - 6, 22, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); continue; }
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex, ey, 25, 30, 0, 0, 7); g.fill();
+    g.fillStyle = '#4a3226'; g.beginPath(); g.ellipse(ex + s.look * 5, ey + 3, 20, 26, 0, 0, 7); g.fill();
+    g.fillStyle = '#1c1418'; g.beginPath(); g.ellipse(ex + s.look * 5, ey + 5, 11, 15, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ex - 7 + s.look * 5, ey - 8, 7, 8, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(ex + 8 + s.look * 5, ey + 14, 3.5, 0, 7); g.fill();
+    g.strokeStyle = '#1c1418'; g.lineWidth = 6; g.beginPath(); g.ellipse(ex, ey, 26, 31, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+  }
+  // 粗一点的直眉 + 温柔的微笑
+  g.strokeStyle = '#2a2026'; g.lineWidth = 10; g.lineCap = 'round';
+  for (const ex of [97, 203]) { g.beginPath(); g.moveTo(ex - 24, 88); g.lineTo(ex + 22, 82 + (ex > 150 ? 6 : 0) - (ex > 150 ? 0 : 0)); g.stroke(); }
+  g.strokeStyle = '#a0464e'; g.lineWidth = 6; g.beginPath(); g.arc(150, 206, 18, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+}
+export function makeMan() {
+  const root = new THREE.Group(), mats = [];
+  const M = (c, o = {}) => { const m = std(c, o); mats.push(m); return m; };
+  const B = (w, h, d, m, r) => mesh(rbox(w, h, d, r), m);
+  const skin = M('#f3c9ae'), hair = M('#2b2228'), hairHi = M('#3d3036'), jacket = M('#2f3f73'), jacketDk = M('#26335e'), tee = M('#f7f4f2');
+  const jeans = M('#4f6f9e'), jeansDk = M('#41608c'), shoe = M('#fbfafa'), sole = M('#d9d4d6');
+  const legG = new THREE.Group(), up = new THREE.Group(); root.add(legG, up);
+  for (const sx of [-1, 1]) {
+    const sh = B(0.29, 0.16, 0.4, shoe, 0.06); sh.position.set(sx * 0.18, 0.08, 0.04); legG.add(sh);
+    const so = B(0.3, 0.04, 0.42, sole, 0.01); so.position.set(sx * 0.18, 0.02, 0.04); legG.add(so);
+    const l = B(0.24, 0.86, 0.26, jeans, 0.06); l.position.set(sx * 0.18, 0.58, 0); legG.add(l);
+  }
+  const hip = B(0.66, 0.24, 0.42, jeansDk, 0.06); hip.position.y = 1.08; up.add(hip);
+  const torso = B(0.9, 0.86, 0.5, jacket, 0.1); torso.position.y = 1.6; up.add(torso);
+  const shirt = B(0.3, 0.74, 0.04, tee, 0.02); shirt.position.set(0, 1.62, 0.25); up.add(shirt);
+  for (const sx of [-1, 1]) { const lap = B(0.08, 0.6, 0.05, jacketDk, 0.02); lap.position.set(sx * 0.19, 1.68, 0.26); lap.rotation.z = sx * 0.12; up.add(lap); }
+  const neck = B(0.2, 0.12, 0.18, skin, 0.04); neck.position.y = 2.08; up.add(neck);
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 0.56, 1.94, 0); up.add(piv);
+    const a = B(0.22, 0.78, 0.26, jacket, 0.07); a.position.y = -0.36; piv.add(a);
+    const cf = B(0.23, 0.06, 0.27, jacketDk, 0.02); cf.position.y = -0.74; piv.add(cf);
+    const hnd = B(0.17, 0.17, 0.19, skin, 0.06); hnd.position.y = -0.86; piv.add(hnd);
+    arms.push(piv);
+  }
+  const headG = new THREE.Group(); headG.position.y = 2.12; up.add(headG);
+  const h = B(0.84, 0.8, 0.76, skin, 0.1); h.position.y = 0.42; headG.add(h);
+  const faceTex = canvasTex(300, 280, () => {});
+  const fm = new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }); mats.push(fm);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.73), fm); face.position.set(0, 0.38, 0.385); headG.add(face);
+  // 短发: 头顶 + 后脑 + 鬓角 + 侧分刘海
+  const top = B(0.92, 0.24, 0.84, hair, 0.1); top.position.set(0, 0.86, -0.01); headG.add(top);
+  const back = B(0.9, 0.5, 0.18, hair, 0.06); back.position.set(0, 0.62, -0.33); headG.add(back);
+  for (const sx of [-1, 1]) { const sd = B(0.08, 0.36, 0.5, hair, 0.03); sd.position.set(sx * 0.44, 0.66, -0.08); headG.add(sd); }
+  for (const [x, w_, r, y] of [[-0.22, 0.46, 0.18, 0.74], [0.2, 0.42, -0.08, 0.77]]) { const b = B(w_, 0.15, 0.12, hairHi, 0.05); b.position.set(x, y, 0.38); b.rotation.z = r; headG.add(b); }
+  const tuft = B(0.16, 0.12, 0.2, hair, 0.04); tuft.position.set(0.12, 1.0, 0.05); tuft.rotation.z = -0.4; headG.add(tuft);
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const st = { blink: false, look: 0 };
+  return {
+    root, headG,
+    // o: a(不透明度 0..1), walk, reach, hug, wave, headYaw/headPitch/headTilt, look
+    update(t, o = {}) {
+      const a = o.a ?? 1; root.visible = a > 0.01;
+      mats.forEach(m => { m.transparent = true; m.opacity = a; m.depthWrite = a > 0.95; });
+      const wk = o.walk || 0;
+      root.position.y = 0.02 * Math.sin(t * 2.2 + 1) + wk * 0.05 * Math.abs(Math.sin(t * 7));
+      st.blink = (t % 3.3) < 0.12; st.look = o.look ?? 0.5 * Math.sin(t * 0.6);
+      drawBoyFace(faceTex.userData.g, st); faceTex.needsUpdate = true;
+      legG.children.forEach((c, i) => { const side = i < 3 ? 1 : -1; c.position.z = (c.userData.z0 ??= c.position.z) + side * 0.18 * wk * Math.sin(t * 7); });
+      arms[0].rotation.set(0, 0, o.wave ? -2.5 + 0.35 * Math.sin(t * 8) : -0.08 - 0.03 * Math.sin(t * 2.2));
+      arms[1].rotation.set(0, 0, o.reach ? 1.2 + 0.06 * Math.sin(t * 4) : 0.08 + 0.03 * Math.sin(t * 2.2));
+      const hg = o.hug || 0;
+      if (hg) arms.forEach((p, i) => { const sx = i ? 1 : -1; p.rotation.x = -1.1 * hg; p.rotation.z = sx * 0.45 * hg; });
+      if (wk && !hg && !o.wave) { arms[0].rotation.x = 0.4 * wk * Math.sin(t * 7); arms[1].rotation.x = -0.4 * wk * Math.sin(t * 7); }
+      headG.rotation.set(o.headPitch || 0, o.headYaw ?? 0.12 * Math.sin(t * 0.7), (o.headTilt || 0) + 0.05 * Math.sin(t * 1.2));
+    },
+  };
+}

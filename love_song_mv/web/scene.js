@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, rng, canvasTex, std, rbox, mesh, box, heartTex, starTex, makeSparkles,
-         makeCat, makePerson, makeGirlE, makeBoy, makeWalker } from './lib.js';
+         makeCat, makePerson, makeGirlE, makeMan, makeBoy, makeWalker } from './lib.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -33,8 +33,8 @@ const LINES = [
   [93.9, 100.4, '혼자서도 하루는 흘러가는데', '一个人的日子，也在慢慢流走'],
   [101.4, 107.4, '빈자리는 점점 커져만 가', '可身边的空位，越来越大'],
   [107.9, 114.4, '이 밤이 지나도 난 여기 있을게', '就算今夜过去，我也会在这里'],
-  [114.9, 122.4, '친구가 말없이 곁에 있어 줘', '朋友什么也没说，只是陪着我'],
-  [122.9, 130.9, '네 어깨 위로 눈물이 떨어져', '眼泪落在你的肩膀上'],
+  [114.9, 122.4, '그날 너는 말없이 곁에 있어 줬지', '那天，你什么也没说，就陪在我身边'],
+  [122.9, 130.9, '네 품에 안겨 눈물이 흘렀어', '在你怀里，眼泪一直流'],
   [131.4, 137.9, '내 마음은 아직 이 강가에 있어', '我的心，还留在这条江边'],
   [138.4, 144.9, '언젠가 네가 뒤돌아본다면', '如果有一天，你回头看'],
   [145.4, 151.9, '불빛을 따라 이 길로 와 줘', '就顺着灯光，走到这条路上'],
@@ -221,7 +221,7 @@ const fBase = new THREE.Mesh(rbox(28, 0.2, 0.6, 0.05), std('#5a4a8a', { emissive
 
 // ------------------------------------------------------------------ 角色 + 粒子
 const girl = makeGirlE({ cap: 'pink' }); scene.add(girl.root);
-const friend = makePerson(); scene.add(friend.root);   // 好朋友 (青绿连衣裙 + 蝴蝶结)
+const friend = makeMan(); scene.add(friend.root);   // 回忆里的“他” (实体男生)
 const boy = makeBoy(); scene.add(boy.root);
 const walkers = Array.from({ length: 7 }, (_, i) => { const w = makeWalker(i * 13 + 5); scene.add(w.root); return w; });
 const G = new THREE.Vector3(0.95, 0, -0.35), PILLAR = new THREE.Vector3(0, 1.26, -1.0);
@@ -447,27 +447,27 @@ function setup(sec, lt, sd, t) {
       girl.root.position.set(-5.6, 0, 1.0); girl.root.rotation.y = Math.PI;
       break;
     }
-    case 'cat': {      // 朋友走过来, 默默站在她身边, 拍拍她的肩
-      const FX = G.x + 1.15, k = smooth(lt / 2.4), fx = lerp(G.x + 6, FX, k);
+    case 'cat': {      // 回忆: 他走过来, 默默站在她身边, 手搭上她的肩
+      const FX = G.x + 1.2, k = smooth(lt / 2.4), fx = lerp(G.x + 6, FX, k);
       friend.root.position.set(fx, 0, G.z); friend.root.rotation.y = k < 1 ? lerp(-Math.PI / 2, -Math.PI, smooth((lt - 1.8) / 0.6)) : Math.PI;
-      pos = LV(V(4.6, 2.8, -7.4), V(4.0, 2.7, -6.5), e); tgt = V(G.x + 0.8, 1.9, -0.4); fov = 36;
-      go = { headYaw: lt > 2.2 ? -0.45 : 0.1 * Math.sin(t * 0.6), headPitch: lt > 2.2 ? 0.1 : 0.2, look: lt > 2.2 ? 1 : 0 };
-      fo = { walk: k < 1 ? 1 : 0, reach: lt > 3.0, headYaw: k < 1 ? 0 : 0.45 };
+      pos = LV(V(4.6, 2.8, -7.4), V(4.0, 2.7, -6.5), e); tgt = V(G.x + 0.8, 1.95, -0.4); fov = 36;
+      go = { headYaw: lt > 2.2 ? -0.45 : 0.1 * Math.sin(t * 0.6), headPitch: lt > 2.2 ? 0.05 : 0.2, look: lt > 2.2 ? 1 : 0 };
+      fo = { walk: k < 1 ? 1 : 0, reach: lt > 3.0, headYaw: k < 1 ? 0 : 0.4, headPitch: 0.12, look: -1 };
       break;
     }
-    case 'hug': {      // 朋友从侧面抱住她, 她低头流泪
-      friend.root.position.set(G.x + 0.78, 0, G.z + 0.05); friend.root.rotation.y = -Math.PI / 2;
-      pos = LV(V(G.x + 1.0, 2.6, -6.6), V(G.x + 0.8, 2.55, -5.7), e); tgt = V(G.x + 0.4, 1.85, G.z); fov = 36;
-      go = { headPitch: 0.28, headTilt: -0.12, headYaw: 0.1, look: 0 };
-      fo = { hug: 1, headPitch: 0.12, headYaw: 0, headTilt: 0.15 };
+    case 'hug': {      // 他从侧面抱住她, 她低头流泪; 最后他散成光点
+      const dz = smooth((lt - 5.2) / 2.4);
+      friend.root.position.set(G.x + 0.8, 0, G.z + 0.05); friend.root.rotation.y = -Math.PI / 2;
+      if (dz > 0) { boy.root.position.copy(friend.root.position); boy.root.rotation.y = -Math.PI / 2; boy.update(t, { a: Math.min(1, dz * 4), dissolve: dz, drift: [0.3, 1, -2.5] }); }
+      pos = LV(V(G.x + 1.0, 2.6, -6.6), V(G.x + 0.8, 2.55, -5.7), e); tgt = V(G.x + 0.4, 1.9, G.z); fov = 36;
+      go = { headPitch: 0.28 - 0.3 * dz, headTilt: -0.14 * (1 - dz), headYaw: 0.1 + 0.4 * dz, look: dz > 0.3 ? 1 : 0 };
+      fo = { hug: 1, headPitch: 0.15, headYaw: 0, headTilt: 0.18, a: 1 - dz };
       tears.forEach((s, i) => { const u = ((lt * 0.45 + i / 6) % 1); s.visible = lt > 1.5; s.position.set(G.x + (i % 2 ? -0.17 : 0.17), 2.4 - u * 0.9, G.z - 0.45); s.material.opacity = 1 - u; });
       break;
     }
-    case 'heart': {    // 两个人并肩, 大屏亮出大爱心
-      friend.root.position.set(G.x + 1.15, 0, G.z);
+    case 'heart': {    // 又只剩她一个人, 大屏亮出大爱心
       pos = LV(V(0.2, 2.4, 5.8), V(0.8, 2.7, 4.8), e); tgt = V(4, 5, -26); fov = 38;
-      go = { headPitch: -0.1, headYaw: -0.15, look: 0 };
-      fo = { headPitch: -0.1, headYaw: 0.1, wave: lt > 3.5 };
+      go = { headPitch: -0.1, look: 0 };
       break;
     }
     case 'lanterns': { // 灯笼一盏盏亮起, 铺成一条路
