@@ -88,6 +88,11 @@ export const LOOKS = {
        bottom: 'jeans', wide: true, botC: '#d9b38c', botDk: '#b88f68', socks: 'ankle', shoe: 'sneaker', shoeC: '#e8455f' },
 };
 
+// 妈妈 (和女儿 D 同一画风): 低盘发 (黑发里夹着几缕白) + 和女儿同款小雏菊发夹 + 细框老花镜 · 玫瑰针织开衫 + 雾紫长裙
+LOOKS.M = { name: '妈妈 · 低盘发 + 老花镜', sub: '玫瑰针织开衫 + 雾紫长裙', hair: 'lowbun', bangs: 'side', hairC: ['#4a3438', '#a39aa0'], acc: '#ffd76a',
+  top: 'cardigan', topC: '#ec8fa6', topDk: '#d06f8a', pat: ['dots', ['#fff3e6', '#ffd0dc']], trim: '#fff3e6',
+  bottom: 'midi', botC: '#9a88c4', botDk: '#7c6aa8', socks: 'ankle', shoe: 'mary', shoeC: '#8a5a42', elder: true, glasses: true };
+
 // E 的蓝帽子版本: 深一点的海蓝色棒球帽, 和天空蓝爱心T 拉开层次
 LOOKS.E2 = { ...LOOKS.E, name: '长卷发 + 蓝色棒球帽 · 爱心大T + 牛仔短裤', sub: '天空蓝 + 海蓝 + 玫瑰粉', hatC: '#3f7fd6' };
 
@@ -310,6 +315,14 @@ export function makeGirl(look = 'E') {
   };
   const scrunchie = (parent, r = 0.11) => { const s_ = mesh(new THREE.TorusGeometry(r, 0.05, 8, 16), acc); s_.rotation.x = Math.PI / 2; parent.add(s_); return s_; };
   const chains = [];   // {piv, segs, base:[x,z], amp}
+  if (L.hair === 'lowbun') {   // 低盘发: 脑后一个圆发髻 + 一根发簪
+    const piv = new THREE.Group(); piv.position.set(0, 0.42, -0.5); headG.add(piv);
+    const bun = box(0.42, 0.36, 0.26, hair, 0.12); piv.add(bun);
+    const hi = box(0.2, 0.06, 0.05, hairHi, 0.02); hi.position.set(-0.06, 0.08, -0.13); piv.add(hi);
+    const pin = box(0.62, 0.05, 0.05, acc, 0.02); pin.position.set(0.05, 0.04, -0.06); pin.rotation.z = 0.35; piv.add(pin);
+    for (const sx of [-1, 1]) { const ball = box(0.08, 0.08, 0.08, acc, 0.03); ball.position.set(0.05 + sx * 0.3, 0.04 + sx * 0.11, -0.06); piv.add(ball); }
+    swingers.push({ g: piv, bun: true, ph: 0.3 });
+  }
   if (L.hair === 'buns') {
     for (const sx of [-1, 1]) {
       const piv = new THREE.Group(); piv.position.set(sx * 0.3, 0.96, -0.08); piv.rotation.z = -sx * 0.25; headG.add(piv);
@@ -407,7 +420,7 @@ export function makeGirl(look = 'E') {
   const strands = [];
   for (let i = 0; i < 5; i++) { const s_ = box(0.08, 0.45, 0.08, hair, 0.03); s_.position.set(-0.3 + i * 0.15, 0.95, -0.2); headG.add(s_); strands.push(s_); }
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, t: 0 };
+  const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, t: 0, elder: !!L.elder, glasses: !!L.glasses };
   return {
     root, look: L, arms, headG,
     hand(i = 1, v = new THREE.Vector3()) { v.set(0, -0.86, 0.02); return arms[i].localToWorld(v); },
