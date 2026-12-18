@@ -1,0 +1,6 @@
+{
+  "name": "cat-remember-3d",
+  "private": true,
+  "description": "猫真的比狗更难忘掉主人吗 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
