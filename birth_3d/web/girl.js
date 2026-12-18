@@ -93,6 +93,9 @@ LOOKS.M = { name: '妈妈 · 低盘发 + 老花镜', sub: '玫瑰针织开衫 + 
   top: 'cardigan', topC: '#ec8fa6', topDk: '#d06f8a', pat: ['dots', ['#fff3e6', '#ffd0dc']], trim: '#fff3e6',
   bottom: 'midi', botC: '#9a88c4', botDk: '#7c6aa8', socks: 'ankle', shoe: 'mary', shoeC: '#8a5a42', elder: true, glasses: true };
 
+// 二十八年前的妈妈: 同样的低盘发 + 雏菊发夹 + 玫瑰开衫, 头发全黑, 不戴眼镜
+LOOKS.M0 = { ...LOOKS.M, name: '年轻的妈妈', hairC: ['#3a2a2e', '#5a4048'], elder: false, glasses: false };
+
 // E 的蓝帽子版本: 深一点的海蓝色棒球帽, 和天空蓝爱心T 拉开层次
 LOOKS.E2 = { ...LOOKS.E, name: '长卷发 + 蓝色棒球帽 · 爱心大T + 牛仔短裤', sub: '天空蓝 + 海蓝 + 玫瑰粉', hatC: '#3f7fd6' };
 
@@ -419,14 +422,33 @@ export function makeGirl(look = 'E') {
   }
   const strands = [];
   for (let i = 0; i < 5; i++) { const s_ = box(0.08, 0.45, 0.08, hair, 0.03); s_.position.set(-0.3 + i * 0.15, 0.95, -0.2); headG.add(s_); strands.push(s_); }
+  // ---------------- 关节: 手肘 / 膝盖 / 上半身 (后加的: 把跨关节的方块切成两段, 关节以下的挂到关节上)
+  const splitAt = (parent, jy) => {
+    const j = new THREE.Group(); j.position.y = jy;
+    for (const c of [...parent.children]) {
+      let h = 0; if (c.isMesh) { c.geometry.computeBoundingBox(); const bb = c.geometry.boundingBox; h = (bb.max.y - bb.min.y) * c.scale.y; }
+      const top = c.position.y + h / 2, bot = c.position.y - h / 2;
+      if (c.isMesh && top > jy + 0.03 && bot < jy - 0.03) {
+        const c2 = c.clone(), hT = top - jy, hB = jy - bot;
+        c.scale.y *= hT / h; c.position.y = jy + hT / 2; c2.scale.y *= hB / h; c2.position.y = -hB / 2; j.add(c2);
+      } else if (c.position.y < jy) { parent.remove(c); c.position.y -= jy; j.add(c); }
+    }
+    parent.add(j); return j;
+  };
+  const elbows = arms.map(a => splitAt(a, -0.42)), knees = legs.map(l => splitAt(l, -0.6));
+  const hands = elbows.map(e => { const hp = new THREE.Group(); hp.position.y = -0.46; e.add(hp); return hp; });
+  const upper = new THREE.Group(); upper.position.y = 1.3; root.add(upper);
+  for (const c of [...root.children]) if (c !== upper && !legs.includes(c) && c.position.y >= 1.4) { root.remove(c); c.position.y -= 1.3; upper.add(c); }
+  const skirtY = skirt ? skirt.position.y : 0;
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, t: 0, elder: !!L.elder, glasses: !!L.glasses };
   return {
-    root, look: L, arms, headG,
-    hand(i = 1, v = new THREE.Vector3()) { v.set(0, -0.86, 0.02); return arms[i].localToWorld(v); },
+    root, look: L, arms, headG, hands, upper, elbows, knees,
+    hand(i = 1, v = new THREE.Vector3()) { return hands[i].getWorldPosition(v); },
     update(t, o = {}) {
       const sc = o.s || 1;
-      if (!o.keepPos) root.position.y = 0.02 * Math.sin(t * 2.4);
+      const sit = o.sit || 0;
+      if (!o.keepPos) root.position.y = 0.02 * Math.sin(t * 2.4) - 0.78 * sc * sit;
       root.scale.set(sc, sc * (1 + 0.008 * Math.sin(t * 2.4)), sc);
       Object.assign(st, { mood: o.mood || (o.shock ? 'shock' : 'smile'), tears: o.tears || 0, red: o.red || 0, sweat: o.sweat || 0, t, look: o.look ?? 0.6 * Math.sin(t * 0.7), lookY: o.lookY || 0 });
       st.blink = o.sleep || ((t % 2.9) < 0.12 && st.mood !== 'shock' && !o.noBlink);
@@ -437,15 +459,24 @@ export function makeGirl(look = 'E') {
       arms[0].rotation.x = o.armLX ?? 0; arms[1].rotation.x = o.armRX ?? 0;
       if (o.armLZ !== undefined) arms[0].rotation.z = o.armLZ;
       if (o.armRZ !== undefined) arms[1].rotation.z = o.armRZ;
+      [o.armL, o.armR].forEach((p_, i) => {   // 和 makePerson 一样的姿势写法: [前后, 往里收, 手肘弯]
+        if (!p_) { elbows[i].rotation.x = 0; return; }
+        const sx = i ? 1 : -1; arms[i].rotation.set(p_[0], 0, -sx * (p_[1] + 0.03 * Math.sin(t * 2.4)) + (i === 0 && o.wave ? 0 : 0)); elbows[i].rotation.x = p_[2];
+      });
+      if (o.wave && o.armL) { arms[0].rotation.set(0, 0, -2.5 + 0.35 * Math.sin(t * 8)); elbows[0].rotation.x = -0.2; }
+      upper.rotation.x = (o.lean || 0) + sob * 0.05 * Math.abs(Math.sin(t * 7.5));
       if (o.armsUp) { arms[0].rotation.z = -2.6 + 0.2 * Math.sin(t * 9); arms[1].rotation.z = 2.6 - 0.2 * Math.sin(t * 9 + 1); }
       const wk = o.walk ? Math.sin(t * (o.walkHz || 7)) * (o.walkAmp || 0.4) : 0;
-      legs[0].rotation.x = wk; legs[1].rotation.x = -wk;
+      legs[0].rotation.x = wk - 1.5 * sit; legs[1].rotation.x = -wk - 1.5 * sit;
+      knees.forEach((k_, i) => { k_.rotation.x = 1.5 * sit + (o.walk ? 0.3 * Math.max(0, (i ? -1 : 1) * Math.sin(t * (o.walkHz || 7))) : 0); });
+      if (skirt) skirt.visible = !o.lie;
+      if (skirt) { skirt.scale.y = 1 - 0.55 * sit; skirt.position.y = skirtY + 0.22 * sit; skirt.position.z = 0.12 * sit; }
       if (o.sitFloor) {   // 坐在地上: 腿向前伸, 整个人往下沉 (髋 1.3 → 贴地)
         const k = o.sitFloor; root.position.y = (o.keepPos ? root.position.y : 0) - 1.16 * sc * k;
         legs.forEach((l, i) => { l.rotation.x = -1.5 * k; l.rotation.z = (i ? -1 : 1) * 0.12 * k; });
       } else legs.forEach(l => { l.rotation.z = 0; });
       const yaw = o.headYaw ?? 0.15 * Math.sin(t * 0.8);
-      headG.rotation.set((o.nod ? 0.12 * Math.sin(t * 6) : 0) + (o.headDown || 0) + sob * 0.06 * Math.sin(t * 7.5), yaw, (o.tilt || 0) + 0.06 * Math.sin(t * 1.1));
+      headG.rotation.set((o.nod ? 0.12 * Math.sin(t * 6) : 0) + (o.headDown || o.headPitch || 0) + sob * 0.06 * Math.sin(t * 7.5), yaw, (o.tilt || o.headTilt || 0) + 0.06 * Math.sin(t * 1.1));
       if (skirt) skirt.rotation.y = 0.05 * Math.sin(t * 2.6);
       if (bagG) bagG.rotation.z = 0.08 * Math.sin(t * 2.6) + (o.walk ? 0.15 * Math.sin(t * 7) : 0);
       if (clip) clip.rotation.z = 0.08 * Math.sin(t * 3);

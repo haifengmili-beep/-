@@ -94,6 +94,7 @@ def main(path):
             t += beat; step += 1
 
     sad = [Am, F, C, G]
+    section(S["hook"], S["hall"], [Am, F], 0.55, sparse=True, bars=2, strings=0.8)   # 冷开场: 只有长音
     section(S["hall"], S["past"], [Am, F, Dm, E], 0.75, sparse=True, bars=8, strings=0.4)
     section(S["past"], S["vow"], [Am, F, C, G], 0.9, melody=mel_box, strings=0.6, box=True, bars=8)
     section(S["vow"], S["mama"], [F, G, Em, Am], 1.0, melody=mel_box, strings=0.9, box=True, bars=8)
@@ -110,7 +111,11 @@ def main(path):
 
     # ---- 音效
     clock = lambda t0, t1: [add(out, np.sin(2 * np.pi * 2200 * tt(0.02)) * np.exp(-tt(0.02) * 300), t0 + k, 0.03) for k in np.arange(0, t1 - t0, 1.0)]
-    clock(S["hall"], S["past"]); clock(S["mama"], S["born"])
+    clock(S["hook"], S["past"]);
+    add(out, voice(1.2, 330, 300, bright=0.7, muffle=16), T("hook", 0.35), 0.09)               # 冷开场: 门后一声闷喊
+    for k in range(4):   # 心跳 (咚-咚)
+        for d, a_ in [(0, 0.5), (0.22, 0.35)]: add(out, np.sin(2 * np.pi * 52 * tt(0.18)) * np.exp(-tt(0.18) * 22), T("hook", 1.5 + 0.85 * k + d), a_)
+    clock(S["mama"], S["born"])
     add(out, voice(1.3, 330, 300, bright=0.75, muffle=14), T("wait", 0.15), 0.12)              # 门后的喊声 (闷)
     add(out, voice(2.2, 392, 360, vib=5, bright=0.7, muffle=10), T("mama", 0.25), 0.16)       # “妈——”
     add(out, noise(0.6, 25) * np.exp(-tt(0.6) * 5), T("born", 0.4), 0.25)                      # 推开门
@@ -122,7 +127,7 @@ def main(path):
 
     fade, end = int(1.2 * SR), int(TOTAL * SR)
     out[end - fade:end] *= np.linspace(1, 0, fade); out = out[:end]
-    k = int(0.6 * SR); out[:k] *= np.linspace(0, 1, k)
+    k = int(0.2 * SR); out[:k] *= np.linspace(0, 1, k)
     out = out / (np.abs(out).max() + 1e-9) * 0.85
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype(np.int16).tobytes())
