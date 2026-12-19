@@ -164,7 +164,7 @@ LOOKS.D30 = { ...LOOKS.D70, name: '30岁的爸爸', elder: false, hairC: ['#231c
 // 8 岁的他: 光脚, 裤腿卷得老高, 洗旧的蓝布褂子 (打着补丁)
 LOOKS.B8 = { name: '8岁的他', hair: 'short', bangs: 'crop', male: true, hairC: ['#231c20', '#3a2e34'], acc: '#8fa8c8',
   top: 'tee', topC: '#9cb4cf', topDk: '#7f99b8', pat: ['pin', ['#94accb']], trim: '#7f99b8', long: true, patch: '#c9a878',
-  bottom: 'shorts', botC: '#3f4a6a', botDk: '#323b58', socks: 'none', shoe: 'bare', shoeC: '#f9d6c0' };
+  bottom: 'shorts', capri: true, botC: '#3f4a6a', botDk: '#323b58', socks: 'none', shoe: 'bare', shoeC: '#f9d6c0' };
 // 小时候的她: 羊角辫 · 红色小褂
 LOOKS.KG = { name: '小时候的她', hair: 'twintails', bangs: 'blunt', hairC: ['#231c20', '#3a2e34'], acc: '#e8455f',
   top: 'tee', topC: '#e8455f', topDk: '#c7354d', pat: ['dots', ['#ffd0d8']], trim: '#ffffff',
@@ -193,8 +193,11 @@ export function makeGirl(look = 'E') {
       if (L.wide) { const crease = box(0.02, 1.0, 0.02, botDk, 0.005); crease.position.set(0, -0.6, 0.17); piv.add(crease); }
       else if (L.shoe !== 'boot') { const roll = box(0.27, 0.09, 0.29, botDk, 0.03); roll.position.y = -1.04; piv.add(roll); }
     } else {
-      const l = box(0.2, 1.06, 0.22, skin, 0.06); l.position.y = -0.6; piv.add(l);
-      if (L.bottom === 'shorts') { const sh_ = box(0.27, 0.3, 0.29, bot, 0.05); sh_.position.y = -0.1; piv.add(sh_); const cf = box(0.28, 0.06, 0.3, botDk, 0.02); cf.position.y = -0.25; piv.add(cf); }
+      const l = box(0.2, L.shoe === 'bare' ? 1.16 : 1.06, 0.22, skin, 0.06); l.position.y = L.shoe === 'bare' ? -0.63 : -0.6; piv.add(l);
+      if (L.capri) {   // 裤腿卷到小腿肚: 长裤 + 卷起的裤边
+        const pt = box(0.27, 0.82, 0.29, bot, 0.05); pt.position.y = -0.37; piv.add(pt);
+        const roll = box(0.3, 0.11, 0.32, botDk, 0.04); roll.position.y = -0.78; piv.add(roll);
+      } else if (L.bottom === 'shorts') { const sh_ = box(0.27, 0.3, 0.29, bot, 0.05); sh_.position.y = -0.1; piv.add(sh_); const cf = box(0.28, 0.06, 0.3, botDk, 0.02); cf.position.y = -0.25; piv.add(cf); }
       if (L.socks === 'knee') { const so = box(0.22, 0.46, 0.24, white, 0.05); so.position.y = -0.92; piv.add(so); const band = box(0.23, 0.05, 0.25, acc, 0.02); band.position.y = -0.72; piv.add(band); }
     }
     if (L.socks === 'frill') { const so = box(0.22, 0.16, 0.24, white, 0.04); so.position.y = -1.08; piv.add(so); const fr = box(0.27, 0.05, 0.29, white, 0.02); fr.position.y = -0.99; piv.add(fr); }
@@ -510,7 +513,7 @@ export function makeGirl(look = 'E') {
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { blink: false, mood: 'smile', look: 0, lookY: 0, tears: 0, red: 0, t: 0, elder: !!L.elder, glasses: !!L.glasses, male: !!L.male };
   return {
-    root, look: L, arms, headG, hands, upper, elbows, knees,
+    root, look: L, arms, headG, hands, upper, elbows, knees, legs,
     hand(i = 1, v = new THREE.Vector3()) { return hands[i].getWorldPosition(v); },
     update(t, o = {}) {
       const sc = o.s || 1;

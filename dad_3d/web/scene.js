@@ -414,6 +414,7 @@ const wp = new THREE.Vector3();
 const handPos = (p, idx) => { p.root.updateMatrixWorld(true); if (idx !== 'both') { p.hands[idx].getWorldPosition(wp); return wp.clone(); }
   p.hands[0].getWorldPosition(wp); const a = wp.clone(); p.hands[1].getWorldPosition(wp); return a.add(wp).multiplyScalar(0.5); };
 const KGW = 0.84;   // 小女孩 (0.5 倍) 腰的高度
+const RIDE = { y: 0.62, z: 0.25, spread: 0.75, sit: 0, knee: 0, s: 0.78 };   // 骑脖子: 坐在头顶后上方, 两腿分开垂在头两边
 const aimArm = (p, i, target) => { const arm = p.arms[i]; arm.parent.updateMatrixWorld(true);
   const v = arm.parent.worldToLocal(target.clone()).sub(arm.position);
   const l1 = 0.42, l2 = 0.46, D = clamp(v.length(), 0.3, l1 + l2 - 0.002); v.normalize();
@@ -628,12 +629,16 @@ function setup(sc, lt, gt) {
       pinwheels.forEach((p, i) => p.rotation.z = gt * (4 + i)); fairLanterns.forEach((l, i) => l.rotation.z = 0.08 * Math.sin(gt * 2 + i));
       const x = X.fair + 0.4;
       d30.root.position.set(x, 0, -0.25); d30.root.rotation.y = 0.45;
-      d30.update(lt, { mood: 'smile', headYaw: lt > 3.3 ? 0.4 : -0.3, headTilt: lt > 3.3 ? 0.1 : 0.15, look: lt > 3.3 ? 0.7 : -0.4, armR: [-0.9, 0.05, -1.5], armL: lt > 3.3 ? [-0.5, 0.1, -0.4] : POSE.idle });
-      // 她侧坐在爸爸左肩上, 小腿垂在他胸前, 一只手抱着他的头
-      d30.root.updateMatrixWorld(true); const sh = d30.upper.localToWorld(new THREE.Vector3(-0.36, 1.0, -0.02));
-      kg.root.position.copy(sh).add(new THREE.Vector3(0, -0.66, 0)); kg.root.rotation.y = 0.45;
-      kg.update(lt, { keepPos: true, sit: 1, mood: lt < 3.3 ? 'smile' : 'shock', headYaw: lt < 3.3 ? 0.5 * Math.sin(lt * 1.3) : 0.2, headTilt: 0.1, look: 0.4 * Math.sin(lt * 1.3), armL: [-1.2, 0.7, -0.9], armR: [-0.5, -0.2, -0.6] });
-      kg.root.position.copy(sh).add(new THREE.Vector3(0, -0.66 + 0.02 * Math.sin(lt * 5), 0));
+      d30.update(lt, { mood: 'smile', headYaw: lt > 3.3 ? 0.25 : -0.15, headTilt: lt > 3.3 ? 0.08 : 0.1, look: lt > 3.3 ? 0.7 : -0.4, armR: POSE.idle, armL: POSE.idle });
+      // 她骑在爸爸脖子上: 屁股坐在他头顶后侧, 两条腿分开垂在他脑袋两边, 爸爸两只手握着她的小腿
+      const KS = RIDE.s; d30.root.updateMatrixWorld(true); d30.headG.updateMatrixWorld(true);
+      const top = d30.headG.localToWorld(new THREE.Vector3(0, RIDE.y, RIDE.z));
+      kg.root.rotation.y = 0.45;
+      kg.update(lt, { s: KS, keepPos: true, sit: RIDE.sit, mood: lt < 3.3 ? 'smile' : 'shock', headYaw: lt < 3.3 ? 0.5 * Math.sin(lt * 1.3) : 0.2, headTilt: 0.1, look: 0.4 * Math.sin(lt * 1.3), armL: [-0.7, 0.35, -0.9], armR: [-0.7, 0.35, -0.9] });
+      kg.root.position.copy(top).add(new THREE.Vector3(0, -1.3 * KS + 0.015 * Math.sin(lt * 5), 0));
+      kg.legs.forEach((l, i) => { l.rotation.z = (i ? 1 : -1) * RIDE.spread; }); kg.knees.forEach(k_ => k_.rotation.x = RIDE.knee);
+      kg.root.updateMatrixWorld(true);
+      for (const i of [0, 1]) { const kp = kg.knees[i].localToWorld(new THREE.Vector3(0, -0.32, 0.12)); aimArm(d30, i, kp); }
       dt.root.position.set(x + 1.7, 0, 0.4); dt.root.rotation.y = -Math.PI / 2 + 0.4;
       dt.update(lt, { mood: 'cry', tears: 1, red: 0.9, headPitch: -0.18, headYaw: 0.05, lookY: -0.4, look: -0.3, armL: POSE.idle, armR: lt > 2 ? POSE.cover : POSE.idle });
       tag(kg.headG, [0, 1.35, 0], '小时候的她', 0.8, lt, { size: 30, t1: 3.2, bg: 'rgba(232,69,95,0.9)' });
