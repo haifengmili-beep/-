@@ -23,8 +23,10 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
   page.on('pageerror', e => console.log('[pageerror]', e.message));
+  if (process.env.DBG) page.on('console', m => console.log('[page]', m.text()));
   await page.goto(`http://localhost:${srv.address().port}/web/index.html?ss=${process.env.SS || 2}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
+  if (process.env.DBG) await page.evaluate(() => window.DBG = 1);
   const tl = JSON.parse(fs.readFileSync(path.join(ROOT, 'timeline.json')));
   const save = async (t, file) => {
     const url = await page.evaluate(t => window.renderAt(t), t);

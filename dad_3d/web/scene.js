@@ -55,7 +55,7 @@ const SCENES = [
     [4.2, 7.8, ['是奶奶年轻时的样子。'], 'It was Grandma, young again.']] },
   { n: 'handover', caps: [
     [0.4, 3.6, ['奶奶接过小男孩，', '抱在怀里，'], 'Grandma took the little boy into her arms,', 0.6],
-    [3.8, 8.8, ['回头对女儿说：', '“送到这儿就行了，', '往后的路，我来接他。”'], 'and turned to her: "This is far enough. From here, I\'ll take him."', 0.7]] },
+    [3.8, 8.8, ['回头对女儿说：', '“送到这儿就行了，', '往后的路，我来陪他走。”'], 'and turned to her: "This is far enough. From here, I\'ll walk with him."', 0.7]] },
   { n: 'apart', caps: [
     [0.4, 7.2, ['女儿站在桥这头，', '看着他们走远。'], 'She stood at this end of the bridge and watched them go.', 0.9]] },
   { n: 'reveal', caps: [
@@ -413,6 +413,14 @@ const at = (lt, a, b) => smooth((lt - a) / (b - a));
 const wp = new THREE.Vector3();
 const handPos = (p, idx) => { p.root.updateMatrixWorld(true); if (idx !== 'both') { p.hands[idx].getWorldPosition(wp); return wp.clone(); }
   p.hands[0].getWorldPosition(wp); const a = wp.clone(); p.hands[1].getWorldPosition(wp); return a.add(wp).multiplyScalar(0.5); };
+const KGW = 0.84;   // 小女孩 (0.5 倍) 腰的高度
+const aimArm = (p, i, target) => { const arm = p.arms[i]; arm.parent.updateMatrixWorld(true);
+  const v = arm.parent.worldToLocal(target.clone()).sub(arm.position);
+  const l1 = 0.42, l2 = 0.46, D = clamp(v.length(), 0.3, l1 + l2 - 0.002); v.normalize();
+  const c = Math.asin(clamp(v.x, -1, 1)), ac = Math.atan2(-v.z, -v.y);
+  const al = Math.acos(clamp((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)), g = Math.acos(clamp((l1 * l1 + l2 * l2 - D * D) / (2 * l1 * l2), -1, 1));
+  arm.rotation.set(ac + al, 0, c); p.elbows[i].rotation.x = -(Math.PI - g); p.root.updateMatrixWorld(true);
+  if (window.DBG) { const h = handPos(p, i); console.log(i, 'tgt', target.toArray().map(v => v.toFixed(2)).join(','), 'hand', h.toArray().map(v => v.toFixed(2)).join(','), 'D', D.toFixed(2), 'v', v.toArray().map(q => q.toFixed(2)).join(',')); } };
 const headPos = (p, up = 0.42) => { p.root.updateMatrixWorld(true); p.headG.updateMatrixWorld(true); return p.headG.localToWorld(new THREE.Vector3(0, up, 0)); };
 const say = (p, text, t0, t1, lt, o = {}) => L(() => { if (lt < t0 || lt > t1) return; const [x, y] = proj(p.headG, [0, o.up ?? 1.25, 0]);
   ctx.globalAlpha = 1 - smooth((lt - t1 + 0.3) / 0.3); bubble(text, clamp(x + (o.dx || 0), 240, 840), y + (o.dy || 0), o.size || 38, lt - t0, o.bg, o.fg); ctx.globalAlpha = 1; });
@@ -452,6 +460,7 @@ function look(m) {
 
 function setup(sc, lt, gt) {
   const name = sc.n, dur = sc.d;
+  bike.scale.setScalar(1);
   for (const g of [cane, bike, peanutsA, lantern, portrait, wreath, banner, paper, petals, fireflies, burst, burstGlow, lanternGlow]) g.visible = false;
   people.forEach(p => { fadeP(p, 1); p.root.visible = false; p.root.position.set(0, 0, 0); p.root.rotation.set(0, 0, 0); });
   hearts.forEach(h => h.visible = false); world.visible = true;
@@ -530,12 +539,19 @@ function setup(sc, lt, gt) {
       const k = morph(d70, d55, lt, 3.0, dpos, '70岁 → 55岁');
       if (k < 1) { d70.update(lt, { walk: 1, walkHz: 5.5, walkAmp: 0.18, mood: 'smile', lean: 0.12, headYaw: 0.35, look: 0.6, armR: [-0.4, 0.15, -0.35] }); if (k < 0.6) holdCane(d70, -Math.PI / 2); }
       if (k > 0) { d55.update(lt, { walk: 1, walkHz: 5.5, walkAmp: 0.26, mood: 'smile', headYaw: 0.35, look: 0.6, armL: [-0.75, 0.25, -0.55], armR: [-0.75, -0.05, -0.55] });
-        bike.visible = true; bike.position.set(x - 0.35, 0, -1.25); bike.rotation.y = Math.PI; wheels.forEach(w => w.rotation.z = lt * 2.4);
+        // 推车: 车在他身侧 (靠河那边), 两只手都握在车把上
+        const BS = 1.35; bike.scale.setScalar(BS);
+        bike.visible = true; bike.position.set(x + 0.05, 0, -0.55 - 0.62); bike.rotation.y = Math.PI; wheels.forEach(w => w.rotation.z = lt * 2.4);
+        bike.updateMatrixWorld(true);
+        const gNear = bike.localToWorld(new THREE.Vector3(0.44, 1.0, -0.27)), gFar = bike.localToWorld(new THREE.Vector3(0.44, 1.0, 0.05));
+        d55.root.updateMatrixWorld(true); const h0 = handPos(d55, 0), h1 = handPos(d55, 1);
+        const inner = h0.z < h1.z ? 0 : 1;   // 靠车那只手握远一点, 另一只手握近处车把
+        aimArm(d55, inner, gFar); aimArm(d55, 1 - inner, gNear);
         bike.traverse(o => { if (o.isMesh) { o.material.transparent = k < 1; o.material.opacity = k; } }); }
       tag(bike, [0, 1.35, 0], '那辆旧自行车', 5.0, lt, { size: 30, dx: -40 });
       sunAt(x, 0);
       const kk = at(lt, 0, dur);
-      shot(x - 0.1, 1.55, 0.0, lerp(5.8, 5.2, kk), -66, 9, 34);
+      shot(x - 0.45, 1.5, -0.2, lerp(6.2, 5.6, kk), -62, 9, 34);
       break;
     }
     case 'peanut': {   // 他从口袋里掏出一把炒花生塞给她
@@ -590,13 +606,19 @@ function setup(sc, lt, gt) {
       if (k > 0) { // 把她举高高: 两只手举着她, 一颠一颠
         const lift = at(lt, 3.2, 4.2), bob = 0.12 * Math.max(0, Math.sin(lt * 6)) * lift;
         d30.update(lt, { mood: 'smile', headPitch: -0.35 * lift, headYaw: 0.1, look: 0, lookY: -0.8 * lift, armL: mixPose(POSE.idle, [-2.75, 0.18, -0.2], lift), armR: mixPose(POSE.idle, [-2.75, 0.18, -0.2], lift) });
-        if (lt > 3.0) { d30.root.updateMatrixWorld(true); const hp = handPos(d30, 'both');
-          kg.root.position.set(hp.x, hp.y - 0.45 + bob, hp.z + 0.02); kg.root.rotation.y = 0.4; kg.update(lt, { keepPos: true, mood: 'smile', armsUp: true, headPitch: 0.2, lookY: 0.6, look: 0 }); kg.root.position.y = hp.y - 0.45 + bob;
-          fadeP(kg, at(lt, 3.0, 3.6)); } }
+        if (lt > 3.0) { // 两只手真的掐在她腰上, 把她举过头顶
+          d30.root.updateMatrixWorld(true); const ry = d30.root.rotation.y, fw = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+          const s0 = d30.arms[0].getWorldPosition(new THREE.Vector3()), s1 = d30.arms[1].getWorldPosition(new THREE.Vector3()), mid = s0.clone().add(s1).multiplyScalar(0.5);
+          const sd = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)); const waist = mid.clone().addScaledVector(fw, lerp(0.5, 0.3, lift)).addScaledVector(sd, -0.36 * lift); waist.y += lerp(-0.25, 0.82, lift) + bob;
+          kg.root.position.set(waist.x, waist.y - KGW, waist.z); kg.root.rotation.y = ry - 0.35;
+          kg.update(lt, { keepPos: true, mood: 'smile', armsUp: lift > 0.5, headPitch: 0.15, lookY: -0.5, look: 0 }); kg.root.position.set(waist.x, waist.y - KGW, waist.z);
+          for (const i of [0, 1]) { const sp = i ? s1 : s0, side = sp.clone().sub(mid).setY(0).normalize(); aimArm(d30, i, waist.clone().addScaledVector(side, 0.08)); }
+          { const hm = handPos(d30, 'both'); kg.root.position.set(hm.x, hm.y - KGW, hm.z); }   // 手够到哪, 她就在哪: 手一定掐在她腰上
+          fadeP(kg, at(lt, 3.0, 3.4)); } }
       fairLanterns.forEach((l, i) => l.rotation.z = 0.08 * Math.sin(gt * 2 + i));
       sunAt(X.fair, 0);
       const kk = at(lt, 0, dur);
-      shot(X.fair + 1.0, 2.4, -0.2, lerp(7.2, 6.4, kk), -12, 6, 34); dof(11, 0.003, 0.008);
+      shot(X.fair + 1.0, 2.4, -0.2, lerp(7.0, 6.2, kk), -12, 5, 34); dof(11, 0.003, 0.008);
       break;
     }
     case 'timid': {   // 她坐在爸爸肩膀上看庙会. “你小时候胆子小, 上哪儿都得爸抱着。”
@@ -662,14 +684,16 @@ function setup(sc, lt, gt) {
       look('dusk'); drawWater(gt, 'dusk'); G.uWarm.value = 0.1; sunDisc.position.set(-60, 0.5, -95); setSky('#5a5ab0', '#f0a0b0');
       const x = X.ferry;
       if (lt < 4.0) {
-        boy.root.position.set(x - 0.1, 0.09, -1.9); boy.root.rotation.y = 0.15;
+        boy.root.position.set(x - 0.45, 0.09, -1.95); boy.root.rotation.y = Math.PI / 2 - 0.55;
         boy.update(lt, { keepPos: true, mood: lt < 2.5 ? 'cry' : 'sad', tears: lt < 2.5 ? 1 : 0.7, red: 1, sob: lt < 2.5 ? 0.6 : 0.1, armL: POSE.idle, armR: POSE.idle, headPitch: -0.2, lookY: -0.4 });
         const kneel = at(lt, 0.2, 1.0);
-        dt.root.position.set(x - 0.05, 0.09, -1.15); dt.root.rotation.y = Math.PI + 0.05;
-        dt.update(lt, { keepPos: true, sitFloor: 0, sit: 0.75 * kneel, mood: 'cry', tears: 0.9, red: 0.9, headPitch: 0.0, lookY: 0.2, armL: POSE.idle, armR: mixPose(POSE.idle, [-1.35 + 0.15 * Math.sin(lt * 5), 0.25, -1.3], at(lt, 1.2, 1.8)) });
+        dt.root.position.set(x + 0.32, 0.09, -1.95); dt.root.rotation.y = -Math.PI / 2 + 0.6;
+        dt.update(lt, { keepPos: true, sitFloor: 0, sit: 0.75 * kneel, mood: 'cry', tears: 0.9, red: 0.9, headPitch: 0.0, lookY: 0.2, armL: POSE.idle, armR: POSE.idle });
         dt.root.position.y = 0.09 - 0.55 * kneel;
+        { const w = at(lt, 1.1, 1.8) * (1 - at(lt, 3.4, 3.9)); if (w > 0) {   // 真的伸手去擦他脸上的眼泪
+          const hi = 0, h0 = handPos(dt, hi), f = headPos(boy, 0.44); f.x += 0.04; f.y += 0.04 * Math.sin(lt * 6); f.z += 0.4; aimArm(dt, hi, h0.lerp(f, w)); } }
         tag(boy.headG, [0.3, 1.15, 0], '擦擦眼泪', 1.6, lt, { size: 30, t1: 3.8 });
-        shotOn(new THREE.Vector3(x, 1.2, -1.5), 3.0, -80, 6, 32);
+        shotOn(new THREE.Vector3(x - 0.05, 1.45, -1.95), 3.6, 4, 5, 32);
       } else {   // 背着他, 往桥那边走
         const u = lt - 4.0, xx = lerp(x + 0.6, x - 2.2, u / 4.5);
         dt.root.position.set(xx, 0, 0.1); dt.root.rotation.y = -Math.PI / 2;
@@ -701,7 +725,7 @@ function setup(sc, lt, gt) {
       camPos = [BR.x + lerp(2.6, 2.3, k), lerp(2.8, 2.6, k), lerp(4.4, 3.8, k)]; camTgt = [BR.x - 0.3, 1.6, -5.5]; camera.fov = lerp(34, 30, k); dof(lerp(11, 8, k), 0.003, 0.008);
       break;
     }
-    case 'handover': {   // 奶奶接过小男孩, 抱在怀里, 回头对女儿说: “送到这儿就行了, 往后的路, 我来接他。”
+    case 'handover': {   // 奶奶接过小男孩, 抱在怀里, 回头对女儿说: “送到这儿就行了, 往后的路, 我来陪他走。”
       look('night'); drawWater(gt, 'night'); fireflies.visible = true; fireflies.position.set(BR.x, 0.3, -2);
       const z = -2.15, y = bridgeY(z);
       nn.root.position.set(BR.x + 0.05, 0, z); nn.root.rotation.y = 0.15;
@@ -717,7 +741,7 @@ function setup(sc, lt, gt) {
       } else { carriedByGma(z, lt, { stand: true, ry: 0.15, turnBack: at(lt, 3.6, 4.4) });
         dt.update(lt, { mood: 'cry', tears: 1, red: 1, sob: 0.5, headPitch: -0.1, lookY: -0.2, armL: POSE.idle, armR: mixPose(POSE.reach, POSE.idle, at(lt, 1.4, 3.0)) }); }
       nn.root.position.y = y; holdLantern(nn, 1);
-      say(nn, '往后的路，我来接他。', 5.6, 8.8, lt, { size: 38, up: 1.35 });
+      say(nn, '往后的路，我来陪他走。', 5.6, 8.8, lt, { size: 38, up: 1.35 });
       sunAt(BR.x, -2);
       if (lt < 3.6) { shot(BR.x, 1.9, -1.5, 5.4, -72, 6, 34); dof(9, 0.004, 0.01); }
       else { const h = headPos(nn); h.y -= 0.6; const k = at(lt, 3.6, dur); shotOn(h, lerp(3.0, 2.6, k), 34, 8, 32); }
