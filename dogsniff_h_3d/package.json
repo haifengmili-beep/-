@@ -1,0 +1,6 @@
+{
+  "name": "dog-tailside-3d",
+  "private": true,
+  "description": "狗狗尾巴往左摇和往右摇 — three.js 横屏 3D 科普",
+  "dependencies": { "three": "0.165.0" }
+}

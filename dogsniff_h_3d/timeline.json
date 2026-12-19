@@ -1,0 +1,560 @@
+{
+ "fps": 30,
+ "dur": 165.8,
+ "shots": [
+  [
+   0,
+   "open",
+   [
+    0.4
+   ]
+  ],
+  [
+   8.3,
+   "greet",
+   [
+    0.0,
+    6.1
+   ]
+  ],
+  [
+   18.1,
+   "sacs",
+   [
+    0.0
+   ]
+  ],
+  [
+   27.8,
+   "molecules",
+   [
+    0.0
+   ]
+  ],
+  [
+   33.5,
+   "namecard",
+   [
+    0.0
+   ]
+  ],
+  [
+   42.8,
+   "trail",
+   [
+    0.0
+   ]
+  ],
+  [
+   50.9,
+   "nose",
+   [
+    0.0,
+    3.9
+   ]
+  ],
+  [
+   60.5,
+   "airflow",
+   [
+    0.0
+   ]
+  ],
+  [
+   68.4,
+   "vno",
+   [
+    0.0,
+    6.5
+   ]
+  ],
+  [
+   81.4,
+   "info",
+   [
+    0.0,
+    2.7
+   ]
+  ],
+  [
+   93.8,
+   "friend",
+   [
+    0.0
+   ]
+  ],
+  [
+   99.3,
+   "study",
+   [
+    0.0,
+    3.5,
+    13.0
+   ]
+  ],
+  [
+   118.2,
+   "confident",
+   [
+    0.0
+   ]
+  ],
+  [
+   126.3,
+   "sitdown",
+   [
+    0.0
+   ]
+  ],
+  [
+   134.2,
+   "leave",
+   [
+    0.0
+   ]
+  ],
+  [
+   141.9,
+   "relaxed",
+   [
+    0.0
+   ]
+  ],
+  [
+   149.4,
+   "end",
+   [
+    0.0,
+    5.9
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.4,
+   3.037,
+   "两只狗狗第一次见面，不先看脸",
+   "When two dogs first meet, they skip the face and the tail wag, circle around, and sniff each other's rear."
+  ],
+  [
+   3.037,
+   4.823,
+   "也不先摇尾巴打招呼",
+   "When two dogs first meet, they skip the face and the tail wag, circle around, and sniff each other's rear."
+  ],
+  [
+   4.823,
+   8.15,
+   "而是绕到对方身后，认认真真闻屁股",
+   "When two dogs first meet, they skip the face and the tail wag, circle around, and sniff each other's rear."
+  ],
+  [
+   8.3,
+   10.109,
+   "你可能觉得有点尴尬",
+   "It may look awkward to us, but in the dog world this is the proper way to say hello."
+  ],
+  [
+   10.109,
+   11.746,
+   "但在狗狗的世界里",
+   "It may look awkward to us, but in the dog world this is the proper way to say hello."
+  ],
+  [
+   11.746,
+   14.25,
+   "这是最正经的打招呼方式",
+   "It may look awkward to us, but in the dog world this is the proper way to say hello."
+  ],
+  [
+   14.4,
+   15.832,
+   "今天我们来看看",
+   "So what exactly are they smelling?"
+  ],
+  [
+   15.832,
+   17.95,
+   "它们到底闻到了什么",
+   "So what exactly are they smelling?"
+  ],
+  [
+   18.1,
+   21.138,
+   "狗狗肛门的左右两侧，各有一个小囊",
+   "On each side of a dog's anus sits a small anal sac. Its glands make a strong-smelling fluid that vets often call fishy."
+  ],
+  [
+   21.138,
+   22.092,
+   "叫肛门囊",
+   "On each side of a dog's anus sits a small anal sac. Its glands make a strong-smelling fluid that vets often call fishy."
+  ],
+  [
+   22.092,
+   25.304,
+   "里面的腺体会分泌一种气味很冲的液体",
+   "On each side of a dog's anus sits a small anal sac. Its glands make a strong-smelling fluid that vets often call fishy."
+  ],
+  [
+   25.304,
+   27.65,
+   "兽医常说它有股鱼腥味",
+   "On each side of a dog's anus sits a small anal sac. Its glands make a strong-smelling fluid that vets often call fishy."
+  ],
+  [
+   27.8,
+   29.683,
+   "美国化学学会介绍过",
+   "According to the American Chemical Society, it is mainly trimethylamine plus a few short-chain fatty acids."
+  ],
+  [
+   29.683,
+   33.35,
+   "这种液体里主要是三甲胺和几种短链酸",
+   "According to the American Chemical Society, it is mainly trimethylamine plus a few short-chain fatty acids."
+  ],
+  [
+   33.5,
+   34.82,
+   "每只狗的基因",
+   "Every dog's genes, diet and immune system differ, so the mix differs too, like a calling card only it carries."
+  ],
+  [
+   34.82,
+   37.02,
+   "饮食和免疫状态都不一样",
+   "Every dog's genes, diet and immune system differ, so the mix differs too, like a calling card only it carries."
+  ],
+  [
+   37.02,
+   39.044,
+   "混出来的气味也不一样",
+   "Every dog's genes, diet and immune system differ, so the mix differs too, like a calling card only it carries."
+  ],
+  [
+   39.044,
+   42.65,
+   "所以这股味道就像一张只属于它的名片",
+   "Every dog's genes, diet and immune system differ, so the mix differs too, like a calling card only it carries."
+  ],
+  [
+   42.8,
+   43.923,
+   "狗狗排便时",
+   "The fluid also coats a dog's poop, so sniffing another dog's droppings reveals part of that information."
+  ],
+  [
+   43.923,
+   46.082,
+   "这种液体也会沾在便便上",
+   "The fluid also coats a dog's poop, so sniffing another dog's droppings reveals part of that information."
+  ],
+  [
+   46.082,
+   48.586,
+   "所以狗狗闻别的狗留下的便便",
+   "The fluid also coats a dog's poop, so sniffing another dog's droppings reveals part of that information."
+  ],
+  [
+   48.586,
+   50.75,
+   "也能读到一部分信息",
+   "The fluid also coats a dog's poop, so sniffing another dog's droppings reveals part of that information."
+  ],
+  [
+   50.9,
+   52.345,
+   "光有名片还不够",
+   "A card is useless without a nose that can read it."
+  ],
+  [
+   52.345,
+   54.65,
+   "还得有能读懂它的鼻子",
+   "A card is useless without a nose that can read it."
+  ],
+  [
+   54.8,
+   58.117,
+   "人的鼻子里大约有600万个嗅觉受体",
+   "Humans have about 6 million scent receptors; dogs can have up to 300 million."
+  ],
+  [
+   58.117,
+   60.35,
+   "狗狗最多能有3亿个",
+   "Humans have about 6 million scent receptors; dogs can have up to 300 million."
+  ],
+  [
+   60.5,
+   63.264,
+   "狗狗吸进来的空气还会分成两路",
+   "Air a dog breathes in splits in two: most goes to the lungs, about 12% turns into a region just for smelling."
+  ],
+  [
+   63.264,
+   64.958,
+   "大部分去肺里呼吸",
+   "Air a dog breathes in splits in two: most goes to the lungs, about 12% turns into a region just for smelling."
+  ],
+  [
+   64.958,
+   68.25,
+   "大约一成多拐进专门闻味道的区域",
+   "Air a dog breathes in splits in two: most goes to the lungs, about 12% turns into a region just for smelling."
+  ],
+  [
+   68.4,
+   71.4,
+   "另外，狗狗鼻腔底部还有一个犁鼻器",
+   "On the floor of the nasal cavity is the vomeronasal organ, or Jacobson's organ, which detects pheromones."
+  ],
+  [
+   71.4,
+   74.75,
+   "也叫雅各布森器官，专门探测信息素",
+   "On the floor of the nasal cavity is the vomeronasal organ, or Jacobson's organ, which detects pheromones."
+  ],
+  [
+   74.9,
+   77.074,
+   "它有自己的神经通往大脑",
+   "It has its own nerves to the brain, so other smells don't interfere. Humans lack this system."
+  ],
+  [
+   77.074,
+   78.9,
+   "不会被其他气味干扰",
+   "It has its own nerves to the brain, so other smells don't interfere. Humans lack this system."
+  ],
+  [
+   78.9,
+   81.25,
+   "人类是没有这套系统的",
+   "It has its own nerves to the brain, so other smells don't interfere. Humans lack this system."
+  ],
+  [
+   81.4,
+   83.95,
+   "那闻一下，能读出多少信息？",
+   "So how much can one sniff tell?"
+  ],
+  [
+   84.1,
+   85.889,
+   "兽医和科普资料常说",
+   "Vets and science writers say it may include sex, whether she's in heat, health, diet, and whether the dog is tense or relaxed."
+  ],
+  [
+   85.889,
+   87.848,
+   "可能包括对方是公是母",
+   "Vets and science writers say it may include sex, whether she's in heat, health, diet, and whether the dog is tense or relaxed."
+  ],
+  [
+   87.848,
+   90.319,
+   "是不是在发情期，身体好不好",
+   "Vets and science writers say it may include sex, whether she's in heat, health, diet, and whether the dog is tense or relaxed."
+  ],
+  [
+   90.319,
+   93.65,
+   "吃了什么，还有现在是紧张还是放松",
+   "Vets and science writers say it may include sex, whether she's in heat, health, diet, and whether the dog is tense or relaxed."
+  ],
+  [
+   93.8,
+   96.472,
+   "狗狗还会记住气味，下次再见面",
+   "Dogs also remember scents: next time, one sniff tells them if it's an old friend."
+  ],
+  [
+   96.472,
+   99.15,
+   "闻一下就知道是不是老朋友",
+   "Dogs also remember scents: next time, one sniff tells them if it's an old friend."
+  ],
+  [
+   99.3,
+   102.65,
+   "不过要说清楚，这方面的研究还不多",
+   "To be clear, there isn't much research on this yet."
+  ],
+  [
+   102.8,
+   106.594,
+   "有一项小研究分析了10只狗的肛门囊分泌物",
+   "One small study of anal sac fluid from 10 dogs found 64 compounds, differing between males and females and between dogs."
+  ],
+  [
+   106.594,
+   108.447,
+   "找到了64种化合物",
+   "One small study of anal sac fluid from 10 dogs found 64 compounds, differing between males and females and between dogs."
+  ],
+  [
+   108.447,
+   109.947,
+   "公狗和母狗之间",
+   "One small study of anal sac fluid from 10 dogs found 64 compounds, differing between males and females and between dogs."
+  ],
+  [
+   109.947,
+   112.15,
+   "每只狗之间都有差别",
+   "One small study of anal sac fluid from 10 dogs found 64 compounds, differing between males and females and between dogs."
+  ],
+  [
+   112.3,
+   114.652,
+   "这说明气味里确实带着信息",
+   "So the scent does carry information, but how much dogs read is still being studied."
+  ],
+  [
+   114.652,
+   118.05,
+   "但具体能读出多少，科学家还在研究",
+   "So the scent does carry information, but how much dogs read is still being studied."
+  ],
+  [
+   118.2,
+   119.668,
+   "闻屁股也讲规矩",
+   "There are manners too. The more confident dog usually sniffs first; a shy dog may dodge or back away."
+  ],
+  [
+   119.668,
+   122.518,
+   "通常比较自信的一方会先上前去闻",
+   "There are manners too. The more confident dog usually sniffs first; a shy dog may dodge or back away."
+  ],
+  [
+   122.518,
+   124.677,
+   "比较胆小的狗可能会躲开",
+   "There are manners too. The more confident dog usually sniffs first; a shy dog may dodge or back away."
+  ],
+  [
+   124.677,
+   126.15,
+   "或者往后退",
+   "There are manners too. The more confident dog usually sniffs first; a shy dog may dodge or back away."
+  ],
+  [
+   126.3,
+   127.954,
+   "有的狗会直接坐下",
+   "Some sit down or clamp their tail to block the scent, meaning 'I don't want to say hi right now.'"
+  ],
+  [
+   127.954,
+   131.001,
+   "或者把尾巴紧紧夹住，把气味挡起来",
+   "Some sit down or clamp their tail to block the scent, meaning 'I don't want to say hi right now.'"
+  ],
+  [
+   131.001,
+   134.05,
+   "意思是“我现在不太想打招呼”",
+   "Some sit down or clamp their tail to block the scent, meaning 'I don't want to say hi right now.'"
+  ],
+  [
+   134.2,
+   136.46,
+   "如果你看到对方耳朵往后贴",
+   "If the other dog's ears are pinned back, tail tucked and body stiff, lead your dog away and give it space."
+  ],
+  [
+   136.46,
+   138.219,
+   "夹着尾巴，身体发僵",
+   "If the other dog's ears are pinned back, tail tucked and body stiff, lead your dog away and give it space."
+  ],
+  [
+   138.219,
+   140.144,
+   "就把你的狗狗带开一点",
+   "If the other dog's ears are pinned back, tail tucked and body stiff, lead your dog away and give it space."
+  ],
+  [
+   140.144,
+   141.75,
+   "给它留点空间",
+   "If the other dog's ears are pinned back, tail tucked and body stiff, lead your dog away and give it space."
+  ],
+  [
+   141.9,
+   143.938,
+   "但如果两只狗都很放松",
+   "But if both dogs are relaxed, don't pull them apart out of embarrassment. This is how they get to know each other."
+  ],
+  [
+   143.938,
+   146.685,
+   "就别因为不好意思硬把它们拉开",
+   "But if both dogs are relaxed, don't pull them apart out of embarrassment. This is how they get to know each other."
+  ],
+  [
+   146.685,
+   149.25,
+   "这是它们认识彼此的方式",
+   "But if both dogs are relaxed, don't pull them apart out of embarrassment. This is how they get to know each other."
+  ],
+  [
+   149.4,
+   151.926,
+   "所以下次看到狗狗互相闻屁股",
+   "So next time dogs sniff each other's rears, don't be embarrassed. They're just swapping cards."
+  ],
+  [
+   151.926,
+   155.15,
+   "别觉得尴尬，它们只是在交换名片",
+   "So next time dogs sniff each other's rears, don't be embarrassed. They're just swapping cards."
+  ],
+  [
+   155.3,
+   157.925,
+   "你家狗狗见到新朋友，是先闻屁股",
+   "Does your dog sniff a new friend's rear or nose first? Tell me in the comments, and follow for more."
+  ],
+  [
+   157.925,
+   159.277,
+   "还是先闻鼻子？",
+   "Does your dog sniff a new friend's rear or nose first? Tell me in the comments, and follow for more."
+  ],
+  [
+   159.277,
+   161.107,
+   "评论区告诉我，关注我",
+   "Does your dog sniff a new friend's rear or nose first? Tell me in the comments, and follow for more."
+  ],
+  [
+   161.107,
+   162.65,
+   "一起读懂狗狗",
+   "Does your dog sniff a new friend's rear or nose first? Tell me in the comments, and follow for more."
+  ]
+ ],
+ "chapters": [
+  [
+   18.1,
+   "① 屁股里藏着一张名片"
+  ],
+  [
+   50.9,
+   "② 狗鼻子有多厉害"
+  ],
+  [
+   81.4,
+   "③ 闻一下能知道什么"
+  ],
+  [
+   118.2,
+   "④ 闻屁股也有礼仪"
+  ]
+ ]
+}
