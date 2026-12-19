@@ -1,0 +1,6 @@
+{
+  "name": "dad-last-road-3d",
+  "private": true,
+  "description": "送爸爸最后一程 — three.js 3D 剧情短片",
+  "dependencies": { "three": "0.165.0" }
+}

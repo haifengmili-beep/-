@@ -1,0 +1,7 @@
+{ "fps": 30, "dur": 123.0,
+  "scenes": [
+    { "n": "hook", "d": 5.5 }, { "n": "procession", "d": 7.5 }, { "n": "tree", "d": 8.0 }, { "n": "bike", "d": 9.0 },
+    { "n": "peanut", "d": 7.5 }, { "n": "pigtail", "d": 8.5 }, { "n": "fair", "d": 8.5 }, { "n": "timid", "d": 6.5 },
+    { "n": "touch", "d": 7.0 }, { "n": "boy", "d": 7.5 }, { "n": "carry", "d": 8.5 }, { "n": "lantern", "d": 8.0 },
+    { "n": "handover", "d": 9.0 }, { "n": "apart", "d": 7.5 }, { "n": "reveal", "d": 7.0 }, { "n": "end", "d": 7.5 }
+  ] }
