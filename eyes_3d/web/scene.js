@@ -7,7 +7,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles,
-         makeCat, makePerson } from './lib.js';
+         } from './lib.js';
+import { makeGirl } from './girl.js';
+import { makeCatFor } from './pets.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -167,8 +169,15 @@ const beam = new THREE.Mesh(new THREE.BoxGeometry(2.4, 7, 1.6), new THREE.MeshBa
 beam.position.set(1.2, 2.2, -1.2); beam.rotation.set(0.5, 0, 0.18); scene.add(beam);
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
-const cat = makeCat(); scene.add(cat.root);
-const person = makePerson(); scene.add(person.root);
+// 设计 G: 外翘短发 + 樱桃红发箍 · 樱桃卫衣 + 阔腿裤; 小猫同款发箍 + 抹茶樱桃领巾
+const catG = makeCatFor('G'); scene.add(catG.root);
+const cat = { root: catG.root, headPivot: catG.raw.headPivot, update: (t, o) => catG.update(t, o) };
+const girl = makeGirl('G'); scene.add(girl.root);
+const person = { root: girl.root, update(t, o = {}) {   // 慢眨眼 = 闭眼; 摸头 = 右手往前伸
+  const q = { ...o }; if (o.blink) q.sleep = true;
+  if (o.pet) { q.armRZ = 0.25; q.armRX = -1.35 + 0.12 * Math.sin(t * 5); }
+  girl.root.visible = true; girl.update(t, q);
+} };
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
 const petals = makeSparkles(50, [14, 9, 10], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
