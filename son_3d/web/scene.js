@@ -63,15 +63,16 @@ const INK = '#42263f';
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+const SS = 2;   // 2 倍超采样: 按 2160x3840 渲染, 再缩到 1080x1920, 边缘更干净
+renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 900);
 const scene = new THREE.Scene();
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * SS, H * SS, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.004, maxblur: 0.012 }); composer.addPass(bokeh);
-const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.25, 0.6, 0.85); composer.addPass(bloom);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W * SS / 2, H * SS / 2), 0.25, 0.6, 0.85); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 // 调色: 冷暖 + 回忆的旧照片色 + 暗角 + 胶片颗粒
 const grade = new ShaderPass({
@@ -85,7 +86,7 @@ const grade = new ShaderPass({
       float l = dot(c, vec3(0.3,0.59,0.11));
       c = mix(c, vec3(l)*vec3(1.16,1.0,0.78) + vec3(0.04,0.02,0.0), uSepia);
       c = c + uLift*(1.0-c);
-      c += (hash(vUv*vec2(1080.,1920.) + fract(uTime*7.)*91.) - 0.5)*(0.035 + 0.04*uSepia);
+      c += (hash(vUv*vec2(1080.,1920.) + fract(uTime*7.)*91.) - 0.5)*(0.012 + 0.018*uSepia);
       c *= mix(1.0, smoothstep(1.0,0.28,length((vUv-0.5)*vec2(1.0,1.25))), uVig);
       gl_FragColor = vec4(c,1.0); }`,
 });
@@ -476,7 +477,7 @@ function setup(sc, lt, gt) {
   sun.target.position.set(0, 0, 0); motes.visible = true; shake = 0;
   wardDoor.rotation.y = 0; lunchLid.rotation.x = 0; lunchDumps.forEach(d => d.visible = true); ward.userData.shade.material.emissiveIntensity = 0;
   let camPos = [0, 2.4, 11.5], camTgt = [0, 1.3, 0];
-  const dof = (focus, ap = 0.006, mb = 0.014) => { bokeh.enabled = true; bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = ap; bokeh.uniforms.maxblur.value = mb; };
+  const dof = (focus, ap = 0.006, mb = 0.014) => { bokeh.enabled = true; bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = ap * 0.6; bokeh.uniforms.maxblur.value = mb * 0.5; };   // 背景虚化减半, 画面更清楚
 
   // 病房: 'day' 下午的雪光 / 'dusk' 黄昏, 床头小台灯亮着
   const wardOn = (mode = 'day', hr = 72, amp = 1, rate = hr) => {
@@ -739,7 +740,7 @@ window.renderAt = (gt) => {
   for (const p of [motes, snow, petals, steam]) p.material.uniforms.uTime.value = gt;
   G.uTime.value = gt;
   composer.render();
-  ctx.drawImage(renderer.domElement, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(renderer.domElement, 0, 0, W, H);
   labels.forEach(f => f());
   if (sc.chapter && lt < 3.0) { ctx.globalAlpha = 1 - smooth((lt - 2.5) / 0.5); pill(sc.chapter, 540, 170, 48, '#fff4d6', '#6a4a3a', lt - 0.2); ctx.globalAlpha = 1; }
   if (sc.memory) {
@@ -765,7 +766,7 @@ window.renderAt = (gt) => {
   const fout = clamp((lt - sc.d + 0.2) / 0.2);
   if (fout > 0 && i < SCENES.length - 1) { ctx.fillStyle = `rgba(20,10,32,${0.85 * fout})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && lt > sc.d - 0.8) { ctx.fillStyle = `rgba(255,255,255,${clamp((lt - sc.d + 0.8) / 0.8)})`; ctx.fillRect(0, 0, W, H); }
-  return out.toDataURL('image/jpeg', 0.9);
+  return out.toDataURL('image/jpeg', 0.96);
 };
 window.__P = { gma, son, ymom, yson, wife, doctor, THREE };
 window.TOTAL = STARTS[STARTS.length - 1] + SCENES[SCENES.length - 1].d;
