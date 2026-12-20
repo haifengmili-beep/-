@@ -45,3 +45,9 @@
 ## 交付
 - 视频放在各自文件夹的 `output/`（或 `out/`）下，提交并推送到当前开发分支，把 mp4 发给用户。
 - 渲染帧（`output/frames/`）和 `node_modules/` 不提交。
+
+## 正常比例的人物 (剧情/文案类视频)
+- 用户要求过“不用方的，用正常的人”：剧情类、以人为主角的视频用 `mom_3d/web/human.js` 的 `makeHuman(spec)`
+  (光滑圆润的卡通人: 球形头 + 贴图眼球 + 眼皮/睫毛/眉毛, 可变形的嘴, 发束头发, 锥形四肢 + 手指, 多种衣服)，
+  表情 `FACE`、姿势 `POSE`/`mixPose`/`walkPose`；角色配置见 `mom_3d/web/cast.js`，场景见 `mom_3d/web/sets.js`。
+- 配音用本地 Kokoro TTS (`mom_3d/make_vo.py`, 声音 zf_xiaoxiao)，读错的字写进 `vo/lexicon-fix.txt`。
