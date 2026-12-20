@@ -327,7 +327,7 @@ function setup(name, lt, dur, gt) {
       [['散步', 1.0, PINK], ['零食', 3.9, ORANGE], ['球球', 6.6, SKY]].forEach(([s, t0, c]) => L(() => {
         const a = lt - t0; if (a < 0 || a > 2.6) return;
         const [x, y] = proj(girl.root, [0.2, 3.6, 0.3]);
-        bubble(s, x + 60 + a * 90, y - 20 - a * 50, 54, a, '#ffffff', c);
+        bubble(s, x + 60 + a * 90, Math.max(560, y - 20 - a * 50), 54, a, '#ffffff', c);
       }));
       L(() => { if ([1.9, 4.9, 7.5].some(t0 => lt > t0 && lt < t0 + 1.1)) { const [x, y] = proj(dog.headPivot, [0.5, 1.3, 0]); pop('哪个词？', clamp(x, 200, 880), y, 56, LAV, (lt - 1.9) % 3 > 0 ? 0.6 : 0); } });
       break;
