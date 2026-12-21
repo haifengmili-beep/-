@@ -5,7 +5,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, mesh, box, heartTex, makeSparkles,
-         makeDog, makePerson } from './lib.js';
+         makeDog } from './lib.js';
+import { makeGirl, patTex } from './girl.js';
 
 const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
@@ -110,7 +111,21 @@ const slipper = new THREE.Group(); slipper.position.set(1.3, 0, 1.5); slipper.ro
 const stage = mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.4, 48), std('#ffffff'), false, true); stage.position.y = -0.2; scene.add(stage);
 
 const dog = makeDog(); scene.add(dog.root);
-const person = makePerson(); scene.add(person.root);
+const girl = makeGirl('E'); scene.add(girl.root);   // 造型 E: 长卷发 + 粉色棒球帽 + 爱心大T + 牛仔短裤
+const person = { root: girl.root, update(t, o = {}) { girl.root.visible = true; girl.update(t, { ...o, keepPos: false }); } };
+// 小狗穿同款: 粉色棒球帽 (白标签 + 粉菱形) + 天空蓝爱心领巾
+{
+  const cap = new THREE.Group(), cm = std('#ff8fab'), w = 0.82, dd = 0.72;
+  const crown = box(w, w * 0.32, dd, cm, w * 0.14); crown.position.y = w * 0.1; cap.add(crown);
+  const brim = box(w * 0.8, w * 0.05, dd * 0.5, cm, 0.02); brim.position.set(0, -w * 0.03, dd * 0.68); brim.rotation.x = 0.12; cap.add(brim);
+  const btn = box(w * 0.1, w * 0.06, w * 0.1, '#ffffff', 0.01); btn.position.y = w * 0.28; cap.add(btn);
+  const logo = box(w * 0.22, w * 0.16, 0.02, '#ffffff', 0.01); logo.position.set(0, w * 0.12, dd / 2 + 0.005); cap.add(logo);
+  const dia = box(w * 0.09, w * 0.09, 0.02, '#ff6f91', 0.01); dia.position.set(0, w * 0.12, dd / 2 + 0.015); dia.rotation.z = Math.PI / 4; cap.add(dia);
+  cap.position.set(0, 0.97, 0.06); cap.rotation.z = 0.12; dog.headPivot.add(cap);
+  const band = mesh(new THREE.ConeGeometry(0.5, 0.56, 3), std('#ffffff', { map: patTex('heart', '#86bdf0', ['#ffffff', '#ff8fab']), emissive: new THREE.Color('#86bdf0'), emissiveIntensity: 0.15 }));
+  band.scale.z = 0.22; band.rotation.set(Math.PI, 0, 0); band.position.set(0, 0.66, 0.34); dog.bodyPivot.add(band);
+  dog.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
 const hearts = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
 const sparkRoom = makeSparkles(90, [14, 8, 10], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkRoom);
 const petals = makeSparkles(50, [14, 9, 10], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
@@ -237,13 +252,13 @@ function setup(name, lt, dur, gt) {
       // 前 0.8 秒看全景 (主人在骂), 然后推到狗狗脸上看新技能
       const c = smooth((lt - 0.7) / 0.6);
       const low = n === 6 ? 0.5 * smooth((lt - 0.8) / 0.5) : n === 5 ? 0.2 : 0;
-      camPos = [lerp(0.3, -0.15, c), lerp(2.4, 1.7 - low, c), lerp(11.5, 6.6, c)];
-      camTgt = [lerp(0.35, -0.2, c), lerp(1.65, 1.05 - low * 1.1, c), lerp(0, 0.75, c)];
+      camPos = [lerp(0.3, -0.15, c), lerp(2.7, 1.7 - low, c), lerp(12.6, 6.6, c)];
+      camTgt = [lerp(0.35, -0.2, c), lerp(1.85, 1.05 - low * 1.1, c), lerp(0, 0.75, c)];
       if (n === 6) {   // 翻肚皮: 镜头跟着侧躺的大头
         dog.root.updateMatrixWorld(true);
         const hp = new THREE.Vector3(0, 0.45, 0.3); dog.headPivot.localToWorld(hp);
-        const tg = [lerp(0.35, hp.x - 0.35, c), lerp(1.65, hp.y + 0.15, c), lerp(0, hp.z, c)];
-        camTgt = tg; camPos = [lerp(0.3, tg[0] - 0.3, c), lerp(2.4, tg[1] + 0.5, c), lerp(11.5, tg[2] + 7.6, c)];
+        const tg = [lerp(0.35, hp.x - 0.35, c), lerp(1.85, hp.y + 0.15, c), lerp(0, hp.z, c)];
+        camTgt = tg; camPos = [lerp(0.3, tg[0] - 0.3, c), lerp(2.7, tg[1] + 0.5, c), lerp(12.6, tg[2] + 7.6, c)];
       }
       L(() => { const [x, y] = proj(person.root, [0, 3.35, 0]); bubble(sc_line(name), clamp(x - 150, 300, 760), y - 70, lt - 0.05, 90); anger(x + 110, y + 40, 40, gt); });
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.15, 0.2]); if (n === 6) pill(SCENES[IDX[name]][5], 540, 1300, 54, PINK, '#fff', lt - 1.1); else pill(SCENES[IDX[name]][5], clamp(x, 260, 820), y - 30, 54, PINK, '#fff', lt - 1.1); });
@@ -258,7 +273,7 @@ function setup(name, lt, dur, gt) {
       dog.root.rotation.y = -0.35 + 0.4 * Math.sin(lt * 3);
       const laugh = lt > 1.9;
       person.update(lt, laugh ? { laugh: true, headYaw: -0.3, headPitch: -0.1 } : { angry: true, point: true, headYaw: -0.2, look: -0.8 });
-      camPos = [0.4, 2.0, 8.6]; camTgt = [0.3, 1.35, 0.2];
+      camPos = [0.4, 2.4, 10.2]; camTgt = [0.3, 1.65, 0.2];
       L(() => { if (!laugh) { const [x, y] = proj(person.root, [0, 3.35, 0]); bubble(['你！', '还来！', '不许笑！', '你……'][Math.floor(lt * 2.5) % 4], clamp(x - 120, 300, 760), y - 70, lt % 0.4, 70); anger(x + 110, y + 40, 46, gt); } });
       L(() => { if (laugh) { const [x, y] = proj(person.root, [0, 3.35, 0]); pop('噗哈哈哈', clamp(x - 60, 260, 820), y - 60, 80, PINK, lt - 1.9); } });
       L(() => { const sk = ['眯眼', '咧嘴', '飞机耳', '舔嘴', '哈欠', '压低', '翻肚皮'];
@@ -294,7 +309,7 @@ function setup(name, lt, dur, gt) {
       L(() => pill('主人语气凶 → 认错脸 ↑↑', 540, 330, 44, PINK, '#fff', lt - 0.4));
       L(() => pill('其实做没做错 → 差别不大', 540, 450, 44, SKY, '#fff', lt - 1.4));
       L(() => { const [x, y] = proj(dog.headPivot, [0, 1.2, 0.2]); pop('？', x, y, 90, LAV, lt - 2.4); });
-      camPos = [0.2, 2.1, 9.4]; camTgt = [0.3, 1.35, 0];
+      camPos = [0.2, 2.3, 10.4]; camTgt = [0.3, 1.55, 0];
       break;
     }
     case 'back': {     // 主人蹲下摸摸头, 狗狗真正的笑: 嘴巴放松张开, 尾巴高高摇

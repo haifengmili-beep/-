@@ -250,7 +250,7 @@ export function makeCat() {
 }
 
 // ------------------------------------------------------------------ 主人: 方块风女生 (长发 + 发卡 + 连衣裙, 大眼睛)
-function drawGirlFace(g, s) {
+export function drawGirlFace(g, s) {
   const w = 300, h = 280; g.clearRect(0, 0, w, h);
   // 腮红
   g.fillStyle = 'rgba(246,128,150,0.55)';
@@ -411,7 +411,7 @@ export function makeFox() {
 }
 
 // ------------------------------------------------------------------ 奶油色方块小狗 (大方头 + 方眼睛 + 垂耳 + 方嘴套; 身上是小骨头和小爪印)
-export const DOG = { head: '#fde6c8', body: '#fbdcb6', ear: '#eaa679', earIn: '#f6c3a6', muzzle: '#fff7ee', nose: '#4a2f36', tail: '#f6cda0', tip: '#fff3e4', brow: '#d9935f' };
+export const DOG = { head: '#f6d3a4', body: '#f2c995', ear: '#e0a66e', earIn: '#f7b0a0', muzzle: '#fff6ea', nose: '#4a2c2c', tail: '#f2c995', tip: '#fff6ea', brow: '#c98a55' };
 
 function drawDogFace(g, s) {
   const w = 520, h = 440; g.clearRect(0, 0, w, h);
@@ -472,8 +472,10 @@ const pawTex = canvasTex(256, 256, (g, w, h) => {
     g.fillRect(-16, -5, 32, 10); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.beginPath(); g.arc(sx * 17, sy * 6, 7, 0, 7); g.fill(); } g.restore(); };
   const paw = (x, y, a, c) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c;
     g.beginPath(); g.ellipse(0, 6, 12, 10, 0, 0, 7); g.fill(); for (const [dx, dy] of [[-13, -8], [-5, -16], [5, -16], [13, -8]]) { g.beginPath(); g.arc(dx, dy, 5, 0, 7); g.fill(); } g.restore(); };
-  const items = [[60, 60, 'b', '#ffffff'], [190, 70, 'p', '#f29bb0'], [80, 190, 'p', '#9fc8f2'], [200, 195, 'b', '#ffffff']];
-  for (const [x, y, k, c] of items) { const a = (r() - 0.5) * 1.4; for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) (k === 'b' ? bone : paw)(x + dx, y + dy, a, c); }
+  // 小骨头: 白 / 天蓝 / 粉, 带深色描边
+  const items = [[60, 60, '#ffffff'], [190, 70, '#86bdf0'], [80, 190, '#ff8fab'], [200, 195, '#ffffff']];
+  for (const [x, y, c] of items) { const a = (r() - 0.5) * 1.4; for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
+    g.save(); g.filter = 'none'; bone(x + dx + 2, y + dy + 2, a, 'rgba(120,70,50,0.55)'); g.restore(); bone(x + dx, y + dy, a, c); } }
 });
 pawTex.wrapS = pawTex.wrapT = THREE.RepeatWrapping;
 
@@ -521,7 +523,7 @@ export function makeDog() {
   root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const st = { open: 1, eyes: 'normal', look: 0, lookY: 0, brow: 0, mouth: 'w', grin: 0, yawn: 0 };
   return {
-    root, headPivot, faceTex,
+    root, headPivot, bodyPivot, faceTex,
     // o: yaw/pitch/tilt, ears(0..1 飞机耳), eyes, squint(0..1), brow, mouth, grin, lick, yawn, low, belly, wag, tailLow, hop, dropY, walk
     update(t, o = {}) {
       root.visible = true;
