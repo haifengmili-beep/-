@@ -486,6 +486,14 @@ export function makeHuman(spec = {}) {
       }
       if (apronSk) { const fl = Math.max(0, Math.max(p.leg[0][0], p.leg[1][0])); apronSk.rotation.x = -0.75 * fl; apronSk.position.z = 0.012 + 0.05 * fl; apronSk.scale.y = 1 - 0.3 * Math.min(1, fl / 1.5); }
       body.rotation.set(p.bodyRot?.[0] || 0, p.bodyRot?.[1] || 0, p.bodyRot?.[2] || 0);
+      if (p.ground) {   // 蹲/跪: 把最低的脚底 (或跪地的膝盖) 对齐到地面, 不陷进地板也不悬空
+        root.updateMatrixWorld(true); let lo = Infinity; const v = new THREE.Vector3();
+        for (const Lg of legs) {
+          for (const q of [[0, -0.057, -0.03], [0, -0.057, 0.12]]) { v.set(...q); Lg.an.localToWorld(v); root.worldToLocal(v); lo = Math.min(lo, v.y); }
+          v.set(0, 0, 0); Lg.kn.localToWorld(v); root.worldToLocal(v); lo = Math.min(lo, v.y - 0.05);
+        }
+        hips.position.y -= lo;
+      }
       // 表情
       const fc = typeof face === 'string' ? mixFace(face, face, 0) : face;
       const bl = o.blink === false ? 0 : blinkAt(t);
