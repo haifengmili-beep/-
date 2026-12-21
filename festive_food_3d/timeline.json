@@ -1,0 +1,714 @@
+{
+ "fps": 30,
+ "dur": 165.47,
+ "shots": [
+  [
+   0,
+   "feast",
+   [
+    0.4,
+    4.133
+   ]
+  ],
+  [
+   8.978,
+   "offer",
+   [
+    -0.0
+   ]
+  ],
+  [
+   11.785,
+   "seven",
+   [
+    0.0
+   ]
+  ],
+  [
+   17.556,
+   "box",
+   [
+    -0.0,
+    5.214
+   ]
+  ],
+  [
+   27.43,
+   "heart",
+   [
+    -0.0
+   ]
+  ],
+  [
+   34.681,
+   "bars",
+   [
+    0.0,
+    5.03
+   ]
+  ],
+  [
+   43.074,
+   "grape",
+   [
+    0.0
+   ]
+  ],
+  [
+   49.03,
+   "kidney",
+   [
+    -0.0,
+    7.437
+   ]
+  ],
+  [
+   61.496,
+   "xylitol",
+   [
+    0.0,
+    4.845,
+    8.578
+   ]
+  ],
+  [
+   73.252,
+   "onion",
+   [
+    -0.0,
+    4.844,
+    8.022
+   ]
+  ],
+  [
+   84.452,
+   "bone",
+   [
+    -0.0,
+    5.585
+   ]
+  ],
+  [
+   94.881,
+   "ham",
+   [
+    0.0
+   ]
+  ],
+  [
+   101.207,
+   "nuts",
+   [
+    0.0,
+    4.845
+   ]
+  ],
+  [
+   114.23,
+   "dates",
+   [
+    -0.0,
+    5.955
+   ]
+  ],
+  [
+   122.067,
+   "oops",
+   [
+    -0.0,
+    5.585
+   ]
+  ],
+  [
+   129.533,
+   "steps",
+   [
+    0.0,
+    5.215,
+    10.986
+   ]
+  ],
+  [
+   144.993,
+   "cabinet",
+   [
+    -0.0,
+    6.326
+   ]
+  ],
+  [
+   155.052,
+   "end",
+   [
+    -0.0,
+    4.289
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.4,
+   2.067,
+   "过节了，一桌子好吃的",
+   "It's the holidays, and the table is full."
+  ],
+  [
+   2.067,
+   4.133,
+   "狗狗眼巴巴地看着你",
+   "Your dog is gazing up at you."
+  ],
+  [
+   4.133,
+   6.356,
+   "可是人过节最爱的这些东西",
+   "But many of our festive favorites"
+  ],
+  [
+   6.356,
+   8.978,
+   "好几样对狗狗来说是*危险品*",
+   "are dangerous for dogs."
+  ],
+  [
+   8.978,
+   10.257,
+   "有的哪怕*一点点*",
+   "Sometimes even a tiny bite"
+  ],
+  [
+   10.257,
+   11.785,
+   "也可能出大事",
+   "can cause serious trouble."
+  ],
+  [
+   11.785,
+   13.789,
+   "今天把过节最常见的几样",
+   "Here are the most common ones,"
+  ],
+  [
+   13.789,
+   14.831,
+   "一次说清楚",
+   "all in one go,"
+  ],
+  [
+   14.831,
+   17.556,
+   "最后再说万一偷吃了该怎么办",
+   "plus what to do if your dog sneaks some."
+  ],
+  [
+   17.556,
+   18.74,
+   "第一个，*巧克力*",
+   "No. 1: chocolate."
+  ],
+  [
+   18.74,
+   20.713,
+   "圣诞节送人的巧克力礼盒",
+   "Christmas gift boxes,"
+  ],
+  [
+   20.713,
+   22.77,
+   "巧克力饼干、蛋糕都算",
+   "chocolate cookies and cakes all count."
+  ],
+  [
+   22.77,
+   24.982,
+   "比如这种德芙圣诞城堡礼盒",
+   "Take a Dove Christmas castle box:"
+  ],
+  [
+   24.982,
+   27.43,
+   "人吃是心意，狗吃就是麻烦",
+   "a treat for people, trouble for dogs."
+  ],
+  [
+   27.43,
+   28.892,
+   "巧克力里的*可可碱*",
+   "Chocolate contains theobromine,"
+  ],
+  [
+   28.892,
+   30.355,
+   "狗狗代谢得特别慢",
+   "which dogs break down very slowly."
+  ],
+  [
+   30.355,
+   31.972,
+   "可能让它呕吐、拉肚子",
+   "It can cause vomiting, diarrhea,"
+  ],
+  [
+   31.972,
+   33.127,
+   "心跳变快、发抖",
+   "a racing heart and tremors,"
+  ],
+  [
+   33.127,
+   34.681,
+   "严重的会抽搐",
+   "and seizures in severe cases."
+  ],
+  [
+   34.681,
+   35.859,
+   "记住一个规律",
+   "Remember one rule:"
+  ],
+  [
+   35.859,
+   37.192,
+   "*越黑越苦越危险*",
+   "the darker and more bitter, the riskier."
+  ],
+  [
+   37.192,
+   39.711,
+   "可可粉和黑巧克力最要小心",
+   "Cocoa powder and dark chocolate are the worst."
+  ],
+  [
+   39.711,
+   41.504,
+   "牛奶巧克力浓度低一些",
+   "Milk chocolate is less concentrated,"
+  ],
+  [
+   41.504,
+   43.074,
+   "但同样不能给",
+   "but it's still a no."
+  ],
+  [
+   43.074,
+   44.694,
+   "第二个，*葡萄*和*葡萄干*",
+   "No. 2: grapes and raisins."
+  ],
+  [
+   44.694,
+   45.852,
+   "果盘里的葡萄",
+   "Grapes in the fruit bowl,"
+  ],
+  [
+   45.852,
+   47.781,
+   "水果蛋糕、面包里的葡萄干",
+   "raisins in fruitcake and bread:"
+  ],
+  [
+   47.781,
+   49.03,
+   "都要防着",
+   "keep them all away."
+  ],
+  [
+   49.03,
+   50.709,
+   "它可能*伤到狗狗的肾*",
+   "They can damage a dog's kidneys."
+  ],
+  [
+   50.709,
+   52.708,
+   "到底是什么成分在起作用",
+   "Exactly which compound does it"
+  ],
+  [
+   52.708,
+   54.387,
+   "现在还没完全搞清楚",
+   "isn't fully understood yet,"
+  ],
+  [
+   54.387,
+   56.467,
+   "也没有所谓的安全量",
+   "and there is no known safe amount."
+  ],
+  [
+   56.467,
+   58.428,
+   "有的狗吃一点点就出问题",
+   "Some dogs get sick from just a few."
+  ],
+  [
+   58.428,
+   59.605,
+   "以前吃过没事",
+   "Being fine last time"
+  ],
+  [
+   59.605,
+   61.496,
+   "也不代表下次没事",
+   "doesn't mean being fine next time."
+  ],
+  [
+   61.496,
+   62.666,
+   "第三个，*木糖醇*",
+   "No. 3: xylitol."
+  ],
+  [
+   62.666,
+   64.303,
+   "无糖糖果、无糖口香糖",
+   "It's in sugar-free candy and gum,"
+  ],
+  [
+   64.303,
+   66.341,
+   "一些无糖点心里都有",
+   "and in some sugar-free baked goods."
+  ],
+  [
+   66.341,
+   68.642,
+   "它会让狗狗的血糖突然往下掉",
+   "It can make a dog's blood sugar crash"
+  ],
+  [
+   68.642,
+   70.074,
+   "还可能伤肝",
+   "and may harm the liver."
+  ],
+  [
+   70.074,
+   71.231,
+   "给狗狗买零食",
+   "When buying dog treats,"
+  ],
+  [
+   71.231,
+   73.252,
+   "也记得看一眼配料表",
+   "check the ingredients too."
+  ],
+  [
+   73.252,
+   74.889,
+   "第四个，*洋葱*、*大蒜*和*葱*",
+   "No. 4: onion, garlic and scallion."
+  ],
+  [
+   74.889,
+   76.215,
+   "饺子馅、炖肉的汤",
+   "They're common in dumpling filling, stews"
+  ],
+  [
+   76.215,
+   78.096,
+   "烤鸡的馅料里常有",
+   "and roast chicken stuffing."
+  ],
+  [
+   78.096,
+   80.025,
+   "它们会破坏狗狗的红细胞",
+   "They damage a dog's red blood cells"
+  ],
+  [
+   80.025,
+   81.274,
+   "引起贫血",
+   "and cause anemia."
+  ],
+  [
+   81.274,
+   82.74,
+   "所以剩菜汤汁再香",
+   "So however tasty the leftovers smell,"
+  ],
+  [
+   82.74,
+   84.452,
+   "也别拌进狗饭里",
+   "don't mix them into dog food."
+  ],
+  [
+   84.452,
+   85.648,
+   "第五个，*熟骨头*",
+   "No. 5: cooked bones."
+  ],
+  [
+   85.648,
+   87.324,
+   "烤鸡、排骨啃剩的骨头",
+   "Leftover chicken bones and ribs"
+  ],
+  [
+   87.324,
+   90.037,
+   "煮熟以后容易裂成尖尖的碎片",
+   "easily splinter into sharp pieces."
+  ],
+  [
+   90.037,
+   91.83,
+   "可能卡住喉咙、划伤肠胃",
+   "They can lodge in the throat, cut the gut,"
+  ],
+  [
+   91.83,
+   93.156,
+   "或者把肠子堵住",
+   "or block the intestines."
+  ],
+  [
+   93.156,
+   94.881,
+   "严重的要做手术",
+   "Severe cases need surgery."
+  ],
+  [
+   94.881,
+   96.519,
+   "第六个，*又油又咸的肉*",
+   "No. 6: fatty, salty meat."
+  ],
+  [
+   96.519,
+   98.0,
+   "火腿、腊肠、肥肉、鸡皮",
+   "Ham, sausage, fat and chicken skin:"
+  ],
+  [
+   98.0,
+   99.794,
+   "吃多了可能引起*胰腺炎*",
+   "too much may trigger pancreatitis,"
+  ],
+  [
+   99.794,
+   101.207,
+   "又疼又危险",
+   "which is painful and dangerous."
+  ],
+  [
+   101.207,
+   102.689,
+   "第七个，*坚果*和*干果*",
+   "No. 7: nuts and dried fruit."
+  ],
+  [
+   102.689,
+   104.794,
+   "夏威夷果可能让狗狗没力气",
+   "Macadamias can cause weakness,"
+  ],
+  [
+   104.794,
+   106.052,
+   "发抖、呕吐",
+   "tremors and vomiting."
+  ],
+  [
+   106.052,
+   108.077,
+   "核桃不算剧毒，但油脂很高",
+   "Walnuts aren't highly toxic, but very fatty."
+  ],
+  [
+   108.077,
+   109.617,
+   "放久了还可能发霉",
+   "Old ones can go moldy,"
+  ],
+  [
+   109.617,
+   111.48,
+   "霉菌毒素对狗狗很危险",
+   "and mold toxins are dangerous to dogs."
+  ],
+  [
+   111.48,
+   114.23,
+   "整颗吞下去，小型犬还可能噎住",
+   "Small dogs may also choke on whole ones."
+  ],
+  [
+   114.23,
+   115.92,
+   "比如这种红枣夹核桃",
+   "Take these walnut-stuffed dates:"
+  ],
+  [
+   115.92,
+   117.611,
+   "红枣糖分高，核桃油大",
+   "sugary dates, oily walnuts."
+  ],
+  [
+   117.611,
+   120.185,
+   "人当零食正好，狗狗就别分了",
+   "A nice snack for you, but not for your dog."
+  ],
+  [
+   120.185,
+   122.067,
+   "还有*酒*，也别让它碰",
+   "And keep alcohol away, too."
+  ],
+  [
+   122.067,
+   123.742,
+   "*万一它偷吃了怎么办？*",
+   "What if your dog sneaks some?"
+  ],
+  [
+   123.742,
+   125.258,
+   "第一，别等症状出来",
+   "First, don't wait for symptoms."
+  ],
+  [
+   125.258,
+   127.652,
+   "有的要好几个小时才出现",
+   "Some take hours to appear."
+  ],
+  [
+   127.652,
+   129.533,
+   "第二，*马上联系兽医*",
+   "Second, call a vet right away."
+  ],
+  [
+   129.533,
+   130.812,
+   "说清楚吃了什么",
+   "Tell them what it ate,"
+  ],
+  [
+   130.812,
+   131.941,
+   "大概吃了多少",
+   "roughly how much,"
+  ],
+  [
+   131.941,
+   133.069,
+   "什么时候吃的",
+   "and when."
+  ],
+  [
+   133.069,
+   134.748,
+   "把包装一起带上",
+   "Bring the packaging along."
+  ],
+  [
+   134.748,
+   136.752,
+   "第三，*别自己在家给它催吐*",
+   "Third, don't induce vomiting at home."
+  ],
+  [
+   136.752,
+   138.435,
+   "用错方法反而伤身体",
+   "Done wrong, it does more harm."
+  ],
+  [
+   138.435,
+   140.519,
+   "要不要催吐听兽医的",
+   "Let the vet decide."
+  ],
+  [
+   140.519,
+   142.393,
+   "过节前，最好先查好附近",
+   "Before the holidays, find out"
+  ],
+  [
+   142.393,
+   144.993,
+   "哪家宠物医院节假日也开门",
+   "which nearby pet hospital stays open."
+  ],
+  [
+   144.993,
+   147.254,
+   "视频里的德芙圣诞巧克力礼盒",
+   "The Dove Christmas chocolate box"
+  ],
+  [
+   147.254,
+   148.423,
+   "和红枣夹核桃",
+   "and walnut-stuffed dates shown here"
+  ],
+  [
+   148.423,
+   149.749,
+   "是给人吃的年货",
+   "are treats for people."
+  ],
+  [
+   149.749,
+   151.319,
+   "橱窗有售同款",
+   "Find the same ones in my shop."
+  ],
+  [
+   151.319,
+   153.461,
+   "买回家记得放高处、收进柜子",
+   "Store them up high, in a cupboard,"
+  ],
+  [
+   153.461,
+   155.052,
+   "别让狗狗够着",
+   "out of your dog's reach."
+  ],
+  [
+   155.052,
+   156.348,
+   "想让它也过个节",
+   "Want your dog to celebrate too?"
+  ],
+  [
+   156.348,
+   157.644,
+   "就给它准备一份",
+   "Get it a treat"
+  ],
+  [
+   157.644,
+   159.341,
+   "狗狗专用的零食",
+   "made just for dogs."
+  ],
+  [
+   159.341,
+   161.007,
+   "转给身边养狗的朋友",
+   "Share this with friends who have dogs,"
+  ],
+  [
+   161.007,
+   163.074,
+   "关注我，一起读懂狗狗",
+   "and follow along to understand them better."
+  ]
+ ]
+}

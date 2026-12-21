@@ -1,0 +1,6 @@
+{
+  "name": "festive-food-3d",
+  "private": true,
+  "description": "过节这些食物别给狗狗吃 — three.js 横屏 3D 科普",
+  "dependencies": { "three": "0.165.0" }
+}
