@@ -6,7 +6,7 @@ export const CAST = {
   mom: { scale: 0.96, female: true, hairStyle: 'soft', hair: '#4a2f24', gray: 0.15, iris: '#5e3b26', topKind: 'cardigan', top: '#e58f74', inner: '#fbf1e2',
          pants: '#56607a', apron: '#f4c9a0', shoes: '#f0a9b8', slippers: true, tie: '#c95a6a', seed: 5 },
   // 年轻时的妈妈 (旧照片): 黑色长发, 浅黄毛衣
-  ymom: { scale: 0.96, female: true, hairStyle: 'long', hair: '#1f1512', iris: '#5e3b26', topKind: 'cardigan', top: '#f2cf7a', inner: '#ffffff', pants: '#6c7aa0', shoes: '#f4f4f4', seed: 6 },
+  ymom: { scale: 0.96, female: true, hairStyle: 'long', hair: '#1f1512', iris: '#5e3b26', topKind: 'cardigan', top: '#2f6f78', inner: '#f4efe6', pants: '#3a3f55', shoes: '#f4f4f4', seed: 6 },
   // 快递员
   courier: { scale: 1.02, hairStyle: 'capped', topKind: 'vest', top: '#2e7d5b', accent: '#ffd34d', inner: '#e6e6e6', pants: '#3b3f48', cap: '#2e7d5b', shoes: '#3a3a3a', seed: 11 },
   // 同学 (女生, 高马尾, 同款校服)

@@ -220,7 +220,7 @@ const HOLD2 = [[0.55, 0.15, -0.35, 1.3], [0.55, 0.15, -0.35, 1.3]];   // 双手�
 function hideAll() {
   for (const g of [HM.home, SC.g, DM.g, ST.g]) g.visible = false;
   for (const k of Object.keys(PR)) if (PR[k] && PR[k].isObject3D && !['signFace', 'balloonBall'].includes(k)) PR[k].visible = false;
-  PR.ctrl.forEach(c => c.visible = false); BABY.g.visible = false;
+  PR.ctrl.forEach(c => c.visible = false); BABY.g.visible = false; BABY.g.scale.setScalar(1); HM.chairs.forEach(c => c.visible = true);
   for (const p of PEOPLE) p.root.visible = false;
   for (const o of [motes, rain, steam, burst, glowRing, ...hearts, ...sparks]) o.visible = false;
   lights.forEach(l => { l.intensity = 0; });
@@ -564,16 +564,20 @@ SHOT.s12 = (lt, d, part) => {   // 旧照片: 年轻的妈妈抱着哭闹的婴�
   HM.home.visible = true; drawWindow(HM.winTex, 'day', lt);
   putAt(PR.pbooks, -2.15, 0.745, -1.45, 0.3); putAt(PR.bottle, -2.75, 0.745, -1.3);
   if (part === 'old') {
-    look('day'); G.uSepia.value = 0.85; G.uVig.value = 0.55; sunAt(6, 7, 6, -2, 0, -1); lamp(L1, -2.3, 2.3, -1.0, '#fff0d8', 0.9);
-    const rock = Math.sin(lt * 3.2);
-    place(ymom, -1.55, -0.65, -0.75).update(lt, { arm: [[0.75, 0.1, -0.5, 1.6], [0.6, 0.15, -0.5, 1.35]], spine: [0.05, 0.1 * rock, 0.05 * rock], head: [0.3, 0.15 * rock, 0.1], bob: 0.01 * Math.abs(rock) }, 'worried', { look: [0.2, -0.5] });
-    BABY.g.visible = true; between(BABY.g, ymom); BABY.g.rotation.set(0, ymom.root.rotation.y + PI / 2 + 0.2, 0.25); BABY.g.position.y += 0.06;
+    look('day'); G.uSepia.value = 0.6; G.uVig.value = 0.45; sunAt(6, 7, 6, -2, 0, -1); lamp(L1, -2.3, 2.3, -1.0, '#fff0d8', 0.9); lamp(L2, -3.0, 1.8, 0.8, '#fff4e6', 0.7, 5);
+    const rock = Math.sin(lt * 3.2), ry = -0.82; HM.chairs.forEach(c => c.visible = false);
+    place(ymom, -1.75, -0.8, ry).update(lt, { arm: [[0.7, 0.12, -0.5, 1.65], [0.62, 0.15, -0.5, 1.45]], spine: [0.05, 0.1 * rock, 0.05 * rock], head: [0.35, 0.12 * rock, 0.08], bob: 0.01 * Math.abs(rock) }, 'worried', { look: [0.1, -0.6] });
+    // 婴儿横抱在怀里, 脸朝外 (对着镜头), 一边摇一边哄
+    BABY.g.visible = true; between(BABY.g, ymom); BABY.g.rotation.set(-0.7, ry, 0.12 + 0.05 * rock, 'YXZ'); BABY.g.scale.setScalar(0.72); BABY.g.position.y += 0.06; BABY.g.position.x -= 0.11 * Math.cos(ry); BABY.g.position.z += 0.11 * Math.sin(ry);
     BABY.mouth.scale.set(1, 0.8 + 0.5 * Math.abs(Math.sin(lt * 6)), 0.4);
-    say(ymom, '乖，不哭不哭……', 0.6, 3.2, lt, { dx: 60, size: 38 });
-    tag(BABY.g, [0, 0.25, 0], '哇——', 0.3, lt, { size: 36, bg: '#ff8fab' });
-    L(() => { const s = 'rgba(255,250,240,0.95)'; ctx.strokeStyle = s; ctx.lineWidth = 46; ctx.strokeRect(23, 23, W - 46, H - 46); txt('很多年前', 540, 1780, 34, '#8a6a4a'); });
-    return { pos: [-0.55, 1.45, 0.75], tgt: [-1.85, 1.2, -1.0], fov: 38, f: 2.0 };
+    say(ymom, '乖，不哭不哭……', 0.6, 3.4, lt, { dx: 60, size: 40 });
+    tag(BABY.head, [0, 0.14, 0], '哇——', 0.3, lt, { size: 36, bg: '#ff8fab', dx: 90 });
+    tag(PR.pbooks, [0, 0.25, 0], '育儿书', 1.2, lt, { size: 30, bg: 'rgba(90,60,40,0.85)' });
+    L(() => { ctx.strokeStyle = 'rgba(255,250,240,0.95)'; ctx.lineWidth = 46; ctx.strokeRect(23, 23, W - 46, H - 46); pill('很多年前', 250, 330, 48, 'rgba(120,85,55,0.9)', '#fff8ec', lt); });
+    L(() => { const f = 1 - Math.abs(lt - 4.7) / 0.2; if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${f})`; ctx.fillRect(0, 0, W, H); } });   // 白闪切到现在
+    return { pos: [-3.2, 1.7, 0.75], tgt: [-1.85, 1.0, -1.05], fov: 48, f: 2.4, lift: 0.04 };
   }
+  L(() => { const f = 1 - Math.abs(lt - 4.7) / 0.2; if (f > 0) { ctx.fillStyle = `rgba(255,255,255,${f})`; ctx.fillRect(0, 0, W, H); } });
   look('eve'); G.uSepia.value = 0.25 * (1 - at(lt, 4.6, 6.5)); sunAt(6, 6, 6, -2, 0, -1); lamp(L1, -2.3, 2.3, -1.0, '#ffe0b0', 1.1);
   place(mom, -2.0, -2.15, 0.35).update(lt, { ...SIT, arm: [[0.85, 0.1, -0.4, 1.45], [0.85, 0.1, -0.4, 1.45]], head: [0.35, -0.1, 0.05] }, 'soft', { look: [0, -0.6], breath: 0.6 });
   between(PR.photo, mom); PR.photo.rotation.x = -0.5; PR.photo.position.y += 0.05;
@@ -665,10 +669,6 @@ window.renderAt = (gt) => {
         const nm = ['同学', '老师', '妈妈'][j]; ctx.globalAlpha = 1 - exp; pill(nm, reg[0] + 80, reg[1] + 50, 30, ['#7aa0d8', '#6aa58a', '#ff6f91'][j], '#fff', t); ctx.globalAlpha = 1;
       }
     } else { const lbs = frameShotPanel('c', tC, gt, i); drawFrame(0, 0, W, H); runLabels(lbs); }
-  } else if (sc.n === 's12' && lt > 4.2 && lt < 5.2) {   // 旧照片 -> 现在: 交叉淡化
-    const k = at(lt, 4.2, 5.2);
-    const la = frameShot('s12', lt, gt, sc.d, i, 'old'); drawFrame(0, 0, W, H); runLabels(la);
-    const lb = frameShot('s12', lt, gt, sc.d, i, 'now'); ctx.globalAlpha = k; drawFrame(0, 0, W, H); ctx.globalAlpha = 1; runLabels(lb);
   } else {
     const extra = sc.n === 's12' ? (lt < 4.7 ? 'old' : 'now') : sc.n === 'end' ? 'end' : undefined;
     if (sc.n === 'end') lt += SHOTS[i - 1].d;

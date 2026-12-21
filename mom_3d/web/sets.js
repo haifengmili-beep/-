@@ -292,7 +292,7 @@ export function makeProps(scene) {
 // 襁褓里哭的小婴儿
 export function makeBaby(scene) {
   const g = new THREE.Group(); scene.add(g);
-  const wrap = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 8, 20), mat('#f6c6d6', { roughness: 0.95 })); wrap.rotation.z = PI / 2; wrap.castShadow = true; g.add(wrap);
+  const wrap = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.22, 8, 20), mat('#4f86d8', { roughness: 0.95 })); wrap.rotation.z = PI / 2; wrap.castShadow = true; g.add(wrap);
   const fold = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.03, 10, 24), mat('#ffffff')); fold.position.x = 0.16; fold.rotation.y = PI / 2; g.add(fold);
   const head = new THREE.Group(); head.position.set(0.25, 0.02, 0); g.add(head);
   const skin = mat('#f8d8c6', { roughness: 0.6 });
