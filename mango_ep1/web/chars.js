@@ -1,36 +1,71 @@
-// 《墨尔本打工猫》角色: 芒果 (站立的橘色方块猫) / Steve (戴眼镜的袋熊) / 黄雨衣小兔子 / 考拉客人 / 道具
+// 《墨尔本打工猫》角色: 芒果 (站立的 G 套浅粉方块猫: 樱桃红发箍 + 抹茶樱桃领巾 + 小鱼花纹) / Steve (戴眼镜的袋熊) / 黄雨衣小兔子 / 考拉客人 / 道具
 import * as THREE from 'three';
 import { clamp, lerp, rng, canvasTex, std, rbox, mesh, box } from './util.js';
 
 // ------------------------------------------------------------------ 芒果配色
-export const MANGO = { fur: '#f6a347', stripe: '#d97a2b', white: '#fff6ea', earIn: '#f7b9b0', apron: '#2a2430', amber: '#f2b02e' };
+export const MANGO = { fur: '#fbd3e0', head: '#fde0e9', stripe: '#f094b4', tail: '#f9c3d5', white: '#fde0e9', ear: '#f294b5', earIn: '#ffe1ea', apron: '#2a2430',
+  cherry: '#e8455f', matcha: '#a8d5a2' };
 
-// 橘猫虎斑纹贴图 (头侧/身体/手臂/尾巴)
-const tabbyTex = canvasTex(256, 256, (g, w, h) => {
+// 身体花纹: 小鱼 (G 套: 抹茶绿 / 白 / 樱桃红 / 奶咖) + 小气泡
+const fishTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = MANGO.fur; g.fillRect(0, 0, w, h);
-  g.fillStyle = MANGO.stripe;
-  for (let y = 18; y < h; y += 52) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(80, y - 14, 170, y + 14, w, y); g.lineTo(w, y + 16); g.bezierCurveTo(170, y + 30, 80, y + 2, 0, y + 16); g.fill(); }
+  const r = rng(5), cols = ['#7dbb7a', '#ffffff', '#e8455f', '#c9a079'];
+  const fish = (x, y, sc, a, c) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(sc, sc); g.fillStyle = c;
+    g.beginPath(); g.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(11, 0); g.lineTo(24, -9); g.lineTo(24, 9); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(70,30,60,0.8)'; g.beginPath(); g.arc(-7, -2, 2.2, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.5; g.beginPath(); g.arc(-1, 0, 6, -1.2, 1.2); g.stroke();
+    g.restore();
+  };
+  for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) {
+    const x = gx * 128 + 40 + (gy % 2) * 50 + r() * 20, y = gy * 128 + 40 + r() * 40, sc = 1.6 + r() * 0.3, a = (r() - 0.5) * 1.6 + (r() < 0.5 ? Math.PI : 0);
+    for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) fish(x + dx, y + dy, sc, a, cols[(gx + gy * 2) % 4]);
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5;
+  for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 4, 0, 7); g.stroke(); }
 });
-tabbyTex.wrapS = tabbyTex.wrapT = THREE.RepeatWrapping;
+fishTex.wrapS = fishTex.wrapT = THREE.RepeatWrapping;
+// 抹茶绿樱桃领巾贴图
+const cherryTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = MANGO.matcha; g.fillRect(0, 0, w, h);
+  const r = rng(24);
+  for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
+    const x = gx * 85 + 30 + (gy % 2) * 38 + r() * 10, y = gy * 85 + 30 + r() * 10, a = (r() - 0.5) * 0.7;
+    if ((gx + gy) % 2) { g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); continue; }
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(1.8, 1.8);
+    g.strokeStyle = '#4f8a4a'; g.lineWidth = 2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-5, 4); g.quadraticCurveTo(-3, -6, 2, -12); g.moveTo(6, 5); g.quadraticCurveTo(5, -4, 2, -12); g.stroke();
+    g.fillStyle = '#5fae5a'; g.beginPath(); g.ellipse(7, -12, 6, 2.6, -0.4, 0, 7); g.fill();
+    g.fillStyle = MANGO.cherry; for (const [cx, cy] of [[-5, 7], [6, 8]]) { g.beginPath(); g.arc(cx, cy, 5.5, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,0.7)'; for (const [cx, cy] of [[-7, 5], [4, 6]]) { g.beginPath(); g.arc(cx, cy, 1.6, 0, 7); g.fill(); }
+    g.restore();
+  }
+});
+function makeCherry(sc = 1) {   // 发箍上的一对小樱桃
+  const g = new THREE.Group(), red = std(MANGO.cherry, { emissive: new THREE.Color(MANGO.cherry), emissiveIntensity: 0.15, roughness: 0.4 }), green = std('#4f8a4a');
+  for (const [x, rz] of [[-0.06, 0.35], [0.07, -0.3]]) {
+    const c = mesh(new THREE.SphereGeometry(0.065, 14, 10), red); c.position.set(x, -0.05, 0.02); g.add(c);
+    const st_ = box(0.02, 0.14, 0.02, green, 0.005); st_.position.set(x * 0.5, 0.03, 0.02); st_.rotation.z = rz; g.add(st_);
+  }
+  const leaf = box(0.1, 0.04, 0.02, std('#5fae5a'), 0.015); leaf.position.set(0.06, 0.1, 0.02); leaf.rotation.z = 0.4; g.add(leaf);
+  g.scale.setScalar(sc); return g;
+}
 
-// 脸贴图 (520x440): 额头 M 字纹, 白嘴套, 琥珀色方眼睛, 粉鼻子, 表情眉毛
+// 脸贴图 (520x440): 大黑方眼 + 白色方形高光, 粉色方腮红, 桃色嘴套 + 粉鼻子, 表情眉毛
 function drawMangoFace(g, s) {
   const w = 520, h = 440; g.clearRect(0, 0, w, h);
-  g.fillStyle = MANGO.stripe;                      // 额头三道纹
-  for (const [x, hh] of [[230, 70], [260, 92], [290, 70]]) { g.beginPath(); g.roundRect(x - 9, 0, 18, hh, 9); g.fill(); }
-  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) { g.beginPath(); g.roundRect(sx > 0 ? 470 : 0, 200 + k * 46, 50, 16, 8); g.fill(); }
-  g.fillStyle = MANGO.white; g.beginPath(); g.roundRect(150, 270, 220, 160, 40); g.fill();     // 嘴套
-  g.fillStyle = 'rgba(240,110,120,0.55)';                                                     // 腮红
-  for (const x of [58, 392]) { g.beginPath(); g.roundRect(x, 300, 70, 28, 10); g.fill(); }
-  // 眉毛
-  g.strokeStyle = '#7a3c16'; g.lineWidth = 14; g.lineCap = 'round';
-  for (const [ex, sx] of [[150, -1], [370, 1]]) {
+  g.fillStyle = 'rgba(238,92,138,0.75)';                                                      // 腮红
+  for (const x of [52, 398]) { g.beginPath(); g.roundRect(x, 292, 72, 32, 8); g.fill(); }
+  // 眉毛 (只在有表情时出现)
+  g.strokeStyle = '#5a2a40'; g.lineWidth = 12; g.lineCap = 'round';
+  if (s.brow !== 'none') for (const [ex, sx] of [[150, -1], [370, 1]]) {
     const b = s.brow;   // 'up' 吃惊 / 'worry' 担心 / 'flat' 累 / 'angry'
-    let y1 = 72, y2 = 72;
-    if (b === 'up') { y1 = y2 = 40; }
+    let y1 = 62, y2 = 62;
+    if (b === 'up') { y1 = y2 = 34; }
     else if (b === 'worry') { y1 = 50; y2 = 80; }   // 内侧高
-    else if (b === 'flat') { y1 = y2 = 88; }
-    else if (b === 'angry') { y1 = 88; y2 = 56; }
+    else if (b === 'flat') { y1 = y2 = 78; }
+    else if (b === 'angry') { y1 = 82; y2 = 52; }
     g.beginPath(); g.moveTo(ex - sx * 50, y1); g.lineTo(ex + sx * 50, y2); g.stroke();
   }
   for (const ex of [150, 370]) {
@@ -38,12 +73,12 @@ function drawMangoFace(g, s) {
     const e = s.eyes;
     g.lineCap = 'round';
     if (e === 'happy') {
-      g.strokeStyle = '#2a1608'; g.lineWidth = 20; g.beginPath(); g.moveTo(ex - 50, ey + 26); g.lineTo(ex, ey - 22); g.lineTo(ex + 50, ey + 26); g.stroke(); continue;
+      g.strokeStyle = '#1b1218'; g.lineWidth = 20; g.beginPath(); g.moveTo(ex - 50, ey + 26); g.lineTo(ex, ey - 22); g.lineTo(ex + 50, ey + 26); g.stroke(); continue;
     }
-    if (e === 'closed' || s.open < 0.15) { g.strokeStyle = '#2a1608'; g.lineWidth = 16; g.beginPath(); g.moveTo(ex - 52, ey + 10); g.quadraticCurveTo(ex, ey + 34, ex + 52, ey + 10); g.stroke(); continue; }
+    if (e === 'closed' || s.open < 0.15) { g.strokeStyle = '#1b1218'; g.lineWidth = 16; g.beginPath(); g.moveTo(ex - 52, ey + 10); g.quadraticCurveTo(ex, ey + 34, ex + 52, ey + 10); g.stroke(); continue; }
     if (e === 'spiral') {
       g.fillStyle = '#fff'; g.fillRect(ex - 64, ey - 64, 128, 128);
-      g.strokeStyle = '#2a1608'; g.lineWidth = 9; g.beginPath();
+      g.strokeStyle = '#1b1218'; g.lineWidth = 9; g.beginPath();
       const rot = s.t * 9 * (ex < 260 ? 1 : -1);
       for (let a = 0; a < 18; a += 0.2) { const r = a * 3.2; const x = ex + r * Math.cos(a + rot), y = ey + r * Math.sin(a + rot); a ? g.lineTo(x, y) : g.moveTo(x, y); }
       g.stroke(); continue;
@@ -51,19 +86,21 @@ function drawMangoFace(g, s) {
     const wide = e === 'wide';
     const half = e === 'half';
     const eh = 140 * s.open, top = ey - 70 + (1 - s.open) * 66;
-    g.fillStyle = '#2a1608'; g.fillRect(ex - 64, top - 6, 128, eh + 12);           // 外框
-    g.fillStyle = MANGO.amber; g.fillRect(ex - 56, top + 2, 112, eh - 4);          // 琥珀色
-    const pw = wide ? 30 : 56, ph = wide ? 40 : Math.min(eh - 20, 96);
-    g.fillStyle = '#2a1608'; g.fillRect(ex - pw / 2 + lx, top + eh / 2 - ph / 2 + ly, pw, ph);  // 方瞳孔
-    if (s.open > 0.6) {
-      g.fillStyle = '#ffffff'; g.fillRect(ex - 40 + lx, top + 12 + ly, 34, 34); g.fillRect(ex + 16 + lx, top + 84 + ly, 18, 18);
-      if (s.sparkle) { g.fillRect(ex + 24, top + 10, 14, 14); g.fillRect(ex - 44, top + 92, 12, 12); }
+    const K = wide ? 1.12 : 1;
+    g.fillStyle = '#1b1218'; g.fillRect(ex - 62 * K, top - 6, 124 * K, eh + 12);   // 大黑方眼
+    if (s.open > 0.6) {   // 白色方形高光 (一大一小, 跟着眼神动)
+      const hs = wide ? 0.75 : 1;
+      g.fillStyle = '#d9d9de'; g.fillRect(ex - 44 + lx, top + 12 + ly, 46 * hs, 46 * hs);
+      g.fillStyle = '#ffffff'; g.fillRect(ex - 44 + lx, top + 12 + ly, 40 * hs, 40 * hs);
+      g.fillRect(ex + 14 + lx, top + 80 + ly, 24 * hs, 24 * hs); g.fillRect(ex - 18 + lx, top + 90 + ly, 14 * hs, 14 * hs);
+      if (s.sparkle) { g.fillRect(ex + 28, top + 8, 12, 12); g.fillRect(ex - 50, top + 100, 10, 10); }
     }
-    if (half) { g.fillStyle = MANGO.fur; g.fillRect(ex - 68, top - 8, 136, eh * 0.48); g.fillStyle = '#2a1608'; g.fillRect(ex - 66, top - 8 + eh * 0.48, 132, 10); }
+    if (half) { g.fillStyle = MANGO.head; g.fillRect(ex - 68, top - 8, 136, eh * 0.48); g.fillStyle = '#1b1218'; g.fillRect(ex - 66, top - 8 + eh * 0.48, 132, 10); }
   }
   // 鼻子 + 嘴
-  g.fillStyle = '#ef7f8e'; g.beginPath(); g.roundRect(230, 280, 60, 34, 12); g.fill();
-  g.strokeStyle = '#8a3b3b'; g.lineWidth = 8; g.lineCap = 'round'; g.fillStyle = '#8a3b3b';
+  g.fillStyle = '#f5b39c'; g.beginPath(); g.roundRect(198, 300, 124, 74, 10); g.fill();       // 桃色嘴套
+  g.fillStyle = '#ea6e93'; g.beginPath(); g.roundRect(226, 290, 68, 34, 8); g.fill();          // 粉鼻子
+  g.strokeStyle = '#a3466c'; g.lineWidth = 7; g.lineCap = 'round'; g.fillStyle = '#a3466c';
   const m = s.mouth;
   if (m === 'w') { g.beginPath(); g.moveTo(222, 340); g.lineTo(241, 354); g.lineTo(260, 340); g.lineTo(279, 354); g.lineTo(298, 340); g.stroke(); }
   else if (m === 'o') { g.beginPath(); g.roundRect(240, 330, 40, 40, 14); g.fill(); }
@@ -83,9 +120,9 @@ const tagTex = canvasTex(256, 96, (g, w, h) => {
 
 export function makeMango() {
   const root = new THREE.Group();
-  const furM = std('#ffffff', { map: tabbyTex }), plainFur = std(MANGO.fur), whiteM = std(MANGO.white), earIn = std(MANGO.earIn);
+  const furM = std('#ffffff', { map: fishTex }), plainFur = std(MANGO.tail), whiteM = std(MANGO.white), earIn = std(MANGO.earIn), earM = std(MANGO.ear);
   const glove = std('#ffd23a', { roughness: 0.4 });
-  const headM = std('#ffffff', { map: tabbyTex, emissive: new THREE.Color(MANGO.fur), emissiveIntensity: 0.08 });
+  const headM = std(MANGO.head, { emissive: new THREE.Color(MANGO.head), emissiveIntensity: 0.14 });
   const hips = new THREE.Group(); root.add(hips);
   const legs = [];
   for (const sx of [-1, 1]) {
@@ -96,7 +133,10 @@ export function makeMango() {
   }
   const torsoG = new THREE.Group(); torsoG.position.y = 0.56; hips.add(torsoG);   // 以胯部为轴, 可前倾
   const torso = mesh(rbox(0.86, 0.84, 0.64, 0.12), furM); torso.position.y = 0.4; torsoG.add(torso);
-  const chest = mesh(rbox(0.5, 0.46, 0.06, 0.03), whiteM); chest.position.set(0, 0.52, 0.31); torsoG.add(chest);
+  // 抹茶绿樱桃领巾 + 樱桃红领圈
+  const bandana = mesh(new THREE.ConeGeometry(0.4, 0.46, 3), std('#ffffff', { map: cherryTex, emissive: new THREE.Color(MANGO.matcha), emissiveIntensity: 0.15 }));
+  bandana.scale.z = 0.22; bandana.rotation.set(Math.PI, 0, 0); bandana.position.set(0, 0.62, 0.4); torsoG.add(bandana);
+  const collar = mesh(rbox(0.9, 0.08, 0.68, 0.03), std(MANGO.cherry)); collar.position.y = 0.84; torsoG.add(collar);
   // 围裙
   const apron = new THREE.Group(); torsoG.add(apron);
   const apM = std(MANGO.apron, { roughness: 0.7 });
@@ -122,7 +162,7 @@ export function makeMango() {
   }
   // 尾巴
   const tailRoot = new THREE.Group(); tailRoot.position.set(0, 0.12, -0.3); torsoG.add(tailRoot);
-  const tailSegs = []; { let par = tailRoot; for (let i = 0; i < 7; i++) { const s = new THREE.Group(); s.position.y = i ? 0.17 : 0; const m = mesh(rbox(0.15, 0.21, 0.15, 0.05), i % 2 ? std(MANGO.stripe) : plainFur); m.position.y = 0.09; s.add(m); par.add(s); par = s; tailSegs.push(s); } }
+  const tailSegs = []; { let par = tailRoot; for (let i = 0; i < 7; i++) { const s = new THREE.Group(); s.position.y = i ? 0.17 : 0; const m = mesh(rbox(0.15, 0.21, 0.15, 0.05), i >= 5 ? std(MANGO.stripe) : plainFur); m.position.y = 0.09; s.add(m); par.add(s); par = s; tailSegs.push(s); } }
   // 头
   const headPivot = new THREE.Group(); headPivot.position.set(0, 0.84, 0.02); torsoG.add(headPivot);
   const headG = new THREE.Group(); headPivot.add(headG);
@@ -133,11 +173,15 @@ export function makeMango() {
   const ears = [];
   for (const sx of [-1, 1]) {
     const ep = new THREE.Group(); ep.position.set(sx * 0.36, 0.94, 0.06); headG.add(ep);
-    const e = mesh(new THREE.ConeGeometry(0.27, 0.52, 4, 1), plainFur); e.rotation.y = Math.PI / 4; e.position.y = 0.24; ep.add(e);
+    const e = mesh(new THREE.ConeGeometry(0.27, 0.52, 4, 1), earM); e.rotation.y = Math.PI / 4; e.position.y = 0.24; ep.add(e);
     const ei = mesh(new THREE.ConeGeometry(0.15, 0.34, 4, 1), earIn); ei.rotation.y = Math.PI / 4; ei.position.set(0, 0.18, 0.11); ep.add(ei);
-    if (sx < 0) for (let k = 0; k < 3; k++) { const tf = mesh(rbox(0.04, 0.2, 0.04, 0.015), plainFur); tf.position.set((k - 1) * 0.05, 0.56, 0); tf.rotation.z = (k - 1) * 0.5; ep.add(tf); }   // 右耳尖翘毛
     ears.push(ep);
   }
+  // 樱桃红发箍 (横跨两耳之间, 两侧垂下) + 一对小樱桃
+  const hbM = std(MANGO.cherry, { roughness: 0.5 });
+  const hbTop = mesh(rbox(1.3, 0.12, 0.22, 0.05), hbM); hbTop.position.set(0, 1.0, 0.16); headG.add(hbTop);
+  for (const sx of [-1, 1]) { const sd = mesh(rbox(0.12, 0.3, 0.22, 0.05), hbM); sd.position.set(sx * 0.62, 0.86, 0.16); headG.add(sd); }
+  const cherry = makeCherry(1.7); cherry.position.set(-0.08, 1.12, 0.24); headG.add(cherry);
   // 炸毛: 一圈小尖刺
   const spikes = new THREE.Group(); torsoG.add(spikes);
   { const r = rng(4); for (let i = 0; i < 46; i++) { const c = mesh(new THREE.ConeGeometry(0.07, 0.26, 4), plainFur); const a = r() * Math.PI * 2, y = r() * 1.9;
@@ -186,6 +230,7 @@ export function makeMango() {
       if (o.toteHug) { tote.position.set(0.0, 0.35, 0.45); tote.rotation.set(0, Math.PI / 2, 0); } else { tote.position.set(0.56, 0.68, 0.02); tote.rotation.set(0, 0, 0); }
       const flap = o.flap || 0; tee.scale.set(1 + 0.06 * flap * Math.sin(t * 21), 1, 1 + 0.14 * flap * Math.abs(Math.sin(t * 17)));
       paws.forEach(p => { p.material = o.gloves ? glove : whiteM; p.scale.setScalar(o.gloves ? 1.6 : (o.wrinkly ? 1.05 : 1)); });
+      cherry.rotation.z = 0.25 * Math.sin(t * 4.2); bandana.rotation.z = 0.06 * Math.sin(t * 4);
       tailSegs.forEach((s, j) => { s.rotation.x = j ? -0.18 : -0.55 + (o.tailUp ? 0.5 : 0); s.rotation.z = (o.tailAmp ?? 0.14) * Math.sin(t * (o.tailHz || 2) * 3.1 - j * 0.6); });
       Object.assign(st, { eyes: o.eyes || 'normal', look: o.look || 0, lookY: o.lookY || 0, mouth: o.mouth ?? 'w', brow: o.brow || 'none', sweat: !!o.sweat, sparkle: !!o.sparkle, t });
       st.open = o.open ?? 1;
@@ -385,7 +430,13 @@ function drawLatte(g, k, wob) {
   const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#b87842'); gr.addColorStop(1, '#7a4422'); g.fillStyle = gr; g.fillRect(0, 0, w, w);
   g.fillStyle = '#fff4e2';
   g.save(); g.translate(128, 128); g.rotate(wob * 0.15);
-  if (k < 0.5) {   // 爱心 (还没成形)
+  if (k < 0) {     // 老板的天鹅: 一气呵成
+    g.beginPath(); g.moveTo(-70, 40); g.bezierCurveTo(-40, -20, 30, -10, 60, 30); g.bezierCurveTo(20, 60, -40, 60, -70, 40); g.fill();   // 身体
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-30 + i * 22, 10 - i * 4, 20 - i * 3, 8, -0.5, 0, 7); g.fill(); }        // 翅膀纹
+    g.lineWidth = 16; g.strokeStyle = '#fff4e2'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(40, 20); g.bezierCurveTo(70, -20, 20, -60, 30, -80); g.stroke();                                    // 脖子
+    g.beginPath(); g.ellipse(36, -84, 16, 12, 0.3, 0, 7); g.fill();
+  } else if (k < 0.5) {   // 爱心 (还没成形)
     const s = 1 - k * 1.2;
     g.beginPath(); g.moveTo(0, 52 * s); g.bezierCurveTo(-90 * s, -10 * s, -40 * s, -76 * s, 0, -30 * s); g.bezierCurveTo(40 * s, -76 * s, 90 * s, -10 * s, 0, 52 * s); g.fill();
   } else {         // 歪歪扭扭的猫脸
@@ -442,13 +493,13 @@ export function drawMomCall(g, t, w, h) {
   const cx = w / 2, cy = h * 0.55 + Math.sin(t * 1.6) * 4, s = w / 300;
   g.fillStyle = '#c95f7e'; g.beginPath(); g.roundRect(cx - 120 * s, cy + 70 * s, 240 * s, 200 * s, 50 * s); g.fill();   // 毛衣开衫
   g.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cx, cy + (110 + i * 40) * s, 7 * s, 0, 7); g.fill(); }
-  g.fillStyle = '#e89a4c'; g.beginPath(); g.roundRect(cx - 100 * s, cy - 80 * s, 200 * s, 170 * s, 36 * s); g.fill();      // 头
+  g.fillStyle = '#f6c6d4'; g.beginPath(); g.roundRect(cx - 100 * s, cy - 80 * s, 200 * s, 170 * s, 36 * s); g.fill();      // 头
   for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(cx + sx * 96 * s, cy - 40 * s); g.lineTo(cx + sx * 80 * s, cy - 130 * s); g.lineTo(cx + sx * 30 * s, cy - 78 * s); g.fill(); }
-  g.fillStyle = '#c26c2e'; for (const x of [-20, 0, 20]) { g.beginPath(); g.roundRect(cx + x * s - 5 * s, cy - 80 * s, 10 * s, 34 * s, 5 * s); g.fill(); }
-  g.fillStyle = '#fff6ea'; g.beginPath(); g.roundRect(cx - 50 * s, cy + 10 * s, 100 * s, 70 * s, 24 * s); g.fill();
+  g.fillStyle = '#ec97b2'; for (const x of [-20, 0, 20]) { g.beginPath(); g.roundRect(cx + x * s - 5 * s, cy - 80 * s, 10 * s, 34 * s, 5 * s); g.fill(); }
+  g.fillStyle = '#f5b39c'; g.beginPath(); g.roundRect(cx - 50 * s, cy + 10 * s, 100 * s, 70 * s, 24 * s); g.fill();
   const blink = (t % 3.4) < 0.14;
   for (const sx of [-1, 1]) {
-    g.fillStyle = '#2a1608';
+    g.fillStyle = '#1b1218';
     if (blink) g.fillRect(cx + sx * 42 * s - 14 * s, cy - 18 * s, 28 * s, 5 * s);
     else { g.beginPath(); g.roundRect(cx + sx * 42 * s - 12 * s, cy - 32 * s, 24 * s, 30 * s, 6 * s); g.fill(); }
     g.strokeStyle = '#7a5a3a'; g.lineWidth = 5 * s; g.beginPath(); g.arc(cx + sx * 42 * s, cy - 16 * s, 24 * s, 0, 7); g.stroke();   // 老花镜
@@ -458,6 +509,6 @@ export function drawMomCall(g, t, w, h) {
   g.fillStyle = '#ef7f8e'; g.beginPath(); g.roundRect(cx - 14 * s, cy + 14 * s, 28 * s, 16 * s, 6 * s); g.fill();
   g.fillStyle = '#8a3b3b'; const talk = 0.5 + 0.5 * Math.sin(t * 12); g.beginPath(); g.roundRect(cx - 12 * s, cy + 40 * s, 24 * s, (8 + 14 * talk) * s, 8 * s); g.fill();
   g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.roundRect(w * 0.66, h * 0.72, w * 0.28, h * 0.2, 12); g.fill();      // 小窗里的自己
-  g.fillStyle = '#f6a347'; g.beginPath(); g.roundRect(w * 0.7, h * 0.76, w * 0.2, h * 0.12, 8); g.fill();
+  g.fillStyle = '#fbd3e0'; g.beginPath(); g.roundRect(w * 0.7, h * 0.76, w * 0.2, h * 0.12, 8); g.fill();
   g.fillStyle = '#ff5a6a'; g.beginPath(); g.arc(w / 2, h * 0.94, w * 0.07, 0, 7); g.fill();
 }

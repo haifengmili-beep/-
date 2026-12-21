@@ -12,38 +12,38 @@ const W = 1080, H = 1920;
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '猫');
 
-// ------------------------------------------------------------------ 时间线 (与 timeline.json / make_audio.py 一致)
-// [时长, 名字, 屏幕字, 旁白(逐句), 英文, 体力%, 状态, 红标签]
+// ------------------------------------------------------------------ 时间线 (喜剧版; 与 timeline.json / make_audio.py / SCRIPT.md 一致)
+// dur 时长, name, scr 屏幕字, cap 字幕 [[出现时间, 中文, 英文]], hud [体力, 状态, 红标签], freeze [开始, 时长, 盖章字, 颜色]
 const SCENES = [
-  [4, 'hook', '上班第一天', ['来墨尔本的第一份工，上班不到一小时，', '我就把咖啡拉成了我自己的脸。'],
-    ['My first job in Melbourne. Less than an hour in,', 'I poured a latte that looks like my own face.'], 60, '手在抖', '闯祸了'],
-  [8, 'wake', '早上7点  晴', ['那天早上七点，太阳很好。', '我穿了件短袖，', '心想，墨尔本的夏天也就这样嘛。'],
-    ['7 a.m. that day, lovely sunshine.', 'I put on a T-shirt,', 'thinking: Melbourne summer, easy.'], 100, '满格', '第一天上班'],
-  [8, 'tram', '市中心免费电车区：不用刷卡', ['坐电车进城。', '到了市中心免费区，不用刷卡。', '这是墨尔本给我的第一份温柔。'],
-    ['Took the tram into the city.', 'In the CBD Free Tram Zone, no need to tap on.', "Melbourne's first little kindness to me."], 96, '期待', '免费电车'],
-  [8, 'boss', '老板 Steve（袋熊）', ['老板是一只袋熊，叫 Steve。', '他第一句话是 Morning mate，', '第二句是 You start now。'],
-    ['My boss is a wombat named Steve.', 'First thing he said: "Morning, mate."', 'Second thing: "You start now."'], 90, '有点慌', '马上开工'],
-  [10, 'order', 'Large oat flat white, extra hot, half strength\n（大杯、燕麦奶、馥芮白、特烫、半份浓度）', ['第一位客人一口气说完：', 'large oat flat white, extra hot, half strength。', '我只听懂了 large。'],
-    ['The first customer said it all in one breath:', '"Large oat flat white, extra hot, half strength."', 'I only caught "large".'], 72, '听力过载', '只听懂 large'],
-  [8, 'wash', '猫：怕水　工作：洗杯子', ['后来老板让我去洗杯子。', '一只猫，洗了三个小时的水。'],
-    ['Then the boss sent me to wash cups.', 'A cat. Three hours. Of water.'], 40, '全身炸毛', '最怕的水'],
-  [8, 'storm', '墨尔本：一天四季', ['中午出去倒垃圾，天说变就变。', '早上的那件短袖，', '在风里抖得像一面小旗。'],
-    ['Took the rubbish out at noon. The weather flipped.', "This morning's T-shirt", 'flapped in the wind like a little flag.'], 24, '冻成冰棍', '一天四季'],
-  [10, 'latte', '想拉一颗心', ['下午人少，Steve 说教我拉花。', '我想拉一颗心，结果拉出了一张猫脸。', '更糟的是，这杯是要端给客人的。'],
-    ['Quiet afternoon. Steve offered to teach me latte art.', 'I tried for a heart. I got a cat face.', 'Worse, this one was going to a customer.'], 18, '心虚', '拉花翻车'],
-  [8, 'praise', '第一次被夸', ['我正准备过去道歉，', '客人先拍了张照，说 so cute，', '还对我说了声 thank you。'],
-    ['I was about to go and apologise,', 'but she took a photo first and said "so cute",', 'and then "thank you" to me.'], 45, '被夸了', '第一次被夸'],
-  [8, 'dusk', '下班', ['下班的时候，我的爪子泡得皱皱巴巴。', 'Steve 塞给我一个卖剩的可颂，', '说 good job, mate。'],
-    ['After work, my paws were all wrinkly from the water.', 'Steve slipped me a leftover croissant', 'and said, "Good job, mate."'], 12, '爪子泡皱了', '收工'],
-  [10, 'call', '出了免费区，记得刷卡', ['出了免费区，记得刷卡。', '妈妈打来视频，问我累不累。', '我说，问题不大。'],
-    ['Leaving the Free Tram Zone? Tap on.', 'Mum video-called and asked if I was tired.', 'I said: "No big deal."'], 8, '报喜不报忧', '问题不大'],
-  [6, 'end', '', ['其实挺累的。', '但是明天，还得去。'],
-    ['Honestly, I was exhausted.', 'But tomorrow, I go again.'], 3, '电量 3%', '明天继续'],
+  { dur: 5, name: 'hook', scr: '上班第一天', hud: [60, '手在抖', '闯祸了'], freeze: [2.6, 2.4, '上班第 47 分钟', '#e8455f'],
+    cap: [[0.2, '这是我，芒果。', 'This is me, Mango.'], [2.7, '你可能想知道，我是怎么走到这一步的。', "You're probably wondering how I got here."]] },
+  { dur: 8, name: 'wake', scr: '早上7点  晴', hud: [100, '满格', '第一天上班'],
+    cap: [[0.2, '早上七点，阳光正好。', '7 a.m. Glorious sunshine.'], [3.6, '天气预报说：今天 9 到 31 度。', 'Forecast: 9 to 31°C today.'], [5.4, '我心想：短袖，够了。', 'I thought: a T-shirt will do.']] },
+  { dur: 8, name: 'tram', scr: '市中心免费电车区：不用刷卡', hud: [96, '紧张', '免费电车'],
+    cap: [[0.2, '进了市中心免费区，坐电车不用刷卡。', 'In the Free Tram Zone, trams are free.'], [3.0, '我还是试了三次。', 'I still tried to tap on. Three times.'], [5.2, '这是墨尔本给我的第一份温柔。', "Melbourne's first little kindness."]] },
+  { dur: 8, name: 'boss', scr: '老板 Steve（袋熊）', hud: [90, '自信满满', '马上开工'], freeze: [5.9, 1.7, '入职培训：0 秒', '#e8455f'],
+    cap: [[0.2, '老板是一只袋熊，叫 Steve。', 'The boss: a wombat called Steve.'], [2.4, '我用上了刚学的澳洲口语。', 'I tried my brand-new Aussie slang.'], [4.6, '然后，我就入职了。', 'And just like that, I was hired.']] },
+  { dur: 10, name: 'order', scr: 'Large oat flat white, extra hot, half strength\n（大杯、燕麦奶、馥芮白、特烫、半份浓度）', hud: [72, '听力过载', '只听懂 large'], freeze: [7.6, 1.6, '确实很 LARGE', '#468cd6'],
+    cap: [[0.2, '第一位客人，一口气说完：', 'The first customer, in one breath:'], [1.2, 'large oat flat white, extra hot, half strength。', '"Large oat flat white, extra hot, half strength."'], [4.8, '我只听懂了 large。', 'I only caught "large".'], [7.4, '那就给你，large。', 'So: large it is.']] },
+  { dur: 9, name: 'wash', scr: '猫：怕水　工作：洗杯子', hud: [40, '全身炸毛', '最怕的水'], freeze: [4.0, 1.7, '问题很大', '#e8455f'],
+    cap: [[0.2, '老板让我去洗杯子。', 'The boss sent me to wash cups.'], [2.0, '一只猫，和水，正面交锋。', 'A cat versus water. Head-on.'], [5.8, '三小时后，杯子更多了。', 'Three hours later: more cups.']] },
+  { dur: 8, name: 'storm', scr: '墨尔本：一天四季', hud: [24, '冻成冰棍', '一天四季'],
+    cap: [[0.2, '中午出去倒个垃圾。', 'Took the rubbish out at noon.'], [1.6, '墨尔本的天，说变就变。', 'Melbourne weather: zero warning.'], [4.0, '早上的短袖，现在是一面小旗。', "This morning's T-shirt is now a flag."]] },
+  { dur: 10, name: 'latte', scr: '学拉花', hud: [18, '心虚', '拉花翻车'], freeze: [6.0, 1.4, '这是……我？', '#8464c4'],
+    cap: [[0.2, 'Steve 示范拉花：一只天鹅。', 'Steve demos latte art: a swan.'], [2.6, '轮到我。我想拉一颗心。', 'My turn. I aimed for a heart.'], [5.6, '结果拉出了……我自己。', 'I got... myself.'], [7.8, '而且这杯，要端给客人。', 'And this one was going to a customer.']] },
+  { dur: 7, name: 'praise', scr: '第一次被夸', hud: [45, '被夸了', '第一次被夸'],
+    cap: [[0.2, '我冲出去，准备道歉。', 'I rushed out to apologise.'], [2.6, '她说：so cute！', 'She said: "So cute!"'], [4.4, '原来我的失误，叫艺术。', 'Turns out my mistake is called art.']] },
+  { dur: 9, name: 'dusk', scr: '下班', hud: [12, '爪子泡皱了', '收工'], freeze: [6.6, 1.6, '问题……不大？', '#e8455f'],
+    cap: [[0.2, '下班了，Steve 塞给我一个可颂。', 'After work, Steve gave me a croissant.'], [4.2, '还给我看了一条帖子。', 'And showed me a post.'], [6.2, '明天，有 30 个人预约了猫脸拉花。', 'Tomorrow: 30 people booked the cat-face latte.']] },
+  { dur: 8, name: 'call', scr: '出了免费区，记得刷卡', hud: [8, '报喜不报忧', '问题不大'],
+    cap: [[0.2, '出了免费区，这次我一次就刷上了。', 'Leaving the free zone: tapped on, first try.'], [2.6, '妈妈打来视频，问我累不累。', 'Mum video-called: "Are you tired?"'], [4.0, '我说：问题不大。', 'I said: "No big deal."']] },
+  { dur: 8, name: 'end', scr: '', hud: [3, '电量 3%', '明天继续'],
+    cap: [[0.2, '其实挺累的。', 'Honestly? Exhausted.'], [2.4, '但是明天，还得去。', 'But tomorrow, I go again.'], [5.2, '毕竟，30 杯猫脸拉花在等我。', 'After all, 30 cat-face lattes await.']] },
 ];
-const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s[0]; } }
-const IDX = Object.fromEntries(SCENES.map((s, i) => [s[1], i]));
-const DANMAKU = ['好可爱！', '猫脸拉花求同款', '芒果加油', 'so cute!!', '哈哈哈哈哈', '这是芒果本猫吧', '我也想要这杯', '被夸了！', 'awsl', '+1',
-  '自带签名的拉花', '芒果：心虚', '兔兔好会', '第一天就出圈', '已关注等第二集'];
+const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.dur; } }
+const IDX = Object.fromEntries(SCENES.map((s, i) => [s.name, i]));
+const DANMAKU = ['哈哈哈哈哈', '猫脸拉花求同款', '芒果：？？？', 'so cute!!', '失误=艺术', '这是芒果本猫吧', '我也要这杯', '被夸了！', 'awsl', '+1',
+  '自带签名的拉花', '鞠躬还没起来', '兔兔好会', '第一天就出圈', '已关注等第二集', '问题不大！'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ef8a2c';
 
 // ------------------------------------------------------------------ renderer
@@ -299,9 +299,10 @@ const TAP = new THREE.Vector3(0.35, 1.72, 1.05);
   const knob = box(0.2, 0.06, 0.06, '#e2574c', 0.02); knob.position.set(0, 0.62, 0); tapG.add(knob);
   // 杯子山
   const r = rng(19), cc = ['#ffffff', '#f6b3c7', '#9fd0f0', '#fff1a8'];
+  const pile = new THREE.Group(); pile.position.set(-1.7, 1.2, 1.1); kitchen.add(pile); kitchen.userData.pile = pile;
   for (let i = 0; i < 34; i++) {
     const lvl = Math.floor(Math.sqrt(i * 1.6)), x = -1.7 + (r() - 0.5) * (1.6 - lvl * 0.2), z = 1.1 + (r() - 0.5) * 0.5;
-    const c = mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.24, 14), std(cc[i % 4], { roughness: 0.3 })); c.position.set(x, 1.33 + lvl * 0.2, z); c.rotation.set((r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.9); kitchen.add(c);
+    const c = mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.24, 14), std(cc[i % 4], { roughness: 0.3 })); c.position.set(x + 1.7, 0.13 + lvl * 0.2, z - 1.1); c.rotation.set((r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.9); pile.add(c);
   }
   for (let i = 0; i < 6; i++) { const c = mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.24, 14), std(cc[i % 4], { roughness: 0.3 })); c.position.set(1.4 + (i % 3) * 0.34, 1.33 + (i > 2 ? 0.25 : 0), 1.0); kitchen.add(c); }
   const shelf = box(3, 0.08, 0.4, '#cfd5de', 0.02); shelf.position.set(0, 3.2, -1.4); kitchen.add(shelf);
@@ -358,7 +359,7 @@ const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 
 function drawHUD(sc, lt) {
-  const [, name, , , , energy, state, tag] = sc;
+  const [energy, state, tag] = sc.hud;
   const x = 34, y = 96;
   txt('芒果打工日记', x, y, 40, '#fff', INK, 8, 'left');
   txt('M A N G O  ·  D A Y  1', x, y + 34, 18, INK, '#ffffff', 4, 'left');
@@ -368,16 +369,15 @@ function drawHUD(sc, lt) {
   txt(String(v), x + 80, y + 100, ns, energy < 30 ? '#ff7a8a' : '#fff', INK, 10, 'left');
   ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(String(v)).width;
   txt('%', x + 88 + w, y + 114, 38, '#fff', INK, 8, 'left');
-  // 电量条
   ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(x, y + 158, 230, 30, 10); ctx.fill();
   ctx.fillStyle = energy < 30 ? '#ff6f7d' : energy < 60 ? '#ffd23a' : '#7be08a';
   ctx.beginPath(); ctx.roundRect(x + 5, y + 163, 220 * energy / 100, 20, 7); ctx.fill();
   txt(`状态: ${state}`, x, y + 222, 30, '#fff', INK, 7, 'left');
-  ctx.fillStyle = name === 'praise' ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(x, y + 254, 230, 46, 23); ctx.fill();
+  ctx.fillStyle = sc.name === 'praise' ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(x, y + 254, 230, 46, 23); ctx.fill();
   txt(tag, x + 115, y + 278, 28, '#fff');
 }
 function drawScreenText(sc, lt) {   // 屏幕字: 画面上三分之一
-  const s = sc[2]; if (!s) return;
+  const s = sc.scr; if (!s) return;
   const lines = s.split('\n'); const age = lt - 0.25; if (age < 0) return;
   const k = back(age / 0.35), y = 520 + 5 * Math.sin(age * 2.6);
   let fs = 50; ctx.font = `${fs}px ${FONT}`; while (fs > 26 && ctx.measureText(lines[0]).width > 940) { fs -= 2; ctx.font = `${fs}px ${FONT}`; }
@@ -393,42 +393,40 @@ function drawScreenText(sc, lt) {   // 屏幕字: 画面上三分之一
 }
 function wrapLines(s, fs, maxW) {
   ctx.font = `${fs}px ${FONT}`; if (ctx.measureText(s).width <= maxW) return [s];
-  // 尽量在标点/空格处断成两行
   let best = Math.floor(s.length / 2), bd = 1e9;
   for (let i = 4; i < s.length - 3; i++) { if ('，。、：, '.includes(s[i - 1])) { const d = Math.abs(i - s.length / 2); if (d < bd) { bd = d; best = i; } } }
   return [s.slice(0, best).trim(), s.slice(best).trim()];
 }
-function drawCaption(sc, lt, dur) {
-  const cn = sc[3], en = sc[4]; if (!cn.length) return;
-  const n = cn.length, slot = (dur - 0.3) / n;
-  const i = clamp(Math.floor((lt - 0.15) / slot), 0, n - 1), u = lt - 0.15 - i * slot;
-  if (u < 0) return;
-  const lines = wrapLines(cn[i], 62, 980);
+function drawCaption(sc, rt) {   // 字幕: 按时间点逐句出现 (芒果的内心独白)
+  let i = -1; sc.cap.forEach((c, k) => { if (rt >= c[0]) i = k; });
+  if (i < 0) return;
+  const [t0, cn, en] = sc.cap[i], u = rt - t0;
+  const lines = wrapLines(cn, 62, 980);
   const y0 = 1290 - (lines.length - 1) * 38;
   lines.forEach((l, j) => { const a = u - j * 0.1; if (a > 0) txt(l, 540, y0 + j * 80, Math.max(8, 62 * back(a / 0.3)), '#ffe14a', '#5a2a48', 14); });
-  let ew = 30; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en[i]).width > 1010) { ew--; ctx.font = `${ew}px ${FONT}`; }
-  if (u > 0.15) txt(en[i], 540, y0 + lines.length * 80 - 18, ew, '#fff', INK, 6);
+  let ew = 30; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1010) { ew--; ctx.font = `${ew}px ${FONT}`; }
+  if (u > 0.15) txt(en, 540, y0 + lines.length * 80 - 18, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
-  const start = STARTS[IDX.praise] + 3.0, end = STARTS[IDX.dusk] + 0.6;
+  const start = STARTS[IDX.praise] + 2.8, end = STARTS[IDX.dusk] + 0.6;
   if (gt < start || gt > end) return;
-  const dens = clamp((gt - start) / 2), r = rng(2026);
+  const dens = clamp((gt - start) / 1.5), r = rng(2026);
   const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 34; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 280 + r() * 160, y = 190 + Math.floor(r() * 6) * 52;
+  for (let i = 0; i < 40; i++) {
+    const t0 = start + (r() * (end - start + 2) - 2), sp = 300 + r() * 160, y = 190 + Math.floor(r() * 6) * 52;
     const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
     const x = W - (gt - t0) * sp;
     if (x < -500 || x > W || !keep) continue;
     txt(s, x, y, 38, col, INK, 6, 'left');
   }
 }
-function drawLatteInset(x, y, r, age, label) {   // 圆形放大镜: 拉花特写
+function drawLatteInset(src, x, y, r, age, label, col = PINK) {   // 圆形放大镜: 拉花特写
   if (age < 0) return;
   const k = back(age / 0.35); r *= k; if (r < 4) return;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.closePath(); ctx.clip();
-  ctx.drawImage(cup.foam.material.map.userData.canvas, x - r, y - r, r * 2, r * 2); ctx.restore();
+  ctx.drawImage(src.foam.material.map.userData.canvas, x - r, y - r, r * 2, r * 2); ctx.restore();
   ctx.lineWidth = 12; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
-  if (label) pill(label, x, y + r + 34, 34, PINK, '#fff', age - 0.2);
+  if (label) pill(label, x, y + r + 34, 34, col, '#fff', age - 0.2);
 }
 function drawCall(lt, age) {   // 视频电话界面 (芒果妈妈)
   if (age < 0) return;
@@ -439,316 +437,416 @@ function drawCall(lt, age) {   // 视频电话界面 (芒果妈妈)
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.clip(); ctx.drawImage(momCanvas, x, y, w, h); ctx.restore();
   txt('妈妈', x + w / 2, y + 40 * k, 30 * k, '#fff', INK, 6);
 }
+// 盖章: 从大往下砸, 微微倾斜, 红框
+function stamp(s, x, y, age, col = '#e8455f', size = 70, rot = -0.12) {
+  if (age < 0) return;
+  const k = age < 0.18 ? lerp(2.4, 0.92, age / 0.18) : 0.92 + 0.08 * back((age - 0.18) / 0.25);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.globalAlpha = clamp(age / 0.1);
+  ctx.font = `${size}px ${FONT}`; const w = ctx.measureText(s).width + size * 0.9, h = size * 1.5;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 14); ctx.fill();
+  ctx.lineWidth = 10; ctx.strokeStyle = col; ctx.beginPath(); ctx.roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 10); ctx.stroke();
+  txt(s, 0, 4, size, col);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function weatherCard(age, x, y) {   // 镜头 2: 天气预报卡 (伏笔)
+  if (age < 0) return;
+  const k = back(age / 0.35); ctx.save(); ctx.translate(x, y + 5 * Math.sin(age * 3)); ctx.scale(k, k);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-210, -120, 420, 240, 30); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(-120, -30, 40, 0, 7); ctx.fill();
+  txt('→', -40, -30, 56, INK);
+  ctx.fillStyle = '#7d8aa8'; for (const [cx, cy, r] of [[50, -30, 34], [90, -42, 40], [128, -26, 30]]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 10; ctx.lineJoin = 'miter'; ctx.beginPath(); ctx.moveTo(96, 0); ctx.lineTo(80, 30); ctx.lineTo(100, 30); ctx.lineTo(84, 64); ctx.stroke();
+  txt('9°C ~ 31°C', 0, 70, 50, '#e8455f');
+  txt('晴转暴雨', -120, 40, 28, INK);
+  ctx.restore();
+}
+function postCard(age, x, y) {   // 镜头 10: 小兔子发的帖子
+  if (age < 0) return;
+  const k = back(age / 0.4); ctx.save(); ctx.translate(x, y + 4 * Math.sin(age * 2.4)); ctx.scale(k, k);
+  ctx.fillStyle = '#2b2533'; ctx.beginPath(); ctx.roundRect(-190, -300, 380, 600, 44); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-172, -282, 344, 564, 32); ctx.fill();
+  ctx.fillStyle = '#ffd02e'; ctx.beginPath(); ctx.arc(-130, -238, 22, 0, 7); ctx.fill();
+  txt('@小兔子', -96, -238, 26, INK, null, 0, 'left');
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-150, -204, 300, 300, 20); ctx.clip();
+  ctx.drawImage(cup.foam.material.map.userData.canvas, -150, -204, 300, 300); ctx.restore();
+  const likes = Math.floor(lerp(12, 2431, smooth(clamp(age / 1.4))));
+  txt('♥ ' + likes.toLocaleString('en-US'), -150, 132, 34, '#e8455f', null, 0, 'left');
+  txt('猫脸拉花 太可爱了！', -150, 180, 28, INK, null, 0, 'left');
+  if (age > 1.0) { ctx.fillStyle = '#e8455f'; ctx.beginPath(); ctx.roundRect(-150, 212, 300, 50, 25); ctx.fill(); txt('明日预约：30 杯', 0, 238, 30, '#fff'); }
+  ctx.restore();
+}
+function realityNote(age, x, y) {   // 镜头 11: “实际情况”便利贴
+  if (age < 0) return;
+  const k = back(age / 0.35); ctx.save(); ctx.translate(x, y); ctx.rotate(-0.06); ctx.scale(k, k);
+  ctx.fillStyle = '#fff3a6'; ctx.fillRect(-170, -150, 340, 300);
+  ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(-170, 140, 340, 10);
+  txt('实际情况：', -140, -100, 40, '#e8455f', null, 0, 'left');
+  ['炸毛 ×1', '冻成冰棍 ×1', '明天 30 杯'].forEach((s, i) => { if (age > 0.3 + i * 0.35) txt('· ' + s, -140, -30 + i * 60, 36, INK, null, 0, 'left'); });
+  ctx.restore();
+}
 
 // ------------------------------------------------------------------ 每个镜头
 const ENVS = { cafe, bedroom, tram, lane, kitchen };
 function env(kind) { for (const [k, g] of Object.entries(ENVS)) g.visible = k === kind; }
-const drop = lt => -(1 - bounce(lt / 0.7)) * 5;   // 从天而降
 let labels = [];
 const L = (fn) => labels.push(fn);
 const mpos = (x, y, z, ry = 0) => { mango.root.position.set(x, y, z); mango.root.rotation.set(0, ry, 0); };
 const wp = new THREE.Vector3();
+const between = (t, a, b) => t >= a && t < b;
+const cup2 = makeCup(); scene.add(cup2.root);
+const icicle = mesh(new THREE.ConeGeometry(0.06, 0.3, 6), std('#cfeaff', { transparent: true, opacity: 0.85, roughness: 0.1, emissive: '#9fd4ff', emissiveIntensity: 0.3 }), false, false);
+icicle.rotation.x = Math.PI; mango.headG.add(icicle); icicle.position.set(0, 0.06, 0.5);
+const flyBag = mesh(new THREE.DodecahedronGeometry(0.32, 0), std('#2b2b33', { roughness: 0.4 })); scene.add(flyBag);
+const crate = box(0.9, 0.62, 0.7, '#c98b3a', 0.04); crate.position.set(-0.2, 0.31, 1.3); scene.add(crate);
+const tableB = new THREE.Group(); scene.add(tableB);
+{ const t = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20), std('#f3ece4')); t.position.y = 0.6; tableB.add(t); const l = box(0.08, 0.6, 0.08, '#333', 0.02); l.position.y = 0.3; tableB.add(l); tableB.position.set(-0.6, 0, 2.95); }
+let flashAt = -1;
 
-function setup(name, lt, dur, gt) {
+// lt: 画面时间 (定格时停住), rt: 真实时间 (字幕/盖章用)
+function setup(name, lt, dur, gt, rt) {
   const p = lt / dur;
   [steve, bunny, koala].forEach(o => o.root.visible = false);
-  cup.root.visible = false; bag.visible = false; jug.visible = false; rubbish.visible = false; apronFly.visible = false; card.visible = false; phoneM.visible = false;
+  [cup.root, cup2.root, bag, jug, rubbish, apronFly, card, phoneM, icicle, flyBag, crate, tableB].forEach(o => o.visible = false);
+  cup.root.scale.setScalar(1); cup.root.rotation.set(0, 0, 0);
   hearts.forEach(o => o.visible = false); drops.forEach(o => o.visible = false); bubbles.forEach(o => o.visible = false);
-  rain.visible = false; petals.visible = true; sparkle.visible = true;
+  rain.visible = false; petals.visible = true; sparkle.visible = true; laneTables.forEach(t => t.visible = true);
+  kitchen.userData.pile.scale.setScalar(1);
   mango.root.scale.setScalar(1);
-  hemi.color.set('#fff4ea'); hemi.groundColor.set('#c99bb8'); hemi.intensity = 1.5; sun.color.set('#fff0e0'); sun.intensity = 2.3; warm.intensity = 0;
+  hemi.color.set('#fff4ea'); hemi.groundColor.set('#c99bb8'); hemi.intensity = 1.5; sun.color.set('#fff0e0'); sun.intensity = 2.3; sun.position.set(4, 9, 6); warm.intensity = 0;
   renderer.toneMappingExposure = 1.0; bloom.strength = 0.2;
   bulbs.forEach(b => b.material.color.set('#c9bfa8')); doorGlow.intensity = 2.5;
   laneKoalas.forEach((k, i) => k.update(gt + i * 1.7, { talk: (i + Math.floor(gt / 2)) % 3 === 0 }));
   umbrellas.forEach((u, i) => u.rotation.set(0.03 * Math.sin(gt * 1.5 + i), 0, 0.03 * Math.cos(gt * 1.3 + i)));
   pendants.forEach((g_, i) => g_.rotation.z = 0.04 * Math.sin(gt * 1.2 + i));
+  tram.position.y = 0;
   let camPos = [0, 2.4, 10], camTgt = [0, 1.4, 0], push = true;
-  const dropY = -drop(lt);
   switch (name) {
-    case 'hook': {   // 1. 咖啡杯特写 → 拉远, 芒果的爪子捏着奶缸在抖
+    case 'hook': {   // 1. 拉花特写 → 拉远, 芒果捏着奶缸发抖 → 定格
       env('cafe'); setSky('#f7d7b0', '#fff1dc'); warm.intensity = 2; warm.position.set(0, 3.5, 2);
       mpos(0, 0, 0.1);
       cup.root.position.set(0.15, 1.18, 1.05); cup.update(1, Math.sin(lt * 3) * 0.3);
       jug.visible = true;
       mango.update(gt, { eyes: 'wide', brow: 'worry', mouth: 'wobble', sweat: true, tremble: 1, ears: 0.5, arm: [{ x: -0.4, z: 0.2 }, { x: -1.05, z: -0.05, bend: -0.3 }] });
-      const e = smooth(clamp(lt / 3.4));
+      const e = smooth(clamp(lt / 2.6));
       camPos = [lerp(0.25, 0.4, e), lerp(2.6, 2.4, e), lerp(1.75, 6.6, e)]; camTgt = [lerp(0.15, 0.1, e), lerp(1.3, 1.7, e), lerp(1.05, 0.6, e)]; push = false;
-      L(() => { const [x, y] = proj(mango.headPivot, [0.75, 1.1, 0]); pop('抖', x, y, 70, PINK, lt - 2.4); });
       break;
     }
-    case 'wake': {   // 2. 出租屋, 闹钟响, 弹起来, 套上短袖背包出门
+    case 'wake': {   // 2. 闹钟 → 弹起 → 短袖 → 对着太阳摆 pose → 天气卡 (伏笔) → 冲出门
       env('bedroom'); setSky('#9fd1ff', '#ffe2b0'); hemi.color.set('#fff0d8'); sun.color.set('#ffe0b0'); sun.position.set(3, 7, -4);
       sunbeams.forEach((b, i) => b.material.opacity = 0.14 + 0.06 * Math.sin(gt * 1.5 + i));
-      alarm.rotation.z = lt < 2.4 ? 0.18 * Math.sin(lt * 50) : 0; alarm.position.y = lt < 2.4 ? 0.03 * Math.abs(Math.sin(lt * 40)) : 0;
-      const dressed = lt > 4.2;
-      chairTee.visible = !dressed; chairTote.visible = lt < 5.2;
-      if (lt < 1.4) {          // 被子里睡觉 → 弹起
-        mpos(-1.6, 0.55, -0.6, 0); mango.root.rotation.x = -1.2 * (1 - smooth(lt / 1.4) * 0) ;
+      alarm.rotation.z = lt < 1.2 ? 0.18 * Math.sin(lt * 50) : 0; alarm.position.y = lt < 1.2 ? 0.03 * Math.abs(Math.sin(lt * 40)) : 0;
+      chairTee.visible = lt < 3.6; chairTote.visible = lt < 6.4;
+      if (lt < 1.4) {
+        mpos(-1.6, 0.55, -0.6, 0);
         mango.root.rotation.x = lt < 1.0 ? -1.35 : lerp(-1.35, 0, back((lt - 1.0) / 0.4));
         mango.root.position.y = lt < 1.0 ? 0.6 : 0.6 + 0.9 * Math.sin(Math.PI * clamp((lt - 1.0) / 0.4));
         mango.update(gt, { eyes: lt < 1.0 ? 'closed' : 'wide', mouth: lt < 1.0 ? 'flat' : 'o', brow: lt < 1.0 ? 'none' : 'up', outfit: 'none', arm: [{ x: 0, z: lt < 1 ? 0.2 : 2.2 }, { x: 0, z: lt < 1 ? 0.2 : 2.2 }] });
-      } else if (lt < 4.2) {   // 跳下床, 跑到椅子
-        const u = smooth(clamp((lt - 1.4) / 2.4));
-        mpos(lerp(-1.0, 1.15, u), Math.max(0, 0.6 * (1 - (lt - 1.4) / 0.4)) * (lt < 1.8 ? 1 : 0), lerp(-0.2, 0.4, u), lerp(0.6, 1.2, u));
+      } else if (lt < 3.6) {
+        const u = smooth(clamp((lt - 1.4) / 2.0));
+        mpos(lerp(-1.0, 1.15, u), lt < 1.8 ? 0.6 * (1 - (lt - 1.4) / 0.4) : 0, lerp(-0.2, 0.4, u), lerp(0.6, 1.2, u));
         mango.update(gt, { walk: u < 1 ? 1 : 0, eyes: 'normal', mouth: 'o', brow: 'up', outfit: 'none', yaw: -0.5 });
-      } else {                 // 套上短袖 + 背包, 冲向门口
-        const u = clamp((lt - 5.2) / 2.8);
-        mpos(lerp(1.15, -1.5, smooth(u)), 0, lerp(0.4, 1.6, u), u > 0 ? -1.2 : 0.4 - (lt - 4.2) * 0.5);
-        const pull = clamp((lt - 4.2) / 0.5);
-        mango.update(gt, { walk: u > 0 ? 1.2 : 0, hop: u > 0 ? 0 : 0.4, eyes: 'happy', mouth: 'w', outfit: 'tee', tote: lt > 5.2, tailUp: true,
-          arm: u > 0 ? undefined : [{ x: 0, z: lerp(2.6, 0.2, pull) }, { x: 0, z: lerp(2.6, 0.2, pull) }] });
+      } else if (lt < 6.4) {   // 套上短袖, 对着太阳摆 pose; 天气卡弹出, 挥手赶走
+        const pull = clamp((lt - 3.6) / 0.5), pose = lt > 4.2, shoo = between(lt, 5.2, 6.0);
+        mpos(1.0, 0, 0.6, -0.25);
+        mango.update(gt, { hop: pose && !shoo ? 0.5 : 0, eyes: shoo ? 'half' : 'happy', brow: shoo ? 'flat' : 'none', mouth: shoo ? 'flat' : 'w', outfit: 'tee', tote: lt > 5.0, tailUp: true, sparkle: true,
+          arm: !pose ? [{ x: 0, z: lerp(2.6, 0.2, pull) }, { x: 0, z: lerp(2.6, 0.2, pull) }]
+             : shoo ? [{ x: -0.2, z: 0.2 }, { x: -1.3, z: 0.6 + 0.6 * Math.sin(lt * 18) }]
+             : [{ x: 0, z: 2.6 }, { x: 0, z: 0.9 + 0.2 * Math.sin(lt * 6) }] });
+      } else {
+        const u = clamp((lt - 6.4) / 1.6);
+        mpos(lerp(1.0, -1.5, smooth(u)), 0, lerp(0.6, 1.6, u), -1.2);
+        mango.update(gt, { walk: 1.2, eyes: 'happy', outfit: 'tee', tote: true, tailUp: true });
       }
-      L(() => { if (lt < 2.4) { const [x, y] = proj(alarm, [0, 0.8, 0]); pop('铃铃铃！', x + 40 * Math.sin(lt * 30), y - 30, 58, PINK, lt - 0.05); } });
-      L(() => { const [x, y] = proj(mango.headPivot, [0, 1.6, 0]); pop('!', x, y, 100, ORANGE, lt - 1.05); });
-      L(() => { if (lt > 5.4) pill('出门！', 760, 940, 44, MINT, '#fff', lt - 5.4); });
-      camPos = [0.4, 2.7, 10.5]; camTgt = [0, 1.4, 0];
+      L(() => { if (rt < 1.3) { const [x, y] = proj(alarm, [0, 0.8, 0]); pop('铃铃铃！', x + 40 * Math.sin(rt * 30), y - 30, 58, PINK, rt - 0.05); } });
+      L(() => { if (rt < 2.4) { const [x, y] = proj(mango.headPivot, [0, 1.6, 0]); pop('!', x, y, 100, ORANGE, rt - 1.05); } });
+      L(() => { if (between(rt, 4.4, 5.4)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); bubble('今天也是元气满满！', x, y, 40, rt - 4.4); } });
+      L(() => { if (between(rt, 4.8, 6.2)) weatherCard(rt - 4.8, 760 + (rt > 5.6 ? (rt - 5.6) * 1400 : 0), 880); });
+      L(() => { if (between(rt, 5.3, 6.4)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); bubble('短袖，够了。', x - 40, y, 42, rt - 5.3, '#ffe14a'); } });
+      L(() => stamp('（伏笔）', 540, 980, rt - 6.2, LAV, 60, 0.08));
+      camPos = [0.6, 2.7, 10.5]; camTgt = [0.2, 1.4, 0];
       break;
     }
-    case 'tram': {   // 3. 电车, 抱着帆布包贴着车窗, 窗外掠过黄色老火车站
+    case 'tram': {   // 3. 免费区: 卡伸过去又缩回来, 三次
       env('tram'); setSky('#79b6f0', '#cfe6fb'); outsidePlane.material.map = outsideDay; outsideDay.offset.x = -0.05 + lt * 0.07;
       hemi.color.set('#fff8ee'); sun.position.set(2, 8, -6);
       straps.forEach((s, i) => s.rotation.z = 0.12 * Math.sin(gt * 2.2 + i * 0.4));
-      mpos(-0.7, 0.5, -0.75, 0.3);
-      const look = smooth(clamp((lt - 1) / 1.2));
-      mango.update(gt, { sit: true, outfit: 'tee', tote: true, toteHug: true, yaw: lerp(0, 0.45, look) - 0.15 * Math.sin(lt * 0.9), pitch: -0.05, look: lerp(0, -1, look), eyes: 'normal', sparkle: lt > 3, mouth: lt > 3 ? 'o' : 'w',
-        arm: [{ x: -0.9, z: 0.55, bend: -0.6 }, { x: -0.9, z: 0.55, bend: -0.6 }] });
       tram.position.y = 0.02 * Math.sin(gt * 11);
-      L(() => { const [x, y] = proj(mango.headPivot, [-0.8, 1.5, 0]); pop('哇～', x, y, 64, SKY, lt - 3.2); });
-      L(() => pill('FREE TRAM ZONE', 760, 820, 36, MINT, '#fff', lt - 4.4));
-      camPos = [0.6, 2.2, 9.2]; camTgt = [0.1, 2.0, -0.9];
+      mpos(0.6, 0.5, -0.75, -0.15);
+      let a = 0; for (const t0 of [1.0, 2.3, 3.6]) if (between(lt, t0, t0 + 0.7)) a = Math.sin(Math.PI * (lt - t0) / 0.7);
+      const calm = lt > 5.0;
+      card.visible = !calm;
+      readerLight.material.color.set('#555');
+      mango.update(gt, { sit: true, outfit: 'tee', tote: true, toteHug: calm, eyes: calm ? 'happy' : 'normal', look: calm ? 0 : 1, brow: calm ? 'none' : 'worry', sweat: !calm && lt > 2.2, mouth: calm ? 'w' : 'flat',
+        yaw: calm ? 0.2 : -0.35 + 0.1 * a, tilt: calm ? 0.12 : 0,
+        arm: calm ? [{ x: -0.9, z: 0.55, bend: -0.6 }, { x: -0.9, z: 0.55, bend: -0.6 }] : [{ x: -0.3, z: 0.25 }, { x: -0.5 - 0.8 * a, z: 0.35 + 0.85 * a }] });
+      hearts.forEach((h, i) => { if (i > 4) return; h.visible = lt > 5.4; const u = (lt * 0.5 + i / 5) % 1; h.position.set(0.6 + Math.sin(i * 2.1) * 0.6, 2.6 + u * 1.4, -0.4); h.scale.setScalar(0.25 * Math.sin(Math.PI * u) + 0.01); });
+      [['真的不用刷？', 1.1], ['……真的？', 2.4], ['真·的？', 3.7]].forEach(([s, t0], i) =>
+        L(() => { if (between(rt, t0, t0 + 1.2)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); bubble(s, x + (i - 1) * 60, y, 44 + i * 6, rt - t0, i === 2 ? '#ffe14a' : '#ffffff'); } }));
+      L(() => { if (between(rt, 3.7, 5.0)) { const [x, y] = proj(reader, [0, 0.5, 0]); pop('刷卡机：……', x, y - 20, 40, INK, rt - 3.9); } });
+      camPos = [0.6, 2.2, 8.4]; camTgt = [0.85, 1.85, -0.5];
       break;
     }
-    case 'boss': {   // 4. 涂鸦小巷, 袋熊老板扔给芒果一条围裙
+    case 'boss': {   // 4. Morning mate → No worries mate (用错) → You start now → 围裙糊脸 → 定格
       env('lane'); setSky('#6fb0ee', '#d4e9fb');
       steve.root.position.set(-1.25, 0, 1.0); steve.root.rotation.y = 0.9;
-      const tossT = 4.6, tk = clamp((lt - tossT) / 0.8);
-      steve.update(gt, { wave: lt > 1.2 && lt < 3.0, talk: (lt > 1.4 && lt < 3.4) || (lt > 5.6 && lt < 7.4), toss: lt > tossT - 0.4 ? clamp((lt - tossT + 0.4) / 0.4) : 0, yaw: 0.3 });
-      const arrive = smooth(clamp(lt / 1.4));
+      const tossT = 4.6, tk = clamp((lt - tossT) / 0.7);
+      steve.update(gt, { wave: between(lt, 1.0, 2.6), talk: between(lt, 1.2, 2.8) || between(lt, 4.2, 4.8), brow: between(lt, 3.4, 4.4), toss: lt > tossT - 0.4 ? clamp((lt - tossT + 0.4) / 0.4) : 0, yaw: 0.3 });
+      const arrive = smooth(clamp(lt / 1.2));
       mpos(lerp(2.0, 0.7, arrive), 0, lerp(3.2, 1.7, arrive), lerp(-0.4, -0.8, arrive));
-      const caught = lt > tossT + 0.8;
-      const tie = clamp((lt - tossT - 1.2) / 1.2);
-      mango.update(gt, { walk: arrive < 1 ? 1 : 0, outfit: caught && tie > 0.6 ? 'apron' : 'tee', tote: true, eyes: caught && tie < 0.6 ? 'closed' : (lt > 5.8 ? 'wide' : 'normal'), brow: lt > 5.8 ? 'up' : 'none', mouth: lt > 5.8 ? 'o' : 'w', yaw: 0.3,
-        arm: caught && tie < 1 ? [{ x: -1.6, z: 0.3 }, { x: -1.6, z: 0.3 }] : undefined });
-      if (lt > tossT && !caught) {   // 围裙飞过来
+      const caught = lt > tossT + 0.7, cool = between(lt, 2.6, 4.2);
+      mango.update(gt, { walk: arrive < 1 ? 1 : 0, outfit: 'tee', tote: true, eyes: caught ? 'closed' : cool ? 'happy' : 'normal', sparkle: cool, mouth: caught ? 'o' : 'w', yaw: 0.3, tailUp: cool,
+        arm: caught ? [{ x: -1.6, z: 0.3 }, { x: -1.6, z: 0.3 }] : cool ? [{ x: -0.2, z: 0.2 }, { x: -1.4, z: 0.4, bend: -1.2 }] : undefined });
+      if (lt > tossT && !caught) {
         apronFly.visible = true; const a = new THREE.Vector3(-0.6, 2.0, 1.2), b = new THREE.Vector3(0.65, 1.95, 2.0);
         apronFly.position.lerpVectors(a, b, tk); apronFly.position.y += Math.sin(Math.PI * tk) * 0.8; apronFly.rotation.set(tk * 5, tk * 3, tk * 2);
-      } else if (caught && tie < 0.6) { apronFly.visible = true; mango.headG.updateWorldMatrix(true, false); wp.set(0, 0.45, 0.52); mango.headG.localToWorld(wp); apronFly.position.copy(wp); apronFly.rotation.set(0, mango.root.rotation.y, 0); }
-      L(() => { if (lt > 1.4 && lt < 3.6) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Morning mate!', x, y, 40, lt - 1.4); } });
-      L(() => { if (lt > 5.6) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('You start now.', x + 60, y, 40, lt - 5.6, '#ffe14a'); } });
-      L(() => { if (lt > 6.0) { const [x, y] = proj(mango.headPivot, [0.2, 1.5, 0]); pop('现在？！', x + 80, y, 56, PINK, lt - 6.0); } });
+      } else if (caught) { apronFly.visible = true; mango.headG.updateWorldMatrix(true, false); wp.set(0, 0.45, 0.52); mango.headG.localToWorld(wp); apronFly.position.copy(wp); apronFly.rotation.set(0, mango.root.rotation.y, 0); }
+      L(() => { if (between(rt, 1.2, 2.8)) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Morning, mate!', x, y, 42, rt - 1.2); } });
+      L(() => { if (between(rt, 2.6, 4.2)) { const [x, y] = proj(mango.headPivot, [0.2, 1.5, 0]); bubble('No worries, mate!', x + 60, y, 46, rt - 2.6, '#ffe14a'); } });
+      L(() => { if (between(rt, 3.4, 4.6)) { const [x, y] = proj(steve.headG, [0, 1.2, 0]); pop('？', x, y, 110, LAV, rt - 3.4); pill('（用错场合了）', 540, 1110, 36, LAV, '#fff', rt - 3.7); } });
+      L(() => { if (between(rt, 4.2, 5.9)) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('You start now.', x + 40, y, 44, rt - 4.2, '#ffffff'); } });
       camPos = [0.9, 2.5, 11.6]; camTgt = [-0.2, 1.6, 1.2];
       break;
     }
-    case 'order': {  // 5. 点单: 英文气泡从头顶飞过, 耳朵乱转, 蚊香眼
+    case 'order': {  // 5. 连珠炮点单 → 蚊香眼 → No worries mate → 超大杯 → 定格
       env('cafe'); setSky('#f7d7b0', '#fff1dc'); warm.intensity = 1.6; warm.position.set(0, 3.5, 2);
       mpos(0.1, 0, 0.2, 0);
-      const dizzy = lt > 4.0;
-      mango.update(gt, { eyes: dizzy ? 'spiral' : 'wide', brow: 'worry', mouth: dizzy ? 'wobble' : 'o', swivel: lt > 1.5, sweat: lt > 2.5, yaw: dizzy ? 0.25 * Math.sin(lt * 5) : -0.35, tilt: dizzy ? 0.2 * Math.sin(lt * 4) : 0, look: -0.6 });
-      koala.root.position.set(-1.0, 0, 2.6); koala.root.rotation.y = Math.PI - 0.5; koala.update(gt, { talk: lt > 0.6 && lt < 6.2, yaw: 0 });
-      const words = ['Large', 'oat', 'flat white', 'extra hot', 'half strength', 'large??', '...?!'];
+      const dizzy = between(lt, 3.4, 4.7), cool = between(lt, 4.7, 6.1), slam = lt >= 6.1;
+      mango.update(gt, { eyes: dizzy ? 'spiral' : cool ? 'happy' : slam ? 'happy' : 'wide', sparkle: cool, brow: cool || slam ? 'none' : 'worry', mouth: dizzy ? 'wobble' : cool || slam ? 'w' : 'o', swivel: lt > 1.2 && lt < 4.7, sweat: between(lt, 2.4, 4.7),
+        yaw: dizzy ? 0.25 * Math.sin(lt * 5) : -0.3, tilt: dizzy ? 0.2 * Math.sin(lt * 4) : 0, look: -0.6, tailUp: slam,
+        arm: cool ? [{ x: -0.2, z: 0.2 }, { x: -1.4, z: 0.4, bend: -1.2 }] : slam ? [{ x: -0.3, z: 1.4 }, { x: -0.3, z: 1.4 }] : undefined });
+      koala.root.position.set(-1.0, 0, 2.6); koala.root.rotation.y = Math.PI - 0.5; koala.update(gt, { talk: between(lt, 0.6, 4.2), yaw: slam ? 0.4 : 0 });
+      if (slam) { cup.root.visible = true; cup.update(0, 0); cup.root.scale.setScalar(2.7); const b = bounce(clamp((lt - 6.1) / 0.6)); cup.root.position.set(0.95, 1.18 + (1 - b) * 3, 1.2); }
+      const words = ['Large', 'oat', 'flat white', 'extra hot', 'half strength', '...?!'];
       words.forEach((w, i) => L(() => {
-        const t0 = 0.9 + i * 0.75, u = (lt - t0) / 2.2; if (u < 0 || u > 1) return;
-        const [hx, hy] = proj(mango.headPivot, [0, 1.3, 0]);
-        const x = lerp(-120, 1200, u), y = hy - 120 + (i % 3) * 80 - Math.sin(Math.PI * u) * 120;
-        bubble(w, x, y, 44, (lt - t0), i === 0 ? '#ffe14a' : '#ffffff');
+        const t0 = 0.9 + i * 0.55, u = (rt - t0) / 2.0; if (u < 0 || u > 1) return;
+        const [, hy] = proj(mango.headPivot, [0, 1.3, 0]);
+        bubble(w, lerp(-120, 1200, u), hy - 120 + (i % 3) * 80 - Math.sin(Math.PI * u) * 120, 44, rt - t0, i === 0 ? '#ffe14a' : '#ffffff');
       }));
-      L(() => { if (lt > 7.2) { const [x, y] = proj(mango.headPivot, [0, 1.4, 0]); bubble('…large？', x, y, 46, lt - 7.2, '#ffe14a'); } });
-      camPos = [-0.7, 2.6, 9.2]; camTgt = [0.1, 1.85, 0.6];
+      L(() => { if (between(rt, 4.7, 6.1)) { const [x, y] = proj(mango.headPivot, [0, 1.45, 0]); bubble('No worries, mate!', x, y, 48, rt - 4.7, '#ffe14a'); } });
+      L(() => { if (rt > 6.1) pop('LARGE', 540, 900, 120, ORANGE, rt - 6.2); });
+      L(() => { if (rt > 6.8) { const [x, y] = proj(koala.headG, [0, 1.0, 0]); bubble('……', x + 80, y, 50, rt - 6.8); } });
+      camPos = [-0.7, 2.6, 9.6]; camTgt = [0.1, 1.85, 0.6];
       break;
     }
-    case 'wash': {   // 6. 后厨水槽, 杯子山, 大橡胶手套, 水喷一脸, 炸毛
+    case 'wash': {   // 6. 特工潜行 → 伸爪 → 水爆炸毛 → 定格 "问题不大" → 3 小时后
       env('kitchen'); setSky('#dbeef7', '#ffffff'); hemi.color.set('#f2fbff');
-      mpos(0, 0, 0.1, 0);
-      const hit = 2.3, h = lt - hit;
-      const puff = h < 0 ? 0 : Math.max(0.65, 1 - h * 0.1);
-      mango.update(gt, { gloves: true, eyes: h < 0 ? 'half' : (h < 1.8 ? 'wide' : 'closed'), brow: h < 0 ? 'flat' : 'up', mouth: h < 0 ? 'flat' : (h < 1.8 ? 'o' : 'wobble'), puff, ears: h > 0 ? 1 : 0.2, tremble: h > 0 ? 1.6 : 0, tailUp: h > 0,
-        arm: [{ x: -0.9, z: 0.2 }, { x: h < 0 ? -1.2 + 0.25 * Math.sin(lt * 7) : -2.4, z: h < 0 ? 0.1 : 0.4 }] });
-      // 水滴: 从水龙头喷向芒果的脸 (h>0 时), 之前小水流
+      const hit = 3.4, h = lt - hit, after = rt > 5.7;
+      const sneak = smooth(clamp(lt / 2.6));
+      mpos(lerp(-1.4, 0, sneak), 0, 0.1, 0);
+      const puff = h < 0 ? 0 : Math.max(0.7, 1 - h * 0.08);
+      mango.update(gt, { gloves: true, walk: lt < 2.6 ? 0.45 : 0, lean: lt < 2.6 ? 0.22 : 0, eyes: h < 0 ? 'half' : after ? 'half' : 'wide', brow: h < 0 ? 'angry' : after ? 'flat' : 'up', look: h < 0 ? 1 : 0,
+        mouth: h < 0 ? 'flat' : after ? 'flat' : 'o', puff, ears: h > 0 ? 1 : 0.6, tremble: h > 0 && !after ? 1.6 : 0, tailUp: h > 0,
+        arm: h < 0 ? [{ x: -0.5, z: 0.2 }, { x: lt > 2.6 ? lerp(-0.5, -1.4, clamp((lt - 2.6) / 0.8)) : -0.4, z: 0.15 }] : [{ x: -0.9, z: 0.2 }, { x: -2.4, z: 0.4 }] });
       drops.forEach((d, i) => {
         const cyc = 0.6, ph = ((lt + i * cyc / drops.length) % cyc) / cyc;
         if (h < 0) { if (i > 20) return; d.visible = true; d.position.set(TAP.x, TAP.y - ph * 0.5, TAP.z - 0.2); return; }
-        if (h > 5) return;
-        d.visible = true; const a = (i * 2.399) % (Math.PI * 2), sp = 0.12 + (i % 7) * 0.03;
-        const tt = ph * 0.6;
+        if (h > 1.8) return;
+        d.visible = true; const a = (i * 2.399) % (Math.PI * 2), sp = 0.12 + (i % 7) * 0.03, tt = ph * 0.6;
         d.position.set(TAP.x + Math.cos(a) * sp * ph * 3 - 0.35 * ph, TAP.y + 0.3 * ph + 0.6 * tt - 3.0 * tt * tt + Math.sin(a) * sp * ph * 2, TAP.z - 0.2 - 1.1 * ph);
       });
-      bubbles.forEach((b, i) => { b.visible = true; const u = (lt * 0.25 + i / bubbles.length) % 1; b.position.set(-0.6 + (i % 6) * 0.25 + 0.1 * Math.sin(lt * 2 + i), 1.25 + u * 1.6, 1.0 + (i % 3) * 0.15); b.scale.setScalar(Math.sin(Math.PI * u) + 0.01); });
+      bubbles.forEach((b, i) => { b.visible = true; const u = (gt * 0.25 + i / bubbles.length) % 1; b.position.set(-0.6 + (i % 6) * 0.25 + 0.1 * Math.sin(gt * 2 + i), 1.25 + u * 1.6, 1.0 + (i % 3) * 0.15); b.scale.setScalar(Math.sin(Math.PI * u) + 0.01); });
+      kitchen.userData.pile.scale.setScalar(after ? 1 + 0.5 * back(clamp((rt - 5.9) / 0.5)) : 1);
       petals.visible = false;
-      L(() => { const [x, y] = proj(mango.headPivot, [0.8, 1.4, 0]); pop('！！！', x, y, 80, SKY, lt - hit); });
-      L(() => { if (lt > 4.6) pill('洗杯子 3 小时', 760, 960, 42, LAV, '#fff', lt - 4.6); });
-      L(() => { if (lt > 0.8 && lt < hit) { const [x, y] = proj(mango.headPivot, [0, 1.4, 0]); bubble('水…', x, y, 44, lt - 0.8); } });
-      camPos = [0.4, 2.5, 8.6]; camTgt = [0.1, 1.75, 0.6];
+      L(() => { if (rt < 2.8) pill('任务：洗杯子', 760, 900, 40, INK, '#fff', rt - 0.5); });
+      L(() => { if (between(rt, hit, 4.0)) { const [x, y] = proj(mango.headPivot, [0.8, 1.4, 0]); pop('！！！', x, y, 80, SKY, rt - hit); } });
+      L(() => { if (between(rt, 4.05, 5.7)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); bubble('问题不大。', x, y, 48, rt - 4.05, '#ffe14a'); } });
+      L(() => { if (between(rt, 5.7, 6.6)) stamp('3 小时后……', 540, 900, rt - 5.7, INK, 64, 0); });
+      L(() => { if (rt > 6.4) pill('杯子 +60', 780, 980, 44, LAV, '#fff', rt - 6.4); });
+      camPos = [0.4, 2.5, 8.8]; camTgt = [0.1, 1.75, 0.6];
       break;
     }
-    case 'storm': {  // 7. 倒垃圾, 天突然变暗、刮风下雨, 短袖抖成小旗
+    case 'storm': {  // 7. 晴天哼歌 → 闪电秒变暴雨 → 垃圾袋飞走 → 冰溜 → 伏笔回收
       env('lane');
-      const dark = smooth(clamp((lt - 1.0) / 1.2));
-      setSky(dark > 0.5 ? '#4f5a72' : '#79b6f0', dark > 0.5 ? '#8f98ab' : '#cfe6fb');
-      hemi.color.set(dark > 0.5 ? '#a9b6d0' : '#fff4ea'); hemi.intensity = lerp(1.5, 1.0, dark); sun.intensity = lerp(2.3, 0.5, dark); renderer.toneMappingExposure = lerp(1.0, 0.85, dark);
-      if (lt > 2.0 && ((lt * 1.0) % 2.9) < 0.08) { renderer.toneMappingExposure = 1.8; }   // 闪电
-      rain.visible = dark > 0.3; petals.visible = false;
+      const dark = lt < 1.4 ? 0 : 1;
+      setSky(dark ? '#4f5a72' : '#79b6f0', dark ? '#8f98ab' : '#cfe6fb');
+      hemi.color.set(dark ? '#a9b6d0' : '#fff4ea'); hemi.intensity = dark ? 1.0 : 1.5; sun.intensity = dark ? 0.5 : 2.3; renderer.toneMappingExposure = dark ? 0.85 : 1.0;
+      if (between(lt, 1.4, 1.55) || between(lt, 4.5, 4.6)) renderer.toneMappingExposure = 2.0;   // 闪电
+      rain.visible = !!dark; petals.visible = !dark;
       const pa = rainGeo.attributes.position.array;
       rainSeed.forEach(([x, y, z, s], i) => { const yy = 6 - ((y + lt * 9 * s) % 6), xx = x - (6 - yy) * 0.45; pa.set([xx, yy, z + 0.6, xx + 0.2, yy - 0.5, z + 0.6], i * 6); });
       rainGeo.attributes.position.needsUpdate = true;
       umbrellas.forEach((u, i) => u.rotation.set(0.15 * dark * Math.sin(gt * 9 + i), 0, 0.25 * dark * Math.sin(gt * 7 + i)));
-      const walk = smooth(clamp(lt / 1.6));
+      const walk = smooth(clamp(lt / 1.4));
       mpos(lerp(-1.7, 0.2, walk), 0, lerp(0.7, 1.6, walk), lerp(1.3, 0.3, walk));
-      rubbish.visible = lt < 4.8;
-      mango.update(gt, { outfit: 'tee', walk: walk < 1 ? 1 : (dark > 0.5 ? 0.25 : 0), eyes: dark > 0.5 ? 'closed' : 'normal', brow: dark > 0.5 ? 'worry' : 'none', mouth: dark > 0.5 ? 'wobble' : 'w', ears: dark, lean: -0.15 * dark, tremble: dark * 2, flap: dark,
-        arm: [{ x: -0.1, z: 0.3 + 0.2 * dark }, { x: -1.6 * dark, z: 0.3 + 0.3 * dark * Math.sin(gt * 13) }] });
-      // 短袖被吹得像小旗
-      L(() => { if (dark > 0.5) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); pop('冷冷冷', x + 6 * Math.sin(lt * 40), y, 58, SKY, lt - 2.4); } });
-      L(() => { if (lt > 4.2) pill('早上：夏天  中午：冬天', 540, 820, 40, '#5b6c92', '#fff', lt - 4.2); });
+      rubbish.visible = lt < 2.6;
+      if (between(lt, 2.6, 4.4)) { flyBag.visible = true; const u = (lt - 2.6) / 1.8; flyBag.position.set(0.2 - u * 3.5, 1.2 + u * 3.5, 1.6 - u * 2); flyBag.rotation.set(u * 9, u * 6, 0); }
+      const cold = lt > 3.4;
+      icicle.visible = cold; icicle.scale.setScalar(clamp((lt - 3.4) / 0.6) + 0.01);
+      mango.update(gt, { outfit: 'tee', walk: walk < 1 ? 1 : 0, hop: dark ? 0 : 0.3, eyes: dark ? (cold ? 'half' : 'wide') : 'happy', brow: dark ? 'worry' : 'none', mouth: dark ? 'wobble' : 'w', ears: dark, lean: -0.15 * dark, tremble: dark * 2.4, flap: dark,
+        arm: dark ? [{ x: -0.6, z: 0.5 + 0.1 * Math.sin(gt * 13) }, { x: lt < 2.6 ? -1.6 : -0.6, z: 0.5 + 0.3 * Math.sin(gt * 13) }] : [{ x: -0.1, z: 0.3 }, { x: 0.2, z: 0.3 }] });
+      L(() => { if (rt < 1.4) { const [x, y] = proj(mango.headPivot, [0.6, 1.4, 0]); pop('♪～', x, y, 60, MINT, rt - 0.3); } });
+      L(() => { if (between(rt, 2.6, 3.8)) { const [x, y] = proj(flyBag, [0, 0.4, 0]); pop('我的垃圾！', x, y, 46, INK, rt - 2.7); } });
+      L(() => { if (between(rt, 3.9, 5.6)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); bubble('问…题…不…大…', x + 4 * Math.sin(rt * 50), y, 46, rt - 3.9, '#cfeaff'); } });
+      L(() => stamp('伏笔回收：9°C', 540, 960, rt - 5.6, SKY, 60, -0.1));
       camPos = [1.0, 2.4, 9.8]; camTgt = [-0.2, 1.5, 0.9];
       break;
     }
-    case 'latte': {  // 8. 学拉花: 想拉心, 拉出猫脸, Steve 直接端走
+    case 'latte': {  // 8. 老板天鹅 vs 我的猫脸 → 定格 → 端走 → No worries...mate...
       env('cafe'); setSky('#f7d7b0', '#fff1dc'); warm.intensity = 2.4; warm.position.set(0.5, 3.5, 2); hemi.color.set('#ffeedd');
       mpos(-0.2, 0, 0.2, 0.15);
-      const k = smooth(clamp((lt - 3.4) / 1.6));
-      const take = clamp((lt - 6.4) / 2.6);
-      jug.visible = lt < 6.2;
-      mango.update(gt, { eyes: lt < 5.2 ? 'normal' : 'wide', look: 0.3, lookY: 0.9, brow: lt < 5.2 ? 'angry' : 'worry', mouth: lt < 5.2 ? 'tongue' : (take > 0 ? 'wobble' : 'o'), pitch: lt < 5.2 ? 0.25 : 0, yaw: take > 0 ? -0.55 * smooth(take) : 0,
-        sweat: lt > 5.2, tremble: lt > 5.2 ? 0.6 : 0, arm: [{ x: -0.5, z: 0.2 }, { x: lt < 6.2 ? -1.05 : -0.3, z: -0.05, bend: -0.3 }] });
-      const walkOff = smooth(clamp((take - 0.25) / 0.75)); steve.root.position.set(lerp(-1.6, -4.5, walkOff), 0, 0.0); steve.root.rotation.y = walkOff > 0 ? -1.4 : 0.55;
-      steve.update(gt, { carry: take > 0, walk: walkOff > 0 && walkOff < 1, talk: lt > 0.5 && lt < 2.6, nod: lt > 6.2 && lt < 6.6, yaw: take > 0 ? 0.3 : 0.2 });
-      cup.update(k, lt > 3.4 && lt < 5.2 ? Math.sin(lt * 4) : 0);
+      const k = smooth(clamp((lt - 3.6) / 1.8));
+      const take = clamp((lt - 6.2) / 2.2);
+      jug.visible = between(lt, 2.6, 6.0);
+      const slow = between(lt, 2.8, 5.4);
+      mango.update(gt, { eyes: lt < 2.6 ? 'normal' : lt < 5.4 ? 'normal' : 'wide', look: lt < 2.6 ? -1 : 0.3, lookY: lt < 2.6 ? 0 : 0.9, brow: slow ? 'angry' : lt > 5.4 ? 'worry' : 'none', mouth: slow ? 'tongue' : lt > 5.4 ? 'wobble' : 'o', pitch: slow ? 0.25 : 0, yaw: lt < 2.6 ? -0.5 : take > 0 ? -0.55 * smooth(take) : 0,
+        sweat: lt > 5.4, tremble: lt > 5.4 ? 0.6 : 0, ears: lt > 6.2 ? 0.7 : 0, arm: [{ x: -0.5, z: 0.2 }, { x: jug.visible ? -1.05 : -0.3, z: -0.05, bend: -0.3 }] });
+      const walkOff = smooth(clamp((take - 0.3) / 0.7));
+      steve.root.position.set(lerp(-1.6, -4.5, walkOff), 0, 0.0); steve.root.rotation.y = walkOff > 0 ? -1.4 : 0.55;
+      steve.update(gt, { carry: lt < 2.4 || take > 0, walk: walkOff > 0 && walkOff < 1, talk: between(lt, 6.6, 7.6), nod: lt < 2.4, yaw: 0.2 });
+      cup2.root.visible = true; cup2.update(-1, 0); cup2.root.position.set(-1.05, 1.18, 1.0);
+      cup.root.visible = true; cup.update(k, slow ? Math.sin(lt * 4) : 0);
       if (take <= 0) cup.root.position.set(0.12, 1.18, 1.05);
       else { steve.arms[1].updateWorldMatrix(true, true); wp.set(0, -0.95, 0.15); steve.arms[1].localToWorld(wp); cup.root.position.set(0.12, 1.18, 1.05).lerp(wp, smooth(clamp(take * 4))); }
-      cup.root.rotation.set(0, 0, 0);
-      L(() => drawLatteInset(860, 900, 150, lt - 1.0, k > 0.5 ? '？？猫脸' : '一颗心…'));
-      L(() => { if (lt > 0.6 && lt < 2.8) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Gentle, mate.', x - 60, y, 38, lt - 0.6); } });
-      L(() => { if (lt > 6.5) { const [x, y] = proj(mango.headPivot, [0, 1.45, 0]); pop('等等！', x - 40, y, 60, PINK, lt - 6.5); } });
+      L(() => { if (rt < 2.7) drawLatteInset(cup2, 860, 900, 150, rt - 0.5, '老板：一气呵成', MINT); else drawLatteInset(cup, 860, 900, 150, rt - 2.8, k > 0.5 ? '我：？？？' : '一颗心……'); });
+      L(() => { if (between(rt, 3.0, 5.4)) pill('慢动作', 220, 980, 34, INK, '#fff', rt - 3.0); });
+      L(() => { if (between(rt, 7.6, 8.8)) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Table 3!', x + 60, y, 46, rt - 7.6); } });
+      L(() => { if (rt > 8.7) { const [x, y] = proj(mango.headPivot, [0, 1.45, 0]); bubble('No worries… mate…', x, y, 40, rt - 8.7, '#cfd6e6'); } });
       camPos = [-0.6, 3.3, 8.6]; camTgt = [-0.35, 1.65, 0.8];
       break;
     }
-    case 'praise': { // 9. 户外座位, 黄雨衣小兔子拍照夸好可爱, 芒果躲在门后探头
-      env('lane'); setSky('#7fbcf2', '#e2f0fb'); sun.position.set(5, 9, 4);
-      bunny.root.position.set(-0.75, 0, 2.3); bunny.root.rotation.y = 0.2; laneTables[0].visible = false;
-      const up = smooth(clamp((lt - 1.4) / 0.8));
-      bunny.update(gt, { phoneUp: up, wow: lt > 0.9, yaw: lt > 4.6 ? -0.8 : 0 });
-      cup.root.position.set(-0.6, 0.62, 2.95); cup.update(1, 0); cup.root.rotation.set(0, 0.5, 0);
-      tableB.visible = true;
-      const peek = smooth(clamp((lt - 0.6) / 1.6)), out = smooth(clamp((lt - 4.8) / 1.4));
-      mpos(lerp(-3.0, -2.3, peek) + 0.6 * out, 0, 0.85, 1.25 - 0.5 * out);
-      mango.update(gt, { lean: -0.12 * peek, tilt: -0.35 * peek * (1 - out), yaw: 0.2, eyes: lt > 5.4 ? 'happy' : 'normal', look: 1, sparkle: lt > 3, brow: lt < 4 ? 'worry' : 'none', mouth: lt > 5.2 ? 'smile' : 'flat', tailUp: lt > 5.4 });
-      hearts.forEach((h, i) => { h.visible = lt > 5.0; const u = (lt * 0.45 + i / 12) % 1; h.position.set(-1.5 + Math.sin(i * 2.1) * 0.9 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3, 1.2 + Math.cos(i) * 0.4); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
-      L(() => { if (lt > 3.0) { const [x, y] = proj(bunny.headG, [0, 1.1, 0]); bubble('so cute!', x, y, 44, lt - 3.0, '#ffe14a'); } });
-      L(() => { if (lt > 5.4) { const [x, y] = proj(bunny.headG, [0, 1.1, 0]); bubble('thank you~', x + 40, y - 110, 40, lt - 5.4); } });
-      L(() => drawLatteInset(880, 1020, 110, lt - 0.3, '好可爱！'));
-      flashAt = 2.5;
+    case 'praise': { // 9. 90 度鞠躬 "Sorry!!" → "SO CUTE!!" 咔嚓 → 还弯着腰 "？"
+      env('lane'); setSky('#7fbcf2', '#e2f0fb'); sun.position.set(5, 9, 4); laneTables[0].visible = false;
+      bunny.root.position.set(-0.75, 0, 2.3); bunny.root.rotation.y = 0.2;
+      const up = smooth(clamp((lt - 1.6) / 0.6));
+      bunny.update(gt, { phoneUp: lt > 3.4 ? 1 - smooth(clamp((lt - 3.4) / 0.4)) : up, wow: lt > 2.4, yaw: lt > 3.6 ? -0.7 : 0 });
+      tableB.visible = true; cup.root.visible = true; cup.root.position.set(-0.6, 0.62, 2.95); cup.update(1, 0); cup.root.rotation.set(0, 0.5, 0);
+      const run = smooth(clamp(lt / 1.0)), bowK = lt < 1.0 ? 0 : lt < 3.4 ? smooth(clamp((lt - 1.0) / 0.25)) : 1 - smooth(clamp((lt - 3.4) / 0.6));
+      mpos(lerp(-2.6, -1.7, run), 0, lerp(0.7, 1.5, run), 0.75);
+      mango.update(gt, { walk: run < 1 ? 1.2 : 0, lean: 1.05 * bowK, eyes: lt > 4.0 ? 'happy' : bowK > 0.5 ? 'closed' : 'wide', brow: lt < 4.0 ? 'worry' : 'none', mouth: lt > 4.0 ? 'smile' : 'o', tailUp: lt > 4.0, pitch: bowK > 0.5 && lt > 3.0 ? -0.6 : 0,
+        arm: bowK > 0.5 ? [{ x: 0.2, z: 0.1 }, { x: 0.2, z: 0.1 }] : undefined });
+      hearts.forEach((h, i) => { h.visible = lt > 4.0; const u = (lt * 0.45 + i / 12) % 1; h.position.set(-1.5 + Math.sin(i * 2.1) * 0.9 + 0.2 * Math.sin(lt * 2 + i), 1.2 + u * 3, 1.2 + Math.cos(i) * 0.4); h.scale.setScalar(0.32 * Math.sin(Math.PI * u) + 0.01); });
+      L(() => { if (between(rt, 1.1, 2.4)) { const [x, y] = proj(mango.headPivot, [0, 1.0, 0]); bubble('Sorry!!', x - 40, y, 50, rt - 1.1); } });
+      L(() => { if (between(rt, 2.5, 3.9)) { const [x, y] = proj(bunny.headG, [0, 1.1, 0]); bubble('SO CUTE!!', x + 60, y, 50, rt - 2.5, '#ffe14a'); } });
+      L(() => { if (between(rt, 3.0, 4.0)) { const [x, y] = proj(mango.headPivot, [0, 1.2, 0]); pop('？', x - 60, y, 100, LAV, rt - 3.0); } });
+      L(() => { if (rt > 4.2) { const [x, y] = proj(bunny.headG, [0, 1.1, 0]); bubble('thank you~', x + 60, y, 42, rt - 4.2); } });
+      L(() => drawLatteInset(cup, 880, 1020, 110, rt - 0.3, '好可爱！'));
+      flashAt = 2.3;
       camPos = [1.9, 2.5, 10.6]; camTgt = [-1.2, 1.45, 1.4];
       break;
     }
-    case 'dusk': {   // 10. 傍晚台阶, 爪子泡皱, Steve 递可颂
+    case 'dusk': {   // 10. 可颂 → 帖子 → 30 杯 → 可颂掉地上 → 定格
       env('lane'); setSky('#f08c7a', '#ffd0a0'); hemi.color.set('#ffd6b8'); hemi.groundColor.set('#8a5a7a'); hemi.intensity = 1.2; sun.color.set('#ffa070'); sun.intensity = 1.5; sun.position.set(6, 4, 3);
       bulbs.forEach((b, i) => b.material.color.set((Math.floor(gt * 2) + i) % 5 ? '#ffe2a0' : '#fff6d8')); bloom.strength = 0.5;
-      mpos(-0.2, 0.32, 1.4, -0.35); crate.visible = true;
-      const give = smooth(clamp((lt - 2.4) / 1.2)), got = lt > 3.8;
-      mango.update(gt, { sit: true, eyes: got ? (lt > 6 ? 'happy' : 'normal') : 'half', brow: got ? 'none' : 'flat', mouth: got ? 'smile' : 'flat', yaw: got ? -0.45 : 0.1, pitch: got ? -0.15 : 0.15, look: got ? -1 : 0, wrinkly: true,
-        arm: got ? [{ x: -1.0, z: 0.4 }, { x: -1.0, z: 0.4 }] : [{ x: -0.7, z: 0.35 }, { x: -0.7, z: 0.35 }] });
-      { const w_ = smooth(clamp(lt / 2.2)); steve.root.position.set(lerp(-2.9, -1.55, w_), 0, lerp(0.7, 1.05, w_)); steve.root.rotation.y = lerp(1.57, 1.25, w_); }
-      steve.update(gt, { walk: lt < 2.2, give: got ? 0 : give, thumb: lt > 5.2, talk: lt > 5.4 && lt < 7, nod: lt > 5.2 });
+      mpos(-0.2, 0.32, 1.4, -0.35); crate.visible = true; cup.update(1, 0); cup.root.visible = false;   // 帖子里的照片 = 猫脸拉花
+      const give = smooth(clamp((lt - 1.4) / 1.0)), got = lt > 2.4, shock = lt > 5.8;
+      mango.update(gt, { sit: true, eyes: shock ? (lt > 6.6 ? 'spiral' : 'wide') : got ? 'happy' : 'half', brow: shock ? 'up' : got ? 'none' : 'flat', mouth: shock ? 'o' : got ? 'smile' : 'flat', yaw: shock ? -0.2 : got ? -0.45 : 0.1, pitch: got ? -0.15 : 0.15, look: -1, wrinkly: true, ears: shock ? 0.8 : 0, puff: shock ? 0.5 : 0,
+        arm: shock ? [{ x: -0.3, z: 1.2 }, { x: -0.3, z: 1.2 }] : got ? [{ x: -1.0, z: 0.4 }, { x: -1.0, z: 0.4 }] : [{ x: -0.7, z: 0.35 }, { x: -0.7, z: 0.35 }] });
+      { const w_ = smooth(clamp(lt / 1.4)); steve.root.position.set(lerp(-2.9, -1.55, w_), 0, lerp(0.7, 1.05, w_)); steve.root.rotation.y = lerp(1.57, 1.25, w_); }
+      steve.update(gt, { walk: lt < 1.4, give: got ? 0 : give, carry: between(lt, 4.0, 9), talk: between(lt, 2.6, 4.0), nod: between(lt, 2.6, 3.4) });
       bag.visible = true;
       if (!got) { steve.arms[1].updateWorldMatrix(true, true); wp.set(0, -0.95, 0.1); steve.arms[1].localToWorld(wp); bag.position.copy(wp); bag.position.y -= 0.2; }
-      else { mango.torsoG.updateWorldMatrix(true, false); wp.set(0, 0.1, 0.55); mango.torsoG.localToWorld(wp); bag.position.copy(wp); }
-      bag.rotation.set(0, 0.6, 0);
-      L(() => { const [x, y] = proj(mango.paws[0], [0, 0, 0]); pill('爪子：泡皱了', clamp(x - 40, 220, 860), y + 90, 36, LAV, '#fff', lt - 1.0); });
-      L(() => { if (lt > 5.4) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Good job, mate.', x, y, 40, lt - 5.4, '#ffe14a'); } });
+      else { mango.torsoG.updateWorldMatrix(true, false); wp.set(0, 0.1, 0.55); mango.torsoG.localToWorld(wp); bag.position.copy(wp); if (shock) { const f = bounce(clamp((lt - 5.8) / 0.5)); bag.position.set(wp.x + 0.3, lerp(wp.y, 0, f), wp.z + 0.4); } }
+      bag.rotation.set(0, 0.6, shock ? 1.2 : 0);
+      L(() => { if (rt < 2.6) { const [x, y] = proj(mango.paws[0], [0, 0, 0]); pill('爪子：泡皱了', clamp(x - 40, 220, 860), y + 90, 36, LAV, '#fff', rt - 0.6); } });
+      L(() => { if (between(rt, 2.6, 4.2)) { const [x, y] = proj(steve.headG, [0, 1.25, 0]); bubble('Good job, mate.', x, y, 42, rt - 2.6, '#ffe14a'); } });
+      L(() => { if (rt > 4.2) { ctx.save(); ctx.translate(880, 900); ctx.scale(0.8, 0.8); postCard(rt - 4.2, 0, 0); ctx.restore(); } });
+      L(() => { if (between(rt, 5.9, 6.6)) { const [x, y] = proj(mango.headPivot, [0, 1.5, 0]); pop('！？', x - 60, y, 100, PINK, rt - 5.9); } });
       camPos = [0.6, 2.3, 10.4]; camTgt = [-0.85, 1.35, 1.1];
       break;
     }
-    case 'call': {   // 11. 夜里电车, 刷卡, 妈妈视频电话
+    case 'call': {   // 11. 一次刷卡成功 → 妈妈视频 → "问题不大！" + 实际情况便利贴
       env('tram'); setSky('#1d1a46', '#4a3a78'); outsidePlane.material.map = outsideNight; outsideNight.offset.x = lt * 0.06;
       hemi.color.set('#ffe9c8'); hemi.groundColor.set('#4a3a78'); hemi.intensity = 1.1; sun.intensity = 0.8; sun.color.set('#ffd9a0'); sun.position.set(2, 8, 6);
       warm.intensity = 2.5; warm.position.set(0.5, 3.8, 1.5); bloom.strength = 0.4;
       straps.forEach((s, i) => s.rotation.z = 0.1 * Math.sin(gt * 2.0 + i * 0.4));
       tram.position.y = 0.02 * Math.sin(gt * 11);
-      const tapP = clamp(lt / 1.4), tapped = lt > 1.2;
-      readerLight.material.color.set(tapped && lt < 3 ? '#4ee07a' : '#555');
+      const tapP = clamp((lt - 0.3) / 0.8), tapped = lt > 0.8;
+      readerLight.material.color.set(tapped && lt < 2.4 ? '#4ee07a' : '#555');
       mpos(0.9, 0.5, -0.75, -0.25);
-      card.visible = lt < 2.4; phoneM.visible = lt > 2.6;
-      const callUp = smooth(clamp((lt - 2.6) / 0.6));
-      mango.update(gt, { sit: true, outfit: 'tee', tote: true, eyes: lt > 6.8 ? 'happy' : 'half', brow: 'flat', mouth: lt > 6.8 ? 'smile' : 'flat', yaw: lt < 2.4 ? -0.5 : -0.1, pitch: 0.1, look: lt < 2.4 ? 1 : 0,
-        arm: [{ x: lerp(-0.4, -1.6, callUp), z: lerp(0.3, 0.05, callUp), bend: -0.5 * callUp }, { x: lt < 2.4 ? -1.2 * Math.sin(Math.PI * tapP) - 0.2 : -0.5, z: lt < 2.4 ? -0.6 * Math.sin(Math.PI * tapP) : 0.3 }] });
+      card.visible = lt < 1.6; phoneM.visible = lt > 1.8;
+      const callUp = smooth(clamp((lt - 1.8) / 0.5)), grin = lt > 4.0;
+      mango.update(gt, { sit: true, outfit: 'tee', tote: true, eyes: grin ? 'happy' : lt < 1.6 ? 'normal' : 'half', sparkle: grin, brow: grin ? 'none' : 'flat', mouth: grin ? 'w' : 'flat', yaw: lt < 1.6 ? -0.5 : -0.1, pitch: 0.1, look: lt < 1.6 ? 1 : 0, hop: grin ? 0.15 : 0,
+        arm: [{ x: lerp(-0.4, -1.6, callUp), z: lerp(0.3, 0.05, callUp), bend: -0.5 * callUp }, { x: lt < 1.6 ? -1.2 * Math.sin(Math.PI * tapP) - 0.2 : grin ? -1.4 : -0.5, z: lt < 1.6 ? -0.6 * Math.sin(Math.PI * tapP) : grin ? 0.4 : 0.3, bend: grin ? -1.2 : 0 }] });
       petals.visible = false;
-      L(() => { if (tapped && lt < 3) { const [x, y] = proj(reader, [0, 0.5, 0]); pop('嘀', x, y, 60, MINT, lt - 1.2); } });
-      L(() => drawCall(lt, lt - 3.0));
-      L(() => { if (lt > 4.4 && lt < 6.8) { bubble('累不累呀？', 640, 700, 40, lt - 4.4); } });
-      L(() => { if (lt > 7.0) { const [x, y] = proj(mango.headPivot, [0, 1.45, 0]); bubble('问题不大！', x - 40, y, 46, lt - 7.0, '#ffe14a'); } });
+      L(() => { if (between(rt, 0.8, 2.2)) { const [x, y] = proj(reader, [0, 0.5, 0]); pop('嘀', x, y, 60, MINT, rt - 0.8); pill('这次一次就刷上了', 540, 1110, 36, MINT, '#fff', rt - 1.0); } });
+      L(() => drawCall(lt, rt - 2.1));
+      L(() => { if (between(rt, 2.6, 4.0)) bubble('累不累呀？', 640, 700, 42, rt - 2.6); });
+      L(() => { if (rt > 4.0) { const [x, y] = proj(mango.headPivot, [0, 1.45, 0]); bubble('问题不大！', x - 40, y, 52, rt - 4.0, '#ffe14a'); } });
+      L(() => { ctx.save(); ctx.translate(190, 1010); ctx.scale(0.75, 0.75); realityNote(rt - 5.0, 0, 0); ctx.restore(); });
       camPos = [0.5, 2.1, 7.0]; camTgt = [0.5, 1.6, -0.7];
       break;
     }
-    case 'end': {    // 12. 车窗上的倒影: 揉爪子、打哈欠, 渐暗
+    case 'end': {    // 12. 打哈欠 → 睡着 → 渐暗 → 片尾卡 → 黑暗里睁眼
       env('tram'); setSky('#1d1a46', '#4a3a78'); outsidePlane.material.map = outsideNight; outsideNight.offset.x = 0.6 + lt * 0.05;
       hemi.color.set('#ffe0c0'); hemi.groundColor.set('#3a2c68'); hemi.intensity = 0.9; sun.intensity = 0.6; sun.color.set('#ffd9a0'); sun.position.set(2, 8, 6);
       warm.intensity = 2.0; warm.position.set(0.3, 3.6, 1.2); bloom.strength = 0.45;
       tram.position.y = 0.015 * Math.sin(gt * 11);
       straps.forEach((s, i) => s.rotation.z = 0.08 * Math.sin(gt * 1.8 + i * 0.4));
       mpos(0.1, 0.5, -0.75, 0.35);
-      const yawn = lt > 0.8 && lt < 2.4, rub = lt > 2.6 && lt < 3.8;
-      mango.update(gt, { sit: true, outfit: 'tee', tote: true, eyes: yawn ? 'closed' : (lt > 3.8 ? 'closed' : 'half'), brow: 'flat', mouth: yawn ? 'yawn' : 'w', yaw: 0.6, tilt: lt > 3.6 ? 0.35 : 0.1, pitch: 0.1,
+      const yawn = between(lt, 0.6, 2.0), rub = between(lt, 2.2, 3.2);
+      mango.update(gt, { sit: true, outfit: 'tee', tote: true, eyes: yawn ? 'closed' : (lt > 3.2 ? 'closed' : 'half'), brow: 'flat', mouth: yawn ? 'yawn' : 'w', yaw: 0.6, tilt: lt > 3.2 ? 0.35 : 0.1, pitch: 0.1,
         arm: yawn ? [{ x: -2.2, z: 0.2 }, { x: -0.6, z: 0.3 }] : rub ? [{ x: -1.0, z: 0.5 + 0.15 * Math.sin(lt * 14) }, { x: -1.0, z: 0.5 - 0.15 * Math.sin(lt * 14) }] : [{ x: -0.7, z: 0.35 }, { x: -0.7, z: 0.35 }] });
       bag.visible = true; mango.torsoG.updateWorldMatrix(true, false); wp.set(0, 0.0, 0.6); mango.torsoG.localToWorld(wp); bag.position.copy(wp); bag.rotation.set(0, 0.3, 0);
       petals.visible = false;
-      L(() => { if (yawn) { const [x, y] = proj(mango.headPivot, [0.6, 1.4, 0]); pop('哈～欠', x, y, 54, LAV, lt - 1.0); } });
+      L(() => { if (yawn) { const [x, y] = proj(mango.headPivot, [0.6, 1.4, 0]); pop('哈～欠', x, y, 54, LAV, rt - 0.8); } });
+      L(() => { if (between(rt, 3.4, 4.6)) { const [x, y] = proj(mango.headPivot, [0.5, 1.4, 0]); pop('Zzz', x, y - 20 * (rt - 3.4), 54, '#ffffff', rt - 3.4); } });
       camPos = [-0.4, 2.15, 5.0]; camTgt = [0.1, 1.85, -0.8];
       break;
     }
   }
-  if (name !== 'tram' && name !== 'call' && name !== 'end') tram.position.y = 0;
   return { camPos, camTgt, push };
 }
-// 小兔子的桌子
-const crate = box(0.9, 0.62, 0.7, '#c98b3a', 0.04); crate.position.set(-0.2, 0.31, 1.3); scene.add(crate);
-const tableB = new THREE.Group(); scene.add(tableB);
-{ const t = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20), std('#f3ece4')); t.position.y = 0.6; tableB.add(t); const l = box(0.08, 0.6, 0.08, '#333', 0.02); l.position.y = 0.3; tableB.add(l); tableB.position.set(-0.6, 0, 2.95); }
-let flashAt = -1;
 
 const SHAKE = { storm: 0.05, order: 0.015 };
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
-  const sc = SCENES[i], name = sc[1], dur = sc[0], lt = gt - STARTS[i];
-  labels = []; flashAt = -1; tableB.visible = false; crate.visible = false; laneTables.forEach(t => t.visible = true);
-  const { camPos, camTgt, push } = setup(name, lt, dur, gt);
-  // 镜头: 切场景冲进去再回弹 + 慢推 + 手持晃动 + 震屏
-  const k = push ? 1 - 0.07 * (lt / dur) - 0.14 * (1 - back(lt / 0.45)) : 1;
-  const sh = SHAKE[name] || 0;
+  const sc = SCENES[i], name = sc.name, dur = sc.dur, rt = gt - STARTS[i];
+  // 定格: 画面时间停住, 之后接着走
+  let lt = rt, fz = 0;
+  if (sc.freeze) { const [f0, fl] = sc.freeze; if (rt >= f0 && rt < f0 + fl) { lt = f0; fz = rt - f0; } else if (rt >= f0 + fl) lt = rt - fl; }
+  const frozen = sc.freeze && rt >= sc.freeze[0] && rt < sc.freeze[0] + sc.freeze[1];
+  const gtA = STARTS[i] + lt;
+  labels = []; flashAt = -1;
+  const { camPos, camTgt, push } = setup(name, lt, dur, gtA, rt);
+  // 镜头: 切场景冲进去再回弹 + 慢推 + 手持晃动 + 震屏; 定格时再快速推近
+  let k = push ? 1 - 0.07 * (lt / dur) - 0.14 * (1 - back(lt / 0.45)) : 1;
+  if (frozen) k *= 1 - 0.16 * back(fz / 0.3);
+  const sh = (SHAKE[name] || 0) * (frozen ? 0 : 1);
   const dir = new THREE.Vector3(...camPos).sub(new THREE.Vector3(...camTgt));
   const pos = new THREE.Vector3(...camTgt).add(dir.multiplyScalar(k));
-  const hand = push ? 1 : 0.3;
+  const hand = frozen ? 0 : push ? 1 : 0.3;
   pos.x += hand * 0.14 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += hand * 0.07 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
   camera.position.copy(pos); camera.lookAt(...camTgt);
-  if (name === 'tram' || name === 'call' || name === 'end') camera.rotation.z += 0.006 * Math.sin(gt * 2.3);
-  sparkle.material.uniforms.uTime.value = gt; petals.material.uniforms.uTime.value = gt;
+  if (!frozen && (name === 'tram' || name === 'call' || name === 'end')) camera.rotation.z += 0.006 * Math.sin(gt * 2.3);
+  sparkle.material.uniforms.uTime.value = gtA; petals.material.uniforms.uTime.value = gtA;
   sparkle.position.copy(new THREE.Vector3(...camTgt)).setY(0); petals.position.copy(sparkle.position);
   composer.render();
-  ctx.drawImage(renderer.domElement, 0, 0);
+  if (frozen) { ctx.filter = 'saturate(0.45) contrast(1.08)'; }
+  ctx.drawImage(renderer.domElement, 0, 0); ctx.filter = 'none';
+  if (frozen) {   // 定格: 暗角 + 画面边框
+    const g = ctx.createRadialGradient(540, 960, 300, 540, 960, 1150); g.addColorStop(0, 'rgba(40,20,50,0)'); g.addColorStop(1, 'rgba(40,20,50,0.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
   labels.forEach(f => f());
-  // 结尾: 渐暗 + 片尾卡
+  if (frozen) stamp(sc.freeze[2], 540, 960, fz - 0.15, sc.freeze[3], 72);
+  // 结尾: 渐暗 + 片尾卡 + 黑暗里睁眼
   if (name === 'end') {
-    const d = clamp((lt - 3.0) / 1.0);
-    ctx.fillStyle = `rgba(30,22,52,${0.9 * d})`; ctx.fillRect(0, 0, W, H);
-    if (lt > 3.3) {
-      const a = back((lt - 3.3) / 0.5);
-      ctx.save(); ctx.translate(540, 760); ctx.scale(a, a);
+    const d = clamp((rt - 4.2) / 0.8);
+    ctx.fillStyle = `rgba(20,14,36,${0.96 * d})`; ctx.fillRect(0, 0, W, H);
+    if (rt > 4.8) {
+      const a = back((rt - 4.8) / 0.5);
+      ctx.save(); ctx.translate(540, 640); ctx.scale(a, a);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-420, -150, 840, 300, 36); ctx.fill();
       txt('墨尔本打工猫  第1集', 0, -62, 64, INK); txt('完', 0, 30, 54, ORANGE);
       txt('下集：周日早班，全店只有我一只猫', 0, 104, 40, '#8a5a7a');
       ctx.restore();
-      const hb = 1 + 0.08 * Math.sin(lt * 6);
-      ctx.save(); ctx.translate(540, 1010); ctx.scale(hb * a, hb * a); ctx.drawImage(heartTex.userData.canvas, -60, -60, 120, 120); ctx.restore();
+    }
+    if (rt > 6.5) {   // 两只方眼睛 "唰" 地睁开
+      const o = clamp((rt - 6.5) / 0.12);
+      for (const ex of [440, 640]) {
+        const hh = 150 * o; ctx.fillStyle = '#ffffff'; ctx.fillRect(ex - 62, 980 - hh / 2, 124, hh);
+        ctx.fillStyle = '#1b1218'; if (o > 0.6) { ctx.fillRect(ex - 30, 990 - 40, 60, 80); ctx.fillStyle = '#ffffff'; ctx.fillRect(ex - 24, 956, 20, 20); }
+      }
+      pop('30 杯……', 540, 1150, 54, PINK, rt - 6.8);
     }
   }
-  if (name !== 'end' || lt < 3.0) { drawHUD(sc, lt); drawScreenText(sc, lt); }
-  drawCaption(sc, lt, dur);
+  if (name !== 'end' || rt < 4.2) { drawHUD(sc, rt); drawScreenText(sc, rt); }
+  drawCaption(sc, rt);
   drawDanmaku(gt);
-  if (flashAt >= 0 && lt > flashAt && lt < flashAt + 0.35) {   // 拍照闪光
-    ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - (lt - flashAt) / 0.35)})`; ctx.fillRect(0, 0, W, H);
-  }
-  if (flashAt >= 0 && lt > flashAt) pop('咔嚓！', 760, 1040, 54, SKY, lt - flashAt);
-  if (lt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
-  if (i === SCENES.length - 1 && lt > dur - 0.6) { ctx.fillStyle = `rgba(20,14,36,${clamp((lt - dur + 0.6) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
+  if (flashAt >= 0 && rt > flashAt && rt < flashAt + 0.35) { ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - (rt - flashAt) / 0.35)})`; ctx.fillRect(0, 0, W, H); }
+  if (flashAt >= 0 && rt > flashAt && rt < flashAt + 1.5) pop('咔嚓！', 760, 1040, 54, SKY, rt - flashAt);
+  if (rt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - rt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  if (i === SCENES.length - 1 && rt > dur - 0.5) { ctx.fillStyle = `rgba(20,14,36,${clamp((rt - dur + 0.5) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.9);
 };
 window.READY = true;

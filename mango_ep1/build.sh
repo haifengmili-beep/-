@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
 mkdir -p output && python3 make_audio.py
 rm -rf output/frames
-node render.js frames 0 720 & node render.js frames 720 1440 & node render.js frames 1440 2160 & node render.js frames 2160 2880 & wait
+node render.js frames 0 735 & node render.js frames 735 1470 & node render.js frames 1470 2205 & node render.js frames 2205 2940 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/mango_ep1.mp4
