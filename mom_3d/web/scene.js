@@ -543,7 +543,7 @@ SHOT.s11 = (lt, d) => {   // 回到那天夜里: 他轻轻开门, 在妈妈门�
   lamp(L1, -1.6, 1.6, -4.2, '#ffcf8a', 1.8 * open, 5); lamp(L2, 0.2, 0.4, -2.4, '#ffe2a8', 0.6, 3); lamp(L3, 2.0, 2.4, 1.0, '#8d96d8', 0.5);
   L(() => topCard('不是恨，是终于不用装了', lt, 4.95, d, { size: 64 }));
   let x, z, ry, pose;
-  if (lt < 1.4) { x = -1.6; z = lerp(-3.45, -2.75, at(lt, 0.6, 1.4)); ry = 0; pose = walkPose(lt * 5, at(lt, 0.6, 0.8) * 0.6); }
+  if (lt < 1.4) { x = -1.6; z = lerp(-3.95, -2.75, at(lt, 0.75, 1.4)); ry = 0; pose = walkPose(lt * 5, at(lt, 0.75, 0.9) * 0.6); }
   else if (lt < 3.9) { const k = at(lt, 1.4, 3.9); x = lerp(-1.6, 0.2, k); z = lerp(-2.75, -2.38, k); ry = lerp(0.6, PI / 2, at(lt, 1.4, 1.8)); pose = walkPose(lt * 5, 0.6); }
   else { x = 0.2; z = -2.38; ry = lerp(PI / 2, PI, at(lt, 3.9, 4.3)); pose = {}; }
   const crouch = at(lt, 4.2, 4.9) * (1 - at(lt, 6.0, 6.7));
@@ -554,7 +554,10 @@ SHOT.s11 = (lt, d) => {   // 回到那天夜里: 他轻轻开门, 在妈妈门�
   steam.visible = true; steam.position.copy(PR.glass.position).add(new THREE.Vector3(0, 0.08, 0)); steam.scale.setScalar(0.3); steam.material.uniforms.uSize.value = 0.25;
   tag(PR.note, [0, 0, 0], '对不起', 5.5, lt, { dy: -70, size: 36, bg: '#ffcf3a', fg: '#5a3a2a' });
   if (lt > 5.4) return { pos: [1.9, 1.15, -1.35], tgt: [0.3, 0.45, -2.65], fov: 44, f: 2.1, lift: 0.0 };
-  return { pos: [1.55, 1.45, -0.6], tgt: [-0.55, 0.95, -2.6], fov: 40, f: 2.4 };
+  // 镜头跟着他走: 从他房门口一路跟到妈妈门口
+  const sw = at(lt, 3.7, 4.7);   // 他转身对着妈妈的门时, 镜头绕到他侧面, 看得到水杯和便利贴
+  const P = [x * 0.55 + 1.15, 1.5, -0.45], Tg = [x * 0.85 + 0.05, 1.0, z + 0.05];
+  return { pos: P.map((v, i) => lerp(v, [2.25, 1.35, -1.75][i], sw)), tgt: Tg.map((v, i) => lerp(v, [0.15, 0.65, -2.6][i], sw)), fov: 42, f: lerp(Math.hypot(x * 0.3 + 1.1, z + 0.5), 2.2, sw), fov: 46, lift: lerp(LIFT, -0.02, sw) };
 };
 
 SHOT.s12 = (lt, d, part) => {   // 旧照片: 年轻的妈妈抱着哭闹的婴儿手忙脚乱 -> 现在, 鬓角有了白发
