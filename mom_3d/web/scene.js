@@ -160,14 +160,14 @@ function wrapLines(s, max = 13) {
   let best = Math.ceil(s.length / 2); let bd = 99; for (const c of cut) { const d = Math.abs(c - s.length / 2); if (d < bd && c <= max + 2 && s.length - c <= max + 2) { bd = d; best = c; } }
   return [s.slice(0, best), s.slice(best)];
 }
-function drawCaptions(sc, lt, Y = 1580) {
+function drawCaptions(sc, lt, Y = 1440) {
   for (const c of sc.caps) {
     const t0 = c.t0 - 0.12, t1 = c.t1 + 0.2; if (lt < t0 || lt > t1) continue;
     const lines = wrapLines(c.text.replace(/[，。；]$/, ''));
     const a = smooth((lt - t0) / 0.18) * (1 - smooth((lt - t1 + 0.15) / 0.15));
-    let fs = 62; ctx.font = `bold ${fs}px ${FONT}`; while (fs > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 980) { fs -= 2; ctx.font = `bold ${fs}px ${FONT}`; }
-    const y0 = Y - (lines.length - 1) * 40;
-    lines.forEach((l, i) => { const u = lt - t0 - i * 0.08; ctx.globalAlpha = a * smooth(u / 0.2); txt(l, 540, y0 + i * 82 + 10 * (1 - smooth(u / 0.25)), fs, '#ffe14a', '#3d1f3f', 12, 'center', 'bold '); });
+    let fs = 78; ctx.font = `bold ${fs}px ${FONT}`; while (fs > 48 && Math.max(...lines.map(l => ctx.measureText(l).width)) > 1010) { fs -= 2; ctx.font = `bold ${fs}px ${FONT}`; }
+    const y0 = Y - (lines.length - 1) * 48;
+    lines.forEach((l, i) => { const u = lt - t0 - i * 0.08; ctx.globalAlpha = a * smooth(u / 0.2); txt(l, 540, y0 + i * 98 + 10 * (1 - smooth(u / 0.25)), fs, '#ffe14a', '#3d1f3f', 14, 'center', 'bold '); });
     ctx.globalAlpha = 1;
   }
 }
@@ -683,7 +683,7 @@ window.renderAt = (gt) => {
     ctx.globalAlpha = at(u, 1.0, 1.6); pill('下次想吼之前，先叫一声“妈” ♥', 540, 1580, 46, '#ff6f91', '#fff', u - 1.0); ctx.globalAlpha = 1;
   }
   if (sc.n === 's13') topCard('最坏的脾气，往往给了最信任的人', lt, 3.9, sc.d, { size: 56, y: 280 });
-  drawCaptions(sc, lt, sc.n === 's2' && lt < 7.4 ? 1745 : 1580);
+  drawCaptions(sc, lt, sc.n === 's2' && lt < 7.4 ? 1700 : 1440);
   pill('动画演绎', 120, 150, 24, 'rgba(255,255,255,0.65)', INK, 1);
   // 转场: 每个镜头开头从深色淡入; 最后淡出到白
   const fin = clamp(lt / 0.3);

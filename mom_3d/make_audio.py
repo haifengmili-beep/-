@@ -75,7 +75,7 @@ for sc in TL["scenes"]:
         if not os.path.exists(p): continue
         w = wave.open(p); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768
         if sr != SR: x = np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
-        add(vo, x, S[sc["n"]] + c["t0"], 1.0)
+        if os.environ.get("VO") == "1": add(vo, x, S[sc["n"]] + c["t0"], 1.0)   # 默认不放配音 (用户要求只要音乐), VO=1 可恢复
 env = lowpass(np.abs(vo), 4410) > 0.004
 mus *= lowpass(np.where(env, 0.4, 1.0), int(0.25 * SR))
 
