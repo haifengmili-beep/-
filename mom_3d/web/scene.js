@@ -258,7 +258,7 @@ SHOT.s1 = (lt, d) => {   // 玄关: 对快递员礼貌点头微笑, 回头看见
   say(courier, '您的快递～', 0.2, 1.2, lt, { dx: 60 });
   say(boy, '谢谢！', 0.6, 1.5, lt, { dx: -40 });
   say(mom, '回来啦～', 2.6, 3.6, lt, { dx: -80 });
-  topCard('为什么你只对妈妈发脾气？', lt, 3.0, d);
+  L(() => topCard('为什么你只对妈妈发脾气？', lt, 3.0, d));
   if (lt < 2.5) return { pos: [-1.6, 1.55, 2.7], tgt: [-4.3, 1.3, 0.75], fov: 40, f: 2.8 };
   return { pos: [-0.75, 1.6, -0.35], tgt: [-3.3, 1.42, 1.0], fov: 32, f: 3.0 };
 };
@@ -312,7 +312,7 @@ SHOT.s2 = (lt) => S2.a(lt);   // 单格兜底 (正常走 renderPanels)
 
 SHOT.s3 = (lt, d) => {   // 门 "砰" 地关上, 他背靠门滑坐到地上; 门外妈妈端着饭停在原地
   HM.home.visible = true; look('eve'); sunAt(-5, 6, -8, -2, 0, -4); drawWindow(HM.rwinTex, 'eve', lt); drawWindow(HM.winTex, 'eve', lt);
-  topCard('为什么偏偏是她？', lt, 4.35, d);
+  L(() => topCard('为什么偏偏是她？', lt, 4.35, d));
   if (lt < 3.3) {
     lamp(L1, -0.4, 1.3, -6.0, '#ffd08a', 1.4, 5); lamp(L2, -2.6, 2.3, -4.6, '#c8d0ff', 0.6, 6);
     HM.roomDoor.pv.rotation.y = 1.25 * (1 - at(lt, 0, 0.22));
@@ -398,7 +398,7 @@ SHOT.s5 = (lt, d) => {   // 妈妈举 “关电视” “去写作业”; 另一
 };
 
 SHOT.s6 = (lt, d) => {   // 情绪气球: 在学校越憋越大; 回到妈妈身边 “砰” 地炸开
-  topCard('安全基地（依恋理论）', lt, 4.7, 8.3);
+  L(() => topCard('安全基地（依恋理论）', lt, 4.7, 8.3));
   const grow = 0.12 + 0.36 * at(lt, 0.3, 12.8);
   if (lt < 11.0) {
     SC.g.visible = true; look('day'); sunAt(SX + 6, 7, 4, SX, 0, 0); lamp(L1, SX, 2.6, 0, '#ffffff', 0.8, 9);
@@ -448,20 +448,26 @@ function balloonOn(p, r, lt) {
 
 SHOT.s7 = (lt, d) => {   // 吵完以后, 妈妈一个人蹲在乱糟糟的客厅里, 把书一本本捡起来
   HM.home.visible = true; look('dim'); sunAt(6, 5, 4, 1, 0, 0); drawWindow(HM.winTex, 'night', lt); drawTV(lt, 'off');
-  lamp(L1, -3.4, 1.5, -2.4, '#ffcf8a', 1.4, 5); lamp(L2, 2.7, 1.5, -0.7, '#ffd9b0', 0.9, 4);
+  lamp(L1, -3.4, 1.5, -2.4, '#ffcf8a', 1.4, 5); lamp(L2, 2.9, 1.4, -0.9, '#ffd9b0', 1.4, 4);
   HM.chairs[2].rotation.set(0, 0.6, PI / 2); HM.chairs[2].position.set(0.6, 0.21, -0.9);
-  const mx = 1.7, mz = 0.05;
-  place(mom, mx, mz, PI / 2 + 0.3);
-  const pick = (lt * 1.05) % 1, idx = Math.floor(lt * 1.05);
-  const reach = Math.sin(pick * PI);
-  mom.update(lt, { ...POSES.crouch, arm: [[1.0 + 0.4 * reach, 0.15, 0, 0.3], [0.7, 0.15, 0, 0.9]], spine: [0.5 + 0.15 * reach, 0, 0], head: [0.35, 0, 0] }, 'sad', { look: [0, -0.5], breath: 0.7 });
-  const stack = new THREE.Vector3(mx + 0.05, 0, mz - 0.45);
+  const mx = 1.7, mz = 0.05, ry = PI / 2 + 0.3, fx = Math.sin(ry), fz = Math.cos(ry);
+  place(mom, mx, mz, ry);
+  // 单膝跪地, 一本一本慢慢捡: 弯腰够书 -> 拿到胸前看一眼 -> 侧身放到左边那摞上
+  const T = 2.4, k = Math.floor(lt / T), u = (lt % T) / T, idx = 3 + k;
+  const down = smooth(clamp(u / 0.3)) * (1 - smooth(clamp((u - 0.32) / 0.2)));
+  const put = smooth(clamp((u - 0.72) / 0.2)) * (1 - smooth(clamp((u - 0.95) / 0.05)));
+  const hold = u > 0.3 && u < 0.92;
+  mom.update(lt, { ...POSES.kneel,
+    arm: [[0.55 + 0.75 * down + 0.15 * put, 0.12, -0.2 * (1 - down), 0.9 - 0.7 * down + 0.6 * (hold ? 1 - put : 0)], [0.55 + 0.75 * down + 0.15 * put, 0.12, -0.2 * (1 - down), 0.9 - 0.7 * down + 0.6 * (hold ? 1 - put : 0)]],
+    spine: [0.2 + 0.55 * down + 0.2 * put, 0.35 * put, 0], head: [0.35 + 0.15 * down - 0.1 * (hold ? 1 - put : 0), 0, 0.05] }, 'sad', { look: [0, -0.4], breath: 0.8 });
+  const stack = new THREE.Vector3(mx + fx * 0.2 + fz * 0.45, 0, mz + fz * 0.2 - fx * 0.45);   // 她左手边
   HM.books.forEach((b, i) => { b.visible = true;
     if (i < idx) { putAt(b, stack.x, 0.035 + i * 0.037, stack.z, i * 0.3); }
-    else if (i === idx && pick > 0.45) { const hp = handPos(mom, 0); b.position.copy(hp); b.rotation.set(0, 0.3, 0.4); }
+    else if (i === idx && hold) { between(b, mom); b.rotation.set(-0.8 * (1 - put), ry, 0); if (put > 0.6) { b.position.lerp(new THREE.Vector3(stack.x, 0.035 + i * 0.037, stack.z), (put - 0.6) / 0.4); } }
+    else if (i === idx) { putAt(b, mx + fx * 0.45, 0.035, mz + fz * 0.45, ry + 0.4); }
     else { const [x, y, z, r] = b.userData.floor; putAt(b, x, 0.035, z, r); } });
-  topCard('你最确定不会离开你的那个人', lt, 2.0, d, { size: 60 });
-  return { pos: [3.35, 1.0, -1.2], tgt: [1.75, 0.55, 0.0], fov: 44, f: 2.0 };
+  L(() => topCard('你最确定不会离开你的那个人', lt, 2.0, d, { size: 60 }));
+  return { pos: [2.45, 1.2, -2.25], tgt: [1.85, 0.5, -0.1], fov: 48, f: 2.2, lift: -0.04 };
 };
 
 function bars(lt, t0, t1, title, a, b) {   // 示意柱状图 (没有数字)
@@ -500,23 +506,23 @@ SHOT.s8 = (lt, d) => {   // 房门贴着 “请敲门”, 妈妈端着水果站�
 SHOT.s9 = (lt, d) => {   // 天平: 一边 “好妈妈应该……” 越堆越高, 另一边只有 “爸爸来了就好”
   ST.g.visible = true; look('stage'); sunAt(STX + 3, 8, 6, STX, 0, 0); lamp(L1, STX, 3.5, 2.5, '#ffffff', 1.0, 10);
   const n = ST.momTags.filter((_, i) => lt > 2.3 + i * 0.5).length, dadOn = lt > 4.4 ? 1 : 0;
-  const tilt = clamp(0.05 * n - 0.03 * dadOn + 0.08 * at(lt, 8.8, 9.3), 0, 0.42);
+  const tilt = clamp(0.035 * n - 0.02 * dadOn + 0.05 * at(lt, 8.8, 9.3), 0, 0.25);
   ST.beam.rotation.z = lerp(ST.beam.userData.prev ?? 0, tilt, 1) + 0.015 * Math.sin(lt * 4);
   ST.pans.forEach(p => p.hang.rotation.z = -ST.beam.rotation.z);
   ST.g.updateMatrixWorld(true);
   const panW = i => ST.pans[i].pan.getWorldPosition(new THREE.Vector3());
   ST.momTags.forEach((t, i) => { const t0 = 2.3 + i * 0.5; t.visible = lt > t0 - 0.4; if (!t.visible) return;
-    const p = panW(0); const k = at(lt, t0 - 0.4, t0); t.position.set(p.x - STX + (i % 2 ? 0.06 : -0.06), p.y + 0.06 + i * 0.25 + (1 - k) * 2.5, p.z); t.rotation.set(0, (i % 3 - 1) * 0.12, (i % 2 ? 0.05 : -0.05)); });
-  ST.dadTag.visible = lt > 4.0; if (ST.dadTag.visible) { const p = panW(1); const k = at(lt, 4.0, 4.4); ST.dadTag.position.set(p.x - STX, p.y + 0.06 + (1 - k) * 2.5, p.z); }
+    const p = panW(0); const k = at(lt, t0 - 0.4, t0); t.position.set(p.x - STX + (i % 2 ? 0.05 : -0.05), p.y + 0.16 + i * 0.17 + (1 - k) * 2.5, p.z); t.rotation.set(0, (i % 3 - 1) * 0.12, (i % 2 ? 0.05 : -0.05)); });
+  ST.dadTag.visible = lt > 4.0; if (ST.dadTag.visible) { const p = panW(1); const k = at(lt, 4.0, 4.4); ST.dadTag.position.set(p.x - STX, p.y + 0.16 + (1 - k) * 2.5, p.z); }
   if (lt > 8.8 && lt < 9.6) shake = 0.7 * (1 - at(lt, 8.8, 9.6));
-  place(mom, STX - 1.75, 1.9, 0.35).update(lt, { arm: [[0.1, 0.15, 0, 0.3], [0.1, 0.15, 0, 0.3]], head: [-0.25, 0.25, 0] }, face2('worried', 'tired', at(lt, 6.7, 7.6)), { look: [0.3, 0.6] });
-  place(dad, STX + 1.75, 1.9, -0.35).update(lt, { arm: [[0.05, 0.12, 0, 0.2], [0.4 * at(lt, 4.4, 4.8), 0.9 * at(lt, 4.4, 4.8), 0, 1.6 * at(lt, 4.4, 4.8)]], curl: [0.35, 0.9] }, 'grin');
-  tag(ST.pans[0].pan, [0, 1.95, 0], '好妈妈应该……', 2.3, lt, { bg: '#ff6f91', size: 36 });
-  tag(dad.head, [0, 0.3, 0], '来一次 = 有心 👍', 4.5, lt, { bg: '#6aa58a', size: 32 });
-  tag(mom.head, [0, 0.3, 0], '缺一次 = 失职', 6.8, lt, { bg: '#e0563a', size: 32 });
-  tag(ST.pans[0].pan, [0, -0.35, 0.7], '期待越高，失望越重', 8.8, lt, { bg: INK, size: 34 });
+  place(mom, STX - 0.5, 3.3, -0.2).update(lt, { arm: [[0.1, 0.15, 0, 0.3], [0.1, 0.15, 0, 0.3]], head: [-0.25, 0.25, 0] }, face2('worried', 'tired', at(lt, 6.7, 7.6)), { look: [-0.3, 0.6] });
+  place(dad, STX + 0.5, 3.3, 0.2).update(lt, { arm: [[0.05, 0.12, 0, 0.2], [0.4 * at(lt, 4.4, 4.8), 0.9 * at(lt, 4.4, 4.8), 0, 1.6 * at(lt, 4.4, 4.8)]], curl: [0.35, 0.9] }, 'grin');
+  tag(ST.pans[0].pan, [0, 1.45, 0], '好妈妈应该……', 2.3, lt, { bg: '#ff6f91', size: 36 });
+  tag(dad.head, [0, 0.3, 0], '来一次 = 有心 👍', 4.5, lt, { bg: '#6aa58a', size: 32, dx: 120 });
+  tag(mom.root, [0, 1.0, 0], '缺一次 = 失职', 6.8, lt, { bg: '#e0563a', size: 32, dx: -150 });
+  tag(ST.beam, [0, 0.6, 0], '期待越高，失望越重', 8.8, lt, { bg: INK, size: 36 });
   corner('可能的原因');
-  return { pos: [STX, 2.3, 10.5], tgt: [STX, 1.45, 0.6], fov: 42, f: 9.0 };
+  return { pos: [STX, 2.9, 8.9], tgt: [STX, 1.15, 1.5], fov: 52, f: 6.0, lift: 0 };
 };
 
 SHOT.s10 = (lt, d) => {   // 色调变暗变柔: 一个成年人独自坐在窗边, 头顶一小团乌云
@@ -535,7 +541,7 @@ SHOT.s11 = (lt, d) => {   // 回到那天夜里: 他轻轻开门, 在妈妈门�
   const open = at(lt, 0.2, 1.3);
   HM.roomDoor.pv.rotation.y = 1.1 * open;
   lamp(L1, -1.6, 1.6, -4.2, '#ffcf8a', 1.8 * open, 5); lamp(L2, 0.2, 0.4, -2.4, '#ffe2a8', 0.6, 3); lamp(L3, 2.0, 2.4, 1.0, '#8d96d8', 0.5);
-  topCard('不是恨，是终于不用装了', lt, 4.95, d, { size: 64 });
+  L(() => topCard('不是恨，是终于不用装了', lt, 4.95, d, { size: 64 }));
   let x, z, ry, pose;
   if (lt < 1.4) { x = -1.6; z = lerp(-3.45, -2.75, at(lt, 0.6, 1.4)); ry = 0; pose = walkPose(lt * 5, at(lt, 0.6, 0.8) * 0.6); }
   else if (lt < 3.9) { const k = at(lt, 1.4, 3.9); x = lerp(-1.6, 0.2, k); z = lerp(-2.75, -2.38, k); ry = lerp(0.6, PI / 2, at(lt, 1.4, 1.8)); pose = walkPose(lt * 5, 0.6); }

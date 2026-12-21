@@ -234,15 +234,15 @@ export function buildStage(scene) {
   B(beam, 3.0, 0.08, 0.1, '#f4d27a', 0, -0.04, 0, 0.03, { metalness: 0.3, roughness: 0.4 });
   const pans = [-1, 1].map(sx => {
     const hang = new THREE.Group(); hang.position.set(sx * 1.4, 0, 0); beam.add(hang);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.05, 6), mat('#d8b45a')); l.position.set(Math.cos(a) * 0.28, -0.52, Math.sin(a) * 0.28); l.rotation.set(Math.sin(a) * 0.26, 0, -Math.cos(a) * 0.26); hang.add(l); }
-    const pan = new THREE.Group(); pan.position.y = -1.05; hang.add(pan);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.27, 6), mat('#d8b45a')); l.position.set(Math.cos(a) * 0.28, -0.625, Math.sin(a) * 0.28); l.rotation.set(Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22); hang.add(l); }
+    const pan = new THREE.Group(); pan.position.y = -1.25; hang.add(pan);
     C(pan, 0.62, 0.5, 0.08, '#f4d27a', 0, 0, 0, 40, { metalness: 0.3, roughness: 0.4 });
     return { hang, pan };
   });
   // 标签方块
   const tagCols = ['#ff8fab', '#ffb36b', '#7cc5f0', '#9edc8a', '#c79bf0', '#ffd36a'];
-  const mkTag = (text, color, w = 0.95) => { const t = new THREE.Group(); B(t, w, 0.24, 0.3, color, 0, -0.12, 0, 0.06);
-    const l = label(t, w * 0.92, 0.2, text, { bg: color, fg: '#ffffff', bold: true, px: 512 }); l.position.z = 0.152; return t; };
+  const mkTag = (text, color, w = 0.95) => { const t = new THREE.Group(); B(t, w, 0.16, 0.3, color, 0, -0.08, 0, 0.05);
+    const l = label(t, w * 0.92, 0.14, text, { bg: color, fg: '#ffffff', bold: true, px: 512 }); l.position.z = 0.152; return t; };
   const momTags = ['按时做饭', '辅导作业', '温柔耐心', '家长会全到', '不能发脾气', '工作也要好'].map((s, i) => { const t = mkTag(s, tagCols[i]); g.add(t); return t; });
   const dadTag = mkTag('爸爸来了就好', '#6aa58a', 1.15); g.add(dadTag);
   return { g, scale, beam, pans, momTags, dadTag, disc, back };
