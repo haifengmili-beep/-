@@ -318,7 +318,7 @@ export function makeHuman(spec = {}) {
     // 两鬓 + 后脑
     for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) clump(sx * 0.1, 0.05 - i * 0.01, 0.035 - i * 0.04, -0.1, sx * (0.2 + i * 0.3), -sx * 0.06, 0.07 - i * 0.008, 0.022, 0.01, 0, S.gray > 0.3 && i === 0 ? grayM : hairM);
     for (let i = 0; i < 7; i++) { const u = i / 6 * 2 - 1; clump(u * 0.07, 0.03, -0.11, 0.35, PI + u * 0.6, 0, 0.075, 0.03, 0.012); }
-  } else if (hs === 'bun' || hs === 'long' || hs === 'pony' || hs === 'bob' || hs === 'wavy') {
+  } else if (hs === 'bun' || hs === 'long' || hs === 'pony' || hs === 'bob' || hs === 'wavy' || hs === 'soft') {
     scalp(1.62, 0.5);
     // 中分偏一侧的刘海: 从发旋往两边垂下来, 盖住额头两角
     const part = 0.02;
@@ -327,7 +327,7 @@ export function makeHuman(spec = {}) {
     for (let i = 0; i < 5; i++) { const u = i / 4; const a = -0.1 - u * 1.0;
       clump(part + Math.sin(a) * 0.06, 0.13 - u * 0.035, 0.07 + Math.cos(a) * 0.03, -0.55 - u * 0.15, -0.3 - u * 0.9, -0.55 - u * 0.3, 0.11 - u * 0.015, 0.038, 0.016, -0.3, S.gray > 0.3 && u > 0.5 ? grayM : hairM); }
     // 头顶往后梳的发缕
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) { const u = i / 5 * 2 - 1; clump(u * 0.055, 0.118 - row * 0.015, 0.05 - row * 0.06, 1.5 + row * 0.3, u * 0.4, u * 0.3, 0.14, 0.045, 0.016, 0.6); }
+    if (hs !== 'soft') for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) { const u = i / 5 * 2 - 1; clump(u * 0.055, 0.118 - row * 0.015, 0.05 - row * 0.06, 1.5 + row * 0.3, u * 0.4, u * 0.3, 0.14, 0.045, 0.016, 0.6); }
     if (hs === 'bun') {   // 低盘发: 两侧往后收 + 后脑一个发髻
       for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) clump(sx * 0.1, 0.08 - i * 0.01, 0.05 - i * 0.04, 0, sx * PI / 2, sx * 1.15, 0.13, 0.04, 0.016, 0, S.gray > 0.3 && i === 0 ? grayM : hairM);
       for (let i = 0; i < 7; i++) { const u = i / 6 * 2 - 1; clump(u * 0.075, 0.05, -0.105, 0.5, PI + u * 0.7, 0, 0.11, 0.035, 0.013, 0.2); }
@@ -340,16 +340,29 @@ export function makeHuman(spec = {}) {
       const len = hs === 'long' ? 0.34 : 0.17;
       for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) clump(sx * (0.1 - i * 0.004), 0.06 - i * 0.004, 0.05 - i * 0.04, -0.12 - i * 0.04, sx * (0.35 + i * 0.35), sx * (0.12 + i * 0.03), len * (0.8 + i * 0.07), 0.04, 0.016, 0.0);
       for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1; clump(u * 0.085, 0.06, -0.1, 0.12, PI + u * 0.8, 0, len + 0.03, 0.045, 0.018, -0.15); }
-    } else if (hs === 'wavy') {   // 带卷的中长发 (到肩膀): 连续的 S 形波浪, 发尾往外翻
+    } else if (hs === 'soft') {   // 温柔的顺直中长发: 头顶一层光滑的发壳, 发缕从耳朵高度垂下来, 发尾微微内扣
+      const wv = (x, y, z, rx, ry, rz, len, wid, thick, flip) => { const c = M(waveGeo(len, wid, thick, 0, 0, flip), hairM); c.position.set(x, y, z); c.rotation.set(rx, ry, rz, 'YXZ'); hairG.add(c); return c; };
+      scalp(1.95, 0.95, 0.128);
+      const nape = H(sph(0.105, 28, 18)); nape.position.set(0, -0.02, -0.035); nape.scale.set(1.04, 0.95, 0.9);
+      for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) {   // 两侧: 前面两缕短一点 (修饰脸型), 往后越来越长
+        const a = 1.15 + i * 0.22;
+        wv(sx * Math.sin(a) * 0.118, 0.025 - i * 0.004, Math.cos(a) * 0.105, -0.04, sx * a, sx * 0.04, i < 2 ? 0.17 + i * 0.04 : 0.24, 0.052, 0.022, -0.05);
+      }
+      for (let i = 0; i < 13; i++) { const u = i / 12 * 2 - 1;
+        wv(u * 0.1, 0.02, -0.1 + Math.abs(u) * 0.02, 0.08, PI + u * 0.9, 0, 0.25, 0.06, 0.024, -0.05);
+      }
+      if (S.gray > 0) for (const sx of [-1, 1]) { const g = M(waveGeo(0.09, 0.012, 0.006, 0, 0, 0), grayM); g.position.set(sx * 0.119, 0.045, 0.03); g.rotation.set(-0.05, sx * 1.2, sx * 0.03, 'YXZ'); hairG.add(g); }   // 鬓角一缕白发
+    } else if (hs === 'wavy') {
+      const SO = hs === 'soft', WV = SO ? 0 : 1.6, FL = SO ? -0.9 : 1, LN = SO ? 1.12 : 1;   // 带卷的中长发 (到肩膀): 连续的 S 形波浪, 发尾往外翻
       const wv = (x, y, z, rx, ry, rz, len, wid, thick, amp, waves, flip, m = hairM) => { const c = M(waveGeo(len, wid, thick, amp, waves, flip), m); c.position.set(x, y, z); c.rotation.set(rx, ry, rz, 'YXZ'); hairG.add(c); return c; };
       const nape = H(sph(0.1, 28, 18)); nape.position.set(0, -0.005, -0.04); nape.scale.set(1.0, 0.9, 0.86);
       for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) {
-        const gm = S.gray > 0.1 && i === 0 ? grayM : hairM;
-        wv(sx * (0.1 - i * 0.003), 0.065 - i * 0.004, 0.052 - i * 0.026, -0.08 - i * 0.025, sx * (0.28 + i * 0.25), sx * (0.15 + i * 0.03),
-          0.25 + i * 0.006, 0.05, 0.022, 0.016 + r() * 0.006, 1.6, 0.05 + 0.03 * (i % 2), gm);
+        const gm = !SO && S.gray > 0.1 && i === 0 ? grayM : hairM;
+        wv(sx * (0.1 - i * 0.003), 0.065 - i * 0.004, 0.052 - i * 0.026, -0.08 - i * 0.025, sx * (0.28 + i * 0.25), sx * (SO ? 0.05 + i * 0.03 : 0.15 + i * 0.03),
+          SO && i < 2 ? 0.2 + i * 0.04 : (0.25 + i * 0.006) * LN, 0.05, 0.022, SO ? 0.004 : 0.016 + r() * 0.006, WV, FL * (0.05 + 0.03 * (i % 2)), gm);
       }
       for (let i = 0; i < 15; i++) { const u = i / 14 * 2 - 1;
-        wv(u * 0.092, 0.07, -0.095, 0.12, PI + u * 1.0, (i % 2 ? 1 : -1) * 0.05, 0.27, 0.058, 0.024, 0.016 + r() * 0.006, 1.6, 0.06, hairM);
+        wv(u * 0.092, 0.07, -0.095, 0.12, PI + u * 1.0, (i % 2 ? 1 : -1) * 0.05, 0.27 * LN, 0.058, 0.024, SO ? 0.004 : 0.016 + r() * 0.006, WV, SO ? -0.06 : 0.06, hairM);
       }
       for (let i = 0; i < 5; i++) { const u = i / 4 * 2 - 1; clump(u * 0.06, 0.1, -0.075, 0.6, PI + u * 0.5, 0, 0.1, 0.05, 0.02, -0.2); }
       if (S.gray > 0) for (const sx of [-1, 1]) clump(sx * 0.103, 0.055, 0.045, -0.05, sx * 0.5, sx * 0.25, 0.085, 0.018, 0.012, 0, grayM);

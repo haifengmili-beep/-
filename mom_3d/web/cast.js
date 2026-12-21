@@ -3,7 +3,7 @@ export const CAST = {
   // 主角: 15 岁的少年, 蓝白校服运动服
   boy: { scale: 1.0, head: 1.04, hairStyle: 'boy', hair: '#2a1d19', iris: '#5a3a24', topKind: 'track', top: '#2f5fb8', accent: '#ffffff', pants: '#2f5fb8', stripe: '#ffffff', shoes: '#f4f4f4', seed: 2 },
   // 妈妈: 四十多岁, 低盘发 + 鬓角几根白发, 珊瑚色开衫 + 围裙, 拖鞋
-  mom: { scale: 0.96, female: true, hairStyle: 'wavy', hair: '#4a2f24', gray: 0.15, iris: '#5e3b26', topKind: 'cardigan', top: '#e58f74', inner: '#fbf1e2',
+  mom: { scale: 0.96, female: true, hairStyle: 'soft', hair: '#4a2f24', gray: 0.15, iris: '#5e3b26', topKind: 'cardigan', top: '#e58f74', inner: '#fbf1e2',
          pants: '#56607a', apron: '#f4c9a0', shoes: '#f0a9b8', slippers: true, tie: '#c95a6a', seed: 5 },
   // 年轻时的妈妈 (旧照片): 黑色长发, 浅黄毛衣
   ymom: { scale: 0.96, female: true, hairStyle: 'long', hair: '#1f1512', iris: '#5e3b26', topKind: 'cardigan', top: '#f2cf7a', inner: '#ffffff', pants: '#6c7aa0', shoes: '#f4f4f4', seed: 6 },

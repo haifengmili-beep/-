@@ -340,7 +340,7 @@ SHOT.s4 = (lt, d) => {
     HM.blanket.position.z = 0.32 + 0.35 * at(u, 0.6, 1.2);
     place(mom, -2.5, -5.0, -PI / 2).update(lt, { arm: [[0.9, 0.15, 0, 0.5], [0.9 + 0.1 * Math.sin(lt * 8), 0.15, 0, 0.5]], spine: [0.35, 0, 0], head: [0.2, 0, 0] }, 'smile', { talk: 0.6 });
     say(mom, '起床啦！', 0.2, 2.0, lt, { dx: 40 });
-    return { pos: [-1.2, 1.95, -3.35], tgt: [-2.9, 0.95, -4.8], fov: 48, f: 2.2 };
+    return { pos: [-1.2, 1.95, -3.35], tgt: [-2.9, 0.95, -4.8], fov: 48, f: 2.2, lift: 0.05 };
   }
   if (k === 1) {   // 早饭: 妈妈端来一碗, 他坐着吃
     look('day'); sunAt(6, 7, 6, -2, 0, -1); drawWindow(HM.winTex, 'day', lt); lamp(L1, -2.3, 2.3, -1.2, '#fff4e0', 0.8);
@@ -494,7 +494,7 @@ SHOT.s8 = (lt, d) => {   // 房门贴着 “请敲门”, 妈妈端着水果站�
     ctx.fillStyle = '#e58f74'; ctx.beginPath(); ctx.arc(x, y - 235, 34, 0, 7); ctx.fill(); txt('妈', x, y - 233, 34, '#fff', null, 0, 'center', 'bold '); txt('妈妈', x, y - 170, 34, INK, null, 0, 'center', 'bold ');
     ctx.fillStyle = '#3ccf6e'; ctx.beginPath(); ctx.arc(x, y - 112, 22 * (1 + 0.08 * Math.sin(lt * 6)), 0, 7); ctx.fill(); txt('☎', x, y - 111, 24, '#fff'); ctx.globalAlpha = 1; });
   tag(oldboy.root, [0, 2.0, 0], '几年后', 0.1, u, { size: 34, bg: '#7a5ab8', t1: 2.6 });
-  return { pos: [0.45, 1.35, DZ + 0.25], tgt: [-1.1, 1.15, DZ - 0.95], fov: 38, f: 1.95 };
+  return { pos: [0.45, 1.35, DZ + 0.25], tgt: [-1.1, 1.15, DZ - 0.95], fov: 38, f: 1.95, lift: 0.0 };
 };
 
 SHOT.s9 = (lt, d) => {   // 天平: 一边 “好妈妈应该……” 越堆越高, 另一边只有 “爸爸来了就好”
@@ -547,7 +547,7 @@ SHOT.s11 = (lt, d) => {   // 回到那天夜里: 他轻轻开门, 在妈妈门�
   if (lt < 5.35) { holdIn(boy, 1, PR.note, [0, -0.06, 0.07], [-PI / 2, 0, 0]); } else { putAt(PR.note, 0.36, 0.004, -2.72); PR.note.rotation.set(-PI / 2, 0, 0.2); }
   steam.visible = true; steam.position.copy(PR.glass.position).add(new THREE.Vector3(0, 0.08, 0)); steam.scale.setScalar(0.3); steam.material.uniforms.uSize.value = 0.25;
   tag(PR.note, [0, 0, 0], '对不起', 5.5, lt, { dy: -70, size: 36, bg: '#ffcf3a', fg: '#5a3a2a' });
-  if (lt > 5.4) return { pos: [1.9, 1.15, -1.35], tgt: [0.3, 0.45, -2.65], fov: 44, f: 2.1 };
+  if (lt > 5.4) return { pos: [1.9, 1.15, -1.35], tgt: [0.3, 0.45, -2.65], fov: 44, f: 2.1, lift: 0.0 };
   return { pos: [1.55, 1.45, -0.6], tgt: [-0.55, 0.95, -2.6], fov: 40, f: 2.4 };
 };
 
@@ -591,7 +591,7 @@ SHOT.s13 = (lt, d, part) => {   // 厨房门口: 张嘴像要吼, 停住了, 轻
   say(boy, '妈。', 9.05, d + 3, lt, { dx: -30, size: 56, bg: '#fff4d6' });
   if (lt > 10.4) say(mom, '诶～', 10.6, d + 3, lt, { dx: 40, size: 48, bg: '#ffffff' });
   if (part === 'end' || lt > d) {
-    hearts.forEach((h, i) => { const u = (lt * 0.25 + i / 14) % 1; h.visible = true; h.position.set(2.3 + Math.sin(i * 2.1) * 1.0, 0.4 + u * 2.4, -4.0 + Math.cos(i) * 0.6); h.scale.setScalar(0.18 * Math.sin(PI * u) + 0.01); });
+    hearts.forEach((h, i) => { const u = (lt * 0.25 + i / 14) % 1; h.visible = true; h.position.set(2.25 + (i % 2 ? 1 : -1) * (0.55 + 0.45 * Math.abs(Math.sin(i * 2.1))), 0.4 + u * 2.4, -4.0 + Math.cos(i) * 0.6); h.scale.setScalar(0.18 * Math.sin(PI * u) + 0.01); });
   }
   if (lt < 9.25) return { pos: [3.2, 1.55, -5.55], tgt: [2.35, 1.35, -3.1], fov: 36, f: 2.6 };
   const k = at(lt, 9.25, d + 3);
@@ -600,10 +600,13 @@ SHOT.s13 = (lt, d, part) => {   // 厨房门口: 张嘴像要吼, 停住了, 轻
 
 // ------------------------------------------------------------------ 渲染
 const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
+const LIFT = 0.11;   // 默认整体上移 11% 画面高度
 function frameShot(name, lt, gt, d, idx, extra) {
   hideAll(); labels = []; shake = 0;
   const c = (name === 'end' ? SHOT.s13 : SHOT[name])(lt, d, extra);
   camera.fov = c.fov; camera.aspect = W / H; camera.updateProjectionMatrix();
+  // 画面整体往上挪 (人物脸离开底部字幕区): 用 view offset 把取景框往下移, 画面内容就往上走
+  const lift = c.lift ?? LIFT; if (lift) camera.setViewOffset(W, H, 0, lift * H, W, H); else camera.clearViewOffset();
   camPos.set(...c.pos); camTgt.set(...c.tgt);
   const push = 1 - 0.05 * clamp(lt / Math.max(d, 1)) - 0.035 * (1 - smooth(lt / 0.7));
   const dir = camPos.clone().sub(camTgt);
@@ -682,7 +685,7 @@ window.renderAt = (gt) => {
 function frameShotPanel(k, t, gt, idx) {
   hideAll(); labels = []; shake = 0;
   const c = S2[k](t, gt);
-  camera.fov = c.fov; camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.clearViewOffset(); camera.fov = c.fov; camera.aspect = W / H; camera.updateProjectionMatrix();
   const dir = new THREE.Vector3(...c.pos).sub(new THREE.Vector3(...c.tgt));
   const pos = new THREE.Vector3(...c.tgt).add(dir.multiplyScalar(1 - 0.04 * clamp(t / 3)));
   pos.x += 0.02 * Math.sin(gt * 0.9 + idx) + shake * 0.05 * Math.sin(gt * 61); pos.y += 0.015 * Math.sin(gt * 1.3) + shake * 0.03 * Math.sin(gt * 47);
