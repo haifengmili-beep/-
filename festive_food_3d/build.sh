@@ -11,7 +11,7 @@ N=$(python3 -c "import json;t=json.load(open('timeline.json'));print(round(t['fp
 Q=$(( (N + 3) / 4 ))
 for i in 0 1 2 3; do node render.js frames $((i*Q)) $(((i+1)*Q)) & done; wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
-  -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -movflags +faststart \
-  -c:a aac -b:a 192k -shortest output/festive_food_3d.mp4
+  -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart \
+  -af volume=-1.5dB -c:a aac -b:a 192k -shortest output/festive_food_3d.mp4
 node render.js cover > /dev/null   # 封面 output/cover.jpg
 echo "done -> output/festive_food_3d.mp4"
