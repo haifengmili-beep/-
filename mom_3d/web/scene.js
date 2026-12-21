@@ -553,7 +553,7 @@ SHOT.s11 = (lt, d) => {   // 回到那天夜里: 他轻轻开门, 在妈妈门�
   if (lt < 5.35) { holdIn(boy, 1, PR.note, [0, -0.06, 0.07], [-PI / 2, 0, 0]); } else { putAt(PR.note, 0.36, 0.004, -2.72); PR.note.rotation.set(-PI / 2, 0, 0.2); }
   steam.visible = true; steam.position.copy(PR.glass.position).add(new THREE.Vector3(0, 0.08, 0)); steam.scale.setScalar(0.3); steam.material.uniforms.uSize.value = 0.25;
   tag(PR.note, [0, 0, 0], '对不起', 5.5, lt, { dy: -70, size: 36, bg: '#ffcf3a', fg: '#5a3a2a' });
-  if (lt > 5.4) return { pos: [1.9, 1.15, -1.35], tgt: [0.3, 0.45, -2.65], fov: 44, f: 2.1, lift: 0.0 };
+  if (lt > 5.4) { const up = at(lt, 5.9, 6.9); return { pos: [2.6, lerp(1.3, 1.55, up), -0.75], tgt: [0.3, lerp(0.55, 1.0, up), -2.6], fov: 50, f: 3.0, lift: lerp(0, -0.05, up) }; }
   // 镜头跟着他走: 从他房门口一路跟到妈妈门口
   const sw = at(lt, 3.7, 4.7);   // 他转身对着妈妈的门时, 镜头绕到他侧面, 看得到水杯和便利贴
   const P = [x * 0.55 + 1.15, 1.5, -0.45], Tg = [x * 0.85 + 0.05, 1.0, z + 0.05];

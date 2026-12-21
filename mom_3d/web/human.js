@@ -138,7 +138,11 @@ export function mixPose(a, b, k) {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   for (const key of keys) {
     const x = a[key], y = b[key];
-    if (x === undefined) { out[key] = y; continue; } if (y === undefined) { out[key] = x; continue; }
+    // 一边缺这个键: 用站立姿势的默认值去插值 (之前直接取另一边的值, 会让 “蹲下” 的 drop 在 k=0 时也生效, 腿陷进地里)
+    const dflt = (v) => POSE.stand[key] ?? (key === 'curl' ? [0.35, 0.35] : typeof v === 'number' ? 0 : Array.isArray(v) ? v.map(e => Array.isArray(e) ? e.map(() => 0) : 0) : v);
+    if (x === undefined && y === undefined) continue;
+    if (x === undefined) { out[key] = mixPose({ [key]: dflt(y) }, { [key]: y }, k)[key]; continue; }
+    if (y === undefined) { out[key] = mixPose({ [key]: x }, { [key]: dflt(x) }, k)[key]; continue; }
     if (typeof x === 'number') out[key] = lerp(x, y, k);
     else if (Array.isArray(x)) out[key] = x.map((v, i) => Array.isArray(v) ? v.map((w, j) => lerp(w, y[i][j], k)) : lerp(v, y[i], k));
     else out[key] = k < 0.5 ? x : y;
