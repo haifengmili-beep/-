@@ -1,0 +1,411 @@
+{
+ "fps": 30,
+ "dur": 144.0,
+ "scenes": [
+  {
+   "n": "cctv",
+   "d": 5.6,
+   "caps": [
+    [
+     2.7,
+     5.5,
+     "医院的监控，拍下了14秒。",
+     "The ward camera caught fourteen seconds."
+    ]
+   ]
+  },
+  {
+   "n": "wake",
+   "d": 6.2,
+   "x": 0.5,
+   "caps": [
+    [
+     0.5,
+     2.6,
+     "凌晨两点多，",
+     "A little past 2 a.m.,"
+    ],
+    [
+     2.6,
+     6.1,
+     "78岁的老太太\n慢慢睁开了眼睛。",
+     "a 78-year-old mother slowly opened her eyes."
+    ]
+   ]
+  },
+  {
+   "n": "weak",
+   "d": 6.4,
+   "caps": [
+    [
+     0.3,
+     3.2,
+     "她病了很久，\n瘦得只剩一把骨头，",
+     "Long illness had left her skin and bone;"
+    ],
+    [
+     3.2,
+     6.3,
+     "连抬手的力气，\n都得攒半天。",
+     "even lifting a hand took all she had."
+    ]
+   ]
+  },
+  {
+   "n": "sleep",
+   "d": 8.6,
+   "x": 0.5,
+   "caps": [
+    [
+     0.5,
+     2.6,
+     "床边，女儿趴着睡着了。",
+     "Beside the bed, her daughter had fallen asleep."
+    ],
+    [
+     2.6,
+     5.6,
+     "白天上班，晚上陪护，\n已经熬了好多个夜，",
+     "Work by day, bedside by night, for so many nights."
+    ],
+    [
+     5.6,
+     8.5,
+     "被子滑到地上了\n都不知道。",
+     "She never felt the quilt slip to the floor."
+    ]
+   ]
+  },
+  {
+   "n": "gaze",
+   "d": 6.0,
+   "caps": [
+    [
+     0.8,
+     3.0,
+     "老太太侧过头，",
+     "The old woman turned her head,"
+    ],
+    [
+     3.0,
+     5.9,
+     "看了女儿好一会儿。",
+     "and looked at her for a long while."
+    ]
+   ]
+  },
+  {
+   "n": "act1",
+   "d": 5.4,
+   "caps": [
+    [
+     0.3,
+     2.6,
+     "然后，她一点一点\n抬起手，",
+     "Then, little by little, she raised her hand,"
+    ],
+    [
+     2.6,
+     5.3,
+     "颤颤巍巍，\n够到了被角。",
+     "trembling, until it found the corner of the quilt."
+    ]
+   ]
+  },
+  {
+   "n": "act2",
+   "d": 9.4,
+   "caps": [
+    [
+     0.4,
+     2.0,
+     "第一次。",
+     "Once.",
+     "big"
+    ],
+    [
+     3.4,
+     5.0,
+     "第二次。",
+     "Twice.",
+     "big"
+    ],
+    [
+     6.0,
+     7.4,
+     "第三次，",
+     "The third time,",
+     "big"
+    ],
+    [
+     7.4,
+     9.3,
+     "才把被子\n拽到女儿肩膀上。",
+     "she drew it up over her daughter’s shoulders."
+    ]
+   ]
+  },
+  {
+   "n": "pat",
+   "d": 5.8,
+   "x": 0.4,
+   "caps": [
+    [
+     0.4,
+     3.0,
+     "拽好了，她还用手掌\n轻轻按了按，",
+     "Then she pressed it down, gently, with her palm,"
+    ],
+    [
+     3.0,
+     5.7,
+     "生怕漏风，\n冻着女儿。",
+     "afraid a draft might reach her child."
+    ]
+   ]
+  },
+  {
+   "n": "rest",
+   "d": 7.2,
+   "x": 0.5,
+   "caps": [
+    [
+     0.4,
+     3.4,
+     "做完这些，\n她安安静静躺回去，",
+     "When it was done, she lay back quietly,"
+    ],
+    [
+     3.4,
+     6.4,
+     "闭上了眼睛。",
+     "and closed her eyes."
+    ]
+   ]
+  },
+  {
+   "n": "never",
+   "d": 5.0,
+   "x": 1.0,
+   "caps": [
+    [
+     1.6,
+     4.8,
+     "再也没有醒来。",
+     "She never woke again.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "dawn",
+   "d": 5.6,
+   "x": 0.8,
+   "caps": [
+    [
+     0.9,
+     4.0,
+     "女儿醒的时候，\n天还没亮。",
+     "It was still dark when her daughter stirred."
+    ]
+   ]
+  },
+  {
+   "n": "touch",
+   "d": 5.6,
+   "caps": [
+    [
+     0.4,
+     2.8,
+     "她摸了摸妈妈的手，",
+     "She reached for her mother’s hand."
+    ],
+    [
+     3.2,
+     5.5,
+     "冰凉。",
+     "Ice cold.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "call",
+   "d": 7.4,
+   "caps": [
+    [
+     0.6,
+     2.0,
+     "“妈。”",
+     "“Mom?”",
+     "say"
+    ],
+    [
+     2.7,
+     4.3,
+     "“妈——”",
+     "“Mom...!”",
+     "say"
+    ],
+    [
+     4.7,
+     7.3,
+     "床上的人，\n再也不会应她了。",
+     "The one in the bed would never answer again."
+    ]
+   ]
+  },
+  {
+   "n": "room1",
+   "d": 6.6,
+   "x": 0.6,
+   "caps": [
+    [
+     0.6,
+     3.4,
+     "后来，护士\n陪她看监控。",
+     "Later, a nurse sat with her to watch the footage."
+    ],
+    [
+     3.4,
+     6.5,
+     "她盯着那14秒，",
+     "She stared at those fourteen seconds."
+    ]
+   ]
+  },
+  {
+   "n": "room2",
+   "d": 10.2,
+   "caps": [
+    [
+     0.4,
+     2.8,
+     "半天说不出一句话。",
+     "For a long time, no words came."
+    ],
+    [
+     2.8,
+     4.9,
+     "最后，哑着嗓子说：",
+     "Then, hoarsely, she said:"
+    ],
+    [
+     5.6,
+     10.0,
+     "“她到最后，\n都舍不得叫醒我。”",
+     "“Even at the very end, she couldn’t bear to wake me.”",
+     "quote"
+    ]
+   ]
+  },
+  {
+   "n": "kid",
+   "d": 9.6,
+   "x": 1.0,
+   "caps": [
+    [
+     0.9,
+     3.6,
+     "小时候，女儿睡觉\n不老实，总踹被子。",
+     "As a little girl, she always kicked off her quilt."
+    ],
+    [
+     3.8,
+     6.4,
+     "妈妈夜里\n起来好几回，",
+     "Her mother got up again and again,"
+    ],
+    [
+     6.4,
+     9.5,
+     "一遍一遍，给她盖。",
+     "to cover her, time after time."
+    ]
+   ]
+  },
+  {
+   "n": "match",
+   "d": 9.0,
+   "x": 0.5,
+   "caps": [
+    [
+     2.9,
+     5.0,
+     "没想到，过了几十年，",
+     "Decades later,"
+    ],
+    [
+     5.0,
+     7.0,
+     "妈妈使出的\n最后一把力气，",
+     "with the last strength she had,"
+    ],
+    [
+     7.0,
+     8.9,
+     "还是给她盖被子。",
+     "she was still covering her.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "love",
+   "d": 8.4,
+   "x": 0.6,
+   "caps": [
+    [
+     0.5,
+     2.3,
+     "这就是当妈的。",
+     "That is a mother."
+    ],
+    [
+     2.3,
+     4.7,
+     "到了生命的最后一程，",
+     "At the last stretch of life,"
+    ],
+    [
+     4.7,
+     8.3,
+     "心里装的，还是孩子\n冷不冷、累不累。",
+     "all she wonders is whether her child is cold, or tired."
+    ]
+   ]
+  },
+  {
+   "n": "empty",
+   "d": 11.4,
+   "x": 0.8,
+   "caps": [
+    [
+     0.9,
+     3.7,
+     "那床被子，\n妈妈给掖上了。",
+     "That quilt, her mother tucked in."
+    ],
+    [
+     4.0,
+     6.8,
+     "可儿女欠妈妈的恩情，",
+     "But what we owe our mothers"
+    ],
+    [
+     6.8,
+     11.0,
+     "这辈子，\n再也掖不回去了。",
+     "can never be tucked back in.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "end",
+   "d": 4.6,
+   "x": 1.0,
+   "caps": []
+  }
+ ]
+}
