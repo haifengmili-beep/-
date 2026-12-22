@@ -1,5 +1,5 @@
 #!/bin/bash
-# 渲染 10 个表情 -> output/gif_240 (微信规格), output/gif_480 (高清), output/png (静态), output/wechat (上架附图)
+# 渲染 14 个表情 -> output/gif_240 (微信规格), output/gif_480 (高清), output/png (静态), output/wechat (上架附图)
 set -e; cd "$(dirname "$0")"
 rm -rf output/png
 [ -d node_modules/three ] || npm install
@@ -19,7 +19,7 @@ ffmpeg -v error -y -i frames/pat_notext.png -vf scale=240:240:flags=area wechat/
 ffmpeg -v error -y -i frames/miss_notext.png -vf "crop=500:500:300:130,scale=50:50:flags=area" wechat/icon_50.png
 ffmpeg -v error -y -f lavfi -i "color=0xffc9dc:s=750x400,format=rgba" -i frames/yay_notext.png -i frames/pat_notext.png -i frames/slack_notext.png -filter_complex \
  "[1]scale=370:-1:flags=area[a];[2]scale=310:-1:flags=area[b];[3]scale=310:-1:flags=area[c];[0][b]overlay=-10:95[x];[x][c]overlay=450:95[y];[y][a]overlay=190:42,format=rgb24" -frames:v 1 wechat/banner_750x400.png
-ffmpeg -v error -y -pattern_type glob -framerate 1 -i 'png/*.png' -vf "scale=400:-1:flags=area,split[a][b];[a]drawbox=c=0xffd9e6:t=fill:replace=1[bg];[bg][b]overlay,format=rgb24,tile=5x2" -frames:v 1 overview.png
+ffmpeg -v error -y -pattern_type glob -framerate 1 -i 'png/*.png' -vf "scale=400:-1:flags=area,split[a][b];[a]drawbox=c=0xffd9e6:t=fill:replace=1[bg];[bg][b]overlay,format=rgb24,tile=5x3:color=0xffd9e6" -frames:v 1 overview.png
 rm -f dog_stickers.zip; python3 -c "
 import zipfile,glob
 z=zipfile.ZipFile('dog_stickers.zip','w',zipfile.ZIP_DEFLATED)

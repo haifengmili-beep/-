@@ -5,7 +5,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = __dirname, OUT = path.join(ROOT, 'output'), N = 32;
-const KEY = { there: 0.5, yay: 0.2, sorry: 0.3, cheer: 0.1, go: 0.06 };
+const KEY = { there: 0.5, yay: 0.2, sorry: 0.3, cheer: 0.1, go: 0.06, thanks: 0.05, love: 0.62 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 (async () => {
   const srv = await new Promise(res => { const s = http.createServer((q, r) => {
