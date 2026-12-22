@@ -7,7 +7,9 @@ cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
 mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-}" = 1 ] || rm -rf output/frames
-node render.js frames 0 750 & node render.js frames 750 1500 & node render.js frames 1500 2250 & node render.js frames 2250 3000 & wait
+# 只改了前面的镜头时: KEEP_FRAMES=1 END=2760 ./build.sh  (END 之后沿用已有的帧)
+END=${END:-3000}; Q=$((END / 4))
+node render.js frames 0 $Q & node render.js frames $Q $((Q * 2)) & node render.js frames $((Q * 2)) $((Q * 3)) & node render.js frames $((Q * 3)) "$END" & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset medium -crf 17 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=1080:1920:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709" -movflags +faststart \
   -af "acompressor=threshold=-24dB:ratio=3:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9" -ar 44100 -c:a aac -b:a 192k -shortest output/mango_ep2.mp4

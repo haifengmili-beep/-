@@ -15,39 +15,37 @@ const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '猫');
 
 // ------------------------------------------------------------------ 时间线 (与 timeline.json / make_audio.py / SCRIPT.md 一致)
-// dur 时长, name, scr 屏幕字 (字符串, 或 [[出现时间, 文字]]), cap 字幕 [[出现时间, 中文, 英文]], hud [体力, 状态, 红标签],
+// dur 时长, name, scr 屏幕字 (字符串, 或 [[出现时间, 文字]]), cap 字幕 [[出现时间, 中文, 英文]],
 // freeze [开始, 时长, 盖章字, 颜色, 盖章 y]
 const RED = '#e8455f';
 const SCENES = [
-  { dur: 5, name: 'hook', scr: '周日早班', hud: [100, '想回家', '一只猫当班'], freeze: [3.5, 1.5, '全体员工：1 只', RED, 1130],
+  { dur: 5, name: 'hook', scr: '周日早班', freeze: [3.5, 1.5, '全体员工：1 只', RED, 1130],
     cap: [[0.15, '周日早上，店还没开，门外已经排了二十个人。', 'Sunday. Not even open, and twenty customers are queuing.'], [2.7, '店里，只有我一只猫。', 'Inside: just me. One cat.']] },
-  { dur: 9, name: 'text', scr: '前一天晚上', hud: [92, '手机在响', '不祥的预感'], freeze: [7.2, 1.8, 'Steve 已进入无信号区', '#468cd6', 1130],
+  { dur: 9, name: 'text', scr: '前一天晚上', freeze: [7.2, 1.8, 'Steve 已进入无信号区', '#468cd6', 1130],
     cap: [[0.2, '前一晚，老板 Steve 发来消息：', 'The night before, Steve texted:'], [1.7, '咖啡师病了，我回乡下，明天你开店。', '"Barista\'s sick. I\'m off to the country. You open."'], [5.0, "最后一句是 You'll be right, mate\n（放心，没问题的）。", 'And finally: "You\'ll be right, mate."']] },
-  { dur: 7, name: 'shutter', scr: [[0.25, '06:30 开店'], [4.8, '']], hud: [84, '挂在门上', '开店第一步'], freeze: [3.5, 1.3, '开店成功（猫没下来）', RED, 1130],
+  { dur: 7, name: 'shutter', scr: [[0.25, '06:30 开店'], [4.8, '']], freeze: [3.5, 1.3, '开店成功（猫没下来）', RED, 1130],
     cap: [[0.2, '六点半，我去开卷帘门。', '6:30. I went to open the shutter.'], [2.6, '门是开了。', 'It opened, all right.'], [3.6, '我也跟着一起上去了。', 'And took me up with it.']] },
-  { dur: 8, name: 'steam', scr: '嘶——', hud: [75, '全身炸毛', '猫 VS 咖啡机'], freeze: [5.6, 1.5, '第一回合：咖啡机胜', RED, 1130],
+  { dur: 8, name: 'steam', scr: '嘶——', freeze: [5.6, 1.5, '第一回合：咖啡机胜', RED, 1130],
     cap: [[0.2, '咖啡机比我大三倍。', 'The coffee machine is three times my size.'], [2.2, '一开蒸汽，它嘶了一声。', 'I turned on the steam. It hissed.'], [3.9, '我也嘶了一声。', 'So I hissed back.']] },
-  { dur: 10, name: 'order', scr: [[0.9, 'magic 魔法咖啡\n双份浓缩加牛奶的小杯，墨尔本发明的'], [2.6, 'piccolo 迷你拿铁\n小小一杯的拿铁'], [4.2, 'long black 澳式黑咖啡\n浓缩倒进热水里'], [6.0, '这是……咒语？']], hud: [62, '听不懂', '点单如念咒'], freeze: [7.9, 1.6, '墨尔本魔法学校 新生', '#8464c4', 1130],
+  { dur: 10, name: 'order', scr: [[0.9, 'magic 魔法咖啡\n双份浓缩加牛奶的小杯，墨尔本发明的'], [2.6, 'piccolo 迷你拿铁\n小小一杯的拿铁'], [4.2, 'long black 澳式黑咖啡\n浓缩倒进热水里'], [6.0, '这是……咒语？']], freeze: [7.9, 1.6, '墨尔本魔法学校 新生', '#8464c4', 1130],
     cap: [[0.2, '七点开门。\n第一位要 magic（魔法咖啡），', '7 a.m. First customer: a "magic".'], [2.4, '第二位要 piccolo（迷你拿铁），', 'Second: a "piccolo".'], [4.0, '第三位要 long black\n（澳式黑咖啡）。', 'Third: a "long black".'], [5.9, '我开始怀疑，我是在魔法学校打工。', 'I began to suspect I work at a school of magic.']] },
-  { dur: 8, name: 'golden', scr: 'puppuccino ＝ 狗狗奶泡', hud: [50, '职业微笑', '猫给狗端奶'], freeze: [6.1, 1.5, '小费：口水 ×1', '#468cd6', 1130],
+  { dur: 8, name: 'golden', scr: 'puppuccino ＝ 狗狗奶泡', freeze: [6.1, 1.5, '小费：口水 ×1', '#468cd6', 1130],
     cap: [[0.2, '第四位是一只金毛，给自己点了一杯狗狗奶泡。', 'Fourth: a golden retriever, ordering a puppuccino.'], [3.0, '猫给狗端奶，', 'A cat, serving milk to a dog.'], [4.6, '这是我职业生涯最难的一杯。', 'The hardest cup of my career.']] },
-  { dur: 8, name: 'brunch', scr: '周日早午餐高峰\nbrunch ＝ 早午餐', hud: [30, '跑出残影', '爪子不够用'], freeze: [6.2, 1.5, '爪子已用完', RED, 1195],
+  { dur: 8, name: 'brunch', scr: '周日早午餐高峰\nbrunch ＝ 早午餐', freeze: [6.2, 1.5, '爪子已用完', RED, 1195],
     cap: [[0.2, '九点，\n吃 brunch（早午餐）的人来了。', '9 a.m. The brunch crowd arrives.'], [1.9, '牛油果吐司、班尼迪克蛋，单子一张接一张。', 'Avo toast, eggs benny, ticket after ticket.'], [4.6, '我恨自己只有四只爪子。', 'I hate that I only have four paws.']] },
-  { dur: 10, name: 'bill', scr: [[0.25, '周日附加费：菜单上要写明'], [3.4, '']], hud: [24, '越缩越小', '灵魂拷问'],
+  { dur: 10, name: 'bill', scr: [[0.25, '周日附加费：菜单上要写明'], [3.4, '']],
     cap: [[0.2, '有位客人问，账单上怎么多了一笔周日附加费。', 'A customer asked: why the Sunday surcharge?'], [3.4, '我指了指菜单，', 'I pointed at the menu.'], [5.0, '心里说：', 'And thought to myself:'], [5.9, '因为周日，也有一只猫在上班。', 'Because even on Sundays, a cat is working.']] },
-  { dur: 8, name: 'oat', scr: '燕麦奶：售罄', hud: [16, '不敢说话', '全场倒吸气'], freeze: [5.6, 1.6, '比咖啡机还响', RED, 1130],
+  { dur: 8, name: 'oat', scr: '燕麦奶：售罄', freeze: [5.6, 1.6, '比咖啡机还响', RED, 1130],
     cap: [[0.2, '十一点，燕麦奶用完了。', '11 a.m. We ran out of oat milk.'], [2.9, '我一说出口，', 'The moment I said it,'], [4.1, '整条队伍一起倒吸一口气，比咖啡机还响。', 'the whole queue gasped. Louder than the machine.']] },
-  { dur: 9, name: 'bunny', scr: '老客人', hud: [38, '被治愈了', '今日份温柔'],
+  { dur: 9, name: 'bunny', scr: '老客人',
     cap: [[0.2, '这时候，上次那只小兔子来了。', 'Then the little bunny from last time came in.'], [2.4, '她说，什么奶都行，不着急。', 'She said: any milk is fine. No rush.'], [5.0, '走的时候，在纸巾上画了一只猫。', 'And left a cat, drawn on a napkin.']] },
-  { dur: 10, name: 'call', scr: '下午 3:00 关门', hud: [5, '问题不大', '嘴硬'], freeze: [7.0, 1.6, '下周日：也是你', RED, 1130],
+  { dur: 10, name: 'call', scr: '下午 3:00 关门', freeze: [7.0, 1.6, '下周日：也是你', RED, 1130],
     cap: [[0.2, '下午三点关门，Steve 打来视频，问我怎么样。', '3 p.m. Closed. Steve video-called: how was it?'], [3.0, '我说，问题不大。', 'I said: "No big deal."'], [5.5, '他说，Great（太好了），\n那下周日也是你。', 'He said: "Great! Next Sunday is yours too."']] },
-  { dur: 8, name: 'end', scr: '', hud: [1, '电量 1%', '明天继续'],
+  { dur: 8, name: 'end', scr: '',
     cap: [[0.3, '原来“问题不大”这四个字，', 'Turns out, when you say "no big deal",'], [2.3, '是会被当真的。', 'people actually believe you.']] },
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.dur; } }
 const IDX = Object.fromEntries(SCENES.map((s, i) => [s.name, i]));
-const DANMAKU = ['嘶————', '没有燕麦奶？！', '哈哈哈哈哈', '整齐划一', '天塌了', '芒果快跑', '我也倒吸一口气', '墨尔本人的命', '牛奶不行吗', '+1',
-  '金毛也在吸', '问题很大！', '心疼芒果', '队伍后面也听到了', '周日谁上班啊', 'oat milk（燕麦奶）没了！！'];
 const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ef8a2c';
 
 // ------------------------------------------------------------------ renderer
@@ -333,25 +331,6 @@ function bubble(s, x, y, size, age, bg = '#ffffff', fg = INK) {   // 对话气�
 const v3 = new THREE.Vector3();
 function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; }
 
-function drawHUD(sc, lt) {
-  const [energy, state, tag] = sc.hud;
-  const x = 34, y = 96;
-  ctx.fillStyle = 'rgba(66,38,63,0.74)'; ctx.beginPath(); ctx.roundRect(x - 18, y - 36, 292, 352, 26); ctx.fill();   // 底板, 压住后面的菜单黑板
-  txt('芒果打工日记', x, y, 40, '#fff', INK, 8, 'left');
-  txt('SUNDAY SHIFT 周日早班', x, y + 38, 21, '#ffe98f', INK, 5, 'left');
-  txt('体力', x, y + 86, 32, '#fff', INK, 7, 'left');
-  const ns = 84 * (0.7 + 0.3 * back(lt / 0.4));
-  const v = Math.round(energy);
-  txt(String(v), x + 80, y + 100, ns, energy < 30 ? '#ff7a8a' : '#fff', INK, 10, 'left');
-  ctx.font = `${ns}px ${FONT}`; const w = ctx.measureText(String(v)).width;
-  txt('%', x + 88 + w, y + 114, 38, '#fff', INK, 8, 'left');
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(x, y + 158, 230, 30, 10); ctx.fill();
-  ctx.fillStyle = energy < 30 ? '#ff6f7d' : energy < 60 ? '#ffd23a' : '#7be08a';
-  ctx.beginPath(); ctx.roundRect(x + 5, y + 163, 220 * energy / 100, 20, 7); ctx.fill();
-  txt(`状态: ${state}`, x, y + 222, 30, '#fff', INK, 7, 'left');
-  ctx.fillStyle = sc.name === 'bunny' ? MINT : '#e8587e'; ctx.beginPath(); ctx.roundRect(x, y + 254, 230, 46, 23); ctx.fill();
-  txt(tag, x + 115, y + 278, 28, '#fff');
-}
 function drawScreenText(sc, lt) {   // 屏幕字: 画面上三分之一
   let s = sc.scr, t0 = 0.25; if (Array.isArray(s)) { let c = null; for (const q of s) if (lt >= q[0]) c = q; if (!c) return; [t0, s] = c; } if (!s) return;
   const lines = s.split('\n'); const age = lt - t0; if (age < 0) return;
@@ -383,23 +362,6 @@ function drawCaption(sc, rt) {   // 字幕: 按时间点逐句出现 (芒果的�
   lines.forEach((l, j) => { const a = u - j * 0.1; if (a > 0) txt(l, 540, y0 + j * 80, Math.max(8, 62 * back(a / 0.3)), '#ffe14a', '#5a2a48', 14); });
   let ew = 40; ctx.font = `${ew}px ${FONT}`; while (ew > 20 && ctx.measureText(en).width > 1010) { ew--; ctx.font = `${ew}px ${FONT}`; }
   if (u > 0.15) txt(en, 540, y0 + lines.length * 80 - 12, ew, '#fff', INK, 9);
-}
-function drawDanmaku(gt) {
-  const start = STARTS[IDX.oat] + 4.2, end = STARTS[IDX.bunny];
-  if (gt < start || gt >= end) return;
-  ctx.save(); ctx.beginPath(); ctx.rect(318, 0, W, H); ctx.clip();
-  const r = rng(2026), cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  // 每行一个速度, 一条接一条排开, 不会互相重叠
-  for (let lane = 0; lane < 6; lane++) {
-    const sp = 320 + r() * 140; let x = W + ((lane * 3) % 6) * 90 - (gt - start) * sp;
-    for (let j = 0; j < 12; j++) {
-      const s = DANMAKU[(lane * 5 + j * 7) % DANMAKU.length], col = cols[Math.floor(r() * 5)];
-      ctx.font = `38px ${FONT}`; const w = ctx.measureText(s).width;
-      if (x < W && x + w > 200) txt(s, x, 190 + lane * 52, 38, col, INK, 6, 'left');
-      x += w + 50 + r() * 90;
-    }
-  }
-  ctx.restore();
 }
 // 盖章: 从大往下砸, 微微倾斜, 红框
 function stamp(s, x, y, age, col = '#e8455f', size = 70, rot = -0.12) {
@@ -703,7 +665,7 @@ window.renderAt = (gt) => {
   if (frozen) ctx.filter = 'saturate(0.55) contrast(1.06)';
   ctx.drawImage(renderer.domElement, 0, 0, W, H); ctx.filter = 'none';
   if (frozen) { const g = ctx.createRadialGradient(540, 960, 300, 540, 960, 1150); g.addColorStop(0, 'rgba(40,20,50,0)'); g.addColorStop(1, 'rgba(40,20,50,0.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  if (name !== 'end') { drawDanmaku(gt); drawHUD(sc, rt); drawScreenText(sc, rt); }
+  if (name !== 'end') { drawScreenText(sc, rt); }
   labels.forEach(f => f(rt));
   if (frozen) stamp(sc.freeze[2], 540, sc.freeze[4], fz - 0.15, sc.freeze[3], 68, -0.07);
   if (name === 'end') {
