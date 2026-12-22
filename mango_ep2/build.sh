@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 一键生成《墨尔本打工猫 第二集：周日早班》3D 版: 配乐 -> 逐帧渲染 (4 进程并行) -> 编码
+# 画面按 2160x3840 渲染再缩到 1080x1920 (超采样, 边缘更锐); 4 核上约 1 小时
 # 依赖: python3 (numpy), node + playwright (自带 Chromium), ffmpeg
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -8,7 +9,7 @@ mkdir -p output && python3 make_audio.py
 [ "${KEEP_FRAMES:-}" = 1 ] || rm -rf output/frames
 node render.js frames 0 750 & node render.js frames 750 1500 & node render.js frames 1500 2250 & node render.js frames 2250 3000 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
-  -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -movflags +faststart \
+  -c:v libx264 -preset medium -crf 17 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=1080:1920:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709" -movflags +faststart \
   -af "acompressor=threshold=-24dB:ratio=3:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9" -ar 44100 -c:a aac -b:a 192k -shortest output/mango_ep2.mp4
-node render.js cover && cp output/_cover.jpg output/cover_9x16.jpg && ffmpeg -y -v error -i output/_cover.jpg -vf crop=1080:1440:0:200 -q:v 2 output/cover_3x4.jpg
+node render.js cover && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos -q:v 2 output/cover_9x16.jpg && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos,crop=1080:1440:0:200 -q:v 2 output/cover_3x4.jpg
 echo "done -> output/mango_ep2.mp4"

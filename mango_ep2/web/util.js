@@ -15,14 +15,17 @@ export function bounce(x) {
   x -= 2.625 / 2.75; return 7.5625 * x * x + 0.984375;
 }
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const TEX = 3;
 export function canvasTex(w, h, draw, srgb = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); draw(g, w, h);
+  const c = document.createElement('canvas'); c.width = w * TEX; c.height = h * TEX;   // 贴图按 TEX 倍精度画, 坐标不变
+  const g = c.getContext('2d'); g.scale(TEX, TEX); draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4; t.userData = { canvas: c, g };
+  t.anisotropy = 16; t.userData = { canvas: c, g };
   return t;
 }
+// 压低非金属材质的镜面高光 (默认 4% 会在黑色/浅色平面上蒙一层白)
+THREE.ShaderChunk.lights_physical_fragment = THREE.ShaderChunk.lights_physical_fragment.replaceAll('vec3( 0.04 )', 'vec3( 0.008 )');
 export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...o });
 const _rb = new Map();
 export const rbox = (w, h, d, r = 0.06, seg = 3) => {

@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clamp, smooth, lerp, back, bounce, rng, canvasTex, std, rbox, mesh, box, heartTex, makeSparkles } from './util.js';
 import { makeMango, makeBunny, makeCup, makeJug, makeCustomer, CUSTOMERS, makeGolden, drawSteveCall, drawNapkin } from './chars.js';
 
 const W = 1080, H = 1920;
+const SS = +(new URLSearchParams(location.search).get('ss') || 2);   // 超采样倍数: 3D 和文字都按 SS 倍分辨率画 (2 = 2160x3840)
 const FONT = '"WenQuanYi Zen Hei", sans-serif';
 await document.fonts.load(`80px ${FONT}`, '猫');
 
@@ -50,20 +52,32 @@ const INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV 
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 900);
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.2;
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * SS, H * SS, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.2, 0.5, 0.95); composer.addPass(bloom);
 composer.addPass(new OutputPass());
-const out = document.getElementById('out'); const ctx = out.getContext('2d');
+// 调色: 压黑场 + S 曲线 + 饱和度 (去掉画面上那层发白的"反光"), 再轻微锐化
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / W, 1 / H) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec3 b = (texture2D(tDiffuse, vUv+vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv-vec2(px.x,0.)).rgb + texture2D(tDiffuse, vUv+vec2(0.,px.y)).rgb + texture2D(tDiffuse, vUv-vec2(0.,px.y)).rgb)*0.25;
+      c = clamp(c + (c - b)*0.35, 0.0, 1.0);
+      c = clamp((c - 0.015)/0.985, 0.0, 1.0);
+      c = mix(c, c*c*(3.0-2.0*c), 0.25);
+      float l = dot(c, vec3(0.299,0.587,0.114)); c = clamp(mix(vec3(l), c, 1.12), 0.0, 1.0);
+      gl_FragColor = vec4(c, 1.0); }` }));
+const out = document.getElementById('out'); out.width = W * SS; out.height = H * SS; const ctx = out.getContext('2d'); ctx.scale(SS, SS); ctx.imageSmoothingQuality = 'high';
 
 const hemi = new THREE.HemisphereLight('#fff4ea', '#c99bb8', 1.5); scene.add(hemi);
-const sun = new THREE.DirectionalLight('#fff0e0', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+const sun = new THREE.DirectionalLight('#fff0e0', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 sun.position.set(4, 9, 6); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
 { const c = sun.shadow.camera; c.left = -7; c.right = 7; c.top = 7; c.bottom = -7; c.near = 0.5; c.far = 40; }
@@ -167,7 +181,7 @@ const front = new THREE.Group(); scene.add(front);
   const fl2 = plane(14, 2.2, std('#e8dccb')); fl2.rotation.x = -Math.PI / 2; fl2.position.set(0, 0.002, 8); front.add(fl2);
   const street = plane(40, 40, std('#a9adba')); street.rotation.x = -Math.PI / 2; street.position.set(0, -0.02, 29); front.add(street);
   for (let i = 0; i < 9; i++) { const l = plane(40, 0.05, std('#8d92a2')); l.rotation.x = -Math.PI / 2; l.position.set(0, -0.01, 10.5 + i * 1.7); front.add(l); }
-  const fm = std('#2f6f5e'), gl = new THREE.MeshStandardMaterial({ color: '#d8efff', transparent: true, opacity: 0.13, roughness: 0.05, side: THREE.DoubleSide });
+  const fm = std('#2f6f5e'), gl = new THREE.MeshStandardMaterial({ color: '#d8efff', transparent: true, opacity: 0.03, roughness: 0.9, side: THREE.DoubleSide });
   for (const [w, h, x, y] of [[8, 0.5, 0, 0.25], [8, 0.3, 0, 3.55], [0.14, 3.4, -1.05, 1.7], [0.14, 3.4, 1.05, 1.7], [0.14, 3.4, -3.4, 1.7], [0.14, 3.4, 3.4, 1.7]]) { const b = box(w === 8 && y < 1 ? 2.35 : w, h, 0.16, fm, 0.02); if (w === 8 && y < 1) { b.position.set(-2.22, y, 9); front.add(b); const b2 = box(2.35, h, 0.16, fm, 0.02); b2.position.set(2.22, y, 9); front.add(b2); } else { b.position.set(x, y, 9); front.add(b); } }
   const g_ = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.4), gl); g_.position.set(0, 1.7, 9); front.add(g_);
   const hd = box(0.06, 0.9, 0.08, '#f2c230', 0.02); hd.position.set(0.85, 1.4, 8.88); front.add(hd); front.userData.handle = hd;
@@ -205,7 +219,7 @@ const OPEN_H = 2.95; let shutter, shutBar, slatT, shopGlow, lampM;
   slatT = canvasTex(64, 256, (g, w, h) => { for (let y = 0; y < h; y += 32) { const gr = g.createLinearGradient(0, y, 0, y + 32); gr.addColorStop(0, '#e3e8f0'); gr.addColorStop(0.75, '#aeb6c6'); gr.addColorStop(1, '#6f7789'); g.fillStyle = gr; g.fillRect(0, y, w, 32); } }); slatT.wrapS = slatT.wrapT = THREE.RepeatWrapping;
   shutter = plane(2.9, 1, std('#ffffff', { map: slatT, metalness: 0.3, roughness: 0.5 })); shutter.castShadow = true; shop.add(shutter);
   shutBar = new THREE.Group(); shop.add(shutBar); const br_ = box(2.9, 0.16, 0.12, '#6f7789', 0.03); shutBar.add(br_); const hb = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.3, 12), std('#f2c230', { metalness: 0.5, roughness: 0.3 })); hb.rotation.z = Math.PI / 2; hb.position.set(0, 0, 0.42); shutBar.add(hb); for (const x of [-1.1, 1.1]) { const s = box(0.06, 0.06, 0.4, '#d9a52a', 0.02); s.position.set(x, 0, 0.22); shutBar.add(s); }
-  const sign = plane(2.6, 0.75, std('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.35, map: canvasTex(520, 150, (g, w, h) => { g.fillStyle = '#2d3a34'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b98252'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#ffe7a6'; g.font = 'bold 84px "WenQuanYi Zen Hei"'; g.textAlign = 'center'; g.fillText('COFFEE', w / 2, 106); }) })); sign.position.set(0, 4.55, 0.06); shop.add(sign);
+  const sign = plane(2.6, 0.75, std('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.35, map: canvasTex(520, 150, (g, w, h) => { g.fillStyle = '#2d3a34'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b98252'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#ffe7a6'; g.font = 'bold 84px "WenQuanYi Zen Hei"'; g.textAlign = 'center'; g.fillText('COFFEE', w / 2, 106); }) })); sign.material.emissiveMap = sign.material.map; sign.position.set(0, 4.55, 0.06); shop.add(sign);
   const gT = canvasTex(256, 256, g => { g.clearRect(0, 0, 256, 256); g.font = 'bold 74px "WenQuanYi Zen Hei"'; g.lineWidth = 9; g.strokeStyle = '#2b2440'; for (const [s, x, y, c] of [['MEOW', 14, 100, '#ffd23a'], ['♥', 150, 210, '#ff6fa0'], ['hi', 30, 200, '#5ec8f2']]) { g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); } });
   for (const [x, y] of [[-2.35, 1.7], [2.4, 2.4]]) { const g_ = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), std('#ffffff', { map: gT, transparent: true })); g_.position.set(x, y, 0.01); shop.add(g_); }
   lampM = new THREE.MeshBasicMaterial({ color: '#ffe2a0' }); for (const x of [-1.75, 1.75]) { const b = mesh(new THREE.SphereGeometry(0.13, 14, 10), lampM, false, false); b.position.set(x, 3.7, 0.2); shop.add(b); }
@@ -252,9 +266,9 @@ const jug = makeJug(); mango.arms[1].children[0].add(jug); jug.position.set(0.05
 const phoneM = new THREE.Group(); mango.torsoG.add(phoneM); phoneM.position.set(0, 0.62, 0.86); phoneM.rotation.x = -0.55; phoneM.scale.setScalar(1.25);
 { const b = box(0.24, 0.42, 0.04, '#40384a', 0.03); phoneM.add(b); const s = mesh(new THREE.PlaneGeometry(0.2, 0.36), new THREE.MeshBasicMaterial({ color: '#cfe8ff' }), false, false); s.position.z = -0.022; s.rotation.y = Math.PI; phoneM.add(s); }
 const hearts = []; for (let i = 0; i < 12; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); scene.add(s); hearts.push(s); }
-const sparkle = makeSparkles(90, [14, 8, 12], '#fff4fa', 0.9, 7, 0.12); scene.add(sparkle);
-const petals = makeSparkles(60, [14, 9, 12], '#ff9fc2', 1.1, 11, -0.35); scene.add(petals);
-const callCanvas = document.createElement('canvas'); callCanvas.width = 360; callCanvas.height = 624;
+const sparkle = makeSparkles(90, [14, 8, 12], '#fff4fa', 0.9 * SS, 7, 0.12); scene.add(sparkle);
+const petals = makeSparkles(60, [14, 9, 12], '#ff9fc2', 1.1 * SS, 11, -0.35); scene.add(petals);
+const callCanvas = document.createElement('canvas'); callCanvas.width = 1080; callCanvas.height = 1872; callCanvas.getContext('2d').scale(3, 3);
 const napCanvas = document.createElement('canvas'); napCanvas.width = napCanvas.height = 512; drawNapkin(napCanvas.getContext('2d'), 512, 512);
 const napT = new THREE.CanvasTexture(napCanvas); napT.colorSpace = THREE.SRGBColorSpace;
 const napGeo = new THREE.PlaneGeometry(1.15, 1.15, 12, 12); const napkin = mesh(napGeo, std('#ffffff', { map: napT, side: THREE.DoubleSide, roughness: 0.95 })); scene.add(napkin);
@@ -320,6 +334,7 @@ function proj(obj, off = [0, 0, 0]) { v3.set(...off); obj.localToWorld(v3); v3.p
 function drawHUD(sc, lt) {
   const [energy, state, tag] = sc.hud;
   const x = 34, y = 96;
+  ctx.fillStyle = 'rgba(66,38,63,0.42)'; ctx.beginPath(); ctx.roundRect(x - 18, y - 36, 292, 352, 26); ctx.fill();   // 底板, 压住后面的菜单黑板
   txt('芒果打工日记', x, y, 40, '#fff', INK, 8, 'left');
   txt('S U N D A Y  S H I F T', x, y + 34, 18, INK, '#ffffff', 4, 'left');
   txt('体力', x, y + 86, 32, '#fff', INK, 7, 'left');
@@ -367,17 +382,19 @@ function drawCaption(sc, rt) {   // 字幕: 按时间点逐句出现 (芒果的�
   if (u > 0.15) txt(en, 540, y0 + lines.length * 80 - 18, ew, '#fff', INK, 6);
 }
 function drawDanmaku(gt) {
-  const start = STARTS[IDX.oat] + 4.2, end = STARTS[IDX.bunny] + 0.3;
-  if (gt < start || gt > end) return;
-  ctx.save(); ctx.beginPath(); ctx.rect(290, 0, W, H); ctx.clip();
-  const dens = clamp((gt - start) / 1.5), r = rng(2026);
-  const cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
-  for (let i = 0; i < 40; i++) {
-    const t0 = start + (r() * (end - start + 2) - 2), sp = 300 + r() * 160, y = 190 + Math.floor(r() * 6) * 52;
-    const col = cols[Math.floor(r() * 5)], s = DANMAKU[Math.floor(r() * DANMAKU.length)], keep = r() <= dens;
-    const x = W - (gt - t0) * sp;
-    if (x < -500 || x > W || !keep) continue;
-    txt(s, x, y, 38, col, INK, 6, 'left');
+  const start = STARTS[IDX.oat] + 4.2, end = STARTS[IDX.bunny];
+  if (gt < start || gt >= end) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(318, 0, W, H); ctx.clip();
+  const r = rng(2026), cols = ['#ffffff', '#ffe98f', '#a9e4ff', '#ffb3cf', '#bdf7c6'];
+  // 每行一个速度, 一条接一条排开, 不会互相重叠
+  for (let lane = 0; lane < 6; lane++) {
+    const sp = 320 + r() * 140; let x = W + ((lane * 3) % 6) * 90 - (gt - start) * sp;
+    for (let j = 0; j < 12; j++) {
+      const s = DANMAKU[(lane * 5 + j * 7) % DANMAKU.length], col = cols[Math.floor(r() * 5)];
+      ctx.font = `38px ${FONT}`; const w = ctx.measureText(s).width;
+      if (x < W && x + w > 200) txt(s, x, 190 + lane * 52, 38, col, INK, 6, 'left');
+      x += w + 50 + r() * 90;
+    }
   }
   ctx.restore();
 }
@@ -659,6 +676,7 @@ function setup(name, lt, dur, gt, rt) {
 }
 
 function render3D(camTgt, gtA) {
+  hemi.intensity *= 0.88; sun.intensity *= 0.9; warm.intensity *= 0.7; bloom.strength = bloom.strength > 0.25 ? 0.12 : 0.02;
   camera.updateMatrixWorld(); sparkle.material.uniforms.uTime.value = gtA; petals.material.uniforms.uTime.value = gtA;
   sparkle.position.set(camTgt[0], 0, camTgt[2]); petals.position.copy(sparkle.position); composer.render();
 }
@@ -702,7 +720,7 @@ window.renderAt = (gt) => {
   drawCaption(sc, rt);
   if (rt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - rt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && rt > dur - 0.5) { ctx.fillStyle = `rgba(20,14,36,${clamp((rt - dur + 0.5) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
-  return out.toDataURL('image/jpeg', 0.92);
+  return out.toDataURL('image/jpeg', 0.95);
 };
 // 封面: 玻璃门里芒果抱着奶缸僵住, 门外长队, 最前面是金毛
 window.renderCover = () => {
