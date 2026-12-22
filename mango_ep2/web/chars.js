@@ -121,7 +121,7 @@ function drawMangoFace(g, s) {
 const tagTex = canvasTex(256, 96, (g, w, h) => {
   g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9b48f'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
   g.fillStyle = '#2b2b33'; g.font = 'bold 58px "Comic Sans MS", "WenQuanYi Zen Hei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.save(); g.translate(w / 2, h / 2 + 4); g.rotate(-0.05); g.fillText('MANGO', 0, 0); g.restore();
+  g.save(); g.translate(w / 2, h / 2 + 4); g.rotate(-0.05); g.fillText('MANGO 芒果', 0, 0, w * 0.9); g.restore();
 });
 
 export function makeMango() {
@@ -682,5 +682,5 @@ export function drawNapkin(g, w, h, prog = 1) {
   g.fillStyle = '#3a2030'; g.fillRect(-46, -18, 22, 26); g.fillRect(26, -18, 22, 26); g.fillStyle = '#fff'; g.fillRect(-42, -14, 8, 8); g.fillRect(30, -14, 8, 8);
   g.strokeStyle = '#a3466c'; g.lineWidth = 5; g.beginPath(); g.moveTo(-16, 22); g.quadraticCurveTo(-8, 34, 0, 22); g.quadraticCurveTo(8, 34, 16, 22); g.stroke(); g.beginPath(); g.moveTo(-60, 18); g.lineTo(-104, 12); g.moveTo(-60, 30); g.lineTo(-102, 36); g.moveTo(62, 18); g.lineTo(106, 10); g.moveTo(62, 30); g.lineTo(104, 38); g.stroke();
   g.restore();
-  g.fillStyle = '#468cd6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.translate(w / 2, h * 0.8); g.rotate(-0.05); g.font = `bold ${40 * s}px "Comic Sans MS", "WenQuanYi Zen Hei", sans-serif`; g.fillText('thank you ♥', 0, 0); g.restore();
+  g.fillStyle = '#468cd6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.translate(w / 2, h * 0.8); g.rotate(-0.05); g.font = `bold ${40 * s}px "Comic Sans MS", "WenQuanYi Zen Hei", sans-serif`; g.fillText('thank you ♥', 0, -6 * s); g.font = `bold ${30 * s}px "WenQuanYi Zen Hei", sans-serif`; g.fillText('谢谢你', 0, 30 * s); g.restore();
 }
