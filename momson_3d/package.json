@@ -1,0 +1,6 @@
+{
+  "name": "momson-3d",
+  "private": true,
+  "description": "咋看咋稀罕 (银虎斑母子散步) — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
