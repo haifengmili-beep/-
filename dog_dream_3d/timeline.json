@@ -1,0 +1,712 @@
+{
+ "fps": 30,
+ "dur": 157.01,
+ "shots": [
+  [
+   0,
+   "sleep",
+   [
+    0.4
+   ]
+  ],
+  [
+   6.693,
+   "rabbit",
+   [
+    -0.0,
+    2.186
+   ]
+  ],
+  [
+   15.171,
+   "eeg",
+   [
+    0.0
+   ]
+  ],
+  [
+   21.821,
+   "stairs",
+   [
+    0.0
+   ]
+  ],
+  [
+   27.4,
+   "bars",
+   [
+    0.0
+   ]
+  ],
+  [
+   35.479,
+   "eyes",
+   [
+    -0.0
+   ]
+  ],
+  [
+   41.236,
+   "clock",
+   [
+    -0.0,
+    6.65
+   ]
+  ],
+  [
+   54.0,
+   "gate",
+   [
+    0.0,
+    2.543
+   ]
+  ],
+  [
+   62.657,
+   "spark",
+   [
+    0.0
+   ]
+  ],
+  [
+   68.414,
+   "cat",
+   [
+    0.0
+   ]
+  ],
+  [
+   75.064,
+   "age",
+   [
+    0.0
+   ]
+  ],
+  [
+   82.429,
+   "ask",
+   [
+    -0.0
+   ]
+  ],
+  [
+   86.4,
+   "maze",
+   [
+    0.0
+   ]
+  ],
+  [
+   90.907,
+   "replay",
+   [
+    0.0
+   ]
+  ],
+  [
+   94.343,
+   "ball",
+   [
+    -0.0,
+    4.328
+   ]
+  ],
+  [
+   101.571,
+   "compare",
+   [
+    0.0,
+    3.436,
+    8.658,
+    12.986
+   ]
+  ],
+  [
+   120.314,
+   "guard",
+   [
+    0.0,
+    5.043
+   ]
+  ],
+  [
+   128.793,
+   "vet",
+   [
+    -0.0,
+    3.078
+   ]
+  ],
+  [
+   134.95,
+   "call",
+   [
+    0.0,
+    3.079,
+    7.407
+   ]
+  ],
+  [
+   147.757,
+   "blanket",
+   [
+    0.0,
+    3.436
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.4,
+   1.835,
+   "夜里，狗狗睡得正香",
+   "At night, your dog is fast asleep."
+  ],
+  [
+   1.835,
+   3.271,
+   "四条腿突然开始蹬",
+   "Suddenly all four legs start kicking."
+  ],
+  [
+   3.271,
+   4.555,
+   "嘴里还哼哼唧唧",
+   "It whimpers softly,"
+  ],
+  [
+   4.555,
+   6.693,
+   "眼皮底下的眼珠也在动",
+   "and its eyes dart under the lids."
+  ],
+  [
+   6.693,
+   8.879,
+   "它是不是*在梦里追兔子*？",
+   "Is it chasing rabbits in a dream?"
+  ],
+  [
+   8.879,
+   10.012,
+   "今天就来说说",
+   "Today, let's find out:"
+  ],
+  [
+   10.012,
+   11.296,
+   "狗狗会不会做梦",
+   "do dogs dream,"
+  ],
+  [
+   11.296,
+   13.034,
+   "睡觉蹬腿什么时候没事",
+   "when is sleep-kicking harmless,"
+  ],
+  [
+   13.034,
+   15.171,
+   "什么时候要*带它看兽医*",
+   "and when does it need a vet?"
+  ],
+  [
+   15.171,
+   16.772,
+   "狗狗的睡眠跟人很像",
+   "Dogs sleep a lot like we do."
+  ],
+  [
+   16.772,
+   18.22,
+   "匈牙利的研究团队",
+   "A Hungarian research team"
+  ],
+  [
+   18.22,
+   20.583,
+   "给家里养的狗贴上测脑电的电极",
+   "put EEG electrodes on pet dogs"
+  ],
+  [
+   20.583,
+   21.821,
+   "看它睡觉",
+   "and watched them sleep."
+  ],
+  [
+   21.821,
+   23.079,
+   "发现它也分阶段",
+   "Dogs have sleep stages too:"
+  ],
+  [
+   23.079,
+   24.633,
+   "先是迷迷糊糊的浅睡",
+   "first drowsy, light sleep,"
+  ],
+  [
+   24.633,
+   25.594,
+   "然后是深睡",
+   "then deep sleep,"
+  ],
+  [
+   25.594,
+   27.4,
+   "再到*快速眼动睡眠*",
+   "then REM sleep."
+  ],
+  [
+   27.4,
+   29.202,
+   "不同的是，狗狗睡得更碎",
+   "But a dog's sleep is more broken up."
+  ],
+  [
+   29.202,
+   31.161,
+   "人一觉能睡六到八个小时",
+   "People sleep six to eight hours at a stretch."
+  ],
+  [
+   31.161,
+   33.747,
+   "狗狗一段睡眠大概只有*四十五分钟*",
+   "A dog's sleep bout lasts about 45 minutes,"
+  ],
+  [
+   33.747,
+   35.479,
+   "一天要睡好几觉",
+   "with several bouts a day."
+  ],
+  [
+   35.479,
+   36.954,
+   "蹬腿、抽动、眼珠乱转",
+   "Kicking, twitching and darting eyes"
+  ],
+  [
+   36.954,
+   38.895,
+   "大多出现在*快速眼动睡眠*",
+   "mostly happen in REM sleep."
+  ],
+  [
+   38.895,
+   41.236,
+   "人做梦，也主要在这个阶段",
+   "That's also when people do most dreaming."
+  ],
+  [
+   41.236,
+   42.989,
+   "心理学家斯坦利·科伦说",
+   "Psychologist Stanley Coren says"
+  ],
+  [
+   42.989,
+   44.437,
+   "一只中等体型的狗",
+   "a medium-sized dog"
+  ],
+  [
+   44.437,
+   45.885,
+   "睡着大约*二十分钟*",
+   "may enter its first dream"
+  ],
+  [
+   45.885,
+   47.886,
+   "就可能进入第一个梦",
+   "about 20 minutes after falling asleep."
+  ],
+  [
+   47.886,
+   49.999,
+   "这时它的呼吸变得又浅又乱",
+   "Its breathing turns shallow and irregular,"
+  ],
+  [
+   49.999,
+   51.8,
+   "腿和嘴边一下一下地抽",
+   "its legs and lips twitch,"
+  ],
+  [
+   51.8,
+   54.0,
+   "眼皮底下的眼珠来回转",
+   "and its eyes roll under the lids."
+  ],
+  [
+   54.0,
+   56.543,
+   "那它为什么不干脆跳起来跑？",
+   "So why doesn't it just get up and run?"
+  ],
+  [
+   56.543,
+   58.656,
+   "做梦的时候，大脑里有个*开关*",
+   "During dreams, a switch in the brain"
+  ],
+  [
+   58.656,
+   60.613,
+   "会让全身大部分肌肉放松",
+   "relaxes most of the body's muscles,"
+  ],
+  [
+   60.613,
+   62.657,
+   "不让身体把梦演出来",
+   "so the dream isn't acted out."
+  ],
+  [
+   62.657,
+   64.909,
+   "可这个开关不是百分之百严实",
+   "But the switch isn't perfectly tight."
+  ],
+  [
+   64.909,
+   66.384,
+   "偶尔*漏出一点信号*",
+   "Now and then a signal leaks through"
+  ],
+  [
+   66.384,
+   68.414,
+   "就变成了蹬腿和抽动",
+   "and becomes a kick or a twitch."
+  ],
+  [
+   68.414,
+   69.759,
+   "科学家早就发现",
+   "Scientists found long ago"
+  ],
+  [
+   69.759,
+   72.054,
+   "猫脑干里的这个区域受损以后",
+   "that cats with damage to this brainstem area"
+  ],
+  [
+   72.054,
+   75.064,
+   "睡梦中会做出像追老鼠一样的动作",
+   "act out mouse-chasing in their sleep."
+  ],
+  [
+   75.064,
+   76.188,
+   "*有一种说法*是",
+   "One explanation:"
+  ],
+  [
+   76.188,
+   77.91,
+   "小狗这套机制还没长好",
+   "in puppies this system isn't mature yet,"
+  ],
+  [
+   77.91,
+   79.333,
+   "老狗又没那么灵了",
+   "in old dogs it works less well,"
+  ],
+  [
+   79.333,
+   80.756,
+   "所以幼犬和老年犬",
+   "so puppies and senior dogs"
+  ],
+  [
+   80.756,
+   82.429,
+   "睡觉时抽得更多",
+   "twitch more in their sleep."
+  ],
+  [
+   82.429,
+   83.904,
+   "那狗狗梦见了什么？",
+   "So what do dogs dream about?"
+  ],
+  [
+   83.904,
+   86.4,
+   "说实话，现在没人能真正知道",
+   "Honestly, nobody really knows."
+  ],
+  [
+   86.4,
+   88.848,
+   "2001年，麻省理工的研究发现",
+   "In 2001, MIT researchers found that"
+  ],
+  [
+   88.848,
+   90.907,
+   "白天跑过迷宫的老鼠",
+   "in rats that had run a maze by day,"
+  ],
+  [
+   90.907,
+   93.108,
+   "睡觉时大脑会把跑迷宫的活动",
+   "the sleeping brain replays"
+  ],
+  [
+   93.108,
+   94.343,
+   "*再放一遍*",
+   "the maze-running activity."
+  ],
+  [
+   94.343,
+   95.603,
+   "所以科学家*推测*",
+   "So scientists suspect"
+  ],
+  [
+   95.603,
+   97.16,
+   "狗狗很可能也在梦里",
+   "that dogs, too, very likely"
+  ],
+  [
+   97.16,
+   98.671,
+   "重温白天的事",
+   "relive their day in dreams:"
+  ],
+  [
+   98.671,
+   100.068,
+   "追球、在草地上狂奔",
+   "chasing balls, racing across the grass,"
+  ],
+  [
+   100.068,
+   101.571,
+   "*说不定还有你*",
+   "and maybe even you."
+  ],
+  [
+   101.571,
+   102.772,
+   "不过，睡觉时抽动",
+   "But twitching in sleep"
+  ],
+  [
+   102.772,
+   103.972,
+   "不一定都是做梦",
+   "isn't always dreaming."
+  ],
+  [
+   103.972,
+   105.007,
+   "怎么分？",
+   "How can you tell?"
+  ],
+  [
+   105.007,
+   106.614,
+   "做梦的动作一般很短",
+   "Dream movements are usually brief:"
+  ],
+  [
+   106.614,
+   108.374,
+   "不到三十秒，一阵一阵的",
+   "under 30 seconds, on and off,"
+  ],
+  [
+   108.374,
+   110.229,
+   "叫它的名字能叫醒",
+   "and calling its name wakes it."
+  ],
+  [
+   110.229,
+   112.193,
+   "如果它四条腿绷得直直的",
+   "If its legs are stiff and straight,"
+  ],
+  [
+   112.193,
+   114.557,
+   "抽得很猛，*怎么叫都叫不醒*",
+   "it jerks hard and can't be woken,"
+  ],
+  [
+   114.557,
+   115.971,
+   "醒来以后晕乎乎的",
+   "and it wakes up dazed,"
+  ],
+  [
+   115.971,
+   117.236,
+   "流口水、大口喘气",
+   "drooling and panting,"
+  ],
+  [
+   117.236,
+   118.501,
+   "甚至尿了或拉了",
+   "or has even peed or pooped,"
+  ],
+  [
+   118.501,
+   120.314,
+   "就可能是*癫痫发作*",
+   "it may be an epileptic seizure."
+  ],
+  [
+   120.314,
+   122.217,
+   "这时候别把手伸进它嘴里",
+   "Don't put your hand in its mouth."
+  ],
+  [
+   122.217,
+   123.815,
+   "护着它别摔着、别撞着",
+   "Keep it from falling or hitting things,"
+  ],
+  [
+   123.815,
+   125.357,
+   "*记下抽了多久*",
+   "and note how long it lasts."
+  ],
+  [
+   125.357,
+   126.496,
+   "拿不准是哪种",
+   "Not sure which it is?"
+  ],
+  [
+   126.496,
+   128.793,
+   "就用手机录下来给兽医看",
+   "Film it on your phone for the vet."
+  ],
+  [
+   128.793,
+   130.058,
+   "只要怀疑是发作",
+   "If you suspect a seizure at all,"
+  ],
+  [
+   130.058,
+   131.871,
+   "都要*带它去看兽医*",
+   "take your dog to the vet."
+  ],
+  [
+   131.871,
+   133.434,
+   "*一天里发作不止一次*",
+   "More than one seizure in a day"
+  ],
+  [
+   133.434,
+   134.95,
+   "*要马上去急诊*",
+   "means go to the ER right away."
+  ],
+  [
+   134.95,
+   136.513,
+   "最后，看到它做梦蹬腿",
+   "Last tip: when it kicks in a dream,"
+  ],
+  [
+   136.513,
+   138.029,
+   "别急着摇醒它",
+   "don't rush to shake it awake."
+  ],
+  [
+   138.029,
+   138.992,
+   "突然被惊醒",
+   "Startled awake,"
+  ],
+  [
+   138.992,
+   140.994,
+   "它可能下意识咬一口、抓一下",
+   "it may bite or scratch by reflex."
+  ],
+  [
+   140.994,
+   142.357,
+   "不是故意的",
+   "It doesn't mean to."
+  ],
+  [
+   142.357,
+   143.166,
+   "真要叫醒",
+   "If you must wake it,"
+  ],
+  [
+   143.166,
+   144.857,
+   "就站在旁边*叫它的名字*",
+   "stand nearby and call its name."
+  ],
+  [
+   144.857,
+   145.96,
+   "别直接上手碰",
+   "Don't touch it right away."
+  ],
+  [
+   145.96,
+   147.757,
+   "醒了再轻轻摸摸它",
+   "Pet it gently once it's awake."
+  ],
+  [
+   147.757,
+   148.675,
+   "大多数时候",
+   "Most of the time,"
+  ],
+  [
+   148.675,
+   149.875,
+   "就让它安安心心",
+   "just let it peacefully"
+  ],
+  [
+   149.875,
+   151.193,
+   "*把梦做完*吧",
+   "finish its dream."
+  ],
+  [
+   151.193,
+   152.8,
+   "转给身边养狗的朋友",
+   "Share this with friends who have dogs,"
+  ],
+  [
+   152.8,
+   154.807,
+   "关注我，一起读懂狗狗",
+   "and follow along to understand them better."
+  ]
+ ]
+}

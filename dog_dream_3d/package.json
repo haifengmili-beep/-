@@ -1,0 +1,6 @@
+{
+  "name": "dog-dream-3d",
+  "private": true,
+  "description": "狗狗睡觉蹬腿，是在做梦吗 — three.js 横屏 3D 科普",
+  "dependencies": { "three": "0.165.0" }
+}
