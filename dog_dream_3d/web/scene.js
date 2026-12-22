@@ -215,8 +215,8 @@ function setup(name, lt, dur, gt, B, K) {
       cam0 = [0.0, 4.1, 9.6]; cam1 = [0.85, 3.5, 6.3]; tgt0 = [0.1, 1.55, -0.3]; tgt1 = [0.75, 0.62, 0.2]; L(() => title('狗狗睡觉蹬腿，是在做梦吗？', lt - 0.35, PINK)); break;
     }
     case 'rabbitLoop': case 'rabbit': {
-      const s = gt * 6; dreamBase(gt, s); place(rabbit, -2.0 + 0.5 * Math.sin(gt * 0.9), 0.35, LD + 0.6, 1.25); rabbit.update(gt);
-      place(dog, 1.75 + 0.25 * Math.sin(gt * 0.9 + 1), 0.2, LD + 0.32, 1.3); dog.update(gt, { run: 1, wag: 1.6, eyes: 'wide', look: -0.6, headYaw: 0.28, pitch: -0.05, tilt: 0.05, earsBack: 0.15 });
+      const s = gt * 6; dreamBase(gt, s); const sh = name === 'rabbit' ? smooth((lt - 1.4) / 1.4) : 0; place(rabbit, -2.0 + 1.15 * sh + (0.5 - 0.35 * sh) * Math.sin(gt * 0.9), 0.35, LD + 0.6, 1.25); rabbit.update(gt);
+      place(dog, 1.75 + 0.55 * sh + (0.25 - 0.1 * sh) * Math.sin(gt * 0.9 + 1), 0.2, LD + 0.32, 1.3); dog.update(gt, { run: 1, wag: 1.6, eyes: 'wide', look: -0.6, headYaw: 0.28, pitch: -0.05, tilt: 0.05, earsBack: 0.15 });
       cam0 = [0.2, 2.3, 9.4]; cam1 = [0.0, 2.0, 8.4]; tgt0 = [0.1, 1.55, 0]; tgt1 = [0, 1.45, 0];
       if (name === 'rabbit') { L(halo); T('梦里在追兔子？', MINT, 0.5); C('狗狗会不会做梦', k(2), 0, SKY); C('蹬腿什么时候没事', k(3), 1, MINT); C('什么时候要看兽医', k(4), 2, RED); } break;
     }
