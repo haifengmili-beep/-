@@ -9,6 +9,6 @@ mkdir -p output && python3 make_audio.py
 node render.js frames 0 750 & node render.js frames 750 1500 & node render.js frames 1500 2250 & node render.js frames 2250 3000 & wait
 ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
   -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -movflags +faststart \
-  -c:a aac -b:a 192k -shortest output/mango_ep2.mp4
+  -af "acompressor=threshold=-24dB:ratio=3:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9" -ar 44100 -c:a aac -b:a 192k -shortest output/mango_ep2.mp4
 node render.js cover && cp output/_cover.jpg output/cover_9x16.jpg && ffmpeg -y -v error -i output/_cover.jpg -vf crop=1080:1440:0:200 -q:v 2 output/cover_3x4.jpg
 echo "done -> output/mango_ep2.mp4"
