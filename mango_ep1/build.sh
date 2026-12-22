@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 mkdir -p output && python3 make_audio.py
 rm -rf output/frames
 node render.js frames 0 735 & node render.js frames 735 1470 & node render.js frames 1470 2205 & node render.js frames 2205 2940 & wait
-ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav \
-  -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -movflags +faststart \
+ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav -vf "unsharp=5:5:0.55:5:5:0" \
+  -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart \
   -c:a aac -b:a 192k -shortest output/mango_ep1.mp4
 echo "done -> output/mango_ep1.mp4"

@@ -53,14 +53,14 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 900);
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12;
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.2, 0.5, 0.95); composer.addPass(bloom);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.08, 0.35, 0.98); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const out = document.getElementById('out'); const ctx = out.getContext('2d');
 
-const hemi = new THREE.HemisphereLight('#fff4ea', '#c99bb8', 1.5); scene.add(hemi);
+const hemi = new THREE.HemisphereLight('#fff4ea', '#c99bb8', 1.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0e0', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 sun.position.set(4, 9, 6); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
@@ -107,7 +107,7 @@ const pendants = [];
   const top = box(6.1, 0.08, 1.0, '#f3ece4', 0.02); top.position.set(0, 1.14, 1.0); cafe.add(top);
   // 咖啡机
   const em = new THREE.Group(); em.position.set(1.35, 1.18, 0.82); cafe.add(em);
-  const steel = std('#dfe3ea', { metalness: 0.8, roughness: 0.25 }), red = std('#e2574c', { roughness: 0.4 });
+  const steel = std('#dfe3ea', { metalness: 0.6, roughness: 0.45 }), red = std('#e2574c', { roughness: 0.4 });
   const body = box(1.3, 0.8, 0.6, steel, 0.06); body.position.y = 0.4; em.add(body);
   const stripe = box(1.32, 0.16, 0.62, red, 0.03); stripe.position.y = 0.62; em.add(stripe);
   for (const x of [-0.3, 0.3]) { const gh = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 16), steel); gh.position.set(x, 0.18, 0.34); em.add(gh); const h_ = box(0.06, 0.06, 0.3, '#2b2b33', 0.02); h_.position.set(x, 0.1, 0.5); em.add(h_); }
@@ -202,7 +202,7 @@ let outsideDay, outsideNight, outsidePlane, reader, readerLight;
     for (let i = 0; i < 5; i++) { const d = box(0.12, 0.12, 0.02, seatPat, 0.02); d.position.set(x - 0.8 + i * 0.4, 1.4, -1.26); tram.add(d); }
     const leg = box(1.8, 0.66, 0.6, '#5f6a7a', 0.04); leg.position.set(x, 0.33, -1.05); tram.add(leg); }
   for (const x of [-1.2, 1.6]) { const p = mesh(new THREE.CylinderGeometry(0.05, 0.05, 4.6, 12), std('#f2c230', { metalness: 0.4, roughness: 0.35 })); p.position.set(x, 2.3, 0.2); tram.add(p); }
-  const rail = mesh(new THREE.CylinderGeometry(0.04, 0.04, 12, 10), std('#d9dde6', { metalness: 0.7, roughness: 0.3 })); rail.rotation.z = Math.PI / 2; rail.position.set(0, 4.2, 0.4); tram.add(rail);
+  const rail = mesh(new THREE.CylinderGeometry(0.04, 0.04, 12, 10), std('#d9dde6', { metalness: 0.5, roughness: 0.45 })); rail.rotation.z = Math.PI / 2; rail.position.set(0, 4.2, 0.4); tram.add(rail);
   for (let i = 0; i < 8; i++) { const g_ = new THREE.Group(); g_.position.set(-4.2 + i * 1.2, 4.2, 0.4); tram.add(g_); const st_ = box(0.05, 0.5, 0.05, '#e9eef4', 0.01); st_.position.y = -0.25; g_.add(st_);
     const ring = mesh(new THREE.TorusGeometry(0.1, 0.025, 8, 16), std('#f2c230')); ring.position.y = -0.58; g_.add(ring); straps.push(g_); }
   reader = new THREE.Group(); reader.position.set(1.6, 1.6, 0.26); tram.add(reader);
@@ -289,7 +289,7 @@ const TAP = new THREE.Vector3(0.35, 1.72, 1.05);
   tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(5, 4);
   const fl = plane(12, 12, std('#9aa3b5')); fl.rotation.x = -Math.PI / 2; kitchen.add(fl);
   const wall = plane(12, 8, std('#ffffff', { map: tiles })); wall.position.set(0, 4, -1.6); kitchen.add(wall);
-  const steel = std('#cfd5de', { metalness: 0.75, roughness: 0.3 });
+  const steel = std('#cfd5de', { metalness: 0.55, roughness: 0.45 });
   const bench = box(5, 1.2, 1.0, steel, 0.04); bench.position.set(0, 0.6, 1.1); kitchen.add(bench);
   const sinkIn = box(1.4, 0.05, 0.7, '#7d8796', 0.02); sinkIn.position.set(0, 1.21, 1.1); kitchen.add(sinkIn);
   // 水龙头 (装在靠镜头这侧, 朝芒果喷)
@@ -512,8 +512,8 @@ function setup(name, lt, dur, gt, rt) {
   rain.visible = false; petals.visible = true; sparkle.visible = true; laneTables.forEach(t => t.visible = true);
   kitchen.userData.pile.scale.setScalar(1);
   mango.root.scale.setScalar(1);
-  hemi.color.set('#fff4ea'); hemi.groundColor.set('#c99bb8'); hemi.intensity = 1.5; sun.color.set('#fff0e0'); sun.intensity = 2.3; sun.position.set(4, 9, 6); warm.intensity = 0;
-  renderer.toneMappingExposure = 1.0; bloom.strength = 0.2;
+  hemi.color.set('#fff4ea'); hemi.groundColor.set('#c99bb8'); hemi.intensity = 1.15; sun.color.set('#fff0e0'); sun.intensity = 2.3; sun.position.set(4, 9, 6); warm.intensity = 0;
+  renderer.toneMappingExposure = 0.92; bloom.strength = 0.08;
   bulbs.forEach(b => b.material.color.set('#c9bfa8')); doorGlow.intensity = 2.5;
   laneKoalas.forEach((k, i) => k.update(gt + i * 1.7, { talk: (i + Math.floor(gt / 2)) % 3 === 0 }));
   umbrellas.forEach((u, i) => u.rotation.set(0.03 * Math.sin(gt * 1.5 + i), 0, 0.03 * Math.cos(gt * 1.3 + i)));
@@ -659,7 +659,7 @@ function setup(name, lt, dur, gt, rt) {
       env('lane');
       const dark = lt < 1.4 ? 0 : 1;
       setSky(dark ? '#4f5a72' : '#79b6f0', dark ? '#8f98ab' : '#cfe6fb');
-      hemi.color.set(dark ? '#a9b6d0' : '#fff4ea'); hemi.intensity = dark ? 1.0 : 1.5; sun.intensity = dark ? 0.5 : 2.3; renderer.toneMappingExposure = dark ? 0.85 : 1.0;
+      hemi.color.set(dark ? '#a9b6d0' : '#fff4ea'); hemi.intensity = dark ? 1.0 : 1.5; sun.intensity = dark ? 0.5 : 2.3; renderer.toneMappingExposure = dark ? 0.8 : 0.92;
       if (between(lt, 1.4, 1.55) || between(lt, 4.5, 4.6)) renderer.toneMappingExposure = 2.0;   // 闪电
       rain.visible = !!dark; petals.visible = !dark;
       const pa = rainGeo.attributes.position.array;
@@ -726,7 +726,7 @@ function setup(name, lt, dur, gt, rt) {
     }
     case 'dusk': {   // 10. 可颂 → 帖子 → 30 杯 → 可颂掉地上 → 定格
       env('lane'); setSky('#f08c7a', '#ffd0a0'); hemi.color.set('#ffd6b8'); hemi.groundColor.set('#8a5a7a'); hemi.intensity = 1.2; sun.color.set('#ffa070'); sun.intensity = 1.5; sun.position.set(6, 4, 3);
-      bulbs.forEach((b, i) => b.material.color.set((Math.floor(gt * 2) + i) % 5 ? '#ffe2a0' : '#fff6d8')); bloom.strength = 0.5;
+      bulbs.forEach((b, i) => b.material.color.set((Math.floor(gt * 2) + i) % 5 ? '#ffe2a0' : '#fff6d8')); bloom.strength = 0.22;
       mpos(-0.2, 0.32, 1.4, -0.35); crate.visible = true; cup.update(1, 0); cup.root.visible = false;   // 帖子里的照片 = 猫脸拉花
       const give = smooth(clamp((lt - 1.4) / 1.0)), got = lt > 2.4, shock = lt > 5.8;
       mango.update(gt, { sit: true, eyes: shock ? (lt > 6.6 ? 'spiral' : 'wide') : got ? 'happy' : 'half', brow: shock ? 'up' : got ? 'none' : 'flat', mouth: shock ? 'o' : got ? 'smile' : 'flat', yaw: shock ? -0.2 : got ? -0.45 : 0.1, pitch: got ? -0.15 : 0.15, look: -1, wrinkly: true, ears: shock ? 0.8 : 0, puff: shock ? 0.5 : 0,
@@ -747,7 +747,7 @@ function setup(name, lt, dur, gt, rt) {
     case 'call': {   // 11. 一次刷卡成功 → 妈妈视频 → "问题不大！" + 实际情况便利贴
       env('tram'); setSky('#1d1a46', '#4a3a78'); outsidePlane.material.map = outsideNight; outsideNight.offset.x = lt * 0.06;
       hemi.color.set('#ffe9c8'); hemi.groundColor.set('#4a3a78'); hemi.intensity = 1.1; sun.intensity = 0.8; sun.color.set('#ffd9a0'); sun.position.set(2, 8, 6);
-      warm.intensity = 2.5; warm.position.set(0.5, 3.8, 1.5); bloom.strength = 0.4;
+      warm.intensity = 2.5; warm.position.set(0.5, 3.8, 1.5); bloom.strength = 0.18;
       straps.forEach((s, i) => s.rotation.z = 0.1 * Math.sin(gt * 2.0 + i * 0.4));
       tram.position.y = 0.02 * Math.sin(gt * 11);
       const tapP = clamp((lt - 0.3) / 0.8), tapped = lt > 0.8;
@@ -769,7 +769,7 @@ function setup(name, lt, dur, gt, rt) {
     case 'end': {    // 12. 打哈欠 → 睡着 → 渐暗 → 片尾卡 → 黑暗里睁眼
       env('tram'); setSky('#1d1a46', '#4a3a78'); outsidePlane.material.map = outsideNight; outsideNight.offset.x = 0.6 + lt * 0.05;
       hemi.color.set('#ffe0c0'); hemi.groundColor.set('#3a2c68'); hemi.intensity = 0.9; sun.intensity = 0.6; sun.color.set('#ffd9a0'); sun.position.set(2, 8, 6);
-      warm.intensity = 2.0; warm.position.set(0.3, 3.6, 1.2); bloom.strength = 0.45;
+      warm.intensity = 2.0; warm.position.set(0.3, 3.6, 1.2); bloom.strength = 0.2;
       tram.position.y = 0.015 * Math.sin(gt * 11);
       straps.forEach((s, i) => s.rotation.z = 0.08 * Math.sin(gt * 1.8 + i * 0.4));
       mpos(0.1, 0.5, -0.75, 0.35);
@@ -847,6 +847,6 @@ window.renderAt = (gt) => {
   if (flashAt >= 0 && rt > flashAt && rt < flashAt + 1.5) pop('咔嚓！', 760, 1040, 54, SKY, rt - flashAt);
   if (rt < 0.15 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - rt / 0.15)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && rt > dur - 0.5) { ctx.fillStyle = `rgba(20,14,36,${clamp((rt - dur + 0.5) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
-  return out.toDataURL('image/jpeg', 0.9);
+  return out.toDataURL('image/jpeg', 0.96);
 };
 window.READY = true;

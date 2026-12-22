@@ -168,7 +168,7 @@ export function makeMango() {
   const headG = new THREE.Group(); headPivot.add(headG);
   const head = mesh(rbox(1.22, 1.0, 0.96, 0.12), headM); head.position.y = 0.47; headG.add(head);
   const faceTex = canvasTex(520, 440, () => {});
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.965), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.965), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 1, envMapIntensity: 0 }));
   face.position.set(0, 0.47, 0.485); headG.add(face);
   const ears = [];
   for (const sx of [-1, 1]) {
@@ -281,7 +281,7 @@ export function makeSteve() {
   const headG = new THREE.Group(); headG.position.set(0, 1.22, 0.05); bodyG.add(headG);
   const head = box(1.12, 0.86, 0.9, fur, 0.2); head.position.y = 0.42; headG.add(head);
   const faceTex = canvasTex(400, 340, () => {});
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.85), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.85), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 1, envMapIntensity: 0 }));
   face.position.set(0, 0.4, 0.455); headG.add(face);
   for (const sx of [-1, 1]) { const e = box(0.26, 0.22, 0.14, furDk, 0.08); e.position.set(sx * 0.42, 0.9, -0.05); headG.add(e); }
   // 小圆眼镜
@@ -352,7 +352,7 @@ export function makeBunny() {
   const headG = new THREE.Group(); headG.position.set(0, 1.12, 0); root.add(headG);
   const head = box(0.78, 0.66, 0.66, white, 0.18); head.position.y = 0.33; headG.add(head);
   const faceTex = canvasTex(300, 260, () => {});
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.62), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.62), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 1, envMapIntensity: 0 }));
   face.position.set(0, 0.32, 0.335); headG.add(face);
   const hood = box(0.9, 0.42, 0.74, coat, 0.16); hood.position.set(0, 0.62, -0.06); headG.add(hood);
   const hoodBack = box(0.9, 0.7, 0.2, coat, 0.1); hoodBack.position.set(0, 0.32, -0.36); headG.add(hoodBack);
@@ -402,7 +402,7 @@ export function makeKoala(shirtCol = '#7cc39a') {
   const headG = new THREE.Group(); headG.position.y = 1.25; bodyG.add(headG);
   const head = box(0.92, 0.78, 0.74, fur, 0.2); head.position.y = 0.38; headG.add(head);
   const faceTex = canvasTex(300, 260, () => {});
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.72), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 0.6 }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.72), new THREE.MeshStandardMaterial({ map: faceTex, transparent: true, roughness: 1, envMapIntensity: 0 }));
   face.position.set(0, 0.36, 0.375); headG.add(face);
   for (const sx of [-1, 1]) {
     const e = mesh(new THREE.SphereGeometry(0.28, 16, 12), fur); e.scale.set(1, 1, 0.5); e.position.set(sx * 0.52, 0.66, 0); headG.add(e);
@@ -469,7 +469,7 @@ export function makeCup() {
   return { root, foam, update(k, wob = 0) { root.visible = true; drawLatte(tex.userData.g, k, wob); tex.needsUpdate = true; } };
 }
 export function makeJug() {
-  const root = new THREE.Group(); const steel = std('#d9dde6', { metalness: 0.85, roughness: 0.22 });
+  const root = new THREE.Group(); const steel = std('#d9dde6', { metalness: 0.6, roughness: 0.4 });
   const b = mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.38, 24, 1), steel); b.position.y = 0.19; root.add(b);
   const sp = mesh(new THREE.ConeGeometry(0.06, 0.16, 12), steel); sp.rotation.z = -Math.PI / 2.4; sp.position.set(0.17, 0.36, 0); root.add(sp);
   const h = mesh(new THREE.TorusGeometry(0.08, 0.022, 8, 16, Math.PI), steel); h.position.set(-0.19, 0.2, 0); h.rotation.z = Math.PI / 2; root.add(h);
