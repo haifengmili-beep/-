@@ -29,21 +29,25 @@ const src = makeDogFor('E'), raw = src.raw; raw.update(0, {});
 const dog = new THREE.Group(); scene.add(dog);
 const body = new THREE.Group(); dog.add(body);
 const boneMat = raw.body.material, white = std(DOG.white), padMat = std('#f2929f');
-const torso = mesh(rbox(0.94, 0.84, 0.7, 0.14), boneMat); torso.position.y = 0.44; body.add(torso);
-const head = raw.headPiv; body.add(head); const HS = 1.42; head.scale.setScalar(HS);
+const torso = mesh(rbox(0.86, 0.84, 0.68, 0.22, 6), boneMat); torso.position.y = 0.44; body.add(torso);
+const head = raw.headPiv; body.add(head); const HS = 1.46; head.scale.setScalar(HS);
 const byMap = (root, f) => { let r; root.traverse(o => { if (o.isMesh && f(o)) r = o; }); return r; };
 // 脸: 换成表情包贴图; 嘴套放大一点, 正面贴嘴
 const oldFace = byMap(head, o => o.geometry.type === 'PlaneGeometry'); oldFace.visible = false;
 const faceTex = canvasTex(640, 520, () => {}), mouthTex = canvasTex(300, 260, () => {});
-const face = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.65), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })); face.position.set(0, 0.32, 0.478); head.add(face);
+const face = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.7475), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })); face.position.set(0, 0.3, 0.486); head.add(face);
 head.children.filter(o => o.isMesh && o.position.z > 0.5 && o !== face).forEach(o => { o.visible = false; });   // 旧嘴套/鼻子/舌头
-const muzzle = mesh(rbox(0.42, 0.34, 0.2, 0.08), white); muzzle.position.set(0, 0.1, 0.52); head.add(muzzle);
-const nose = mesh(rbox(0.15, 0.1, 0.08, 0.035), std(DOG.nose, { roughness: 0.4 })); nose.position.set(0, 0.24, 0.62); head.add(nose);
-const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.347), new THREE.MeshBasicMaterial({ map: mouthTex, transparent: true })); mouth.position.set(0, 0.11, 0.625); head.add(mouth);
+const ball = (sx, sy, sz, m) => { const b = mesh(new THREE.SphereGeometry(1, 36, 26), m); b.scale.set(sx, sy, sz); return b; };
+const muzzle = ball(0.185, 0.13, 0.1, white); muzzle.position.set(0, 0.115, 0.5); muzzle.castShadow = false; head.add(muzzle);
+const nose = ball(0.056, 0.038, 0.035, std(DOG.nose, { roughness: 0.35 })); nose.position.set(0, 0.2, 0.585); nose.castShadow = false; head.add(nose);
+// 圆滚滚的胖脸 + 大软耳朵; 帽子不往脸上投影子
+const skull = head.children.find(o => o.isMesh && Math.abs(o.position.y - 0.3) < 1e-6 && o !== face); skull.geometry = rbox(1.0, 0.76, 0.73, 0.25, 8);
+raw.ears.forEach((e, i) => { e.position.x = (i ? 1 : -1) * 0.47; e.position.y = 0.6; e.children[0].geometry = rbox(0.17, 0.5, 0.36, 0.08, 6); e.children[0].position.y = -0.2; e.children[1].position.x *= 2.4; });
+const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.295), new THREE.MeshBasicMaterial({ map: mouthTex, transparent: true })); mouth.position.set(0, 0.115, 0.606); head.add(mouth);
 const scarf = byMap(raw.bodyPivot, o => o.geometry.type === 'ConeGeometry' && o.material.map); scarf.position.set(0, 0.56, 0.4); body.add(scarf);
 const feet = [-1, 1].map(sx => {
   const g = new THREE.Group(); g.position.set(sx * 0.32, 0.15, 0.4); body.add(g);
-  g.add(mesh(rbox(0.36, 0.3, 0.44, 0.1), white));
+  g.add(mesh(rbox(0.36, 0.3, 0.44, 0.14, 6), white));
   const pad = mesh(rbox(0.16, 0.12, 0.04, 0.02), padMat); pad.position.set(0, -0.03, 0.22); g.add(pad);
   for (const k of [-1, 0, 1]) { const d = mesh(rbox(0.06, 0.06, 0.04, 0.02), padMat); d.position.set(k * 0.09, 0.08, 0.22); g.add(d); }
   return g;
@@ -52,7 +56,7 @@ const pom = c => { const g = new THREE.Group(), r = rng(7); for (let i = 0; i < 
 const arms = [-1, 1].map(sx => {
   const g = new THREE.Group(); body.add(g);
   const a = mesh(rbox(0.27, 0.56, 0.27, 0.09), boneMat); a.position.y = -0.2; g.add(a);
-  const paw = mesh(rbox(0.31, 0.24, 0.31, 0.1), white); paw.position.y = -0.46; g.add(paw);
+  const paw = mesh(rbox(0.31, 0.26, 0.31, 0.125, 6), white); paw.position.y = -0.46; g.add(paw);
   const pad = mesh(rbox(0.14, 0.12, 0.04, 0.02), padMat); pad.position.set(0, -0.47, -0.155); g.add(pad);
   const pm = pom(sx < 0 ? '#ffc83c' : '#4fa3f0'); pm.position.y = -0.62; g.add(pm); g.userData.pom = pm; return g;
 });
@@ -60,6 +64,7 @@ const tail = raw.tailPiv; body.add(tail); tail.scale.setScalar(1.35);
 const tailSegs = []; tail.traverse(o => { if (o !== tail && o.type === "Group") tailSegs.push(o); });
 
 const capObj = head.children.find(o => o.isGroup && Math.abs(o.position.y - 0.72) < 1e-6);   // 粉色棒球帽
+capObj.scale.setScalar(1.08); capObj.traverse(o => { o.castShadow = false; });
 // ---------------------------------------------------------------- 3D 道具
 const props = {}; const prop = (k, o) => { props[k] = o; body.add(o); o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return o; };
 {
@@ -93,7 +98,7 @@ const props = {}; const prop = (k, o) => { props[k] = o; body.add(o); o.traverse
   // 圣诞帽 + 礼物盒
   const hat = new THREE.Group(), red = std('#e8354a'), wh = std('#ffffff'); hat.add(mesh(rbox(0.96, 0.16, 0.8, 0.07), wh));
   [[0.78, 0.62, 0, 0.13], [0.6, 0.48, 0.06, 0.25], [0.4, 0.34, 0.16, 0.36], [0.24, 0.24, 0.3, 0.4]].forEach(([w1, d1, x, y], i) => { const b = mesh(rbox(w1, 0.18, d1, 0.06), red); b.position.set(x, y, 0); b.rotation.z = -0.13 * i; hat.add(b); });
-  const pb = mesh(rbox(0.2, 0.2, 0.2, 0.08), wh); pb.position.set(0.47, 0.33, 0.02); hat.add(pb); prop('santa', hat); head.add(hat);
+  const pb = mesh(rbox(0.2, 0.2, 0.2, 0.08), wh); pb.position.set(0.47, 0.33, 0.02); hat.add(pb); prop('santa', hat); head.add(hat); hat.traverse(o => { o.castShadow = false; });
   const gift = new THREE.Group(), gr = std('#3fae6a'), rb = std('#ffd84a'); gift.add(mesh(rbox(0.74, 0.52, 0.5, 0.05), gr)); const lid = mesh(rbox(0.82, 0.16, 0.58, 0.05), std('#56c47f')); lid.position.y = 0.26; gift.add(lid);
   const v1 = mesh(rbox(0.13, 0.72, 0.6, 0.02), rb); v1.position.y = 0.0; gift.add(v1);
   for (const sx of [-1, 1]) { const lp = mesh(new THREE.TorusGeometry(0.1, 0.04, 10, 20), rb); lp.scale.x = 1.35; lp.position.set(sx * 0.13, 0.43, 0.05); lp.rotation.z = sx * 0.4; gift.add(lp); } prop('gift', gift);
@@ -136,16 +141,16 @@ export const LIST = [
     back: (g, p) => { for (let i = 0; i < 18; i++) { const a = i * TAU / 18 + 0.1, q = fr(3 * p + i * 0.37), r0 = 150 + 50 * q; g.strokeStyle = i % 2 ? '#ffc928' : '#ff9a6b'; g.lineWidth = 9; g.lineCap = 'round'; const L = 34 * Math.sin(PI * q); if (L < 8) continue; g.beginPath(); g.moveTo(240 + Math.cos(a) * r0, 205 + Math.sin(a) * r0 * 0.85); g.lineTo(240 + Math.cos(a) * (r0 + L), 205 + Math.sin(a) * (r0 + L) * 0.85); g.stroke(); } } },
   { id: 'eat', text: '开饭啦', c: '#ffb04a',
     pose: p => ({ hop: 0.07 * hump(p, 4), tilt: 0.1 * sin(p, 2), eyes: 'star', brow: 'up', mouth: 'tongue', ears: 0.3 + 0.2 * sin(p, 4), wag: 8, L: [-0.1, -1.2, 0.6, 0.52, 0.42], R: [-0.1, -1.2, 0.6, 0.52, 0.42], show: { bone: [0, 0.42, 0.88, 1.12, 0.08 * sin(p, 2)] } }),
-    fx: (g, p) => { drop(g, 306, 218 + 30 * p, 1.2 * win(p, 0.05, 0.95, 0.2)); star2(g, 64, 110, 1.4 + 0.5 * sin(p, 2), '#ffc928', p * PI / 2); star2(g, 414, 90, 1.3 - 0.5 * sin(p, 2), '#ffc928', p * PI / 2); word(g, '香！', 416, 180, 38, '#ff8fb4', 0.2, 1 + 0.12 * sin(p, 3)); } },
+    fx: (g, p) => { drop(g, 266, 236 + 24 * p, 0.95 * win(p, 0.05, 0.95, 0.2)); star2(g, 64, 110, 1.4 + 0.5 * sin(p, 2), '#ffc928', p * PI / 2); star2(g, 414, 90, 1.3 - 0.5 * sin(p, 2), '#ffc928', p * PI / 2); word(g, '香！', 416, 180, 38, '#ff8fb4', 0.2, 1 + 0.12 * sin(p, 3)); } },
   { id: 'slack', text: '摸鱼中', c: '#7fd6e8',
-    pose: p => ({ lean: -0.05, tilt: 0.1 * sin(p, 2), pitch: 0.03, eyes: 'normal', open: 1, brow: 'up', mouth: 'w', ears: 0.1, wag: 2, L: [-0.35, -1.1, 0.5, 0.56, 0.4], R: [-0.45 + 0.18 * sin(p, 3), -1.25, 0.52, 0.62, 0.44], show: { glass: [0, 0.38, 0.53, 1, 0], fish: [-0.04, 0.38, 0.86, 1, 0.12 * sin(p, 6)] } }),
+    pose: p => ({ lean: -0.05, tilt: 0.1 * sin(p, 2), pitch: 0.03, eyes: 'normal', open: 1, brow: 'up', mouth: 'w', ears: 0.1, wag: 2, L: [-0.35, -1.1, 0.5, 0.56, 0.4], R: [-0.45 + 0.18 * sin(p, 3), -1.25, 0.52, 0.62, 0.44], show: { glass: [0, 0.3, 0.53, 1.16, 0], fish: [-0.04, 0.38, 0.86, 1, 0.12 * sin(p, 6)] } }),
     fx: (g, p) => { const n = (x, y, s, r, c) => at(g, x, y, s, r, () => { g.strokeStyle = g.fillStyle = c; g.lineWidth = 6; g.beginPath(); g.ellipse(-6, 14, 10, 7, -0.3, 0, 7); g.fill(); g.beginPath(); g.moveTo(3, 12); g.lineTo(3, -20); g.quadraticCurveTo(8, -8, 18, -8); g.stroke(); }); for (let i = 0; i < 4; i++) { const q = fr(p + i / 4), s = i % 2 ? 1 : -1; n(240 + s * (150 + 30 * sin(q)), 260 - 200 * q, 1.35 * Math.sin(PI * q), 0.2 * sin(p, 2), ['#ff8fb4', '#5bbcff', '#ffc928', '#b49cff'][i]); } } },
   { id: 'cheer', text: '加油！', c: '#8fe3a0',
     pose: p => ({ hop: 0.13 * hump(p, 4), tilt: 0.12 * sin(p, 2), eyes: 'normal', open: 1, brow: 'angry', mouth: 'laugh', ears: 0.3 + 0.4 * hump(p, 4), wag: 6, pom: true, L: UP(1.75 + 0.5 * sin(p, 2)), R: UP(1.75 - 0.5 * sin(p, 2)) }),
     fx: (g, p) => { spark(g, 88, 70, -2.4, 0.8 + 0.35 * sin(p, 4)); spark(g, 392, 70, -0.75, 0.8 - 0.35 * sin(p, 4)); } },
   { id: 'tired', text: '累瘫了', c: '#b9c4d8',
     pose: p => ({ flat: true, sq: 0.03 * sin(p), tilt: 0.05, pitch: 0.06, eyes: 'dizzy', brow: 'worried', mouth: 'tongue', ears: 0.25, blush: 0.35, wag: 0, L: [1.45, 0, 0.52, 0.44, 0.2], R: [1.45, 0, 0.52, 0.44, 0.2] }),
-    fx: (g, p) => { const q = p; at(g, 250 + 26 * sin(q, 1), 62 + 6 * sin(q, 2), 0.85, 0.12 * sin(q, 1, 0.25), () => {      // 飘出来的小狗魂
+    fx: (g, p) => { const q = p; at(g, 250 + 26 * sin(q, 1), 54 + 5 * sin(q, 2), 0.8, 0.12 * sin(q, 1, 0.25), () => {      // 飘出来的小狗魂
       g.fillStyle = '#eef4ff'; g.strokeStyle = '#8d9cc4'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-34, 0); g.bezierCurveTo(-34, -46, 34, -46, 34, 0); g.quadraticCurveTo(36, 26, 22, 34 + 3 * sin(q, 4)); g.quadraticCurveTo(10, 26, 2, 40); g.quadraticCurveTo(-6, 52, 10, 62); g.quadraticCurveTo(-22, 58, -18, 34); g.quadraticCurveTo(-36, 28, -34, 0); g.stroke(); g.fill();
       for (const s of [-1, 1]) { g.save(); g.translate(s * 34, -18); g.rotate(s * (-0.35 + 0.15 * sin(q, 2))); g.beginPath(); g.ellipse(0, 12, 9, 19, 0, 0, 7); g.stroke(); g.fill(); g.restore(); }
       g.strokeStyle = INK; g.lineWidth = 5; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 14, -4, 7, 0.1 * PI, 0.9 * PI); g.stroke(); } g.fillStyle = INK; g.beginPath(); g.ellipse(0, 7, 5, 4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,130,160,.6)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 24, 10, 6, 4, 0, 0, 7); g.fill(); } }); } },
@@ -157,7 +162,7 @@ export const LIST = [
     fx: (g, p) => { for (let i = 0; i < 9; i++) { const q = fr(p + i * 0.37), x = [40, 92, 398, 446, 58, 424, 104, 382, 30][i]; at(g, x, 20 + 330 * q, win(q, 0, 1, 0.1), 0, () => { g.scale(0.25 + 0.75 * Math.abs(Math.cos(TAU * (2 * q + i * 0.13))), 1); g.fillStyle = '#e89a10'; g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill(); g.fillStyle = '#ffd640'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.fillStyle = '#e89a10'; g.fillRect(-4, -4, 8, 8); }); }
       star2(g, 172, 292, 1.1 * hump(p, 2), '#ffffff'); star2(g, 306, 276, 1.1 * hump(p, 2, 0.5), '#ffffff'); } },
   { id: 'xmas', text: '圣诞快乐', c: '#ff6b6b',
-    pose: p => ({ hop: 0.06 * hump(p, 2), tilt: 0.1 * sin(p), eyes: 'happy', brow: 'up', mouth: 'laugh', ears: 0.2 + 0.15 * sin(p, 2), blush: 0.8, wag: 6, L: [-0.1, -1.2, 0.56, 0.5, 0.42], R: [-0.1, -1.2, 0.56, 0.5, 0.42], show: { santa: [0, 0.72, 0.1, 1, 0.03 * sin(p, 2)], gift: [0, 0.28, 0.9, 0.9, 0.06 * sin(p, 2)] } }),
+    pose: p => ({ hop: 0.06 * hump(p, 2), tilt: 0.1 * sin(p), eyes: 'happy', brow: 'up', mouth: 'laugh', ears: 0.2 + 0.15 * sin(p, 2), blush: 0.8, wag: 6, L: [-0.1, -1.2, 0.56, 0.5, 0.42], R: [-0.1, -1.2, 0.56, 0.5, 0.42], show: { santa: [0, 0.69, 0.1, 1.0, 0.03 * sin(p, 2)], gift: [0, 0.28, 0.9, 0.9, 0.06 * sin(p, 2)] } }),
     fx: (g, p) => {
       at(g, 62, 262, 1, 0.04 * sin(p, 2), () => { g.lineJoin = 'round'; g.fillStyle = '#9a6240'; g.fillRect(-9, 40, 18, 24); for (const [y, w] of [[44, 44], [12, 36], [-18, 27]]) { g.fillStyle = g.strokeStyle = y === 12 ? '#4cb876' : '#36a062'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, y - 44); g.lineTo(w, y); g.lineTo(-w, y); g.closePath(); g.fill(); g.stroke(); }
         [[-20, 36, '#ff6b8c'], [16, 38, '#ffd84a'], [-8, 6, '#8fd0ff'], [14, -2, '#ff6b8c'], [0, -28, '#ffd84a']].forEach(([x, y, c], i) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, 6 + 1.8 * sin(p, 2, i / 5), 0, 7); g.fill(); }); star2(g, 0, -68, 1.5 + 0.25 * sin(p, 2), '#ffc928'); });
