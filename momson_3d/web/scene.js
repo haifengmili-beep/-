@@ -79,7 +79,8 @@ const leaves = []; { const r = rng(5); for (let i = 0; i < 20; i++) { const m = 
 const dust = []; { const r = rng(15); for (let i = 0; i < 45; i++) { const s = .02 + r() * .05; dust.push([plane(s, s, glow, 0, 0, 0, { blending: THREE.AdditiveBlending, opacity: .8 }), r() * 5 - 2.5, r() * 5, r() * 7 - 3, r() * 9]); } }
 
 // ------------------------------------------------ 角色
-const mom = makeCat({ iris: [.46, .60, .16], iris2: [.17, .27, .06], pupil: .070, sun: SUN, off: 0, tailSide: -.03 }), son = makeCat({ iris: [.95, .55, .08], iris2: [.48, .19, .02], pupil: .045, sun: SUN, off: 2.2, tailSide: .03 });
+const CALICO = new URLSearchParams(location.search).get('coat') === 'calico';
+const mom = makeCat({ coat: CALICO ? 1.3 : 0, iris: [.46, .60, .16], iris2: [.17, .27, .06], pupil: .070, sun: SUN, off: 0, tailSide: -.03 }), son = makeCat({ coat: CALICO ? 2.9 : 0, flip: -1, iris: [.95, .55, .08], iris2: [.48, .19, .02], pupil: .045, sun: SUN, off: 2.2, tailSide: .03 });
 mom.grp.position.set(-.80, 0, 0); son.grp.position.set(.80, 0, 0); son.grp.scale.setScalar(1.07); scene.add(mom.grp, son.grp);
 
 // 关键帧插值: [[t, 值], ...]

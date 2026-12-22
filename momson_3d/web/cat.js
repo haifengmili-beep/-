@@ -111,10 +111,11 @@ void main(){
 const FS = `
 precision highp float; precision highp sampler3D;
 in vec3 vR, vRN, vN, vW; in float vH, vAO; out vec4 outC;
-uniform sampler3D uFur; uniform int uHead; uniform vec3 uIris, uIris2, uSun, uHeadPos, uOther; uniform float uPupil;
+uniform sampler3D uFur; uniform int uHead; uniform vec3 uIris, uIris2, uSun, uHeadPos, uOther; uniform float uPupil, uCoat, uFlip; /* uCoat: 0 银虎斑, >0 三花(花斑种子) */
 uniform vec4 uEye; /* open, lid slope, closed curve, lid height */ uniform vec2 uLook; uniform vec3 uMouth; /* curve, open, width */
 #define S(a,b,x) smoothstep(a,b,x)
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+const vec3 cW=vec3(.98,.96,.93), cO=vec3(.93,.52,.17), cOD=vec3(.76,.35,.09), cK=vec3(.17,.145,.15);
 float hash(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -138,6 +139,14 @@ void main(){
     vec2 ec=vec2(ax-.225,p.y-.045); float ring=S(.19,.13,length(ec*vec2(.95,1.25)));
     col=mix(BASE,LIGHT,ring*.7*f); col=mix(col,DARK,stripe*(1.-ring*.6));
     col=mix(col,WHITE,white);
+    if(uCoat>0.){ // 三花脸: 一侧橘(盖过眼睛), 一侧黑(耳朵+额头), 中间和嘴套白
+      float x=p.x*uFlip, w=(noise(p*7.+uCoat)-.5)*.13+(n2-.5)*.035;
+      float og=S(.03,.05,-x+w)*S(-.17,-.13,p.y+w+.35*S(.35,.6,-x)*(-x-.3));
+      float bk=S(.02,.04,x+w)*S(.155,.185,p.y+w*.8+.75*max(0.,x-.36));
+      og=max(og,S(.02,.05,-p.z-.12+w)*step(x,.05)); bk=max(bk,S(.02,.05,-p.z-.12+w)*step(.05,x));
+      vec3 oc=mix(cO,cOD,max(m,ck)*.75);
+      col=mix(mix(cW,oc,og),cK,bk);
+    }
     // 耳朵内侧
     float inner=S(.38,.5,p.y)*S(.25,.55,vRN.z)*S(.15,.0,abs(ax-.40-(p.y-.55)*.32)-.0)*step(.2,ax);
     float ears=S(.45,.55,p.y)*step(.2,ax);
@@ -195,6 +204,15 @@ void main(){
     white=max(white,S(-.5,-.9,vRN.y)*S(.9,1.1,p.y)*step(-1.8,p.z));
     white=max(white,S(.22,.1,ax)*S(1.2,.8,p.y)*.6);
     col=mix(col,WHITE,white);
+    if(uCoat>0.){ // 三花身: 白底 + 大块橘/黑斑, 胸口和爪子留白
+      vec3 q=p*vec3(1.25*uFlip,1.15,1.15)+uCoat*7.3; float w=(n2-.5)*.09;
+      float o1=noise(q)+.35*(noise(q*2.3)-.5)+w, k1=noise(q+31.7)+.35*(noise(q*2.1+9.)-.5)+w;
+      float keep=(1.-bib)*S(.62,.80,p.y+.2*(n1-.5)); float sd=p.x*uFlip;
+      float og=S(.50,.53,o1+.16*S(.0,.5,-sd)), bk=S(.55,.58,k1+.20*S(.0,.5,sd));
+      vec3 oc=mix(cO,cOD,S(.2,.7,sin((p.z*.9+p.y-ax)*15.+n1*4.))*.6);
+      if(p.z<-1.85){ float b=sin(p.z*5.2+uCoat+w*6.); og=S(-.3,-.2,b); bk=S(.35,.45,b); if(p.z<-3.5){bk=1.;} keep=1.; }
+      col=mix(cW,mix(mix(cW,oc,og),cK,bk),keep);
+    }
     // 脚趾缝
   }
   vec4 fx=texture(uFur,vR*3.1); 
@@ -220,7 +238,7 @@ void main(){
 export function makeCat(o) {
   if (!BODY) { geoms(); makeFurTex(); }
   const grp = new THREE.Group();
-  const U = { uFur: { value: furTex }, uTime: { value: 0 }, uIris: { value: new THREE.Color(...o.iris) }, uIris2: { value: new THREE.Color(...o.iris2) }, uPupil: { value: o.pupil }, uSun: { value: o.sun.clone().normalize() },
+  const U = { uFur: { value: furTex }, uTime: { value: 0 }, uIris: { value: new THREE.Color(...o.iris) }, uIris2: { value: new THREE.Color(...o.iris2) }, uPupil: { value: o.pupil }, uCoat: { value: o.coat || 0 }, uFlip: { value: o.flip || 1 }, uSun: { value: o.sun.clone().normalize() },
     uHeadPos: { value: V(0, 0, 0) }, uOther: { value: V(9, 0, 0) }, uEye: { value: new THREE.Vector4(1, 0, 1, 1) }, uLook: { value: new THREE.Vector2() }, uMouth: { value: V(0, 0, .15) } };
   const mk = (G, head) => {
     const g = new THREE.InstancedBufferGeometry(); g.instanceCount = SHELLS;
