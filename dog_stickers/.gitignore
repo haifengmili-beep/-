@@ -1,0 +1,5 @@
+node_modules/
+output/frames/
+output/_*
+output/*.zip
+node_modules
