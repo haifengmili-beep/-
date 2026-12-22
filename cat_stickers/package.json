@@ -1,0 +1,9 @@
+{
+  "name": "cat-eyes-3d",
+  "private": true,
+  "description": "假如你能读懂你家猫咪的眼神 — three.js 3D 版",
+  "dependencies": {
+    "@fontsource/zcool-kuaile": "^5.3.1",
+    "three": "0.165.0"
+  }
+}
