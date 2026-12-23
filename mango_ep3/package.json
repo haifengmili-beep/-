@@ -1,0 +1,6 @@
+{
+  "name": "mango-ep3",
+  "private": true,
+  "description": "墨尔本打工猫 第三集 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
