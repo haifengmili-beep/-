@@ -174,5 +174,5 @@ window.renderAt = t => {
   let i = SH.length - 1; while (i > 0 && t < SH[i].t0 - 1e-6) i--; const lt = t - SH[i].t0; frame(t, i, lt); karaoke(t); ctx.globalAlpha = 1;
   const fl = lt < 0.16 ? (i ? 0.42 : 0.9) * (1 - lt / 0.16) : 0, en = clamp((t - TL.dur + 0.9) / 0.8); if (fl + en > 0) { ctx.fillStyle = `rgba(255,250,242,${Math.max(fl, en)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.97);
 };
-window.renderCover = () => { const i = SH.findIndex(s => s.n === 'grid'); frame(56.55, i, 5.6); title('全世界狗狗大合唱', 1, 9, '#ffe14a', 345, 205); return out.toDataURL('image/jpeg', 0.97); };
+window.renderCover = () => { const i = SH.findIndex(s => s.n === 'grid'); frame(56.55, i, 5.6); title('全世界狗狗大合唱', 1, 9, '#ffe14a', 322, 118); return out.toDataURL('image/jpeg', 0.97); };
 window.READY = true;
