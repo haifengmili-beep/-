@@ -12,3 +12,8 @@ i=0; for f in $O/color/*.gif; do ffmpeg -v error -y -ss 0.5 -i "$f" -frames:v 1 
 ffmpeg -v error -y -framerate 1 -i output/frames/st/ov_%02d.png -vf "tile=4x5:padding=10:margin=10:color=white" -frames:v 1 $O/overview.png
 # 抖音评论区用小图 (240px, 大图发出去会变静态)
 mkdir -p $O/small; for f in $O/color/*.gif; do echo "$f"; done | tr '\n' '\0' | xargs -0 -P 4 -I{} bash -c 'for c in 96 64 48 32; do o="output/stickers/small/$(basename "$1")"; ffmpeg -v error -y -i "$1" -filter_complex "[0]fps=12.5,scale=240:240:flags=area,split[a][b];[a]palettegen=max_colors=$c[p];[b][p]paletteuse=dither=none" -loop 0 "$o"; [ $(stat -c %s "$o") -le 320000 ] && break; done' _ {}
+# 透明底小图 (240px, 抖音用)
+mkdir -p $O/transparent_small
+tiny(){ IFS=$'\t' read -r id n c <<<"$1"; o="output/stickers/transparent_small/透明小图_$n.gif"; for k in 96 64 48 32 24; do ffmpeg -v error -y -framerate 50/3 -i output/frames/st/$id/%02d.png -filter_complex "[0]fps=12.5,scale=240:240:flags=area,split[a][b];[a]palettegen=max_colors=$k:reserve_transparent=1[p];[b][p]paletteuse=dither=none:alpha_threshold=128" -loop 0 "$o"; [ $(stat -c %s "$o") -le 314000 ] && break; done; echo "$k $(stat -c %s "$o") $n"; }
+export -f tiny
+node -e 'require("./output/frames/st/list.json").forEach((x,i)=>console.log([x.id,String(i+1).padStart(2,"0")+"_"+x.who+"_"+x.text].join("\t")))' | tr '\n' '\0' | xargs -0 -P 4 -I{} bash -c 'tiny "$1"' _ {}
