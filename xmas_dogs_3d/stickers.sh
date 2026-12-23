@@ -17,3 +17,8 @@ mkdir -p $O/transparent_small
 tiny(){ IFS=$'\t' read -r id n c <<<"$1"; o="output/stickers/transparent_small/透明小图_$n.gif"; for k in 96 64 48 32 24; do ffmpeg -v error -y -framerate 50/3 -i output/frames/st/$id/%02d.png -filter_complex "[0]fps=12.5,scale=240:240:flags=area,split[a][b];[a]palettegen=max_colors=$k:reserve_transparent=1[p];[b][p]paletteuse=dither=none:alpha_threshold=128" -loop 0 "$o"; [ $(stat -c %s "$o") -le 314000 ] && break; done; echo "$k $(stat -c %s "$o") $n"; }
 export -f tiny
 node -e 'require("./output/frames/st/list.json").forEach((x,i)=>console.log([x.id,String(i+1).padStart(2,"0")+"_"+x.who+"_"+x.text].join("\t")))' | tr '\n' '\0' | xargs -0 -P 4 -I{} bash -c 'tiny "$1"' _ {}
+# 3 秒视频: 用剪映导出成"实况"再发抖音评论区 (GIF 在评论区不会动, 实况图会动)
+mkdir -p $O/live
+live(){ IFS=$'\t' read -r id n c <<<"$1"; ffmpeg -v error -y -stream_loop 1 -framerate 64/3 -i output/frames/st/$id/%02d.png -filter_complex "color=$c:s=1080x1080:r=64/3[b];[0]scale=1000:-1:flags=lanczos[s];[b][s]overlay=40:40:shortest=1,fps=30,format=yuv420p" -c:v libx264 -threads 1 -crf 18 -preset medium -movflags +faststart "output/stickers/live/实况_$n.mp4"; }
+export -f live
+node -e 'const c=["ffd9df","d9ecff","fff0c4","dff3dc","eadfff"];require("./output/frames/st/list.json").forEach((x,i)=>console.log([x.id,String(i+1).padStart(2,"0")+"_"+x.who+"_"+x.text,"0x"+c[i%5]].join("\t")))' | tr '\n' '\0' | xargs -0 -P 4 -I{} bash -c 'live "$1"' _ {}
