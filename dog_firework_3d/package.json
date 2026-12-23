@@ -1,0 +1,6 @@
+{
+  "name": "dog-firework-3d",
+  "private": true,
+  "description": "狗狗为什么怕烟花和打雷 — three.js 横屏 3D 科普",
+  "dependencies": { "three": "0.165.0" }
+}
