@@ -1,0 +1,1 @@
+{ "name": "cook-3d", "private": true, "description": "83岁的妈妈，为什么非要抢着做饭 — three.js 3D 剧情短片", "dependencies": { "three": "0.165.0", "@fontsource/noto-serif-sc": "^5.0.0" } }

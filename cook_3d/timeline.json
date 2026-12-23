@@ -1,0 +1,432 @@
+{
+ "fps": 30,
+ "dur": 145.6,
+ "scenes": [
+  {
+   "n": "hook",
+   "d": 6.4,
+   "x": 0,
+   "caps": [
+    [
+     0.15,
+     3.2,
+     "我越不让她做，\n她越往厨房钻。",
+     "The more I say no, the more she sneaks into the kitchen."
+    ],
+    [
+     3.3,
+     6.3,
+     "站都站不稳，\n还要抢我手里的菜刀。",
+     "She can barely stand, and still fights me for the knife."
+    ]
+   ]
+  },
+  {
+   "n": "busy",
+   "d": 7.8,
+   "x": 0,
+   "caps": [
+    [
+     0.2,
+     2.2,
+     "洗菜，",
+     "Washing the greens,",
+     "big"
+    ],
+    [
+     2.5,
+     4.5,
+     "剥蒜，",
+     "peeling garlic,",
+     "big"
+    ],
+    [
+     4.8,
+     6.2,
+     "递盘子，",
+     "passing plates,",
+     "big"
+    ],
+    [
+     6.2,
+     7.7,
+     "赶都赶不走。",
+     "I couldn’t shoo her away."
+    ]
+   ]
+  },
+  {
+   "n": "sit",
+   "d": 5.2,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.9,
+     "“妈，你坐着歇着，\n我来。”",
+     "“Mom, go sit. I’ve got this.”",
+     "say"
+    ],
+    [
+     3.1,
+     5.1,
+     "“哎，好，好。”",
+     "“All right, all right.”",
+     "say"
+    ]
+   ]
+  },
+  {
+   "n": "wipe",
+   "d": 4.4,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     4.2,
+     "嘴上答应，\n转身又去擦灶台。",
+     "Then she turned around and wiped the stove."
+    ]
+   ]
+  },
+  {
+   "n": "plate",
+   "d": 5.8,
+   "x": 0.5,
+   "caps": [
+    [
+     0.7,
+     3.0,
+     "那天，盘子没端稳。",
+     "That day, the plate slipped."
+    ]
+   ]
+  },
+  {
+   "n": "scold",
+   "d": 8.4,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     3.3,
+     "“说了多少遍，\n不用你弄！”",
+     "“How many times? I don’t need your help!”",
+     "say"
+    ],
+    [
+     4.0,
+     5.4,
+     "“我……”",
+     "“I...”",
+     "say"
+    ],
+    [
+     5.5,
+     8.2,
+     "“我就想帮帮你。”",
+     "“I just wanted to help you.”",
+     "say"
+    ]
+   ]
+  },
+  {
+   "n": "alone",
+   "d": 9.2,
+   "x": 0.6,
+   "caps": [
+    [
+     0.7,
+     3.9,
+     "她没吭声，\n一个人坐回了客厅。",
+     "She said nothing, and went to sit alone."
+    ],
+    [
+     4.5,
+     9.0,
+     "那双忙了一辈子的手，\n忽然不知道往哪儿放。",
+     "Hands that had worked a lifetime had nowhere to go."
+    ]
+   ]
+  },
+  {
+   "n": "afraid",
+   "d": 9.6,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.2,
+     "她不是闲不住，",
+     "It isn’t that she can’t sit still."
+    ],
+    [
+     2.3,
+     4.7,
+     "她是怕自己\n没用了。",
+     "She’s afraid she’s no longer of use.",
+     "big"
+    ],
+    [
+     5.1,
+     7.2,
+     "人老了，\n最怕的不是病，",
+     "What the old fear most is not illness,"
+    ],
+    [
+     7.2,
+     9.5,
+     "是被当成\n多余的人。",
+     "but being one too many.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "lights",
+   "d": 10.0,
+   "x": 0,
+   "caps": [
+    [
+     0.2,
+     3.2,
+     "你说“不用你”，\n在她听来就是：",
+     "You say “I don’t need your help.” She hears:"
+    ],
+    [
+     3.5,
+     5.3,
+     "你老了。",
+     "You’re old.",
+     "big"
+    ],
+    [
+     5.5,
+     7.2,
+     "你不行了。",
+     "You’re no good anymore.",
+     "big"
+    ],
+    [
+     7.4,
+     9.9,
+     "这个家，\n不需要你了。",
+     "This home doesn’t need you.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "dark",
+   "d": 9.4,
+   "x": 0,
+   "caps": [
+    [
+     1.6,
+     4.6,
+     "我推开门，\n她在黑里剥蒜。",
+     "I opened the door. She was peeling garlic in the dark."
+    ],
+    [
+     5.6,
+     9.2,
+     "“这个……\n妈还能干。”",
+     "“This... this I can still do.”",
+     "quote"
+    ]
+   ]
+  },
+  {
+   "n": "kid",
+   "d": 14.2,
+   "x": 0.8,
+   "caps": [
+    [
+     0.8,
+     4.2,
+     "四十多年前，\n抢着帮忙的人是我。",
+     "Forty-odd years ago, I was the one who begged to help."
+    ],
+    [
+     4.5,
+     6.9,
+     "盘子，我也打碎过。",
+     "I broke a plate once, too."
+    ],
+    [
+     7.3,
+     10.4,
+     "“没事，有你在，\n妈省心多了。”",
+     "“It’s all right. You’re such a help to me.”",
+     "say"
+    ],
+    [
+     10.8,
+     14.0,
+     "她从没嫌过\n我碍事。",
+     "She never once said I was in the way.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "chair",
+   "d": 5.4,
+   "x": 0.7,
+   "caps": [
+    [
+     0.8,
+     2.7,
+     "我搬来一把椅子。",
+     "I brought her a chair."
+    ],
+    [
+     2.9,
+     5.3,
+     "“妈，坐这儿。”",
+     "“Mom, sit right here.”",
+     "say"
+    ]
+   ]
+  },
+  {
+   "n": "match",
+   "d": 7.2,
+   "x": 0.4,
+   "caps": [
+    [
+     0.4,
+     2.9,
+     "当年，她把蒜\n放进我手里。",
+     "Once, she put garlic in my hand."
+    ],
+    [
+     3.6,
+     7.0,
+     "“妈，帮我\n剥头蒜。”",
+     "“Mom, peel this for me?”",
+     "say"
+    ]
+   ]
+  },
+  {
+   "n": "need",
+   "d": 7.0,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     3.3,
+     "“没你，我这菜\n做不成。”",
+     "“I can’t make this dish without you.”",
+     "say"
+    ],
+    [
+     4.4,
+     6.8,
+     "“哎！”",
+     "“Coming!”",
+     "quote"
+    ]
+   ]
+  },
+  {
+   "n": "useful",
+   "d": 7.6,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.7,
+     "她抢的，不是活，",
+     "It was never the chores she was fighting for."
+    ],
+    [
+     2.9,
+     7.4,
+     "是“我还有用”\n这四个字。",
+     "It was three words: “I still matter.”",
+     "quote"
+    ]
+   ]
+  },
+  {
+   "n": "dish",
+   "d": 6.0,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.8,
+     "她递过来的\n那盘菜里，",
+     "In the plate she hands you"
+    ],
+    [
+     2.8,
+     5.9,
+     "藏着她\n最后的尊严。",
+     "is the last of her dignity.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "leave",
+   "d": 9.6,
+   "x": 0.6,
+   "caps": [
+    [
+     0.6,
+     3.3,
+     "下次她再抢着做，\n你就让她做。",
+     "Next time she insists, let her."
+    ],
+    [
+     3.6,
+     5.4,
+     "给她留一把椅子，",
+     "Leave her a chair,"
+    ],
+    [
+     5.4,
+     7.1,
+     "留一头蒜，",
+     "a head of garlic,"
+    ],
+    [
+     7.1,
+     9.5,
+     "留一个位置。",
+     "and a place beside you.",
+     "big"
+    ]
+   ]
+  },
+  {
+   "n": "last",
+   "d": 7.4,
+   "x": 0.8,
+   "caps": [
+    [
+     0.8,
+     3.2,
+     "她忙活的不是饭，",
+     "It was never about the meal."
+    ],
+    [
+     3.3,
+     7.2,
+     "是怕你\n不需要她了。",
+     "She’s afraid you no longer need her.",
+     "quote"
+    ]
+   ]
+  },
+  {
+   "n": "end",
+   "d": 5.0,
+   "x": 0.8,
+   "caps": []
+  }
+ ]
+}
