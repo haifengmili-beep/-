@@ -37,7 +37,7 @@ const SCENES = [
   { dur: 10, name: 'bank', scr: '银行流水：消费明细可以遮掉', freeze: [8.2, 1.5, '这条，必须遮掉', RED, 1130],
     cap: [[0.2, '晚上填申请，要交银行流水。', 'That night: the application. They want bank statements.'], [2.5, '还好规定说，消费明细可以遮掉。', "Luckily, you're allowed to black out your spending."], [5.2, '不然中介就知道，', 'Or the agent would find out'], [6.6, '我上个月买了三十个罐头。', 'I bought thirty cans of cat food last month.']] },
   { dur: 10, name: 'ref', scrY: 96, scr: [[0.25, '推荐人：Steve（老板）'], [5.8, '']],
-    cap: [[0.2, '推荐人一栏，我填了 Steve。', 'For my reference, I put Steve.'], [2.6, "他说 You'll be right, mate\n（放心，没问题的），", 'He said: "You\'ll be right, mate."'], [5.5, '然后在推荐信里写：', 'Then he wrote in the letter:'], [7.0, '这只猫周日一个人能开整家店。', '"This cat can run the whole shop alone on a Sunday."']] },
+    cap: [[0.2, '推荐人一栏，我填了 Steve。', 'For my reference, I put Steve.'], [2.6, "他说 You'll be right, mate\n（放心，没问题的）", 'He said: "You\'ll be right, mate."'], [5.5, '然后在推荐信里写：', 'Then he wrote in the letter:'], [7.0, '这只猫周日一个人能开整家店。', '"This cat can run the whole shop alone on a Sunday."']] },
   { dur: 5, name: 'mail', scr: '3 天后',
     cap: [[0.2, '等了三天，邮件终于来了。', 'Three days later, the email finally came.'], [2.6, '我深吸一口气，点开。', 'I took a deep breath and tapped.']] },
   { dur: 7, name: 'unfort', scr: '',
@@ -574,11 +574,11 @@ window.renderAt = (gt) => {
 };
 // 封面: 从队尾往门口看, 整条队伍同时回头盯着镜头; 队尾 (最前景) 是捏着四折纸的芒果
 window.renderCover = () => {
-  labels = []; const t = 1.6; setup('hook', 1.6, 6, t, t); door.rotation.y = -0.75; hemi.intensity = 1.65; const cam = new THREE.Vector3(0.2, 4.0, 27.2);
-  crowd.forEach((c, i) => { const s = i % 2 ? 0.62 : -0.62, z = 18.4 - i * 0.42; if (z < 2) { c.root.visible = false; return; } put(c, s + 0.25 * Math.sin(i * 1.3), 0, z, Math.PI); c.root.rotation.y = 0.25 * Math.sin(i * 2.1); c.update(t, { still: true, expr: 'mid', yaw: -c.root.rotation.y * 0.8, pitch: -0.1 }); });
-  mpos(0.35, 0, 21.3, 0.1); mango.update(t, { outfit: 'tee', tote: true, eyes: 'wide', brow: 'worry', mouth: 'wobble', sweat: true, ears: 0.4, arm: [{ x: -1.25, z: -0.2, bend: -0.3 }, { x: -1.25, z: -0.2, bend: -0.3 }] }); holdSheet(0, t, 0.42, 0.8, 0.8); sunAt(0, 0, 18, 4, 11, 7);
-  camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(cam); camera.lookAt(0.15, 2.7, 18); render3D([0, 1, 18], t); ctx.drawImage(renderer.domElement, 0, 0, W, H);
-  txt('一居室', 540, 370, 200, '#ffe14a', '#5a2a48', 36); txt('八十只猫来看', 540, 560, 128, '#ffffff', '#5a2a48', 28); pill('墨尔本打工猫  第3集', 540, 1640, 50, RED);
+  labels = []; const t = 1.6; setup('hook', 1.6, 6, t, t); door.rotation.y = -0.75; hemi.intensity = 1.65; const cam = new THREE.Vector3(0.3, 5.6, 28.6);
+  crowd.forEach((c, i) => { const s = i % 2 ? 0.62 : -0.62, z = 19.0 - i * 0.5; if (z < 2) { c.root.visible = false; return; } put(c, s + 0.25 * Math.sin(i * 1.3), 0, z, Math.PI); c.root.rotation.y = 0.25 * Math.sin(i * 2.1); c.update(t, { still: true, expr: 'mid', yaw: -c.root.rotation.y * 0.8, pitch: -0.1 }); });
+  mpos(0.75, 0, 20.9, 0.02); mango.update(t, { outfit: 'tee', tote: true, eyes: 'wide', brow: 'worry', mouth: 'wobble', sweat: true, ears: 0.4, arm: [{ x: -1.25, z: -0.2, bend: -0.3 }, { x: -1.25, z: -0.2, bend: -0.3 }] }); holdSheet(0, t, 0.42, 0.8, 0.8); sunAt(0, 0, 18, 4, 11, 7);
+  camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(cam); camera.lookAt(0.1, 2.35, 18); render3D([0, 1, 18], t); ctx.drawImage(renderer.domElement, 0, 0, W, H);
+  txt('一居室', 540, 370, 200, '#ffe14a', '#5a2a48', 36); txt('八十只猫来看', 540, 560, 128, '#ffffff', '#5a2a48', 28); pill('墨尔本打工猫  第3集', 540, 1800, 50, RED);
   return out.toDataURL('image/jpeg', 0.95);
 };
 window.READY = true;

@@ -40,11 +40,12 @@ function serve() {
     const N = Math.round(tl.fps * tl.dur);
     const s = +(args[0] || 0), e = Math.min(+(args[1] || N), N);
     const t0 = Date.now();
-    for (let i = s; i < e; i++) {
+    const step = +(args[2] || 1);   // 交错分帧: frames <start+k> <end> 4, 四个进程负载均匀
+    for (let i = s; i < e; i += step) {
       const f = path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`);
       if (fs.existsSync(f)) continue;
       await save(i / tl.fps, f);
-      if (i % 30 === 0) console.log(`frame ${i}/${e}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+      if (i % 40 < step) console.log(`frame ${i}/${e}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
   }
   await browser.close(); srv.close();
