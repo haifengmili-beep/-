@@ -2,6 +2,7 @@
 // 用无头 Chromium 逐帧渲染 web/scene.js (three.js 3D 场景 + 2D 字幕层).
 //   node render.js preview 3.0 10.5 ...   -> output/_preview_<t>.jpg
 //   node render.js cover                 -> output/cover.jpg
+//   node render.js coverv                -> output/cover_3x4.jpg (3:4 竖版封面)
 //   node render.js frames <start> <end> <step> -> output/frames/f_00000.jpg (帧号区间)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -32,6 +33,7 @@ function serve() {
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
   if (mode === 'cover') { const u = await page.evaluate(() => window.renderCover()); fs.writeFileSync(path.join(ROOT, 'output', 'cover.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
+  else if (mode === 'coverv') { const u = await page.evaluate(() => window.renderCoverV()); fs.writeFileSync(path.join(ROOT, 'output', 'cover_3x4.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
   else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {

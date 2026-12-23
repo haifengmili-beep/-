@@ -175,4 +175,22 @@ window.renderAt = t => {
   const fl = lt < 0.16 ? (i ? 0.42 : 0.9) * (1 - lt / 0.16) : 0, en = clamp((t - TL.dur + 0.9) / 0.8); if (fl + en > 0) { ctx.fillStyle = `rgba(255,250,242,${Math.max(fl, en)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.97);
 };
 window.renderCover = () => { COVER = true; const i = SH.findIndex(s => s.n === 'grid'); frame(56.55, i, 5.6); title('全世界狗狗大合唱', 1, 9, '#ffe14a', 318, 150); return out.toDataURL('image/jpeg', 0.97); };
+// 3:4 竖版封面 (抖音主页网格会把横版封面裁成 3:4): 每国单独整帧渲染再裁进格子, 标题在顶部独占一块
+window.renderCoverV = () => {
+  const i = SH.findIndex(s => s.n === 'grid'), P = 1.5, w = 1080, h = 1440, cw = 340, ch = 336, gp = 12, x0 = (w - 3 * cw - 2 * gp) / 2, y0 = h - 3 * ch - 2 * gp - 18;
+  const CX = { cn: 0.505, jp: 0.505, gb: 0.57, fr: 0.52, de: 0.5, us: 0.51, mx: 0.49, au: 0.22, fi: 0.5 }, BACK = { de: 1.16, us: 1.14, au: 1.12 };
+  frame(56.55, i, 5.6); const vs = VIEWS.slice(0, 9); UI = []; SNOW.px = 1080;
+  const cv = document.createElement('canvas'); cv.width = w * P; cv.height = h * P; const g = cv.getContext('2d'); g.scale(P, P);
+  const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#c4242f'); q.addColorStop(1, '#8c1626'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,226,160,.55)'; for (let k = 0; k < 46; k++) { g.beginPath(); g.arc((k * 389.7) % w, (k * 151.3) % y0, 2 + (k % 3) * 1.6, 0, 7); g.fill(); }
+  vs.forEach((v, n) => {
+    const k = ORDER[n], x = x0 + (n % 3) * (cw + gp), y = y0 + Math.floor(n / 3) * (ch + gp); v.cam.position.z *= BACK[k] || 1; v.cam.updateMatrixWorld();
+    VIEWS = [{ scene: v.scene, cam: v.cam }]; comp.render(); const sw = H * cw / ch, sx = clamp(CX[k] * W - sw / 2, 0, W - sw);
+    g.save(); g.beginPath(); g.roundRect(x, y, cw, ch, 26); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, sx, 0, sw, H, x, y, cw, ch); g.restore();
+    g.strokeStyle = '#f2cd86'; g.lineWidth = 7; g.beginPath(); g.roundRect(x, y, cw, ch, 26); g.stroke();
+    g.font = '46px "Noto Color Emoji"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(C[k].flag, x + 14, y + 38);
+  });
+  ctx.clearRect(0, 0, W, H); title('全世界狗狗', 9, 99, '#ffe14a', 110, 158); title('大合唱', 9, 99, '#ffe14a', 285, 158);
+  g.drawImage(out, W / 2 - w / 2, 0, w, y0, 0, 0, w, y0); return cv.toDataURL('image/jpeg', 0.95);
+};
 window.READY = true;
