@@ -134,7 +134,7 @@ function hidePole(w) { if (w.ball) w.ball.visible = false; if (w.gl) w.gl.intens
 
 // ------------------------------------------------------------------ 九宫格
 const CW = 592, CHH = 333, GX = 18, GY = 14, cell = i => { const c = i % 3, r = Math.floor(i / 3); return [Math.round((W - 3 * CW - 2 * GX) / 2 + c * (CW + GX)), GY + r * (CHH + GY)]; };
-let gridKit; function grid(t, lt) {
+let COVER = false, gridKit; function grid(t, lt) {
   if (!gridKit) {
     const tx = canvasTex(W, H, (g) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#b3202d'); q.addColorStop(1, '#8c1626'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,226,160,.5)'; for (let i = 0; i < 90; i++) { g.beginPath(); g.arc((i * 137) % W, (i * 71) % H, 3, 0, 7); g.fill(); } for (let i = 0; i < 9; i++) { const [x, y] = cell(i); g.fillStyle = '#ffd98a'; g.beginPath(); g.roundRect(x - 5, y - 5, CW + 10, CHH + 10, 32); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.roundRect(x + 3, y + 3, CW - 6, CHH - 6, 26); g.fill(); g.globalCompositeOperation = 'source-over'; } });
     const fs = new THREE.Scene(), oc = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0, 10); oc.position.z = 5; const q = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); fs.add(q);
@@ -145,7 +145,7 @@ let gridKit; function grid(t, lt) {
   if (u > 0 && u < 1) { const X = lerp(-7.6, 7.2, u), Y = 0.5 + 1.0 * Math.sin(Math.PI * u); f.root.position.set(X, Y, 0); f.root.scale.setScalar(0.62); f.root.rotation.set(0, 0.1, 0.2 * Math.cos(Math.PI * u)); f.take(t, { mouth: mouthOf('santa', t) }); trail(G.fly, k => { const a = u - k * 0.32; return V(lerp(-7.6, 7.2, a) - 1.1, 0.95 + 1.0 * Math.sin(Math.PI * clamp(a)), 0); }, 80, t, 0.6); G.fc.position.set(0, 1.2, 10.5); G.fc.lookAt(0, 1.2, 0); VIEWS.push({ scene: G.fly.scene, cam: G.fc, over: 1 }); }
   const p = pup('lead'), cn = one('cane'), up = back((lt - 0.15) / 0.5); place(p, G.lead, 0, -2.6 * (1 - up), 0, 1, 0); p.spec.hatObj.visible = true; p.spec.hatObj.position.set(0.04, 0.53, -0.04); p.spec.hatObj.rotation.y = 0; p.arms[1].add(cn); cn.visible = true; cn.scale.setScalar(1); cn.position.set(0, -0.48, 0.2); cn.rotation.set(2.6, 0, 0.35); p.arms.forEach(a => a.scale.setScalar(1)); if (p.tong) p.tong.visible = false; const b = beat(t);
   p.update(t, { ...groove(t, 1.3), mouth: 0.8 * mouthOf('cn', t), arms: [[-1.5 - 0.4 * Math.sin(Math.PI * b), 0, -0.5], [-2.3 - 0.45 * Math.sin(Math.PI * b + 1), 0, 0.8 + 0.3 * Math.sin(Math.PI * b)]], eyes: Math.floor(b / 4) % 2 ? 'happy' : 'open' }); G.lc.position.set(0, 1.6, 6.6); G.lc.lookAt(0, 1.32, 0); VIEWS.push({ scene: G.lead.scene, cam: G.lc, rect: [W / 2 - 250, 0, 500, 330], over: 1 });
-  L(() => { ORDER.forEach((k, i) => { const [x, y] = cell(i); ctx.globalAlpha = 1; ctx.font = '46px "Noto Color Emoji"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(C[k].flag, x + 16, y + 40); }); title('全世界大合唱', lt - 0.35, 1.9, '#ffe14a', 345, 190); });
+  L(() => { ORDER.forEach((k, i) => { const [x, y] = cell(i); ctx.globalAlpha = 1; ctx.font = '46px "Noto Color Emoji"'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(C[k].flag, x + 16, y + (COVER && i > 2 && i < 6 ? CHH - 40 : 40)); }); title('全世界大合唱', lt - 0.35, 1.9, '#ffe14a', 345, 190); });
 }
 
 // ------------------------------------------------------------------ 2D: 花字 / 气泡 / 国旗 / 汪汪卡拉OK
@@ -174,5 +174,5 @@ window.renderAt = t => {
   let i = SH.length - 1; while (i > 0 && t < SH[i].t0 - 1e-6) i--; const lt = t - SH[i].t0; frame(t, i, lt); karaoke(t); ctx.globalAlpha = 1;
   const fl = lt < 0.16 ? (i ? 0.42 : 0.9) * (1 - lt / 0.16) : 0, en = clamp((t - TL.dur + 0.9) / 0.8); if (fl + en > 0) { ctx.fillStyle = `rgba(255,250,242,${Math.max(fl, en)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.97);
 };
-window.renderCover = () => { const i = SH.findIndex(s => s.n === 'grid'); frame(56.55, i, 5.6); title('全世界狗狗大合唱', 1, 9, '#ffe14a', 322, 118); return out.toDataURL('image/jpeg', 0.97); };
+window.renderCover = () => { COVER = true; const i = SH.findIndex(s => s.n === 'grid'); frame(56.55, i, 5.6); title('全世界狗狗大合唱', 1, 9, '#ffe14a', 318, 150); return out.toDataURL('image/jpeg', 0.97); };
 window.READY = true;
