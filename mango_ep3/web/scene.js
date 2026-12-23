@@ -34,7 +34,7 @@ const SCENES = [
     cap: [[0.2, '窗边有一块阳光，我一眼就看中了。', 'A patch of sun by the window. Love at first sight.'], [2.7, '等我挤过去，', 'By the time I squeezed through,'], [4.0, '上面已经躺了二十只猫。', 'twenty cats were already lying in it.']] },
   { dur: 10, name: 'bribe', scr: [[0.25, '戴金链子的英短'], [4.4, '维州规定：租金按广告价\n不收加价']], freeze: [8.3, 1.5, '鱼干：退回', '#468cd6', 1130],
     cap: [[0.2, '一只戴金链子的英短小声说：', 'A British shorthair in a gold chain whispered:'], [2.0, '我每周多给两条鱼干。', '"I\'ll pay two extra dried fish a week."'], [4.3, '鹦鹉摇摇头：维州不让加价，', 'The cockatoo shook his head: no bidding in Victoria.'], [6.6, '广告写多少就是多少。', 'The advertised rent is the rent.']] },
-  { dur: 10, name: 'bank', scr: '银行流水：消费明细可以遮掉', freeze: [8.2, 1.5, '这条，必须遮掉', RED, 1130],
+  { dur: 10, name: 'bank', scr: '银行流水：消费明细可以遮掉', freeze: [8.2, 1.5, '这条，必须遮掉', RED, 985],
     cap: [[0.2, '晚上填申请，要交银行流水。', 'That night: the application. They want bank statements.'], [2.5, '还好规定说，消费明细可以遮掉。', "Luckily, you're allowed to black out your spending."], [5.2, '不然中介就知道，', 'Or the agent would find out'], [6.6, '我上个月买了三十个罐头。', 'I bought thirty cans of cat food last month.']] },
   { dur: 10, name: 'ref', scrY: 96, scr: [[0.25, '推荐人：Steve（老板）'], [5.8, '']],
     cap: [[0.2, '推荐人一栏，我填了 Steve。', 'For my reference, I put Steve.'], [2.6, "他说 You'll be right, mate\n（放心，没问题的）", 'He said: "You\'ll be right, mate."'], [5.5, '然后在推荐信里写：', 'Then he wrote in the letter:'], [7.0, '这只猫周日一个人能开整家店。', '"This cat can run the whole shop alone on a Sunday."']] },
@@ -402,8 +402,8 @@ function queue(t, snap, camP) {
     let want = Math.atan2(camP.x - x, camP.z - z) - ry; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.5, 1.5); const s = clamp((snap - 0.012 * (i % 5)) / 0.1); const over = snap > 0 ? 0.18 * Math.exp(-snap * 9) * Math.sin(snap * 40) : 0;
     const idle = (a - 0.5) * 2.4 + 0.3 * Math.sin(t * 1.1 + i); c.update(t, { yaw: lerp(idle, want, s) + over, pitch: s > 0.5 ? 0 : 0.1 + 0.2 * d, still: s > 0.5, expr: s > 0.5 ? 'mid' : 'idle', arm: i % 3 === 0 ? [{ x: -1.1 }, { x: -1.1 }] : undefined }); });
 }
-const HOOK_P = new THREE.CatmullRomCurve3([[0, 1.95, -3.7], [0.1, 2.2, 0.6], [1.6, 6.2, 8], [7.5, 8.2, 19], [17, 5.6, 28.5], [22.3, 2.7, 32.6]].map(p => new THREE.Vector3(...p)));
-const HOOK_T = new THREE.CatmullRomCurve3([[0, 1.55, 6], [0, 1.4, 9], [0.6, 0.4, 17], [9, 0.4, 24], [21, 1.2, 24.2], [25.1, 1.7, 24.3]].map(p => new THREE.Vector3(...p)));
+const HOOK_P = new THREE.CatmullRomCurve3([[0, 1.95, -3.7], [0.1, 2.2, 0.6], [1.6, 6.2, 8], [2.0, 8.4, 19], [11.5, 7.2, 29.5], [22.3, 2.7, 32.6]].map(p => new THREE.Vector3(...p)));
+const HOOK_T = new THREE.CatmullRomCurve3([[0, 1.55, 6], [0, 1.4, 9], [0.4, 0.4, 17], [5, 0.4, 25.5], [21, 1.2, 24.2], [25.1, 1.7, 24.3]].map(p => new THREE.Vector3(...p)));
 const holdSheet = (o, t, y = 0.5, z = 0.72, s = 0.62) => { sheet.visible = true; setSheet(o, t); sheet.position.copy(world(mango.torsoG, 0, y, z)); sheet.rotation.set(-0.12, mango.root.rotation.y, 0.03 * Math.sin(t * 3)); sheet.scale.setScalar(s); };
 const POPS = cabs.filter(c => c.type !== 'dish').sort((a, b) => a.T - b.T);
 // lt: 画面时间 (定格时停住), rt: 真实时间 (字幕/盖章用)
@@ -451,16 +451,16 @@ function setup(name, lt, dur, gt, rt, part) {
       break;
     }
     case 'cupboard': {   // 5. 冲进门 → 柜门关上 → 一个接一个弹开 → 洗碗机里是芒果
-      env('flat'); petals.visible = false; push = false; setSky('#a9dccb', '#a9dccb'); warm.intensity = 2.5; warm.position.set(0, 4, 3); sunAt(0, 1, 0, 3, 8, 9); const rush = lt < 2.3; let act = null; POPS.forEach(c => { if (lt >= c.T - 0.12) act = c; });
+      env('flat'); petals.visible = false; push = false; setSky('#a9dccb', '#a9dccb'); warm.intensity = 2.5; warm.position.set(0, 4, 3); sunAt(0, 1, 0, 3, 8, 9); const rush = lt < 2.3; let act = null; POPS.forEach(c => { if (lt >= c.T - 0.04) act = c; });
       cabs.forEach((c) => { let u = clamp((lt - c.T) / 0.16); let o = u <= 0 ? 0 : back(u, 2.4); if (rush && c.type !== 'dish') o = clamp((lt - 0.2) * 6) * (1 - ease(lt, 1.75 + c.cat * 0.05, 1.9 + c.cat * 0.05)); const wob = lt > 2.3 && lt < c.T ? 0.015 * Math.max(0, Math.sin(lt * 23 + c.x * 5)) : 0;
-        if (c.type === 'drawer') c.piv.position.z = (o + wob) * 0.72; else if (c.type === 'dish') { c.piv.rotation.x = o * 1.5; c.g.userData.rack.position.z = o * 0.25; } else c.g.userData.doors.forEach((d, i) => { d.rotation.y = d.userData.s * (o * 1.95 + wob); });
-        if (c.cat >= 0 && lt > 2.2) { const k = crowd[c.cat], s = c.type === 'ward' ? 0.98 : c.type === 'drawer' ? 0.66 : 0.57; const y0 = c.type === 'drawer' ? c.y - 0.55 : c.y + 0.06; const vis = u > 0; if (vis || lt > 2.3) { put(k, c.x, y0, -1.35 + (c.type === 'drawer' ? 0.36 + o * 0.72 : 0.5), 0, s); k.update(gt, { expr: lt - c.T < 0.35 ? 'big' : 'idle', tilt: 0.12 * Math.sin(c.x * 3), pitch: 0, still: false }); k.root.visible = vis; } } });
+        if (c.type === 'drawer') c.piv.position.z = o + wob; else if (c.type === 'dish') { c.piv.rotation.x = o * 1.5; c.g.userData.rack.position.z = o * 0.25; } else c.g.userData.doors.forEach((d, i) => { d.rotation.y = d.userData.s * (o * 1.95 + wob); });
+        if (c.cat >= 0 && lt > 2.2) { const k = crowd[c.cat], s = c.type === 'ward' ? 0.98 : c.type === 'drawer' ? 0.66 : 0.57; const y0 = c.type === 'drawer' ? (c.y > 0.5 ? c.y - 0.25 : c.y - 0.3 - 0.3 * ease(lt, 4.95, 5.15)) : c.y + 0.06; const vis = u > 0; if (vis || lt > 2.3) { put(k, c.x, y0, -1.35 + (c.type === 'drawer' ? 0.5 + o : 0.5), 0, s); k.update(gt, { expr: lt - c.T < 0.35 ? 'big' : 'idle', tilt: 0.12 * Math.sin(c.x * 3), pitch: 0, still: false }); k.root.visible = vis; } } });
       if (rush) crowd.slice(10, 22).forEach((c, i) => { const u = clamp((lt - 0.05 - i * 0.1) / 0.85); if (u <= 0 || u >= 1) return; const t_ = POPS[i % POPS.length]; const x = lerp(i % 2 ? 4.5 : -4.5, t_.x, u), z = lerp(4.5, 0.6, u); put(c, x, Math.abs(Math.sin(u * 9)) * 0.35 + (u > 0.75 ? (u - 0.75) * 4 * Math.max(0, t_.y - 0.4) : 0), z, Math.atan2(t_.x - x, -4), lerp(1, 0.6, clamp(u * 4 - 3))); c.update(gt, { run: true, expr: 'big' }); });
       if (lt > 6.9) { const c = cabs.find(q => q.type === 'dish'); mpos(c.x, c.y + 0.1, -0.62); mango.root.scale.setScalar(0.52); mango.update(gt, { outfit: 'tee', sit: true, eyes: between(lt, 7.6, 7.75) || between(lt, 7.95, 8.1) ? 'closed' : 'normal', mouth: 'flat', open: 1, ears: 0.35, tailAmp: 0, arm: [{ x: 0, z: 0.05 }, { x: 0, z: 0.05 }] }); }
       if (rush) { camPos = [0, 3.7, 17]; camTgt = [0, 1.75, 0]; fov = 32; } else if (lt < 3.62) { camPos = [0, 3.0, lerp(17, 14.5, ease(lt, 2.3, 3.6))]; camTgt = [0, 1.75, 0]; fov = 32; }
-      else if (lt < 6.72 && act) { const cy = act.y + act.h / 2 - (act.type === 'ward' ? 0.9 : 0), u = clamp((lt - act.T + 0.12) / 0.3), d = act.type === 'ward' ? 9.4 : 6.6; camPos = [act.x + 0.5, cy + (act.y > 2 ? -0.1 : 1.1), d - 0.5 * back(u)]; camTgt = [act.x, cy + 0.1, 0]; }
+      else if (lt < 6.72 && act) { const cy = act.y + act.h / 2 - (act.type === 'ward' ? 0.9 : 0), u = clamp((lt - act.T + 0.04) / 0.25), d = act.type === 'ward' ? 9.4 : 6.6; camPos = [act.x + 0.5, cy + (act.y > 2 ? -0.1 : 1.1), d - 0.5 * back(u)]; camTgt = [act.x, cy + 0.1, 0]; }
       else if (lt < 7.0) { camPos = [0, 3.4, 18]; camTgt = [0, 1.75, 0]; fov = 32; } else { const u = back(clamp((lt - 7.0) / 0.35)); camPos = [0.2, 1.9, lerp(8, 5.6, u)]; camTgt = [0, 1.12, -0.4]; }
-      L((r) => { POPS.forEach((c, i) => { if (between(r, c.T, Math.min(c.T + 0.45, POPS[i + 1]?.T ?? 9))) pop('啪！', 300 + (i * 211) % 480, 700 + (i * 57) % 80, 92, [RED, ORANGE, SKY, LAV, MINT][i % 5], r - c.T); }); if (between(r, 7.1, 8.1)) pop('叮——', 540, 700, 100, MINT, r - 7.1); if (between(r, 1.95, 3.5)) pop(r < 2.6 ? '砰！' : '……', 540, 720, 100, INK, r < 2.6 ? r - 1.95 : r - 2.6); });
+      L((r) => { POPS.forEach((c, i) => { if (between(r, c.T, Math.min(c.T + 0.45, (POPS[i + 1]?.T ?? 9) - 0.05))) pop('啪！', i % 2 ? 900 : 180, 640 + (i * 57) % 80, 92, [RED, ORANGE, SKY, LAV, MINT][i % 5], r - c.T); }); if (between(r, 7.1, 8.1)) pop('叮——', 540, 700, 100, MINT, r - 7.1); if (between(r, 1.95, 3.5)) pop(r < 2.6 ? '砰！' : '……', 540, 720, 100, INK, r < 2.6 ? r - 1.95 : r - 2.6); });
       break;
     }
     case 'sun': {   // 6. 一块阳光 → 二十只猫已经躺满
@@ -505,7 +505,7 @@ function setup(name, lt, dur, gt, rt, part) {
     case 'unfort': {   // 11. Unfortunately → 音乐停, 耳朵和樱桃一点点耷拉
       env('living'); warm.intensity = 1.0; lamp.userData.sh.material.emissiveIntensity = 0; petals.visible = sparkle.visible = false; const cut = lt > 3.2, sad = cut ? ease(lt, 3.7, 6.0) : 0; inBox(); hemi.color.set('#dfe4ff'); hemi.intensity = lerp(1.4, 1.1, ease(lt, 0.4, 1.2)); push = true;
       mango.update(gt * 0.3, { outfit: 'tee', sit: true, open: 1, eyes: sad > 0.75 ? 'half' : 'normal', mouth: 'flat', brow: sad > 0.4 ? 'worry' : 'none', ears: sad, droop: sad, lookY: 0.3, tailAmp: 0, arm: [{ x: -1.35, z: -0.12, bend: -0.35 }, { x: -1.35, z: -0.12, bend: -0.35 }] }); phoneM.visible = !cut;
-      if (!cut) { L((r) => { ctx.fillStyle = 'rgba(40,24,56,0.45)'; ctx.fillRect(0, 0, W, H); drawEmail(r); }); camPos = [0, 3.0, 9.6]; camTgt = [0, 1.9, 0]; } else { camPos = [0, 2.6, 7.4]; camTgt = [0, 1.72, 0]; L((r) => { if (r > 5.4) pop('……', 540, 700, 90, INK, r - 5.4); }); }
+      if (!cut) { L((r) => { ctx.fillStyle = 'rgba(40,24,56,0.45)'; ctx.fillRect(0, 0, W, H); drawEmail(r); }); camPos = [0, 3.0, 9.6]; camTgt = [0, 1.9, 0]; } else { camPos = [0, 2.6, 7.4]; camTgt = [0, 1.72, 0]; L((r) => { if (r > 5.4) pop('……', 905, 660, 90, INK, r - 5.4); }); }
       break;
     }
     case 'end': {    // 12. 从里面把盖子一片片合上 → 侧面写着"一居室" → 片尾卡 → 冰箱亮起, 七双眼睛
