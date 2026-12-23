@@ -1,0 +1,12 @@
+#!/bin/bash
+# 各国狗狗表情包: 4 进程渲染 -> output/stickers/{color 彩底,transparent 透明}/*.gif + overview.png
+set -e; cd "$(dirname "$0")"; [ -d node_modules/three ] || npm install
+rm -rf output/frames/st; for r in 0 1 2 3; do node stickers_render.js frames $r 4 & done; wait
+O=output/stickers; rm -rf $O; mkdir -p $O/color $O/transparent
+one(){ IFS=$'\t' read -r id n c <<<"$1"; F=output/frames/st/$id/%02d.png; O=output/stickers
+  ffmpeg -v error -y -framerate 50/3 -i $F -filter_complex "[0]scale=300:300:flags=area,split[a][b];[a]palettegen=max_colors=160:reserve_transparent=1[p];[b][p]paletteuse=dither=none:alpha_threshold=128" -loop 0 "$O/transparent/$n.gif"
+  ffmpeg -v error -y -framerate 50/3 -i $F -filter_complex "[0]scale=400:400:flags=area,split[x][y];[x]drawbox=c=$c:t=fill:replace=1[g];[g][y]overlay=format=gbrp,format=rgb24,split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=none" -loop 0 "$O/color/$n.gif"; }
+export -f one
+node -e 'const l=require("./output/frames/st/list.json"),c=["ffd9df","d9ecff","fff0c4","dff3dc","eadfff"];l.forEach((x,i)=>console.log([x.id,String(i+1).padStart(2,"0")+"_"+x.who+"_"+x.text,"0x"+c[i%5]].join("\t")))' | tr '\n' '\0' | xargs -0 -P 4 -I{} bash -c 'one "$1"' _ {}
+i=0; for f in $O/color/*.gif; do ffmpeg -v error -y -ss 0.5 -i "$f" -frames:v 1 output/frames/st/ov_$(printf %02d $i).png; i=$((i+1)); done
+ffmpeg -v error -y -framerate 1 -i output/frames/st/ov_%02d.png -vf "tile=4x5:padding=10:margin=10:color=white" -frames:v 1 $O/overview.png
