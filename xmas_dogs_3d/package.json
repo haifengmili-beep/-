@@ -1,0 +1,6 @@
+{
+  "name": "xmas-dogs-3d",
+  "private": true,
+  "description": "全世界狗狗汪汪合唱圣诞歌 — three.js 横屏 3D 毛绒动画",
+  "dependencies": { "three": "0.165.0", "@fontsource/zcool-kuaile": "5.3.1" }
+}
