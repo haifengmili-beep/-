@@ -56,7 +56,7 @@ export function makeSleigh() {
 export function makeFlyer(santa, deer) {
   const g = group(), sl = makeSleigh(); g.add(sl); const rein = [0.3, -0.3].map(z => { const m = mesh(ribbonGeo([[0.62, 1.55, z], [1.5, 1.2, z], [2.5, 1.05, z * 1.1], [3.1, 1.0, z * 1.1]], 0.022, 30), '#6b3c26'); g.add(m); return m; });
   return { root: g, sleigh: sl, rein, take(t, a = {}) {
-    g.add(santa.root, deer.root); santa.root.position.set(0.1, 0.5, 0); santa.root.scale.setScalar(0.64); santa.root.rotation.set(0, a.face ?? 0.75, 0); deer.root.position.set(3.0, 0.05 + 0.1 * Math.sin(t * 6), 0); deer.root.rotation.set(0, Math.PI / 2, 0); deer.root.scale.setScalar(1);
+    g.add(santa.root, deer.root); santa.root.visible = deer.root.visible = true; santa.root.position.set(0.1, 0.5, 0); santa.root.scale.setScalar(0.64); santa.root.rotation.set(0, a.face ?? 0.75, 0); deer.root.position.set(3.0, 0.05 + 0.1 * Math.sin(t * 6), 0); deer.root.rotation.set(0, Math.PI / 2, 0); deer.root.scale.setScalar(1);
     santa.update(t, { sit: 1, mouth: a.mouth ?? 0, armL: a.armL ?? [-1.0, 0, 0], armR: a.armR ?? [-2.5 + 0.25 * Math.sin(t * 7), 0, 0.5], ...a.santa }); deer.update(t, { nose: 1, blanket: 1, steps: t * 2, yaw: a.dyaw ?? -0.9, eyes: a.deyes, mouth: a.dmouth ?? 0, ...a.deer });
   } };
 }
