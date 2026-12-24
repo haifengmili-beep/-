@@ -44,6 +44,7 @@ for sh, off, who, zh, en, cps, hl, hold in L:
     lines.append(dict(sh=sh, who=who, zh=zh, en=en, t0=round(t0, 3), t1=round(t, 3), t2=round(t + hold, 3), ch=ch, hl=hl))
 FREEZE = lines[-1]["t1"] + .12            # 说完马上定格, 音乐"咔"一下停住
 for a, b in zip(lines, lines[1:]): a["t2"] = min(a["t2"], b["t0"] - .02)
+for l in lines: l["t2"] = min([l["t2"]] + [t for t, n in SHOTS if t > l["t0"]])      # 字幕不拖过切镜
 HERE = os.path.dirname(os.path.abspath(__file__))
 json.dump(dict(fps=30, dur=DUR, freeze=round(FREEZE, 3), shots=SHOTS, lines=lines), open(os.path.join(HERE, "timeline.json"), "w"), ensure_ascii=False)
 if __name__ == "__main__":
