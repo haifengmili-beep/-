@@ -1,0 +1,6 @@
+{
+  "name": "wish-dogs-3d",
+  "private": true,
+  "description": "小狗的圣诞愿望清单 — three.js 横屏 3D 毛绒动画",
+  "dependencies": { "three": "0.165.0", "@fontsource/zcool-kuaile": "5.3.1" }
+}
