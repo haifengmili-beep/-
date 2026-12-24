@@ -49,8 +49,8 @@ export function fur(geo, color, { len = 0.07, freq = 70, n = 14, curl = 0, bend 
     c0.set(c); col.set([c0.r, c0.g, c0.b], i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aLen', new THREE.BufferAttribute(al, 1));
-  const base = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, color: new THREE.Color(0.86, 0.84, 0.84) })); base.castShadow = base.receiveShadow = true;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, alphaToCoverage: true });
+  const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(0.99, 0.97, 0.97) })); base.castShadow = base.receiveShadow = true;
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true, color: new THREE.Color(1.15, 1.13, 1.13) });
   const un = { uN: { value: n }, uLen: { value: len }, uFreq: { value: freq }, uCurl: { value: curl }, uDark: { value: dark }, uBend: { value: V(...bend) }, uNoise: { value: NOISE } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, un);
@@ -64,8 +64,9 @@ export function fur(geo, color, { len = 0.07, freq = 70, n = 14, curl = 0, bend 
       diffuseColor.rgb *= mix(uDark, 1.0, vH) * (0.9 + 0.16 * nz); diffuseColor.a = al;`);
   };
   m.customProgramCacheKey = () => 'fur';
-  const sh = new THREE.InstancedMesh(geo, m, n); for (let i = 0; i < n; i++) sh.setMatrixAt(i, ID); sh.receiveShadow = true; sh.frustumCulled = false;
-  const g = group(base, sh); return g;
+  const sh = new THREE.InstancedMesh(geo, m, n); for (let i = 0; i < n; i++) sh.setMatrixAt(i, ID); sh.receiveShadow = false; sh.count = Math.ceil(n * 0.75);   // 最里面几层被挡住, 不画; 毛尖不算阴影 (软件渲染太慢), 阴影落在底层
+  sh.frustumCulled = false;
+  const g = group(base, sh); g.userData.un = un; g.userData.len = len; return g;
 }
 export const fball = (c, x, y, z, rx, ry = rx, rz = rx, o = {}) => { const g = fur(ell(rx, ry, rz, o.d ?? 9), c, o); g.position.set(x, y, z); return g; };
 // 沿曲线、半径渐变的管子 (帽子 / 尾巴 / 围巾)

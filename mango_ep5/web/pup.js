@@ -78,7 +78,7 @@ export function makePup(sp) {
   head.add(fur(hg, (p, u) => {
     let c = (s.face && s.face(p, u)) || C(s.base); const f = u.z > 0 ? 1 : 0;
     const bl = f * Math.exp(-(((Math.abs(p.x) - (s.blX ?? 0.5)) / (s.blR ?? 0.125)) ** 2 + ((p.y - (s.blY ?? -0.17)) / (s.blR ? s.blR * 0.72 : 0.085)) ** 2)); c = C(c).lerp(C(s.blush ?? '#ff7f8e'), 0.72 * bl);
-    const e = f * Math.exp(-(((Math.abs(p.x) - (s.eyeX ?? 0.3)) / 0.24) ** 2 + ((p.y - (s.eyeY ?? 0)) / 0.26) ** 2)); return [c, lerp(1, 0.28, Math.max(e, f * smooth((u.z - 0.75) / 0.2)))];
+    const e = f * Math.exp(-(((Math.abs(p.x) - (s.eyeX ?? 0.3)) / 0.27) ** 2 + ((p.y - (s.eyeY ?? 0)) / 0.29) ** 2)); return [c, lerp(1, 0.12, Math.max(e, f * smooth((u.z - 0.75) / 0.2)))];
   }, F));
   // 卷毛 / 刘海团
   for (const q of s.puffs ?? []) head.add(fball(q[4] ?? s.base, q[0], q[1], q[2], q[3], q[3], q[3], { ...F, d: 8 }));
@@ -102,7 +102,9 @@ export function makePup(sp) {
   const ears = [-1, 1].map(k => {
     const pv = group(), S = s.earS, col = typeof s.earCol === 'function' ? s.earCol(k) : s.earCol; let rz, base;
     const tri = (w, h, d, inn) => blob((u, o) => { const q = (u.y + 1) / 2, ww = w * (1 - Math.pow(q, 1.6) * 0.72); o.set(u.x * ww, q * h, u.z * d - (inn ? 0 : 0.0) + 0.02 * q); }, 9);
-    if (s.ear === 'up' || s.ear === 'bat') { const bat = s.ear === 'bat', w = (bat ? 0.29 : 0.23) * S, h = (bat ? 0.68 : 0.46) * S; pv.position.set(k * (s.earX ?? (bat ? 0.52 : 0.43)), s.earY ?? (bat ? 0.3 : 0.4), -0.02); base = -k * (s.earR ?? (bat ? 0.72 : 0.34)); pv.add(fur(tri(w, h, 0.1), p => [mix(col, s.earTip ?? col, (p.y / h - 0.5) * 2.5), 1], Fs)); const i = fur(tri(w * 0.62, h * 0.74, 0.07, 1), s.earIn, { ...Fs, len: 0.02, n: 4 }); i.position.set(0, 0.03, 0.062 + s.len * 0.55); pv.add(i); pv.rotation.y = k * 0.25; }
+    if (s.ear === 'round') { const w = 0.3 * S; pv.position.set(k * (s.earX ?? 0.68), s.earY ?? 0.38, -0.02); base = 0; pv.add(fball(col, 0, 0, 0, w, w, w * 0.55, { ...F, len: s.len * 1.3, d: 9 })); const i = fball(s.earIn, 0, -0.03, w * 0.62, w * 0.6, w * 0.6, w * 0.3, { ...Fs, len: 0.05, d: 7 }); pv.add(i); pv.rotation.y = k * 0.25; }
+    else if (s.ear === 'long') { pv.position.set(k * 0.26, 0.5, -0.02); base = -k * 0.14; const h = 0.95 * S; pv.add(fur(blob((u, o) => o.set(u.x * 0.15, h / 2 + u.y * h / 2, u.z * 0.08), 9), col, Fs)); const i = fur(blob((u, o) => o.set(u.x * 0.085, h / 2 + u.y * h * 0.38, u.z * 0.05), 8), s.earIn, { ...Fs, len: 0.02, n: 4 }); i.position.z = 0.085; pv.add(i); }
+    else if (s.ear === 'up' || s.ear === 'bat') { const bat = s.ear === 'bat', w = (bat ? 0.29 : 0.23) * S, h = (bat ? 0.68 : 0.46) * S; pv.position.set(k * (s.earX ?? (bat ? 0.52 : 0.43)), s.earY ?? (bat ? 0.3 : 0.4), -0.02); base = -k * (s.earR ?? (bat ? 0.72 : 0.34)); pv.add(fur(tri(w, h, 0.1), p => [mix(col, s.earTip ?? col, (p.y / h - 0.5) * 2.5), 1], Fs)); const i = fur(tri(w * 0.62, h * 0.74, 0.07, 1), s.earIn, { ...Fs, len: 0.02, n: 4 }); i.position.set(0, 0.03, 0.062 + s.len * 0.55); pv.add(i); pv.rotation.y = k * 0.25; }
     else if (s.ear === 'flop') { pv.position.set(k * 0.6, 0.3, 0.03); base = k * 0.16; const g = blob((u, o) => { const q = (1 - u.y) / 2; o.set(u.x * 0.085 + k * 0.05, -q * 0.62 * S + 0.05, u.z * lerp(0.11, 0.2, smooth(q * 1.2)) * S); }, 9); const m = fur(g, col, { ...F, len: s.len * 0.9 }); m.rotation.y = -k * 0.35; pv.add(m); }
     else { pv.position.set(k * 0.47, 0.45, 0.05); base = -k * 0.55; const g = blob((u, o) => { const q = (u.y + 1) / 2, f = smooth((q - 0.45) / 0.55); o.set(u.x * 0.2 * (1 - 0.55 * q), q * 0.36 - f * 0.26, u.z * 0.085 + f * 0.26); }, 9); pv.add(fur(g, col, F)); }
     pv.rotation.z = base; head.add(pv); return { pv, base, k };
