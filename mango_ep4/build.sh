@@ -13,6 +13,6 @@ ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wa
   -c:v libx264 -preset medium -crf 17 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=1080:1920:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709" -movflags +faststart \
   -af "acompressor=threshold=-24dB:ratio=3:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=44100,alimiter=limit=0.7:level=false" -ar 44100 -c:a aac -b:a 192k -shortest output/mango_ep4.mp4
 node render.js cover && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos -q:v 2 output/cover_9x16.jpg && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos,crop=1080:1440:0:200 -q:v 2 output/cover_3x4.jpg
-# 聊天里发送用的小文件 (约 30MB)
-ffmpeg -y -v error -i output/mango_ep4.mp4 -c:v libx264 -preset faster -crf 24 -maxrate 6M -bufsize 12M -pix_fmt yuv420p -movflags +faststart -c:a copy output/_mango_ep4_small.mp4
+# 聊天里发送用的小文件 (30MB 以内)
+ffmpeg -y -v error -i output/mango_ep4.mp4 -c:v libx264 -preset medium -crf 25.5 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -movflags +faststart -c:a copy output/_mango_ep4_small.mp4
 echo "done -> output/mango_ep4.mp4"
