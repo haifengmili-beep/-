@@ -21,27 +21,27 @@ await document.fonts.load(`80px ${FONT}`, '猫');
 // freeze [开始, 时长, 盖章字, 颜色, 盖章 y]
 const RED = '#e8455f', INK = '#42263f', PINK = '#e8588a', MINT = '#2ea47c', SKY = '#468cd6', LAV = '#8464c4', ORANGE = '#ef8a2c';
 const SCENES = [
-  { dur: 6, name: 'hook', scrY: 205, scr: [[1.35, '12月25日 下午1:00　38°C']], freeze: [0.85, 0.5, '', RED, 1130],
+  { dur: 6, name: 'hook', scrY: 205, scr: [[1.35, '12月25日 下午1:00　38°C']], 
     cap: [[1.35, '圣诞节，墨尔本三十八度。', 'Christmas Day. Melbourne. 38 degrees.'], [3.0, '我穿了两层毛：', "I'm wearing two coats of fur:"], [4.1, '一层我自己的，\n一层圣诞老人的。', "one is mine, one is Santa's."]] },
-  { dur: 8, name: 'eve', scrY: 205, scr: [[0.25, '昨天'], [2.3, '圣诞节附加费 15%']], freeze: [6.5, 1.4, '毛：+1 层', RED, 1530],
+  { dur: 8, name: 'eve', scrY: 205, scr: [[0.25, '昨天'], [2.3, '圣诞节附加费 15%']], stamp: [6.5, '毛：+1 层', RED, 1530],
     cap: [[0.2, '昨天 Steve 说，圣诞节照常开门，', 'Yesterday Steve said: we open on Christmas.'], [2.3, '菜单加收节假日附加费。', 'With a public holiday surcharge.'], [4.2, '客人多付一点钱，', 'Customers pay a little more.'], [5.8, '我多穿一层毛。', 'I wear a little more fur.']] },
-  { dur: 8, name: 'mirror', scrY: 205, scr: '尺码：袋熊', freeze: [6.4, 1.5, '请轻放', RED, 1530],
+  { dur: 8, name: 'mirror', scrY: 205, scr: '尺码：袋熊', stamp: [6.4, '请轻放', RED, 1530],
     cap: [[0.2, '衣服是 Steve 去年穿的。', 'It was Steve\'s suit last year.'], [2.1, '袋熊是方的，衣服也是方的。', 'Wombats are square. So is the suit.'], [4.7, '我穿上像一个会走路的快递箱。', 'I look like a parcel that can walk.']] },
-  { dur: 7, name: 'morning', scrY: 205, scr: '上午10:00　32°C', freeze: [5.6, 1.3, '全街唯一赢家', ORANGE, 1530],
+  { dur: 7, name: 'morning', scrY: 205, scr: '上午10:00　32°C', stamp: [5.6, '全街唯一赢家', ORANGE, 1530],
     cap: [[0.2, '早上十点，三十二度。', '10 a.m. 32 degrees.'], [2.0, '整条街只有一只猫很开心：', 'Only one cat on the street was happy:'], [4.2, '我们家的无毛猫。', 'our hairless housemate.']] },
-  { dur: 8, name: 'steam', scrY: 205, scr: [[0.3, '上午11:30　35°C'], [2.4, '点单：热 flat white ×12']], freeze: [6.3, 1.5, '胡子：已蒸熟', RED, 1530],
+  { dur: 8, name: 'steam', scrY: 205, scr: [[0.3, '上午11:30　35°C'], [2.4, '点单：热 flat white ×12']], stamp: [6.3, '胡子：已蒸熟', RED, 1530],
     cap: [[0.2, '三十五度，客人点得最多的，', "35 degrees. And the bestseller?"], [2.3, '还是热 flat white（澳白）。', 'Still a HOT flat white.'], [4.3, '每打一杯奶，\n蒸汽都喷在我胡子上。', 'Every jug steams my beard too.']] },
-  { dur: 9, name: 'photo', scrY: 205, scr: '合影区：和圣诞老人拍照', freeze: [7.35, 1.6, '', RED, 1130],
-    cap: [[0.2, '门口还有和圣诞老人合影。', 'There were also photos with Santa.'], [2.3, '小考拉问我，\n你的胡子为什么在滴水？', 'A little koala asked: why is your beard dripping?'], [5.7, '我说，北极化了。', 'I said: the North Pole melted.']] },
+  { dur: 9, name: 'photo', scrY: 205, scr: '合影区：和圣诞老人拍照', 
+    cap: [[0.2, '门口还有和圣诞老人合影。', 'There were also photos with Santa.'], [2.3, '小考拉问我，\n你的胡子为什么在滴水？', 'A little koala asked: why is your beard dripping?'], [4.95, '我说，北极化了。', 'I said: the North Pole melted.']] },
   { dur: 7, name: 'cold', scrY: 205, scr: '冷库 2°C',
     cap: [[0.2, '中午我躲进冷库，', 'At noon I hid in the cool room.'], [2.4, '终于明白，\n我梦游为什么总去开冰箱。', 'Now I know why I sleepwalk to the fridge.']] },
-  { dur: 9, name: 'noon', scrY: 205, scr: '下午1:00　38°C', freeze: [7.5, 1.4, '确诊：热傻了', ORANGE, 1530],
+  { dur: 9, name: 'noon', scrY: 205, scr: '下午1:00　38°C', stamp: [7.5, '确诊：热傻了', ORANGE, 1530],
     cap: [[0.2, '下午一点，三十八度。', '1 p.m. 38 degrees.'], [1.6, 'Steve 往我头上放了块冰，冰没了。', 'Steve put ice on my head. The ice was gone.'], [4.3, '黄雨衣兔子还撑着伞，', 'The raincoat bunny had her umbrella up.'], [6.2, '我觉得她热傻了。', "I think the heat got to her."]] },
-  { dur: 10, name: 'front', scrY: 205, scr: '', freeze: [8.5, 1.45, '更正：她没傻', MINT, 1530],
+  { dur: 10, name: 'front', scrY: 205, scr: '', stamp: [8.5, '更正：她没傻', MINT, 1530],
     cap: [[1.0, '三点，风从海那边吹过来。', '3 p.m. The wind came in from the sea.'], [3.0, '十五分钟，\n三十八度掉到二十一度，', 'In fifteen minutes, 38 dropped to 21.'], [5.4, '还下起了冰雹。', 'Then came the hail.']] },
-  { dur: 9, name: 'hug', scrY: 205, scr: '和圣诞老人取暖：排队中', freeze: [7.4, 1.5, '全街顶流', RED, 1530],
+  { dur: 9, name: 'hug', scrY: 205, scr: '和圣诞老人取暖：排队中', stamp: [7.4, '全街顶流', RED, 1530],
     cap: [[0.2, '上午大家排队跟圣诞老人合影，', 'This morning they queued for photos with Santa.'], [2.6, '下午排队抱圣诞老人取暖。', 'This afternoon they queued to hug him for warmth.'], [5.0, '第一个扑上来的是无毛猫。', 'First in line: the hairless cat.']] },
-  { dur: 11, name: 'back', scrY: 205, scr: '', freeze: [9.4, 1.55, '顶流的是衣服', LAV, 1530],
+  { dur: 11, name: 'back', scrY: 205, scr: '', stamp: [9.4, '顶流的是衣服', LAV, 1530],
     cap: [[0.2, '然后 Steve 拍拍我：', 'Then Steve tapped my shoulder:'], [1.4, 'mate，衣服能还我吗？', '"Mate, can I have the suit back?"'], [5.6, '袋熊穿上正合身，', 'On a wombat, it fits perfectly.'], [7.5, '队伍跟着衣服走了。', 'And the queue left with the suit.']] },
   { dur: 15, name: 'end', scr: '',
     cap: [[0.9, '问题不大。', 'No big deal.'], [2.9, '我本来就穿着一身毛，', "I've had a fur coat all along."], [4.9, '热了一上午，\n下午终于派上用场。', 'Useless all morning. Finally useful this afternoon.'], [8.1, '', '']] },
@@ -326,15 +326,15 @@ function setup(name, lt, dur, gt, rt, part) {
     case 'steam': {   // 5. 反打: 一长串客人都要热的 → 芒果打奶, 蒸汽喷胡子
       if (lt < 3.5) { env('queueS'); hemi.intensity = 1.55; lampOn(0, 4, 3, 4); put(golden, 0, 0.05, 0.55, 0, 0.95); golden.update(gt, { onCounter: true, wag: 1.4, yaw: 0, pitch: 0.05 }); cust.forEach((c, i) => { put(c, (i % 2 ? 1 : -1) * (1.15 + 0.1 * i) + 0.15 * Math.sin(i * 5), 0, -0.9 - i * 0.72, 0.1 * Math.sin(i * 3)); c.root.position.y = 0.16 * i * 0.5; const arm = lt > 1.7 + i * 0.12; c.update(gt + i * 1.3, { expr: 'happy', hop: arm ? 0.5 : 0, talk: arm && i % 2 === 0, arm: arm ? [{ x: 0, z: 0.1 }, { x: 0, z: 2.7 }] : null }); }); const u = ease(lt, 1.5, 2.6); camPos = [0.3, 2.9, 9.4 + 1.2 * u]; camTgt = [0.05, lerp(2.0, 2.25, u), 0]; seen(0.35, 1.65, golden.headG, [0, 1.3, 0], (x, y, a) => bubble('A HOT flat white!\n一杯热的澳白！', x + 60, y - 60, 48, a)); L((r) => { [[1.75, '我也要热的！', 250, 710], [2.0, '热的！', 860, 690], [2.25, '热的 +1', 620, 560], [2.5, '热的！！', 250, 520]].forEach(([T, s, x, y]) => { if (between(r, T, 3.5)) bubble(s, x, y, 44, r - T); }); }); }
       else { env('cafe'); em.visible = true; cafe.userData.menu.visible = false; hemi.intensity = 1.5; lampOn(-0.4, 4, 3, 3); cPhone.visible = false; const a = lt - 3.5, wet = clamp(0.1 + 0.33 * Math.floor(Math.max(0, a + 0.6) / 0.9)), sp = (a + 0.25) % 0.9, on = lt < 6.3 || true; em.position.set(1.12, 1.18, 0.95); mpos(-0.42, 0.42, -0.05, 0.12); mango.update(gt, { ...SANTA, eyes: sp < 0.4 ? 'closed' : 'half', mouth: 'flat', brow: 'flat', beard: Math.min(1, wet), beardTilt: 0.04, sweat: true, yaw: 0.05, arm: [{ x: -1.5, z: -0.1 }, { x: -1.4, z: -0.12 }] }); const h = world(mango.arms[1].children[0], -0.05, -0.55, 0.05); jug.visible = true; jug.position.set(0.36, 1.2 + 0.03 * Math.abs(Math.sin(lt * 9)), 1.22); jug.scale.setScalar(1.5); jug.rotation.set(0, Math.PI, 0.08 * Math.sin(lt * 20)); burst(sp, 0, [0.34, 1.85, 1.25], 30, { v: [-1.0, 0.55, 0.0], spread: 0.7, size: 0.8, life: 0.8, emit: 0.3, op: 0.95 }); burst((lt * 0.8) % 1, 0, [0.3, 2.1, 1.1], 8, { spread: 1.2, size: 0.9, life: 1, emit: 0.6, op: 0.35, seed: 9 }); if (a > 1.4) dripBeard(lt, 4);
-        camPos = [0.12, 2.7, 9.8]; camTgt = [0.05, 1.85, 0]; L((r) => { for (const T of [3.55, 4.15, 5.05, 5.95]) if (between(r, T, T + 0.4)) pop('噗——', 760, 700, 110, SKY, r - T); }); }
+        camPos = [0.12, 2.7, 9.8]; camTgt = [0.05, 1.85, 0]; L((r) => { for (const T of [3.55, 4.15, 5.05, 5.95, 6.85]) if (between(r, T, T + 0.4)) pop('噗——', 760, 700, 110, SKY, r - T); }); }
       break;
     }
     case 'photo': {   // 6. 小考拉揪着胡子问; 一滴水; 停一拍; "北极化了"; 咔嚓
-      env('lane'); HOT(0.4); corner.visible = true; const X = -3.3, drop = 2.0, ans = lt > 5.7; mpos(X, 0.62, 0.15, 0); mango.root.position.y = 0.62; mango.update(gt, { ...SANTA, sit: true, eyes: 'half', open: lt > 4.9 && lt < 5.7 ? 1 : undefined, mouth: ans && lt < 6.6 && Math.sin(lt * 16) > 0 ? 'o' : 'flat', brow: 'flat', beard: 0.9, beardTilt: 0.16 * (lt < 5 ? 1 : 0.4), look: 0.5, lookY: 0.5, yaw: 0.12, pitch: 0.06, arm: [{ x: 0, z: 0.16 }, { x: -0.7, z: 0.12 }] });
+      env('lane'); HOT(0.4); corner.visible = true; const X = -3.3, drop = 2.0, ans = lt > 4.95; mpos(X, 0.62, 0.15, 0); mango.root.position.y = 0.62; mango.update(gt, { ...SANTA, sit: true, eyes: 'half', mouth: ans && lt < 5.9 && Math.sin(lt * 16) > 0 ? 'o' : 'flat', brow: 'flat', beard: 0.9, beardTilt: 0.16 * (lt < 5 ? 1 : 0.4), look: 0.5, lookY: 0.5, yaw: 0.12, pitch: 0.06, arm: [{ x: 0, z: 0.16 }, { x: -0.7, z: 0.12 }] });
       const kx = X + 0.72, kz = 1.22, jump = bounce((lt - 0.05) / 0.5); put(koala, kx, lerp(1.6, 0.72, jump), kz, -0.72, 0.66); koala.update(gt, { pitch: lt > drop ? -0.34 : -0.12, wow: lt > drop + 0.1, talk: between(lt, 2.7, 4.6), tilt: lt > drop ? 0.12 : 0, arm: [{ x: 0, z: 0.2 }, { x: -2.05, z: -0.35 }] }); const nose = world(koala.headG, 0, 0.36, 0.42); if (between(lt, drop - 0.45, drop)) { const u = (lt - drop + 0.45) / 0.45, d = drops[dN++]; d.visible = true; d.scale.set(1.5, 2.2, 1.5); d.position.set(nose.x, lerp(nose.y + 1.0, nose.y, u * u), nose.z + 0.04); }
-      if (between(lt, drop, drop + 0.35)) for (let i = 0; i < 5; i++) { const d = drops[dN++], q = (lt - drop) / 0.35; d.visible = true; d.scale.setScalar(0.7 * (1 - q)); d.position.set(nose.x + (i - 2) * 0.16 * q, nose.y + 0.35 * Math.sin(Math.PI * q), nose.z + 0.1); } if (between(lt, 5.0, 5.7)) drip(world(mango.beard.root, -0.12, -0.62, 0.2), lt - 5.0, 0.7);
-      put(roo, X + 1.95, 0, 0.9, -0.5, 0.72); roo.update(gt, { hop: 1.2, expr: 'happy' }); put(cust[8], X - 1.6, 0, 0.7, 0.6, 0.9); cust[8].update(gt, { expr: 'happy' }); camPos = [X + 0.25, 2.8, 12.6]; camTgt = [X + 0.22, 2.3, 0]; const cl = ease(lt, 4.75, 5.2); if (cl > 0) { camPos = [X + 0.2, 2.75, lerp(12.6, 9.0, cl)]; camTgt = [X + 0.14, 2.3, 0]; }
-      seen(drop, drop + 0.6, koala.headG, [0, 1.0, 0], (x, y, a) => pop('嗒', x + 120, y, 80, SKY, a)); seen(2.6, 5.0, koala.headG, [0, 1.35, 0], (x, y, a) => bubble('你的胡子为什么在滴水？', x + 60, y - 30, 48, a)); seen(5.75, 7.35, mango.headG, [0, 2.0, 0], (x, y, a) => bubble('北极化了。', x - 60, y + 40, 60, a, '#ffe14a'));
+      if (between(lt, drop, drop + 0.35)) for (let i = 0; i < 5; i++) { const d = drops[dN++], q = (lt - drop) / 0.35; d.visible = true; d.scale.setScalar(0.7 * (1 - q)); d.position.set(nose.x + (i - 2) * 0.16 * q, nose.y + 0.35 * Math.sin(Math.PI * q), nose.z + 0.1); } 
+      put(roo, X + 1.95, 0, 0.9, -0.5, 0.72); roo.update(gt, { hop: 1.2, expr: 'happy' }); put(cust[8], X - 1.6, 0, 0.7, 0.6, 0.9); cust[8].update(gt, { expr: 'happy' }); camPos = [X + 0.25, 2.8, 12.6]; camTgt = [X + 0.22, 2.3, 0]; const cl = ease(lt, 4.6, 5.0); if (cl > 0) { camPos = [X + 0.2, 2.75, lerp(12.6, 9.0, cl)]; camTgt = [X + 0.14, 2.3, 0]; }
+      seen(drop, drop + 0.6, koala.headG, [0, 1.0, 0], (x, y, a) => pop('嗒', x + 120, y, 80, SKY, a)); seen(2.6, 4.8, koala.headG, [0, 1.35, 0], (x, y, a) => bubble('你的胡子为什么在滴水？', x + 60, y - 30, 48, a)); seen(4.95, 6.9, mango.headG, [0, 2.0, 0], (x, y, a) => bubble('北极化了。', x - 60, y + 40, 60, a, '#ffe14a'));
       break;
     }
     case 'cold': {   // 7. 冷库: 整只贴在牛奶箱上
@@ -389,20 +389,18 @@ let last3D = '';
 window.renderAt = (gt) => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
   const sc = SCENES[i], name = sc.name, dur = sc.dur, rt = gt - STARTS[i];
-  let lt = rt, fz = 0; const frozen = sc.freeze && rt >= sc.freeze[0] && rt < sc.freeze[0] + sc.freeze[1];
-  if (frozen) { lt = sc.freeze[0] - 1e-3; fz = rt - sc.freeze[0]; }
+  const lt = rt, st = sc.stamp;   // 用户不喜欢定格停顿: 盖章时画面和音乐都不停
   const gtA = STARTS[i] + lt; labels = []; const black = name === 'end' && between(rt, 8.75, 10.9);
   const { camPos, camTgt, push, fov, shake } = setup(name, lt, dur, gtA, rt);
-  let k = push ? 1 - 0.07 * (lt / dur) - 0.14 * (1 - back(lt / 0.45)) : 1; if (frozen && name !== 'hook') k *= 1 - 0.08 * back(fz / 0.3);
-  const sh = frozen ? 0 : shake, T = new THREE.Vector3(...camTgt), pos = new THREE.Vector3(...camPos).sub(T).multiplyScalar(k).add(T), hand = frozen ? 0 : push ? 1 : 0.2;
+  const k = push ? 1 - 0.07 * (lt / dur) - 0.14 * (1 - back(lt / 0.45)) : 1;
+  const sh = shake, T = new THREE.Vector3(...camTgt), pos = new THREE.Vector3(...camPos).sub(T).multiplyScalar(k).add(T), hand = push ? 1 : 0.2;
   pos.x += hand * 0.14 * Math.sin(lt * 0.9 + i) + sh * Math.sin(gt * 53); pos.y += hand * 0.07 * Math.sin(lt * 1.3 + i * 2) + sh * Math.cos(gt * 47);
   camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(pos); camera.lookAt(T);
-  const still = (frozen && fz > 0.36) || black, key = `${name}${still}`; if (!still || key !== last3D) render3D(camTgt, gtA); last3D = key;
-  ctx.filter = frozen && !['hook', 'photo'].includes(name) ? 'saturate(0.6) contrast(1.05)' : 'none'; ctx.drawImage(renderer.domElement, 0, 0, W, H); ctx.filter = 'none';
-  if (frozen && name !== 'hook') { const g = ctx.createRadialGradient(540, 960, 300, 540, 960, 1150); g.addColorStop(0, 'rgba(40,20,50,0)'); g.addColorStop(1, 'rgba(40,20,50,0.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  const still = black, key = `${name}${still}`; if (!still || key !== last3D) render3D(camTgt, gtA); last3D = key;
+  ctx.drawImage(renderer.domElement, 0, 0, W, H);
   labels.forEach(f => f(rt));
-  if (name === 'photo' && rt >= 7.35) polaroid(rt - 7.35);
-  drawScreenText(sc, rt); if (frozen && sc.freeze[2]) stamp(sc.freeze[2], 540, sc.freeze[4], fz - 0.15, sc.freeze[3], 68, -0.07);
+  if (name === 'photo' && rt >= 6.9) polaroid(rt - 6.9);
+  drawScreenText(sc, rt); if (st && rt >= st[0]) stamp(st[1], 540, st[3], rt - st[0], st[2], 68, -0.07);
   if (name === 'end') {
     const d = clamp((rt - 8.0) / 0.7) * (1 - ease(rt, 10.75, 11.1)); if (d > 0) { ctx.fillStyle = `rgba(20,14,36,${0.97 * d})`; ctx.fillRect(0, 0, W, H); }
     if (between(rt, 8.5, 10.95)) { const a = back((rt - 8.5) / 0.45) * (1 - ease(rt, 10.65, 10.9)); ctx.save(); ctx.translate(540, 860); ctx.scale(a, a); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-490, -210, 980, 420, 36); ctx.fill(); txt('墨尔本打工猫  第5集', 0, -118, 66, INK); txt('下集：节礼日大减价', 0, -6, 66, RED); txt('排在我前面的是六个室友', 0, 100, 56, '#8a5a7a'); ctx.restore(); }
