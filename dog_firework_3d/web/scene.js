@@ -325,7 +325,7 @@ function shoot(name, lt, dur, gt, sh, i) {
 function drawShot(i, gt, sh = SHOTS[i], lt = gt - sh.t0) { shoot(sh.name, lt, sh.t1 - sh.t0, gt, sh, i); ctx.drawImage(renderer.domElement, 0, 0); labels.forEach(f => f()); }
 window.renderAt = (gt) => {
   let i = SHOTS.length - 1; while (i > 0 && gt < SHOTS[i].t0) i--;
-  const lt = gt - SHOTS[i].t0; drawShot(i, gt); if (lt < 0.2) { ctx.fillStyle = `rgba(255,250,240,${(i ? 0.35 : 0.6) * (1 - lt / 0.2)})`; ctx.fillRect(0, 0, W, H); }
+  const lt = gt - SHOTS[i].t0; drawShot(i, gt); if (i && lt < 0.2) { ctx.fillStyle = `rgba(255,250,240,${0.35 * (1 - lt / 0.2)})`; ctx.fillRect(0, 0, W, H); }
   txt('动画演绎，仅供科普参考', W - 30, 36, 26, 'rgba(255,255,255,0.95)', 'rgba(66,38,63,0.6)', 5, 'right');
   drawCaption(gt);
   if (gt > TL.dur - 1.0) { ctx.fillStyle = `rgba(255,255,255,${clamp((gt - TL.dur + 1.0) / 1.0)})`; ctx.fillRect(0, 0, W, H); }
