@@ -1,0 +1,9 @@
+{
+  "name": "dog-winter-3d",
+  "private": true,
+  "description": "狗狗冬天要不要穿衣服 — three.js 横屏 3D 毛绒科普",
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "three": "0.165.0"
+  }
+}

@@ -1,0 +1,134 @@
+// 毛茸茸幼犬: 大圆头 + 小圆身子 + 短腿. makePup(spec) -> { root, head, update(t, s) }
+import { THREE, V, clamp, smooth, lerp, std, glow, mesh, group, rbox, ball, cyl, canvasTex, blob, ell, fur, fball, taper, ringGeo } from './lib.js';
+
+export const eyeTex = (iris, deep, mode = 'open', lid = '#caa070', k = 1) => canvasTex(256, 256, (g) => {
+  g.fillStyle = '#1c1013'; g.fillRect(0, 0, 256, 256);
+  const r = g.createRadialGradient(128, 150, 20, 128, 140, 118); r.addColorStop(0, iris); r.addColorStop(0.75, deep); r.addColorStop(1, '#1c1013'); g.fillStyle = r; g.beginPath(); g.ellipse(128, 136, 104, 112, 0, 0, 7); g.fill();
+  g.fillStyle = '#120a0c'; g.beginPath(); g.ellipse(128, 124, 66, 74, 0, 0, 7); g.fill();
+  const b = g.createLinearGradient(0, 160, 0, 250); b.addColorStop(0, 'rgba(255,255,255,0)'); b.addColorStop(1, 'rgba(255,235,215,.35)'); g.fillStyle = b; g.fillRect(0, 150, 256, 106);
+  g.fillStyle = '#fff'; const d = (x, y, a, c) => { g.beginPath(); g.ellipse(x, y, a, c, 0, 0, 7); g.fill(); }; if (mode === 'half') { d(98, 138, 22, 20); d(164, 182, 11, 11); } else { d(92, 78, 35, 38); d(168, 170, 17, 18); d(82, 168, 9, 9); }
+  if (mode === 'half' || mode === 'glare') { const a = mode === 'half' ? 112 : (k < 0 ? 52 : 142), b = mode === 'half' ? 112 : (k < 0 ? 142 : 52); g.fillStyle = lid; g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, b); g.lineTo(0, a); g.fill(); g.strokeStyle = '#241417'; g.lineWidth = 20; g.beginPath(); g.moveTo(-5, a); g.lineTo(261, b); g.stroke(); }
+  if (mode === 'star') { g.fillStyle = '#fff3a8'; const st = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }; g.fillStyle = '#120a0c'; g.beginPath(); g.ellipse(128, 128, 100, 108, 0, 0, 7); g.fill(); g.fillStyle = '#ffe36a'; st(122, 122, 74); g.fillStyle = '#fff'; st(180, 186, 24); st(72, 190, 15); }
+});
+export const EYEG = (() => { const g = new THREE.SphereGeometry(1, 32, 24), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + p.getX(i) * 0.5, 0.5 + p.getY(i) * 0.5); return g; })();
+export const INK = std('#241417', { roughness: 0.35 });
+export const arc = (r, tube, a0, a1) => { const g = new THREE.TorusGeometry(r, tube, 8, 24, a1 - a0); g.rotateZ(a0); return g; };
+const C = c => new THREE.Color(c);
+export const mix = (a, b, k) => C(a).lerp(C(b), clamp(k));
+
+export function santaHat(s = 1, tilt = 1) {
+  const g = group(), red = '#e23a3f';
+  g.add(fur(taper([[0, -0.02, 0], [0, 0.22, 0], [0.1 * tilt, 0.42, 0], [0.34 * tilt, 0.5, 0.02], [0.52 * tilt, 0.36, 0.05]], [0.42, 0.36, 0.25, 0.14, 0.05]), red, { len: 0.02, n: 5, freq: 110, bend: [0, 0, 0] }));
+  const br = fur(ringGeo(0.42, 0.095), '#fffaf2', { len: 0.05, n: 9, freq: 60 }); g.add(br);
+  const pom = fball('#fffaf2', 0.55 * tilt, 0.27, 0.06, 0.11, 0.11, 0.11, { len: 0.05, n: 8 }); g.add(pom);
+  g.scale.setScalar(s); g.userData.pom = pom; return g;
+}
+export function beanie(c1, c2) {
+  const g = group(), t = blob((u, o) => o.set(u.x * 0.6, Math.max(u.y, -0.1) * 0.5, u.z * 0.58), 24);
+  g.add(fur(t, p => [Math.floor((p.y + 1) * 9) % 2 ? c1 : c2, 1], { len: 0.025, n: 5, freq: 110, bend: [0, 0, 0] })); const b = fur(ringGeo(0.57, 0.085, 1.3), c1, { len: 0.03, n: 6, freq: 95 }); b.position.y = -0.03; g.add(b);
+  g.add(fball(c2, 0, 0.54, 0, 0.14, 0.14, 0.14, { len: 0.07, n: 9 })); return g;
+}
+export function bow(c, s = 1) {
+  const g = group(), m = std(c, { roughness: 0.5 }); for (const k of [-1, 1]) { const w = mesh(blob((u, o) => { const t = Math.abs(u.x); o.set(k * (0.2 + u.x * 0.2 * k), u.y * (0.08 + 0.13 * clamp((u.x * k + 1) / 2)), u.z * 0.09); }, 8), m); w.rotation.z = k * 0.18; g.add(w); }
+  g.add(ball(m, 0, 0, 0.03, 0.075, 0.085, 0.08)); g.scale.setScalar(s); return g;
+}
+export function scarf(c, R = 0.36, side = 0.2) {
+  const g = group(); g.add(fur(ringGeo(R, 0.105), c, { len: 0.025, n: 5, freq: 100, bend: [0, 0, 0] }));
+  const t = fur(taper([[0, 0, 0], [0.02, -0.16, 0.05], [0.04, -0.38, 0.04]], [0.09, 0.1, 0.11]), c, { len: 0.025, n: 5, freq: 100, bend: [0, 0, 0] }); t.scale.z = 0.55; t.position.set(side, -0.04, R + 0.03); g.add(t); return g;
+}
+
+/** spec: base, belly(白), muz, earIn, ear: up|bat|flop|tip, earCol, len(毛长), curl, face(p,u)->color|null, body(p)->color|null,
+ *  pose: sit|stand, L(站姿身长), leg, tail: curl|fluff|whip|stub, iris/deep, hat, neck, coat(颜色函数: 毛衣), eye(大小) */
+export function makePup(sp) {
+  const s = { belly: '#fff6e8', earIn: '#ffb9b4', len: 0.075, curl: 0, pose: 'sit', L: 0.62, leg: 0.3, tail: 'fluff', iris: '#b5713a', deep: '#5a2e18', eye: 1, earS: 1, muzS: 1, freq: 74, ...sp };
+  s.muz ??= s.belly; s.earCol ??= s.base; const F = { len: s.len, curl: s.curl, freq: s.freq, n: 14 }, Fs = { ...F, len: s.len * 0.6, n: 8 };
+  const root = group(), hop = group(); root.add(hop); const sit = s.pose === 'sit';
+  // ---- 身体
+  const bodyG = group(); hop.add(bodyG); const coat = s.coat;
+  const bcol = (p, chest) => { const c = s.body && s.body(p); return c || (chest ? mix(s.base, s.belly, smooth((chest - 0.35) / 0.25)) : C(s.base)); };
+  let neckY, neckZ, coatM = null;
+  if (sit) {
+    const g = blob((u, o) => { const k = (u.y + 1) / 2, r = lerp(0.56, 0.38, smooth(k * 1.05)); o.set(u.x * r, 0.5 + u.y * 0.52, u.z * r * 0.92 + 0.03); });
+    bodyG.add(fur(g, (p, u) => [bcol(p, u.z * 1.05 - Math.abs(u.x) * 0.75), coat && p.y > 0.22 ? 0.12 : 1], F)); neckY = 0.98; neckZ = 0.04;
+    if (coat) { const c = blob((u, o) => { const y = lerp(0.2, 1.0, (u.y + 1) / 2), k = (y - 0.0) / 1.04, r = lerp(0.56, 0.38, smooth(k * 1.05)) + 0.055, e = Math.sqrt(Math.max(0, 1 - ((y - 0.5) / 0.6) ** 2)); o.set(u.x * r, y, u.z * r * 0.92 + 0.03); }, 30); coatM = (fur(c, (p, u) => [coat(p, u), 1], { len: 0.022, n: 5, freq: 110, bend: [0, 0, 0] })); bodyG.add(coatM); }
+  } else {
+    const H = s.leg + 0.3, g = blob((u, o) => { const w = (s.bw ?? 0.36) * (1 + 0.08 * Math.cos(u.z * 5)); const e = Math.sign(u.z) * Math.pow(Math.abs(u.z), 0.8); o.set(u.x * w, H + u.y * (s.bh ?? 0.34) * (s.tuck && u.y < 0 ? 1 - s.tuck * smooth((0.2 - u.z) / 0.8) : 1), e * s.L); });
+    bodyG.add(fur(g, (p, u) => [bcol(p, u.y < -0.2 || (u.z > 0.6 && u.y < 0.4) ? 0.35 + clamp(Math.max(-u.y - 0.2, u.z - 0.6)) : 0), coat && Math.abs(u.z) < 0.62 ? 0.1 : 1], F)); neckY = H + 0.26; neckZ = s.L * 0.86;
+    if (coat) { const c = blob((u, o) => { const z = u.z * s.L * 0.72, w = (s.bw ?? 0.36) * 1.08 + 0.035 + (s.loose ?? 0); const q = Math.min(1, Math.sqrt(1 - u.z * u.z) * 2.2) / Math.max(1e-3, Math.hypot(u.x, u.y)); o.set(u.x * q * w, H + u.y * q * ((s.bh ?? 0.34) + 0.045 + (s.loose ?? 0)), z + 0.06); }, 30); coatM = (fur(c, (p, u) => [coat(p, u), 1], { len: 0.022, n: 5, freq: 110, bend: [0, 0, 0] })); bodyG.add(coatM); }
+  }
+  // ---- 腿 / 爪: 手臂可抬
+  const sock = s.sock ?? s.belly, sleeve = coat && !s.vest && (p => coat(p, V(0, 0, 0)));
+  const limb = (len, r, x, y, z) => { const pv = group(); pv.position.set(x, y, z); const g = blob((u, o) => { const k = (1 - u.y) / 2; o.set(u.x * r * lerp(1, 0.92, k), -len / 2 + u.y * (len / 2 + r * 0.5), u.z * r * lerp(1, 0.95, k)); }, 8); pv.add(fur(g, p => [mix(sleeve && p.y > -len * 0.6 ? sleeve(p) : s.base, sock, sleeve && p.y > -len * 0.6 ? 0 : (-p.y / len - 0.45) * 5), 1], Fs)); pv.add(fball(sock, 0, -len, r * 0.35, r * 1.18, r * 0.82, r * 1.35, { ...Fs, d: 7 })); for (const k of [-1, 1]) { const d = ball(std(s.toe ?? '#d9b3a2'), k * r * 0.38, -len - r * 0.05, r * 1.72, 0.011, r * 0.36, 0.012); d.castShadow = false; pv.add(d); } if (s.boot) { const bm = std(s.boot, { roughness: 0.55 }), h = Math.min(0.2, len * 0.7); pv.add(cyl(r * 1.22, r * 1.3, h, bm, 0, -len + h * 0.45, 0.01), ball(bm, 0, -len, r * 0.42, r * 1.36, r * 0.98, r * 1.62), mesh(new THREE.TorusGeometry(r * 1.22, r * 0.16, 8, 24).rotateX(Math.PI / 2), std(s.bootTrim ?? '#7d8494'), 0, -len + h * 0.95, 0.01)); } return pv; };
+  let arms, legs = [];
+  if (sit) {
+    arms = [-1, 1].map(k => limb(0.46, 0.125, k * 0.25, 0.6, 0.33)); hop.add(...arms);
+    for (const k of [-1, 1]) { hop.add(fball(s.base, k * 0.4, 0.2, 0.12, 0.2, 0.22, 0.3, { ...Fs, d: 7 })); const f = fball(sock, k * 0.44, 0.085, 0.42, 0.13, 0.1, 0.2, { ...Fs, d: 7 }); f.rotation.y = k * 0.3; hop.add(f); }
+  } else { const Lg = s.leg + 0.06; arms = [-1, 1].map(k => limb(Lg, s.lr ?? 0.12, k * (s.bw ?? 0.36) * 0.56, Lg + 0.09, s.L * 0.62)); legs = [-1, 1].map(k => limb(Lg, s.lr ?? 0.125, k * (s.bw ?? 0.36) * 0.56, Lg + 0.09, -s.L * 0.62)); hop.add(...arms, ...legs); }
+  // ---- 尾巴
+  const tail = group(); tail.position.set(0, sit ? 0.28 : s.leg + 0.45, sit ? -0.42 : -s.L * 0.88); hop.add(tail);
+  { const tc = s.tailCol ?? s.base, tip = s.tailTip ?? tc, tf = pts => fur(taper(...pts), (p) => [mix(tc, tip, (p.y - 0.28) * 5), 1], { ...F, len: s.len * (s.tail === 'whip' ? 0.6 : 1.5) });
+    if (s.tail === 'curl') tail.add(tf([[[0, 0, 0], [0, 0.26, -0.16], [0.03, 0.46, 0], [0.08, 0.36, 0.17], [0.11, 0.2, 0.1]], [0.1, 0.15, 0.15, 0.12, 0.05]]));
+    else if (s.tail === 'fluff') tail.add(tf([[[0, 0, 0], [0, 0.14, -0.22], [0, 0.4, -0.34], [0, 0.62, -0.28]], [0.07, 0.13, 0.15, 0.05]]));
+    else if (s.tail === 'whip') tail.add(tf([[[0, 0, 0], [0, 0.12, -0.2], [0, 0.34, -0.32], [0, 0.54, -0.3]], [0.07, 0.065, 0.05, 0.03]]));
+    else if (s.tail === 'pom') { tail.add(tf([[[0, 0, 0], [0, 0.2, -0.1], [0, 0.34, -0.14]], [0.05, 0.05, 0.05]])); tail.add(fball(tc, 0, 0.44, -0.16, 0.17, 0.17, 0.17, F)); }
+    else tail.add(fball(tc, 0, 0.05, -0.04, 0.13, 0.13, 0.13, F)); }
+  // ---- 头
+  const neck = group(); neck.position.set(0, neckY, neckZ); hop.add(neck); if (s.neck) { const n = s.neck(); n.position.set(0, sit ? -0.06 : -0.08, sit ? 0.0 : -0.02); if (!sit) n.rotation.x = 0.5; if (sit) n.position.y = -0.09; neck.add(n); }
+  if (s.neckR) { const nk = s.nk ?? 0.49; neck.add(fur(taper([[0, -0.2, -0.1], [0, 0.02, 0.0], [0, nk - 0.25, (s.nz ?? 0.16) - 0.02]], [s.neckR * 1.35, s.neckR * 1.05, s.neckR]), s.base, Fs)); }
+  const head = group(); head.position.set(0, s.nk ?? 0.49, sit ? 0.06 : (s.nz ?? 0.16)); neck.add(head);
+  const RX = s.RX ?? 0.76, RY = s.RY ?? 0.665, RZ = s.RZ ?? 0.655, hx = RX / 0.76;
+  const hg = blob((u, o) => { const ch = 1 + 0.07 * Math.exp(-((u.y + 0.35) ** 2) * 6) * Math.abs(u.x); o.set(u.x * RX * ch, u.y * RY, u.z * RZ); }, 20);
+  head.add(fur(hg, (p, u) => {
+    let c = (s.face && s.face(p, u)) || C(s.base); const f = u.z > 0 ? 1 : 0;
+    const bl = f * Math.exp(-(((Math.abs(p.x) - 0.5 * hx) / 0.125) ** 2 + ((p.y + 0.17) / 0.085) ** 2)); c = C(c).lerp(C(s.blush ?? '#ff7f8e'), 0.72 * bl);
+    const e = f * Math.exp(-(((Math.abs(p.x) - 0.3 * hx) / 0.24) ** 2 + ((p.y - 0.0) / 0.26) ** 2)); return [c, lerp(1, 0.28, Math.max(e, f * smooth((u.z - 0.75) / 0.2)))];
+  }, F));
+  // 卷毛 / 刘海团
+  for (const q of s.puffs ?? []) head.add(fball(q[4] ?? s.base, q[0], q[1], q[2], q[3], q[3], q[3], { ...F, d: 8 }));
+  // 嘴套
+  const M = s.muzS, muz = group(); muz.position.set(0, -0.2 * RY / 0.665, 0.52 * RZ / 0.655); head.add(muz);
+  muz.add(fur(blob((u, o) => o.set(u.x * 0.255 * M * (s.muzW ?? 1) * (1 - 0.1 * u.y), u.y * 0.165 * M, u.z * 0.225 * (s.muzL ?? 1)), 10), s.muz, { ...Fs, len: s.len * 0.32, n: 6 }));
+  const mz = 0.225 * (s.muzL ?? 1), nose = ball(std(s.nose ?? '#2a1a1d', { roughness: 0.22 }), 0, 0.095 * M, mz * 0.93, 0.082, 0.06, 0.055); muz.add(nose); const nh = ball(new THREE.MeshBasicMaterial({ color: '#fff' }), -0.024, 0.122 * M, mz * 0.93 + 0.046, 0.02, 0.011, 0.008); nh.castShadow = false; muz.add(nh);
+  const lip = std(s.lip ?? '#5a3230', { roughness: 0.6 }), my = -0.005 * M, zf = mz + 0.012;
+  const line = mesh(new THREE.CapsuleGeometry(0.0085, 0.035, 4, 8), lip, 0, my + 0.018, zf); const w1 = mesh(arc(0.052, 0.0095, Math.PI * 1.05, Math.PI * 2), lip, -0.052, my, zf - 0.004), w2 = mesh(arc(0.052, 0.0095, Math.PI, Math.PI * 1.95), lip, 0.052, my, zf - 0.004); w1.rotation.y = -0.18; w2.rotation.y = 0.18; muz.add(line, w1, w2);
+  const mouth = group(); mouth.position.set(0, my - 0.038, zf - 0.022); muz.add(mouth);
+  const mo = ball(std('#8e2c42', { roughness: 0.6 }), 0, -0.5, 0, 1, 1, 1), tg = ball(std('#ff8fa3', { roughness: 0.4 }), 0, -0.72, 0.35, 0.68, 0.42, 0.8); mouth.add(mo, tg);
+  const jaw = fball(s.muz, 0, 0, 0, 0.135 * M, 0.07, 0.13, { ...Fs, len: s.len * 0.3, n: 5, d: 7 }); muz.add(jaw);
+  // 眼睛
+  const EM = {}, em = (m, k) => EM[m + (m === 'glare' ? k : '')] ??= new THREE.MeshBasicMaterial({ map: eyeTex(s.iris, s.deep, m, s.lid ?? '#' + mix(s.base, '#7a4a35', 0.25).getHexString(), k) }), E = s.eye, eyes = [-1, 1].map(k => {
+    const g = group(), x = 0.3 * k * hx; g.position.set(x, 0.015, RZ * Math.sqrt(1 - (x / RX) ** 2) - 0.0); g.rotation.set(-0.02, k * 0.36, 0);
+    const o = new THREE.Mesh(EYEG, em('open', k)); o.scale.set(0.132 * E, 0.158 * E, 0.065); const hp = mesh(arc(0.1, 0.02, 0.14 * Math.PI, 0.86 * Math.PI), INK, 0, -0.05, 0.045), sl = mesh(arc(0.1, 0.018, 1.16 * Math.PI, 1.84 * Math.PI), INK, 0, 0.06, 0.045); g.add(o, hp, sl);
+    head.add(g); return { g, o, hp, sl, k };
+  });
+  const brows = [-1, 1].map(k => { const b = fball(s.brow ?? mix(s.base, '#fff', 0.35), k * 0.24 * hx, 0.27, 0.555 * RZ / 0.655, 0.055, 0.03, 0.03, { len: 0.02, n: 4, d: 5 }); b.rotation.z = -k * 0.15; b.visible = s.brow !== null; head.add(b); return b; });
+  // 耳朵
+  const ears = [-1, 1].map(k => {
+    const pv = group(), S = s.earS, col = typeof s.earCol === 'function' ? s.earCol(k) : s.earCol; let rz, base;
+    const tri = (w, h, d, inn) => blob((u, o) => { const q = (u.y + 1) / 2, ww = w * (1 - Math.pow(q, 1.6) * 0.72); o.set(u.x * ww, q * h, u.z * d - (inn ? 0 : 0.0) + 0.02 * q); }, 9);
+    if (s.ear === 'up' || s.ear === 'bat') { const bat = s.ear === 'bat', w = (bat ? 0.29 : 0.23) * S, h = (bat ? 0.68 : 0.46) * S; pv.position.set(k * (s.earX ?? (bat ? 0.52 : 0.43)), s.earY ?? (bat ? 0.3 : 0.4), -0.02); base = -k * (s.earR ?? (bat ? 0.72 : 0.34)); pv.add(fur(tri(w, h, 0.1), p => [mix(col, s.earTip ?? col, (p.y / h - 0.5) * 2.5), 1], Fs)); const i = fur(tri(w * 0.62, h * 0.74, 0.07, 1), s.earIn, { ...Fs, len: 0.02, n: 4 }); i.position.set(0, 0.03, 0.062 + s.len * 0.55); pv.add(i); pv.rotation.y = k * 0.25; }
+    else if (s.ear === 'flop') { pv.position.set(k * (0.6 + (s.earOut ?? 0)), 0.3, 0.03 + (s.earOut ?? 0) * 1.2); base = k * (0.16 + (s.earOut ?? 0) * 1.6); const g = blob((u, o) => { const q = (1 - u.y) / 2; o.set(u.x * 0.085 + k * 0.05, -q * 0.62 * S + 0.05, u.z * lerp(0.11, s.earW ?? 0.2, smooth(q * 1.2)) * S); }, 9); const m = fur(g, col, { ...F, len: s.len * 0.9 }); m.rotation.y = -k * 0.35; pv.add(m); }
+    else { pv.position.set(k * 0.47, 0.45, 0.05); base = -k * 0.55; const g = blob((u, o) => { const q = (u.y + 1) / 2, f = smooth((q - 0.45) / 0.55); o.set(u.x * 0.2 * (1 - 0.55 * q), q * 0.36 - f * 0.26, u.z * 0.085 + f * 0.26); }, 9); pv.add(fur(g, col, F)); }
+    pv.position.multiply(V(hx, RY / 0.665, 1)); if (s.earK) pv.scale.setScalar(s.earK); pv.rotation.z = base; head.add(pv); return { pv, base, k };
+  });
+  if (s.hat) { const h = s.hat(); head.add(h); s.hatObj = h; }
+  if (s.extra) s.extra(head, hop);
+  root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+
+  const seed = sp.seed ?? 1;
+  function update(t, a = {}) {
+    const m = clamp(a.mouth ?? 0), wag = a.wag ?? 0.6, per = 2.7 + (seed * 0.37) % 1.3, bt = (t + seed * 1.7) % per, bl = a.eyes && a.eyes !== 'open' && !a.blink ? 1 : 1 - clamp(1 - Math.abs(bt - 0.09) / 0.09);
+    const br = Math.sin(t * 2.6 + seed), fl_ = a.flat ?? 0; bodyG.scale.set((1 + 0.012 * br) * (1 + 0.45 * fl_), (1 + 0.01 * br) * (1 - 0.55 * fl_), (1 + 0.012 * br) * (1 + 0.45 * fl_));
+    const sq = a.squash ?? 0; hop.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5); hop.position.y = a.hop ?? 0; hop.rotation.z = a.lean ?? 0; hop.rotation.y = a.twist ?? 0;
+    neck.rotation.set(a.pitch ?? 0, a.yaw ?? 0, (a.tilt ?? 0)); head.scale.set((1 - 0.015 * m) * (1 + 0.14 * fl_), (1 + 0.025 * m) * (1 - 0.2 * fl_), 1);
+    const ey0 = a.eyes ?? 'open', md = ['half', 'glare', 'star'].includes(ey0) ? ey0 : 'open', ey = ey0 === 'happy' || ey0 === 'shut' ? ey0 : 'open'; for (const e of eyes) { e.o.material = em(md, e.k); e.o.visible = ey === 'open' && bl > 0.12; e.o.scale.y = 0.158 * E * Math.max(bl, 0.12) * (1 + 0.06 * (a.wide ?? 0)); e.hp.visible = ey === 'happy'; e.sl.visible = ey === 'shut' || (ey === 'open' && bl <= 0.12); }
+    for (const b of brows) { b.position.y = 0.27 + 0.05 * m + (a.browUp ?? 0) * 0.05; b.rotation.z = -Math.sign(b.position.x) * (0.15 - 0.6 * (a.browIn ?? 0)); }
+    const oo = a.round ?? 0, mw = lerp(lerp(0.03, 0.075, m), 0.055, oo), mh = lerp(0.0, lerp(0.078, 0.085, oo), m); mouth.visible = m > 0.04; mouth.scale.set(mw, Math.max(mh, 1e-3), 0.05); tg.visible = oo < 0.5; w1.visible = w2.visible = oo < 0.5 || m < 0.3; jaw.position.set(0, -0.105 * M - mh * 1.25, mz * 0.42);
+    const fl = Math.max(0, Math.sin(t * 1.3 + seed * 2)) ** 16 * Math.sin(t * 40) * 0.16; for (const e of ears) { const q = 0.05 * Math.sin(t * 2.3 + e.k + seed) + (e.k > 0 ? fl : 0) + 0.1 * m; e.pv.rotation.z = e.base + e.k * ((s.ear === 'flop' ? 1 : -1) * q) + (a.earBack ? e.k * -0.5 * a.earBack : 0) + (a.perk ? e.k * 0.2 * a.perk : 0); }
+    tail.rotation.z = Math.sin(t * 13 + seed) * 0.55 * wag; tail.rotation.y = Math.sin(t * 13 + seed) * 0.3 * wag;
+    const A = a.arms ?? [0, 0]; arms.forEach((p, i) => { const q = A[i]; if (Array.isArray(q)) p.rotation.set(...q); else p.rotation.set(-q, 0, 0); });
+    if (a.steps != null) { const w = a.steps; [arms[0], arms[1], legs[0], legs[1]].forEach((p, i) => { if (p) p.rotation.x = 0.4 * Math.sin(w * Math.PI + (i === 0 || i === 3 ? 0 : Math.PI)); }); }
+    if (s.hatObj?.userData.pom) s.hatObj.rotation.z = (s.hatZ ?? 0) + 0.05 * Math.sin(t * 5 + seed) + (a.hatSlip ?? 0);
+  }
+  update(0); return { root, bodyG, coatM, hop, neck, head, muz, nose, legs, tail, arms, update, spec: s };
+}
+

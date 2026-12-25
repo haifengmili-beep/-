@@ -1,0 +1,696 @@
+{
+ "fps": 30,
+ "dur": 140.64,
+ "shots": [
+  [
+   0,
+   "walk",
+   [
+    0.15
+   ]
+  ],
+  [
+   3.839,
+   "ask",
+   [
+    0.0,
+    4.459
+   ]
+  ],
+  [
+   12.372,
+   "split",
+   [
+    -0.0
+   ]
+  ],
+  [
+   19.907,
+   "three",
+   [
+    -0.0
+   ]
+  ],
+  [
+   23.596,
+   "coat",
+   [
+    0.0,
+    4.266
+   ]
+  ],
+  [
+   35.782,
+   "big",
+   [
+    0.0
+   ]
+  ],
+  [
+   39.472,
+   "zero",
+   [
+    -0.0
+   ]
+  ],
+  [
+   44.315,
+   "thin",
+   [
+    -0.0,
+    6.573
+   ]
+  ],
+  [
+   54.193,
+   "small",
+   [
+    0.0,
+    4.266
+   ]
+  ],
+  [
+   63.302,
+   "age",
+   [
+    0.0
+   ]
+  ],
+  [
+   71.222,
+   "sign",
+   [
+    0.0,
+    5.036
+   ]
+  ],
+  [
+   78.408,
+   "hypo",
+   [
+    0.0,
+    5.613
+   ]
+  ],
+  [
+   90.787,
+   "fit",
+   [
+    -0.0,
+    5.42
+   ]
+  ],
+  [
+   99.319,
+   "first",
+   [
+    0.0,
+    5.228
+   ]
+  ],
+  [
+   106.89,
+   "indoor",
+   [
+    -0.0,
+    4.266
+   ]
+  ],
+  [
+   119.461,
+   "salt",
+   [
+    -0.0
+   ]
+  ],
+  [
+   125.265,
+   "wipe",
+   [
+    0.0
+   ]
+  ],
+  [
+   129.532,
+   "end",
+   [
+    -0.0,
+    5.227
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.15,
+   0.986,
+   "一到冬天",
+   "When winter comes,"
+  ],
+  [
+   0.986,
+   2.127,
+   "街上好多狗狗",
+   "so many dogs on the street"
+  ],
+  [
+   2.127,
+   3.839,
+   "都穿上了*小棉袄*",
+   "are wearing little padded coats."
+  ],
+  [
+   3.839,
+   5.502,
+   "也有人说，狗自己有毛",
+   "Others say dogs already have fur,"
+  ],
+  [
+   5.502,
+   7.007,
+   "穿衣服是*多此一举*",
+   "so clothes are pointless."
+  ],
+  [
+   7.007,
+   8.298,
+   "到底谁对？",
+   "Who's right?"
+  ],
+  [
+   8.298,
+   9.308,
+   "今天说清楚",
+   "Let's clear it up today:"
+  ],
+  [
+   9.308,
+   10.785,
+   "狗狗冬天*怕不怕冷*",
+   "do dogs feel the cold in winter,"
+  ],
+  [
+   10.785,
+   12.372,
+   "*要不要穿衣服*",
+   "and do they need clothes?"
+  ],
+  [
+   12.372,
+   13.222,
+   "先说结论",
+   "The short answer:"
+  ],
+  [
+   13.222,
+   14.382,
+   "*看狗，不只看天*",
+   "look at the dog, not just the weather."
+  ],
+  [
+   14.382,
+   15.388,
+   "同样是零下",
+   "In the same sub-zero cold,"
+  ],
+  [
+   15.388,
+   17.012,
+   "有的狗在雪地里打滚",
+   "some dogs roll in the snow,"
+  ],
+  [
+   17.012,
+   18.481,
+   "有的狗出门几分钟",
+   "while others, minutes outdoors,"
+  ],
+  [
+   18.481,
+   19.907,
+   "就*抖个不停*",
+   "can't stop shivering."
+  ],
+  [
+   19.907,
+   21.199,
+   "差别主要看三点",
+   "Three things make the difference:"
+  ],
+  [
+   21.199,
+   21.884,
+   "*毛、体型*",
+   "coat, body size,"
+  ],
+  [
+   21.884,
+   23.596,
+   "还有*年龄和身体*",
+   "and age and health."
+  ],
+  [
+   23.596,
+   24.303,
+   "先看毛",
+   "First, the coat."
+  ],
+  [
+   24.303,
+   26.108,
+   "哈士奇、阿拉斯加、伯恩山",
+   "Huskies, Malamutes, Bernese"
+  ],
+  [
+   26.108,
+   27.862,
+   "这类狗是*双层毛*",
+   "have a double coat:"
+  ],
+  [
+   27.862,
+   29.072,
+   "外面一层硬毛",
+   "coarse outer hair"
+  ],
+  [
+   29.072,
+   29.959,
+   "*挡水挡脏*",
+   "keeps out water and dirt,"
+  ],
+  [
+   29.959,
+   31.975,
+   "里面一层又软又密的绒毛",
+   "while soft, dense fur underneath"
+  ],
+  [
+   31.975,
+   33.669,
+   "把*热量留在身体旁边*",
+   "holds warmth close to the body,"
+  ],
+  [
+   33.669,
+   35.782,
+   "有点像羽绒服的内胆",
+   "a bit like the lining of a down jacket."
+  ],
+  [
+   35.782,
+   37.499,
+   "它们*大多不用穿衣服*",
+   "Most of them don't need clothes,"
+  ],
+  [
+   37.499,
+   39.472,
+   "穿多了反而容易热",
+   "and may overheat in them."
+  ],
+  [
+   39.472,
+   41.0,
+   "不过到了*零度以下*",
+   "But below 0°C,"
+  ],
+  [
+   41.0,
+   42.688,
+   "再厚的毛也可能冻伤",
+   "even thick-coated dogs can get frostbite,"
+  ],
+  [
+   42.688,
+   44.315,
+   "出门*别待太久*",
+   "so don't stay out too long."
+  ],
+  [
+   44.315,
+   45.95,
+   "反过来，短毛、薄毛的狗",
+   "Short- and thin-coated dogs"
+  ],
+  [
+   45.95,
+   46.807,
+   "就*冷得快*",
+   "get cold fast,"
+  ],
+  [
+   46.807,
+   48.132,
+   "比如灵缇、惠比特",
+   "like Greyhounds and Whippets,"
+  ],
+  [
+   48.132,
+   49.456,
+   "还有几乎没毛的",
+   "and the nearly hairless"
+  ],
+  [
+   49.456,
+   50.888,
+   "中国冠毛犬",
+   "Chinese Crested."
+  ],
+  [
+   50.888,
+   52.411,
+   "毛*剃得很短*的泰迪",
+   "Poodles clipped very short"
+  ],
+  [
+   52.411,
+   54.193,
+   "冬天也一样怕冷",
+   "feel the winter cold just as much."
+  ],
+  [
+   54.193,
+   55.056,
+   "再看体型",
+   "Next, body size."
+  ],
+  [
+   55.056,
+   57.019,
+   "吉娃娃这样的小狗，身体小",
+   "Little dogs like Chihuahuas"
+  ],
+  [
+   57.019,
+   58.459,
+   "*热量留不住*",
+   "can't hold on to their heat."
+  ],
+  [
+   58.459,
+   59.298,
+   "腿短的狗",
+   "Short-legged dogs,"
+  ],
+  [
+   59.298,
+   60.442,
+   "比如腊肠、柯基",
+   "like Dachshunds and Corgis,"
+  ],
+  [
+   60.442,
+   61.891,
+   "*肚子离雪和冰太近*",
+   "have bellies too close to snow and ice,"
+  ],
+  [
+   61.891,
+   63.302,
+   "也更容易冷",
+   "so they get cold more easily too."
+  ],
+  [
+   63.302,
+   64.835,
+   "最后看年龄和身体",
+   "Last, age and health."
+  ],
+  [
+   64.835,
+   66.367,
+   "幼犬、老狗、太瘦的狗",
+   "Puppies, old dogs, very thin dogs,"
+  ],
+  [
+   66.367,
+   67.577,
+   "还有关节不好",
+   "and dogs with bad joints"
+  ],
+  [
+   67.577,
+   68.786,
+   "心脏不好的狗",
+   "or heart trouble"
+  ],
+  [
+   68.786,
+   71.222,
+   "都比健康的成年狗*更怕冷*",
+   "all feel the cold more than healthy adults."
+  ],
+  [
+   71.222,
+   72.599,
+   "怎么知道它冷了？",
+   "How can you tell it's cold?"
+  ],
+  [
+   72.599,
+   74.299,
+   "*发抖*、走着走着*慢下来*",
+   "It shivers, slows down on the walk,"
+  ],
+  [
+   74.299,
+   76.258,
+   "*抬起爪子*不肯落地",
+   "lifts a paw and won't put it down,"
+  ],
+  [
+   76.258,
+   78.408,
+   "往*毯子里钻*，都是信号",
+   "or burrows into blankets. All are signs."
+  ],
+  [
+   78.408,
+   79.746,
+   "要是它抖着抖着",
+   "If it's been shivering"
+  ],
+  [
+   79.746,
+   80.769,
+   "*突然不抖了*",
+   "and suddenly stops,"
+  ],
+  [
+   80.769,
+   82.421,
+   "还昏昏欲睡、走路不稳",
+   "and is drowsy and unsteady,"
+  ],
+  [
+   82.421,
+   84.021,
+   "*可能是失温*了",
+   "it may be hypothermia."
+  ],
+  [
+   84.021,
+   85.729,
+   "赶紧带回暖和的地方",
+   "Get it somewhere warm"
+  ],
+  [
+   85.729,
+   86.624,
+   "*慢慢回暖*",
+   "and warm it up slowly."
+  ],
+  [
+   86.624,
+   88.821,
+   "别拿热的东西直接贴它皮肤",
+   "Don't put hot things on its skin,"
+  ],
+  [
+   88.821,
+   90.787,
+   "然后*马上联系兽医*",
+   "and call a vet right away."
+  ],
+  [
+   90.787,
+   92.344,
+   "要给它穿，记住几点",
+   "If you do dress it, remember:"
+  ],
+  [
+   92.344,
+   93.902,
+   "衣服要*贴身但不勒*",
+   "snug but not tight,"
+  ],
+  [
+   93.902,
+   96.207,
+   "跑跳、上厕所都不受影响",
+   "free to run, jump and go to the toilet."
+  ],
+  [
+   96.207,
+   97.711,
+   "它老咬衣服、蹭地板",
+   "Biting the clothes or rubbing on the floor"
+  ],
+  [
+   97.711,
+   99.319,
+   "多半是*不合身*",
+   "usually means a bad fit."
+  ],
+  [
+   99.319,
+   100.172,
+   "第一次穿",
+   "The first time,"
+  ],
+  [
+   100.172,
+   101.956,
+   "先把衣服放地上*让它闻*",
+   "let it sniff the clothes on the floor,"
+  ],
+  [
+   101.956,
+   103.429,
+   "配着零食一点点套",
+   "ease them on with treats,"
+  ],
+  [
+   103.429,
+   104.547,
+   "*别硬穿*",
+   "and never force it."
+  ],
+  [
+   104.547,
+   106.89,
+   "衣服*湿了要换下来*晾干",
+   "Take wet clothes off and dry them."
+  ],
+  [
+   106.89,
+   108.224,
+   "进了*有暖气的屋*",
+   "In a heated home,"
+  ],
+  [
+   108.224,
+   109.873,
+   "大多数狗就*不用穿*了",
+   "most dogs don't need clothes."
+  ],
+  [
+   109.873,
+   111.156,
+   "小心热着",
+   "Watch out for overheating."
+  ],
+  [
+   111.156,
+   112.497,
+   "南方家里没暖气",
+   "In southern homes without heating,"
+  ],
+  [
+   112.497,
+   113.995,
+   "屋里冷到*十度以下*",
+   "if it's below 10°C indoors,"
+  ],
+  [
+   113.995,
+   115.493,
+   "怕冷的狗可以穿件",
+   "dogs that feel the cold can wear"
+  ],
+  [
+   115.493,
+   116.675,
+   "透气的薄衣服",
+   "something thin and breathable,"
+  ],
+  [
+   116.675,
+   118.016,
+   "窝也*别直接放在*",
+   "and keep the bed"
+  ],
+  [
+   118.016,
+   119.461,
+   "*冰凉的地上*",
+   "off the icy floor."
+  ],
+  [
+   119.461,
+   120.332,
+   "还有爪子",
+   "Then there are the paws."
+  ],
+  [
+   120.332,
+   121.678,
+   "路上撒了*融雪剂*",
+   "If a dog steps in de-icer"
+  ],
+  [
+   121.678,
+   123.499,
+   "狗踩了再舔，*可能会呕吐*",
+   "and licks it, it may vomit."
+  ],
+  [
+   123.499,
+   125.265,
+   "严重的还会伤肾",
+   "Serious cases can harm the kidneys."
+  ],
+  [
+   125.265,
+   127.356,
+   "遛完把*爪子和肚子擦干净*",
+   "After walks, wipe the paws and belly."
+  ],
+  [
+   127.356,
+   129.532,
+   "也可以给它穿上鞋套",
+   "Booties work too."
+  ],
+  [
+   129.532,
+   131.08,
+   "所以要不要穿衣服",
+   "So, clothes or no clothes?"
+  ],
+  [
+   131.08,
+   132.628,
+   "看毛、看体型、看年龄",
+   "Look at coat, size and age,"
+  ],
+  [
+   132.628,
+   134.759,
+   "更要看*它自己的反应*",
+   "and most of all, how your dog reacts."
+  ],
+  [
+   134.759,
+   136.49,
+   "转给身边养狗的朋友",
+   "Share this with friends who have dogs,"
+  ],
+  [
+   136.49,
+   138.641,
+   "关注我，一起读懂狗狗",
+   "and follow along to understand them better."
+  ]
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "cps": 5.2,
+ "pause": 0.42,
+ "tail": 2.0,
+ "beats": [
+  {
+   "shot": "walk",
+   "zh": "一到冬天，|街上好多狗狗|都穿上了*小棉袄*。",
+   "en": "When winter comes,|so many dogs on the street|are wearing little padded coats."
+  },
+  {
+   "shot": "ask",
+   "zh": "也有人说，狗自己有毛，|穿衣服是*多此一举*。|到底谁对？",
+   "en": "Others say dogs already have fur,|so clothes are pointless.|Who's right?"
+  },
+  {
+   "shot": "ask",
+   "zh": "今天说清楚：|狗狗冬天*怕不怕冷*，|*要不要穿衣服*。",
+   "en": "Let's clear it up today:|do dogs feel the cold in winter,|and do they need clothes?"
+  },
+  {
+   "shot": "split",
+   "zh": "先说结论：|*看狗，不只看天*。|同样是零下，|有的狗在雪地里打滚，|有的狗出门几分钟|就*抖个不停*。",
+   "en": "The short answer:|look at the dog, not just the weather.|In the same sub-zero cold,|some dogs roll in the snow,|while others, minutes outdoors,|can't stop shivering."
+  },
+  {
+   "shot": "three",
+   "zh": "差别主要看三点：|*毛、体型*，|还有*年龄和身体*。",
+   "en": "Three things make the difference:|coat, body size,|and age and health."
+  },
+  {
+   "shot": "coat",
+   "zh": "先看毛。|哈士奇、阿拉斯加、伯恩山|这类狗是*双层毛*：",
+   "en": "First, the coat.|Huskies, Malamutes, Bernese|have a double coat:"
+  },
+  {
+   "shot": "coat",
+   "zh": "外面一层硬毛|*挡水挡脏*，|里面一层又软又密的绒毛，|把*热量留在身体旁边*，|有点像羽绒服的内胆。",
+   "en": "coarse outer hair|keeps out water and dirt,|while soft, dense fur underneath|holds warmth close to the body,|a bit like the lining of a down jacket."
+  },
+  {
+   "shot": "big",
+   "zh": "它们*大多不用穿衣服*，|穿多了反而容易热。",
+   "en": "Most of them don't need clothes,|and may overheat in them."
+  },
+  {
+   "shot": "zero",
+   "zh": "不过到了*零度以下*，|再厚的毛也可能冻伤，|出门*别待太久*。",
+   "en": "But below 0°C,|even thick-coated dogs can get frostbite,|so don't stay out too long."
+  },
+  {
+   "shot": "thin",
+   "zh": "反过来，短毛、薄毛的狗|就*冷得快*，|比如灵缇、惠比特，|还有几乎没毛的|中国冠毛犬。",
+   "en": "Short- and thin-coated dogs|get cold fast,|like Greyhounds and Whippets,|and the nearly hairless|Chinese Crested."
+  },
+  {
+   "shot": "thin",
+   "zh": "毛*剃得很短*的泰迪，|冬天也一样怕冷。",
+   "en": "Poodles clipped very short|feel the winter cold just as much."
+  },
+  {
+   "shot": "small",
+   "zh": "再看体型。|吉娃娃这样的小狗，身体小，|*热量留不住*。",
+   "en": "Next, body size.|Little dogs like Chihuahuas|can't hold on to their heat."
+  },
+  {
+   "shot": "small",
+   "zh": "腿短的狗，|比如腊肠、柯基，|*肚子离雪和冰太近*，|也更容易冷。",
+   "en": "Short-legged dogs,|like Dachshunds and Corgis,|have bellies too close to snow and ice,|so they get cold more easily too."
+  },
+  {
+   "shot": "age",
+   "zh": "最后看年龄和身体。|幼犬、老狗、太瘦的狗，|还有关节不好、|心脏不好的狗，|都比健康的成年狗*更怕冷*。",
+   "en": "Last, age and health.|Puppies, old dogs, very thin dogs,|and dogs with bad joints|or heart trouble|all feel the cold more than healthy adults."
+  },
+  {
+   "shot": "sign",
+   "zh": "怎么知道它冷了？|*发抖*、走着走着*慢下来*、|*抬起爪子*不肯落地、",
+   "en": "How can you tell it's cold?|It shivers, slows down on the walk,|lifts a paw and won't put it down,"
+  },
+  {
+   "shot": "sign",
+   "zh": "往*毯子里钻*，都是信号。",
+   "en": "or burrows into blankets. All are signs."
+  },
+  {
+   "shot": "hypo",
+   "zh": "要是它抖着抖着|*突然不抖了*，|还昏昏欲睡、走路不稳，|*可能是失温*了。",
+   "en": "If it's been shivering|and suddenly stops,|and is drowsy and unsteady,|it may be hypothermia."
+  },
+  {
+   "shot": "hypo",
+   "zh": "赶紧带回暖和的地方|*慢慢回暖*，|别拿热的东西直接贴它皮肤，|然后*马上联系兽医*。",
+   "en": "Get it somewhere warm|and warm it up slowly.|Don't put hot things on its skin,|and call a vet right away."
+  },
+  {
+   "shot": "fit",
+   "zh": "要给它穿，记住几点。|衣服要*贴身但不勒*，|跑跳、上厕所都不受影响；",
+   "en": "If you do dress it, remember:|snug but not tight,|free to run, jump and go to the toilet."
+  },
+  {
+   "shot": "fit",
+   "zh": "它老咬衣服、蹭地板，|多半是*不合身*。",
+   "en": "Biting the clothes or rubbing on the floor|usually means a bad fit."
+  },
+  {
+   "shot": "first",
+   "zh": "第一次穿，|先把衣服放地上*让它闻*，|配着零食一点点套，|*别硬穿*。",
+   "en": "The first time,|let it sniff the clothes on the floor,|ease them on with treats,|and never force it."
+  },
+  {
+   "shot": "first",
+   "zh": "衣服*湿了要换下来*晾干。",
+   "en": "Take wet clothes off and dry them."
+  },
+  {
+   "shot": "indoor",
+   "zh": "进了*有暖气的屋*，|大多数狗就*不用穿*了，|小心热着。",
+   "en": "In a heated home,|most dogs don't need clothes.|Watch out for overheating."
+  },
+  {
+   "shot": "indoor",
+   "zh": "南方家里没暖气，|屋里冷到*十度以下*，|怕冷的狗可以穿件|透气的薄衣服，|窝也*别直接放在*|*冰凉的地上*。",
+   "en": "In southern homes without heating,|if it's below 10°C indoors,|dogs that feel the cold can wear|something thin and breathable,|and keep the bed|off the icy floor."
+  },
+  {
+   "shot": "salt",
+   "zh": "还有爪子。|路上撒了*融雪剂*，|狗踩了再舔，*可能会呕吐*，|严重的还会伤肾。",
+   "en": "Then there are the paws.|If a dog steps in de-icer|and licks it, it may vomit.|Serious cases can harm the kidneys."
+  },
+  {
+   "shot": "wipe",
+   "zh": "遛完把*爪子和肚子擦干净*，|也可以给它穿上鞋套。",
+   "en": "After walks, wipe the paws and belly.|Booties work too."
+  },
+  {
+   "shot": "end",
+   "zh": "所以要不要穿衣服，|看毛、看体型、看年龄，|更要看*它自己的反应*。",
+   "en": "So, clothes or no clothes?|Look at coat, size and age,|and most of all, how your dog reacts."
+  },
+  {
+   "shot": "end",
+   "zh": "转给身边养狗的朋友，|关注我，一起读懂狗狗。",
+   "en": "Share this with friends who have dogs,|and follow along to understand them better."
+  }
+ ]
+}
