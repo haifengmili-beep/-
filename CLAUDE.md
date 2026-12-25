@@ -65,3 +65,4 @@
 
 ## 表情包
 - `cat_stickers/`：十只不同花色的毛绒小猫动图（`web/plushcat.js` 的 `COATS` 有各花色；`build.sh` 出彩底 GIF、透明 GIF、抖音用 3 秒 MP4）。用户要的是**会动的动图**。
+- 第二套祝福语：`build.sh 2` → `output/祝福/`。站酷快乐体的“天”字像“夭”，表情包里别用“天”字。
