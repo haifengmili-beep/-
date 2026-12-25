@@ -167,6 +167,7 @@ def shutter(t0): tick(t0, 0.6); tick(t0 + 0.07, 0.5); add(sfx, sweep(2500, 5200,
 
 # ---- 台词小嗓音: say(时刻, 时长, 音高) = 一串叽里咕噜
 def say(t0, d, f, v=0.13):
+    v *= 0.45   # 用户要求: 小嗓音小一点
     n = max(1, int(d / 0.15))
     for i in range(n): mew(t0 + i * d / n, f * (1 + 0.16 * np.sin(i * 2.1) + (0.12 if i == n - 1 else 0)), 0.14, v)
 KID, CAT, BOSS, GOLD, BALD = 980, 640, 210, 330, 820
