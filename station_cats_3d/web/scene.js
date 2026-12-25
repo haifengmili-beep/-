@@ -51,7 +51,7 @@ hang(boardT, 2.5, 5.7, -7, 3.3, 1.8); hang(boardT, -1.6, 6.0, -17, 3.3, 1.8); ha
 { const al = stdm('#dfe6f5', { roughness: .3 }); for (const y of [.55, 1.05]) add(BG, new THREE.BoxGeometry(.06, .06, 60), al, -4.75, y, -20); for (let i = 0; i < 30; i++) add(BG, new THREE.CylinderGeometry(.035, .035, 1.1, 8), al, -4.75, .55, 9 - i * 2); }
 // 路过的小猫旅客 (远处, 会虚化)
 const walkerT = (c, d, b) => tex(256, 384, g => { g.fillStyle = c; g.beginPath(); g.ellipse(128, 255, 70, 92, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(128, 120, 66, 58, 0, 0, TAU); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(128 + s * 62, 105); g.lineTo(128 + s * 56, 34); g.lineTo(128 + s * 14, 70); g.fill(); g.beginPath(); g.ellipse(128 + s * 34, 345, 24, 24, 0, 0, TAU); g.fill(); } g.fillStyle = b; g.beginPath(); g.roundRect(72, 185, 112, 90, 30); g.fill(); g.fillStyle = d; for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 26, 118, 9, 0, TAU); g.fill(); } });
-const walkers = []; [['#8c94a8', '#e2675c', -2.4, -13, .4], ['#f2d7b0', '#4d8fd6', 3.0, -17, -.5], ['#5c5668', '#f0b63e', -1.4, -24, .7], ['#e9e6e2', '#e88aa6', 2.2, -27, -.5], ['#c08a5a', '#55ab86', -3.0, -20, .4]].forEach(([c, b, x, z, v], i) => { const m = add(BG, new THREE.PlaneGeometry(1.5, 2.25), basic(walkerT(c, '#2a2230', b), { transparent: true, alphaTest: .3 }), x, 1.1, z); walkers.push([m, x, v, i]); });
+const walkers = []; [['#8c94a8', '#e2675c', -2.4, -13, .4], ['#f2d7b0', '#4d8fd6', 3.0, -17, -.5], ['#5c5668', '#f0b63e', -1.4, -24, .7], ['#e9e6e2', '#e88aa6', 2.2, -27, -.5], ['#c08a5a', '#55ab86', -3.0, -20, .4]].forEach(([c, b, x, z, v], i) => { const m = add(BG, new THREE.PlaneGeometry(1.5, 2.25), basic(walkerT(c, '#2a2230', b), { transparent: true }), x, 1.1, z); walkers.push([m, x, v, i]); });
 
 // 两侧道具: 绿植、座椅、隔离柱. 背景层里虚化, 靠近镜头时在前景层淡入清晰版
 const sideBG = new THREE.Group(), sideFG = []; BG.add(sideBG);
@@ -101,6 +101,16 @@ const LH = 1.80, Y = V(0, 1, 0);
 const setBag = (c, hand, b = {}) => { const gy = c.grp.position.y, base = V(hand.x + (b.dx || 0), (b.y || 0) - gy, 0); base.z = hand.z - Math.sqrt(Math.max(.05, LH * LH - (hand.y - base.y) ** 2 - (b.dx || 0) ** 2)); const d = hand.clone().sub(base).normalize(); bag.position.copy(wp(c, base)); bag.quaternion.copy(c.grp.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(Y, d)); if (b.tw) bag.rotateY(b.tw); const q = wp(c, base.addScaledVector(d, .4)); bC.position.set(q.x, .009, q.z); };
 const wp = (c, v) => c.grp.localToWorld(v.clone());
 
+const puffT = tex(128, 128, g => { const a = g.createRadialGradient(64, 60, 0, 64, 64, 62); a.addColorStop(0, 'rgba(255,255,255,1)'); a.addColorStop(.6, 'rgba(250,252,255,.75)'); a.addColorStop(1, 'rgba(240,246,255,0)'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); });
+const puffs = Array.from({ length: 48 }, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false, toneMapped: false })); m.renderOrder = 5; FG.add(m); return m; });
+function dust(i, u) {
+  const P = i === 4 ? runAt : i === 2 ? v => ({ x: -.93, z: -1.55 + 1.55 * (1 - (1 - clamp(v / .5)) ** 2) }) : FWD[i]; let n = 0;
+  if (P) { const keep = [girl.grp.position.clone(), girl.grp.rotation.y, mom.grp.position.clone(), mom.grp.rotation.y];
+    for (let k = Math.floor(u / .075); k >= -8 && n < 46; k--) { const u0 = k * .075, q = (u - u0) / .6; if (q > 1) break; if (i === 2 && u0 > .5) continue; const w = P(i === 4 || i === 2 ? Math.max(0, u0) : u0), r = rng(k + 40); if ((i === 4 || i === 2) && k < 0) break;
+      for (let j = 0; j < 4; j++) { const m = puffs[n++], sd = i === 4 ? -1 : 1; m.visible = true; m.position.set(w.x + [-.45, .4, 1.55, 2.3][j] + (r() - .5) * .5, .12 + .5 * q * (.6 + r() * .6), w.z + sd * (i === 4 ? -.3 : -.35) + (r() - .5) * .4); m.scale.setScalar((.35 + 1.0 * q) * (.7 + .5 * r())); m.material.opacity = .62 * (1 - q) * smooth(q * 6); } }
+    girl.grp.position.copy(keep[0]); girl.grp.rotation.y = keep[1]; mom.grp.position.copy(keep[2]); mom.grp.rotation.y = keep[3]; }
+  for (; n < 48; n++) puffs[n].visible = false;
+}
 // ------------------------------------------------ 分镜  [开始, 结束, act(u=镜头内秒, t)]
 const CAM = { p: V(0, 0, 0), l: V(0, 0, 0) };
 const cam = (x, y, z, lx, ly, lz) => { CAM.p.set(x, y, z); CAM.l.set(lx, ly, lz); };
@@ -117,27 +127,39 @@ const go = (x, z, a, dist, mx, mz, S, st = .6) => {
   girl.grp.position.set(gx, 0, gz); girl.grp.rotation.y = a; mom.grp.position.set(gx + mx * dz - mz * dx, 0, gz - mx * dx - mz * dz); mom.grp.rotation.y = a;
   return { x: gx, z: gz, pg: dist * st / (2 * S), pm: dist * st / (2 * S * .84) + .3 };
 };
+// 朝镜头狂奔: 和背影那段同一个速度 RV、同一套步态; 身体前倾 LEAN, 手和道具跟着前倾
+const RV = 6.2, LEAN = .82, XA = V(1, 0, 0), run = { S: .52, st: .42, lift: .55, bob: .10, pitch: LEAN, tailUp: .85, tailV: 15 };
+const pit = (v, p = LEAN) => { const q = v.clone(); q.y -= 1.2; q.applyAxisAngle(XA, p * .5); q.y += .65; q.applyAxisAngle(XA, p * .6); q.y += .55; return q; };
+const FWD = { 0: u => go(-.55, -27, -.02, RV * u, 1.95, .55, .52, .42), 1: u => go(-.55, -17, -.02, RV * u, 1.95, .95, .52, .42), 5: u => go(-.55, -23, -.02, RV * u, 1.95, .55, .52, .42) };
+function dash(i, u, t, G, M, slosh = 1) {
+  const g = FWD[i](u); girl.grp.position.y = .18 * Math.abs(Math.sin(g.pg * TAU)); mom.grp.position.y = .17 * Math.abs(Math.sin(g.pm * TAU));
+  const hr = V(1.04, 1.26 + .06 * Math.sin(u * 30), -.40), ph = V(-.60, 1.98 + .05 * Math.sin(u * 31), .98);
+  girl.pose({ t, ...run, phase: g.pg, hl: pit(ph).add(V(-.07, -.30, -.01)), hr, earFlat: .5, ...G }); placePhone(pit(ph), .30, .05, .06 * Math.sin(u * 31));
+  setBag(girl, hr, { dx: .06 + .16 * Math.sin(u * 13), y: .16 * Math.abs(Math.sin(u * 15)), tw: .3 * Math.sin(u * 13) });
+  const ML = .66, c = pit(V(0, 2.70, .12), ML).add(V(.62 * Math.sin(M.yaw), -1.24 + .02 * Math.sin(u * 31), .60)), h = { c, hr: c.clone().add(V(.25, .24, -.03)), hl: c.clone().add(V(-.25, .24, -.03)) }; // 吸管对准嘴
+  mom.pose({ t, ...run, pitch: ML, S: .50, lift: .52, phase: g.pm, tailV: 16, hr: h.hr, hl: h.hl, earFlat: .35, ...M }); placeCup(h, .10 * Math.sin(u * 20) * slosh, .13 * Math.sin(u * 17) * slosh);
+  return g;
+}
+const chase = (u, g, near, far, T) => { const k = u / T; cam(g.x + 2.95 + .06 * Math.sin(u * 31), 1.3 + .06 * Math.sin(u * 37), g.z + lerp(far, near, k), g.x + .62, 2.1 + .04 * Math.sin(u * 41), g.z); };
 const shots = [
-  [0, S1, (u, t) => { // 边走边看手机, 妈妈抱着奶茶跟在后面
-    const g = go(.75, -6.2, -.24, 1.75 * u, 1.86, .75, .38), gl = pulse(u, .75, 1.95, .2);
-    girl.pose({ t, phase: g.pg, S: .38, lift: .32, bob: .075, pitch: .06, yaw: lerp(-.05, .42, gl), headPitch: lerp(.17, -.06, gl), eye: [.88 * (1 - blink(u, [.5, 2.6])), .16 * (1 - gl), 1, lerp(.055, .2, gl)], look: [lerp(-.45, .3, gl), lerp(-.75, .3, gl)], mouth: [lerp(-.35, -.3, gl), .42 * gl, .09], hl: V(-.52, 1.44, .98), hr: HR });
-    placePhone(V(-.46, 1.70 + .02 * Math.sin(u * 9), 1.02), .30, .05); setBag(girl, HB, { dx: .05, y: .012 * Math.abs(Math.sin(u * 23)) });
-    const sip = pulse(u, .2, 1.5, .25) + pulse(u, 2.2, 3.3, .25), h = holdCup(u, .07 * sip);
-    mom.pose({ t, phase: g.pm, S: .38, lift: .30, bob: .08, yaw: .24 + .16 * Math.sin(u * 1.6), headPitch: .03 + .06 * sip, roll: .06 * Math.sin(u * 2.1), eye: [.96 * (1 - blink(u, [1.7, 3.0])), 0, 1, 1], look: [.7 * Math.sin(u * 1.9 + 1), .45], mouth: [.75, .12 * sip, lerp(.12, .06, sip)], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
-    cam(1.55, 1.55, 9.6 - .2 * u, .55 + g.x * .5, 2.35, g.z); }],
-  [S1, S2, (u, t) => { // 越走越急, 满头大汗
-    const g = go(.45, -4.6, -.16, 2.1 * u, 1.95, 1.7, .38), sc = pulse(u, .95, 1.55, .15);
-    girl.pose({ t, phase: g.pg, S: .38, lift: .34, bob: .085, pitch: .10, yaw: -.02 + .5 * sc, headPitch: .08 - .08 * sc, roll: -.04, eye: [.85 * (1 - blink(u, [.5, 1.8])), .30, 1, lerp(.035, .07, sc)], look: [lerp(-.75, .8, sc), lerp(-.35, .1, sc)], mouth: [-.9, .24 + .12 * Math.sin(u * 11), .11], hl: V(-.78, 1.62, .92), hr: HR, earFlat: .45, pant: 1.6 });
-    placePhone(V(-.72, 1.90 + .03 * Math.sin(u * 13), .96), .22, -.2, .12); setBag(girl, HB, { dx: .05, y: .02 * Math.abs(Math.sin(u * 27)) });
-    const h = holdCup(u, .07); mom.pose({ t, phase: g.pm, S: .38, lift: .32, bob: .085, yaw: .12, headPitch: .06, roll: .08 * Math.sin(u * 6), eye: [.95 * (1 - blink(u, [1.3])), 0, 1, 1], look: [.6 * Math.sin(u * 2.4), .5], mouth: [.75, .12, .06], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
-    cam(1.1 + .04 * Math.sin(u * 9), 1.5 + .03 * Math.sin(u * 13), 8.1, .4 + g.x * .5, 2.3, g.z); }],
+  [0, S1, (u, t) => { // 一路小跑看手机, 妈妈抱着奶茶跟着跑
+    const gl = pulse(u, .75, 1.95, .2), sip = pulse(u, .2, 1.5, .25) + pulse(u, 2.2, 3.3, .25);
+    const g = dash(0, u, t, { yaw: lerp(.02, .42, gl), headPitch: lerp(.16, -.04, gl), eye: [.88 * (1 - blink(u, [.5, 2.6])), .16 * (1 - gl), 1, lerp(.055, .2, gl)], look: [lerp(-.45, .3, gl), lerp(-.75, .3, gl)], mouth: [lerp(-.35, -.3, gl), .42 * gl, .09] },
+      { yaw: .26 + .14 * Math.sin(u * 1.6), headPitch: .02 + .05 * sip, roll: .10 * Math.sin(u * 15.5), eye: [.97 * (1 - blink(u, [1.7, 3.0])), 0, 1, 1], look: [.7 * Math.sin(u * 1.9 + 1), .45], mouth: [.75, .12 * sip, lerp(.12, .06, sip)], eyeS: 1.08 });
+    chase(u, g, 9.8, 13.6, S1); }],
+  [S1, S2, (u, t) => { // 越跑越急, 满头大汗
+    const sc = pulse(u, .95, 1.55, .15);
+    const g = dash(1, u, t, { yaw: .06 + .42 * sc, headPitch: .08 - .08 * sc, roll: -.04, eye: [.85 * (1 - blink(u, [.5, 1.8])), .30, 1, lerp(.035, .07, sc)], look: [lerp(-.75, .8, sc), lerp(-.35, .1, sc)], mouth: [-.9, .24 + .12 * Math.sin(u * 11), .11], pant: 1.6 },
+      { yaw: .2, headPitch: .04, roll: .12 * Math.sin(u * 15.5), eye: [.95 * (1 - blink(u, [1.3])), 0, 1, 1], look: [.6 * Math.sin(u * 2.4), .5], mouth: [.75, .12, .06], eyeS: 1.08 });
+    chase(u, g, 9.2, 10.9, 2); }],
   [S2, S3, (u, t) => { // 急停: 我去, 这是哪里?
-    const q = clamp(u / .35), g = go(-.95, -.5, -.05, .5 * (1 - (1 - q) ** 2), 1.95, -.05, .3), L = K(u, [[0, 0], [.18, 0], [.42, 1.15], [.80, 1.15], [1.02, -.75], [1.4, -.75], [1.6, .5]]), al = smooth((u - .2) / .25);
+    const q = clamp(u / .5), g = go(-.88, -1.55, -.05, 1.55 * (1 - (1 - q) ** 2), 1.95, -.05, .3), L = K(u, [[0, 0], [.18, 0], [.42, 1.15], [.80, 1.15], [1.02, -.75], [1.4, -.75], [1.6, .5]]), al = smooth((u - .2) / .25);
+    const pc = lerp(.7, 0, smooth(u / .16)) - .34 * pulse(u, .06, .44, .12);
     girl.grp.position.y = .12 * Math.sin(Math.PI * clamp((u - .3) / .22));
-    girl.pose({ t, phase: g.pg, S: .3 * (1 - q), pitch: -.10 * pulse(u, .1, .4, .12), yaw: L, headPitch: -.12 * al, twist: .16 * L, eye: [1 - blink(u, [.91]), 0, 1, 1], eyeS: lerp(1, 1.18, al), look: [.5 * Math.sign(L) * al, .3], mouth: [-.35, .62 * al, .095], hl: V(-.56, lerp(1.44, 1.17, al), .97), hr: HR, tailV: 8 });
-    placePhone(V(-.50, lerp(1.70, 1.42, al), 1.02), .3, 0); setBag(girl, HB, { dx: .05 });
-    const ML = K(u, [[.4, 0], [.75, -.6], [1.05, -.6], [1.3, .7], [2, .7]]), h = holdCup(u, .02);
-    mom.pose({ t, phase: g.pm, S: .3 * (1 - q), yaw: ML, headPitch: -.08, roll: .16 * Math.sin(u * 3), eye: [.97 * (1 - blink(u, [.4, 1.2])), 0, 1, 1], eyeS: 1.1, look: [ML * .6, .5], mouth: [.2, 0, .09], hr: h.hr, hl: h.hl }); placeCup(h);
+    girl.pose({ t, phase: g.pg, S: .3 * (1 - q), pitch: pc, yaw: L, headPitch: -.12 * al, twist: .16 * L, eye: [1 - blink(u, [.91]), 0, 1, 1], eyeS: lerp(1, 1.18, al), look: [.5 * Math.sign(L) * al, .3], mouth: [-.35, .62 * al, .095], hl: pit(V(-.56, lerp(1.44, 1.17, al), .97), pc), hr: HR, tailV: 8 });
+    placePhone(pit(V(-.50, lerp(1.70, 1.42, al), 1.04), pc), .3, 0); setBag(girl, HB, { dx: .05 });
+    const ML = K(u, [[.4, 0], [.75, -.6], [1.05, -.6], [1.3, .7], [2, .7]]), h = holdCup(u, .02); for (const k of ['c', 'hr', 'hl']) h[k] = pit(h[k], pc > 0 ? pc : pc * .3);
+    mom.pose({ t, phase: g.pm, S: .3 * (1 - q), pitch: pc, yaw: ML, headPitch: -.08, roll: .16 * Math.sin(u * 3), eye: [.97 * (1 - blink(u, [.4, 1.2])), 0, 1, 1], eyeS: 1.1, look: [ML * .6, .5], mouth: [.2, 0, .09], hr: h.hr, hl: h.hl }); placeCup(h);
     cam(.9 + .5 * u, 1.55, 11.4 - .4 * back(u / .4), .15, 2.35, 0); }],
   [S3, S4, (u, t) => { // 特写: 糟糕, 走错了 → 伸手去拽妈妈
     const a = smooth(u / .16), lk = smooth((u - .7) / .2), gr = smooth((u - 1.5) / .3), sh = Math.sin(u * 46) * .012 * pulse(u, .1, 1.9);
@@ -157,14 +179,13 @@ const shots = [
     mom.pose({ t, phase: g.pm, S: .50, st: .42, lift: .52, bob: .10, pitch: .48, roll: .16 * Math.sin(u * 17), yaw: .55 * pulse(u, -.5, .8, .3), headPitch: -.35, eye: [1, 0, 1, 1], eyeS: 1.15, look: [.4, .2], mouth: [.3, .4, .09], hr: mh, hl: V(-.86, 1.72, .72), tailUp: .85, tailV: 16, earFlat: .7 });
     placeCup({ c: V(-1.02, 1.55, .78) }, .22 * Math.sin(u * 20), .28 * Math.sin(u * 17));
     const k = Math.exp(-u * .5); cam(3.0 + .06 * Math.sin(u * 31), 1.3 + .06 * Math.sin(u * 37), g.z + 8.8 + 2.6 * u, g.x + .55, 2.2 + .04 * Math.sin(u * 41), g.z); }],
-  [S5, 15.01, (u, t) => { // 接着赶路: 闺女边走边喊, 妈妈继续吸奶茶
-    const g = go(.95, -6.6, -.22, 2.5 * u, 1.90, .8, .40), sh = Math.max(pulse(u, .9, 1.5, .15), pulse(u, 1.85, 9, .15));
-    girl.pose({ t, phase: g.pg, S: .40, lift: .36, bob: .09, pitch: .12, yaw: lerp(-.04, .35, sh), headPitch: lerp(.15, -.10, sh), eye: [.92 * (1 - blink(u, [.45, 1.7])), .28 * (1 - sh), 1, lerp(.05, .2, sh)], look: [lerp(-.5, .3, sh), lerp(-.7, .3, sh)], mouth: [.2, sh * (.6 + .12 * Math.sin(u * 23)), .12], hl: V(-.52, 1.44, .98), hr: HR, earFlat: .4, pant: 1.6 });
-    placePhone(V(-.46, 1.70 + .03 * Math.sin(u * 13), 1.02), .3, .05); setBag(girl, HB, { dx: .05, y: .03 * Math.abs(Math.sin(u * 29)) });
-    const h = holdCup(u, .07); mom.pose({ t, phase: g.pm, S: .40, lift: .34, bob: .09, yaw: .2 + .2 * Math.sin(u * 1.7), headPitch: .05, roll: .10 * Math.sin(u * 5), eye: [.97 * (1 - blink(u, [1.2, 2.3])), 0, 1, 1], look: [.7 * Math.sin(u * 2.2), .6], mouth: [.75, .12, .06], hr: h.hr, hl: h.hl, eyeS: 1.12 }); placeCup(h);
-    cam(1.6 + .04 * Math.sin(u * 11), 1.5 + .04 * Math.sin(u * 15), 9.9, g.x * .8 + .62, 2.35, g.z); }],
+  [S5, 15.01, (u, t) => { // 接着往前冲: 闺女边跑边喊, 妈妈继续吸奶茶
+    const sh = Math.max(pulse(u, .7, 1.4, .15), pulse(u, 1.7, 9, .15));
+    const g = dash(5, u, t, { yaw: lerp(.02, .35, sh), headPitch: lerp(.13, -.08, sh), eye: [.92 * (1 - blink(u, [.45, 1.55])), .28 * (1 - sh), 1, lerp(.05, .2, sh)], look: [lerp(-.5, .3, sh), lerp(-.7, .3, sh)], mouth: [.2, sh * (.6 + .12 * Math.sin(u * 23)), .12], pant: 1.6 },
+      { yaw: .22 + .18 * Math.sin(u * 1.7), headPitch: .04, roll: .13 * Math.sin(u * 15.5), eye: [.97 * (1 - blink(u, [1.2, 2.3])), 0, 1, 1], look: [.7 * Math.sin(u * 2.2), .6], mouth: [.75, .12, .06], eyeS: 1.14 });
+    chase(u, g, 9.8, 13.0, 2.7); }],
 ];
-function runAt(u) { const d = 6.2 * (u - .22 * (1 - Math.exp(-u / .22))); return go(-1.7, 3.2, Math.PI - .05, d, -1.90, .10, .52, .42); }
+function runAt(u) { const d = RV * (u - .22 * (1 - Math.exp(-u / .22))); return go(-1.7, 3.2, Math.PI - .05, d, -1.90, .10, .52, .42); }
 const cutOf = t => { let i = shots.findIndex(s => t < s[1]); return i < 0 ? shots.length - 1 : i; };
 
 // ------------------------------------------------ 2D 文字
@@ -178,10 +199,9 @@ const sweat = (t, c, n, sp) => { for (let i = 0; i < n; i++) { const u = (t * sp
 function overlay(t, i, u) {
   const st = shots[i][0];
   if (i === 1) sweat(t, girl, 7, 1.3); if (i === 3) sweat(t, girl, 6, 1.7); if (i === 5) sweat(t, girl, 5, 1.5);
-  if (i === 4) { // 脚下扬尘 + 速度线 + 汗
-    for (let k = Math.floor(u / .11); k >= 0 && u - k * .11 < .75; k--) { const u0 = k * .11, q = (u - u0) / .75, w = runAt(u0), r = rng(k + 3); for (let j = 0; j < 4; j++) { const [x, y] = proj(V(w.x - .5 + j * .75 + (r() - .5) * .5, .12 + .35 * q, w.z + .4 + q * .6)), s = Math.abs(proj(V(w.x + .3, 0, w.z))[0] - proj(V(w.x, 0, w.z))[0]) * (.45 + .9 * q) * (.7 + .5 * r()); ctx.globalAlpha = .34 * (1 - q) * smooth(q * 4); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.arc(x + s * .8, y + s * .2, s * .7, 0, TAU); ctx.fill(); } } ctx.globalAlpha = 1;
-    runAt(u); sweat(t, girl, 6, 1.9); sweat(t, mom, 4, 1.8);
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineCap = 'round'; const r = rng(Math.floor(t * 15)); for (let k = 0; k < 28; k++) { const a = r() * TAU, q = 640 + r() * 260, l = 160 + r() * 280; ctx.lineWidth = 3 + r() * 6; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * q * .8, 960 + Math.sin(a) * q); ctx.lineTo(540 + Math.cos(a) * (q + l) * .8, 960 + Math.sin(a) * (q + l)); ctx.stroke(); } ctx.restore(); }
+  if (i === 4) { sweat(t, girl, 6, 1.9); sweat(t, mom, 4, 1.8); }
+  if (i === 4 || FWD[i]) { // 速度线
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineCap = 'round'; const r = rng(Math.floor(t * 15)); for (let k = 0; k < 28; k++) { const a = r() * TAU, q = 640 + r() * 260, l = 160 + r() * 280; ctx.lineWidth = 3 + r() * 6; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * q * .8, 960 + Math.sin(a) * q); ctx.lineTo(540 + Math.cos(a) * (q + l) * .8, 960 + Math.sin(a) * (q + l)); ctx.stroke(); } ctx.restore(); }
   // 标题卡 (一直在, 每次切镜轻弹一下)
   const p = 1 + .03 * Math.sin(Math.PI * clamp(u / .22)) * (t > .3 ? 1 : 0); ctx.save(); ctx.translate(540, 196); ctx.scale(p, p); ctx.shadowColor = 'rgba(30,20,80,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-492, -104, 984, 208, 22); ctx.fill(); ctx.restore();
   TITLE.forEach((s, k) => text(s, 540, 196 + (k ? 44 : -44) * p, 76 * p, '#ffd91f', [[DK, 17]], KL, 1, 0));
@@ -190,7 +210,7 @@ function overlay(t, i, u) {
   const nm = (s, p, y, sz = 60) => { const [x, Y] = proj(V(p.x, y, p.z)); text(s, x, Y, sz, '#ffe23a', [[DK, 14]], KL, 1); };
   if (i === 3) { nm('闺女', gp, 1.0, 76); nm('我', mp, .62, 76); } else { nm('闺女', gp, .62); nm('我', mp, .52); }
   const bp = () => proj(V(gp.x + 1.0, 1.55, gp.z));
-  if (i === 0 || i === 5) { const [a, b] = g(-.95, .98), c = g(-1.3, -1.35); white('*看导航', a, b, t, i ? st : -.4, 56); white('*看车票', c[0], c[1], t, i ? st + .08 : -.2, 56); const e = bp(); white('*拉行李', e[0] + 10, e[1], t, i ? st + .16 : 0, 52); }
+  if (i === 0 || i === 5) { const [a, b] = g(-.95, .98), c = proj(wp(girl, V(-1.15, -.12, 1.2))); white('*看导航', a, b, t, i ? st : -.4, 56); white('*看车票', c[0], c[1], t, i ? st + .08 : -.2, 56); const e = bp(); white('*拉行李', e[0] + 10, e[1], t, i ? st + .16 : 0, 52); }
   if (i === 0) pink('*不带脑子跟着', m(0, 1.05)[0], m(0, 1.05)[1], t, .1, 58);
   if (i === 1) { white('*满头大汗～', g(-.9, 1.15)[0], g(0, 1.15)[1], t, st + .05, 62); pink('*不带脑子跟着', m(.3, 1.05)[0], m(0, 1.05)[1], t, st + .1, 58); }
   if (i === 2) { white('*我去！这是哪里？', g(.1, 0)[0], g(0, 1.15)[1], t, st + .25, 64); pink('*一脸迷茫～', m(.2, 0)[0], m(0, 1.02)[1], t, st + .5, 60); }
@@ -201,9 +221,9 @@ function overlay(t, i, u) {
 
 window.renderAt = t => {
   const i = cutOf(t), u = t - shots[i][0]; phone.visible = bag.visible = bC.visible = true;
-  shots[i][2](u, t);
+  shots[i][2](u, t); dust(i, u);
   tea.scale.y = [.96, .84, .74, .7, .62, .55][i]; tea.position.y = .02 + .25 * tea.scale.y;
-  for (const [m, x, v, k] of walkers) { m.position.x = x + v * (t - 7); m.position.y = 1.1 + .06 * Math.abs(Math.sin(t * 7 + k)); m.rotation.z = .05 * Math.sin(t * 7 + k); }
+  for (const [m, x, v, k] of walkers) { m.material.opacity = smooth((girl.grp.position.z - m.position.z - 4) / 4); m.visible = m.material.opacity > .05; m.position.x = x + v * (t - 7); m.position.y = 1.1 + .06 * Math.abs(Math.sin(t * 7 + k)); m.rotation.z = .05 * Math.sin(t * 7 + k); }
   for (const [b, c] of [[bG, girl], [bM, mom]]) { b.position.set(c.grp.position.x, .008, c.grp.position.z + .05); b.material.opacity = 1; }
   camera.position.copy(CAM.p); camera.up.set(0, 1, 0); camera.lookAt(CAM.l); camera.updateMatrixWorld(true);
   const f = CAM.l; sun.target.position.set(f.x, 0, f.z); sun.position.copy(SUN).multiplyScalar(14).add(sun.target.position); shad.position.set(f.x, .004, f.z); scene.updateMatrixWorld(true);
