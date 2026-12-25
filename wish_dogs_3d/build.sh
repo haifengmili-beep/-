@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 一键生成横屏 3D《小狗的圣诞愿望清单》: 台词时间轴 -> 合成小狗语、配乐和音效 -> 逐帧渲染 (4 进程交错) -> 编码
-# 依赖: python3 (numpy, pypinyin), node + playwright (自带 Chromium), ffmpeg.  KEEP_FRAMES=1 可续渲
+# 一键生成横屏 3D《小狗的圣诞愿望清单》: 台词时间轴 -> 合成配乐 -> 逐帧渲染 (4 进程交错) -> 编码
+# 依赖: python3 (numpy), node + playwright (自带 Chromium), ffmpeg.  KEEP_FRAMES=1 可续渲
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
