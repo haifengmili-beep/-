@@ -1,12 +1,12 @@
-// 《当闺女带我出门》 15 秒 — window.renderAt(t) 决定性渲染一帧
+// 《当我崽带我出门时》 15 秒 — window.renderAt(t) 决定性渲染一帧
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { clamp, smooth, lerp, rng, makeCat } from './cat.js';
 const W = 1080, H = 1920, SS = +(new URLSearchParams(location.search).get('ss') || 1.5), TAU = Math.PI * 2;
 const KL = '"ZCOOL KuaiLe", "WenQuanYi Zen Hei"', HY = '"ZCOOL QingKe HuangYou", "WenQuanYi Zen Hei"';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const TITLE = ['当闺女带我出门时', '我只负责带张嘴'];
-const ALL = TITLE.join('') + '闺女我看导航车票拉行李不带脑子跟着满头大汗哪边来一脸迷茫去这是里糟糕走错了出口妈快跑啊及啦赶上还想再一杯小时候牵着你长大换检票停止列次终点状态正晚候车～！？…*0123456789ABG:';
+const TITLE = ['当我崽带我出门时，我已经成', '了被照顾一方'];
+const ALL = TITLE.join('') + '闺女我看导航车票拉行李不带脑子跟着满头大汗一脸迷茫去这是哪里糟糕走错了妈快跑啊来及啦懵圈呆傻列次终点检口状态大小长正停止候～！？*0123456789ABG:';
 await Promise.all([document.fonts.load(`80px ${KL}`, ALL), document.fonts.load(`80px ${HY}`, ALL)]);
 const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 const K = (t, ks) => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t < ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], smooth((t - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0]))); return ks[ks.length - 1][1]; };
@@ -16,7 +16,7 @@ const blink = (t, ts) => { let b = 0; for (const x of ts) b = Math.max(b, 1 - cl
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W * SS, H * SS, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = true;
 renderer.toneMapping = THREE.NeutralToneMapping;
-const camera = new THREE.PerspectiveCamera(30, W / H, .1, 200), scene = new THREE.Scene(), BG = new THREE.Group(), FG = new THREE.Group(); scene.add(BG, FG);
+const camera = new THREE.PerspectiveCamera(44, W / H, .1, 200), scene = new THREE.Scene(), BG = new THREE.Group(), FG = new THREE.Group(); scene.add(BG, FG);
 const out = document.getElementById('out'), ctx = out.getContext('2d'); ctx.imageSmoothingQuality = 'high';
 const SUN = V(-.75, .75, -.25);
 const sun = new THREE.DirectionalLight('#fff4e2', 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 8; sun.shadow.bias = -.0008; { const c = sun.shadow.camera; c.left = -6; c.right = 6; c.top = 6; c.bottom = -6; c.near = 1; c.far = 40; } scene.add(sun, sun.target);
@@ -33,28 +33,33 @@ const windowT = tex(2048, 1024, (g, w, h) => {
   for (let i = 0; i < 40; i++) { g.fillStyle = ['#8fb4d6', '#a9c6e2', '#7fa3cb'][i % 3]; const bh = 90 + r() * 210; g.fillRect(i * 54, h - 60 - bh, 44, bh); } g.fillStyle = '#7fbf8a'; g.fillRect(0, h - 78, w, 78); g.filter = 'none';
   g.fillStyle = '#4b5d86'; for (let i = 0; i <= 16; i++) g.fillRect(i * 128 - 7, 0, 14, h); for (const y of [0, 330, 660, 1000]) g.fillRect(0, y, w, 16);
 });
-{ const m = add(BG, new THREE.PlaneGeometry(64, 11), basic(windowT), -9, 5.5, -22); m.rotation.y = Math.PI / 2; }
+{ const m = add(BG, new THREE.PlaneGeometry(64, 11), basic(windowT), -5.2, 5.5, -22); m.rotation.y = Math.PI / 2; }
 const shopT = tex(2048, 700, (g, w, h) => {
   const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#e2e8f8'); s.addColorStop(1, '#b3c0e4'); g.fillStyle = s; g.fillRect(0, 0, w, h); const r = rng(8);
   for (let i = 0; i < 8; i++) { const x = i * 256 + 14, c = ['#ffd0a0', '#ffe3a6', '#ffc0c4', '#c8ead2'][i % 4]; const l = g.createLinearGradient(0, 300, 0, h); l.addColorStop(0, c); l.addColorStop(1, '#fff3dc'); g.fillStyle = l; g.fillRect(x, 330, 228, h - 330); g.fillStyle = ['#e4574f', '#3f73c9', '#e88b2e', '#3ba37c'][i % 4]; g.beginPath(); g.roundRect(x, 262, 228, 66, 14); g.fill(); g.fillStyle = 'rgba(255,255,255,.92)'; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(x + 54 + j * 40, 295, 13, 0, TAU); g.fill(); } for (let j = 0; j < 14; j++) { g.fillStyle = ['#c96f4a', '#7d8fd0', '#e6b04c', '#6cae8d'][j % 4]; g.fillRect(x + 16 + (j % 7) * 29, 400 + (j / 7 | 0) * 110, 20, 40 + r() * 38); } }
 });
-{ const m = add(BG, new THREE.PlaneGeometry(64, 11), basic(shopT), 9, 5.5, -22); m.rotation.y = -Math.PI / 2; }
+{ const m = add(BG, new THREE.PlaneGeometry(64, 11), basic(shopT), 5.2, 5.5, -22); m.rotation.y = -Math.PI / 2; }
 const ceilT = tex(1024, 2048, (g, w, h) => { g.fillStyle = '#a9b8de'; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#b3c1e4' : '#a0b0da'; g.fillRect(0, i * 128, w, 118); for (const x of [150, 390, 634, 874]) { g.fillStyle = '#fff'; g.shadowColor = '#dff0ff'; g.shadowBlur = 30; g.beginPath(); g.roundRect(x - 46, i * 128 + 44, 92, 20, 10); g.fill(); g.shadowBlur = 0; } } });
 { const m = add(BG, new THREE.PlaneGeometry(18, 64), basic(ceilT), 0, 10.6, -22); m.rotation.x = Math.PI / 2; }
-add(BG, new THREE.PlaneGeometry(18, 11), basic(tex(1024, 640, (g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#6fb4ee'); s.addColorStop(1, '#eaf6ff'); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = '#6377a8'; for (let i = 0; i < 9; i++) g.fillRect(i * 128 - 5, 0, 10, h); g.fillRect(0, 220, w, 10); g.fillRect(0, 430, w, 10); })), 0, 5.5, -46);
-{ const cm = stdm('#c9d3ee', { roughness: .4 }), bm = stdm('#5d6fa6'); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { add(BG, new THREE.CylinderGeometry(.42, .42, 11, 28), cm, s * 5.6, 5.5, -4 - i * 7.5); add(BG, new THREE.CylinderGeometry(.5, .5, .5, 28), bm, s * 5.6, .25, -4 - i * 7.5); } }
+add(BG, new THREE.PlaneGeometry(10.4, 11), basic(tex(1024, 640, (g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#6fb4ee'); s.addColorStop(1, '#eaf6ff'); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = '#6377a8'; for (let i = 0; i < 9; i++) g.fillRect(i * 128 - 5, 0, 10, h); g.fillRect(0, 220, w, 10); g.fillRect(0, 430, w, 10); })), 0, 5.5, -46);
+{ const cm = stdm('#c9d3ee', { roughness: .4 }), bm = stdm('#5d6fa6'); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { add(BG, new THREE.CylinderGeometry(.3, .3, 11, 28), cm, s * 4.5, 5.5, 4 - i * 6.5); add(BG, new THREE.CylinderGeometry(.38, .38, .5, 28), bm, s * 4.5, .25, 4 - i * 6.5); } }
 // 列车信息屏
 const boardT = tex(1024, 560, (g, w, h) => { g.fillStyle = '#1c2a78'; g.fillRect(0, 0, w, h); g.fillStyle = '#f0b429'; g.fillRect(0, 0, w, 74); g.textBaseline = 'middle'; g.fillStyle = '#23306f'; g.font = `44px ${KL}`; ['车次', '终点', '检票口', '状态'].forEach((s, i) => g.fillText(s, [50, 290, 540, 790][i], 39)); const r = rng(6); for (let j = 0; j < 6; j++) { const y = 118 + j * 76; if (j % 2) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, y - 38, w, 76); } g.font = `42px ${KL}`; g.fillStyle = '#e9f1ff'; g.fillText('G' + (100 + (r() * 899 | 0)), 50, y); g.fillText(['大口', '小里', '长口', '正里', '大里', '小口'][j], 290, y); g.fillText((1 + j * 2) + 'AB'[j % 2], 575, y); g.fillStyle = j === 1 ? '#ff7a6b' : '#7df0a4'; g.fillText(j === 1 ? '停止检票' : j === 3 ? '候车' : '正在检票', 780, y); } });
 const hang = (t, x, y, z, w, h, g = BG) => { const o = new THREE.Group(); o.position.set(x, y, z); add(o, box(w + .2, h + .2, .22, .06), stdm('#2b3768')); add(o, new THREE.PlaneGeometry(w, h), basic(t), 0, 0, .13); for (const s of [-1, 1]) add(o, new THREE.CylinderGeometry(.035, .035, 5, 8), stdm('#5d6a96'), s * w * .36, h / 2 + 2.5, 0); g.add(o); return o; };
-hang(boardT, 3.1, 5.6, -11, 4.4, 2.4); hang(boardT, -3.3, 6.2, -22, 4.4, 2.4); hang(boardT, 3.3, 6.6, -34, 4.4, 2.4);
-const signT = (a, b, c) => tex(1024, 300, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `170px ${HY}`; g.fillText(a, w / 2 - (b ? 110 : 0), h / 2 + 6); if (b) { g.fillStyle = '#ffe14a'; g.fillText(b, w - 175, h / 2 + 6); } });
-const exitS = hang(signT('← 出站口', '', '#e2504a'), -.25, 4.45, -5, 3.5, 1.03), gateS = hang(signT('检票口', '8B', '#2f63d8'), -.95, 4.5, -4.5, 3.3, .97);
-// 检票闸机 (结尾)
-const gates = new THREE.Group(); BG.add(gates); for (let i = 0; i < 6; i++) { const x = -5 + i * 2; add(gates, box(.42, 1.15, 1.7, .12), stdm('#d9e0f2', { roughness: .35 }), x, .57, -5.4); add(gates, box(.3, .05, .5, .02), basic(null, { color: '#46e08a' }), x, 1.17, -4.95); add(gates, box(.26, .4, .03, .01), basic(null, { color: '#46e08a' }), x, .72, -4.53); if (i < 5) add(gates, box(.75, .6, .04, .02), stdm('#ff8f7d', { transparent: true, opacity: .7 }), x + .6, .75, -5.3); }
+hang(boardT, 2.5, 5.7, -7, 3.3, 1.8); hang(boardT, -1.6, 6.0, -17, 3.3, 1.8); hang(boardT, 2.2, 6.0, -27, 3.3, 1.8); hang(boardT, -1.6, 6.0, -37, 3.3, 1.8);
+// 幕墙前的栏杆
+{ const al = stdm('#dfe6f5', { roughness: .3 }); for (const y of [.55, 1.05]) add(BG, new THREE.BoxGeometry(.06, .06, 60), al, -4.75, y, -20); for (let i = 0; i < 30; i++) add(BG, new THREE.CylinderGeometry(.035, .035, 1.1, 8), al, -4.75, .55, 9 - i * 2); }
 // 路过的小猫旅客 (远处, 会虚化)
 const walkerT = (c, d, b) => tex(256, 384, g => { g.fillStyle = c; g.beginPath(); g.ellipse(128, 255, 70, 92, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(128, 120, 66, 58, 0, 0, TAU); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(128 + s * 62, 105); g.lineTo(128 + s * 56, 34); g.lineTo(128 + s * 14, 70); g.fill(); g.beginPath(); g.ellipse(128 + s * 34, 345, 24, 24, 0, 0, TAU); g.fill(); } g.fillStyle = b; g.beginPath(); g.roundRect(72, 185, 112, 90, 30); g.fill(); g.fillStyle = d; for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 26, 118, 9, 0, TAU); g.fill(); } });
-const walkers = []; [['#8c94a8', '#e2675c', -3.4, -14, .5], ['#f2d7b0', '#4d8fd6', 4.2, -17, -.6], ['#5c5668', '#f0b63e', -1.4, -24, .7], ['#e9e6e2', '#e88aa6', 2.2, -27, -.5], ['#c08a5a', '#55ab86', -4.6, -20, .4]].forEach(([c, b, x, z, v], i) => { const m = add(BG, new THREE.PlaneGeometry(1.5, 2.25), basic(walkerT(c, '#2a2230', b), { transparent: true, alphaTest: .3 }), x, 1.1, z); walkers.push([m, x, v, i]); });
+const walkers = []; [['#8c94a8', '#e2675c', -2.4, -13, .4], ['#f2d7b0', '#4d8fd6', 3.0, -17, -.5], ['#5c5668', '#f0b63e', -1.4, -24, .7], ['#e9e6e2', '#e88aa6', 2.2, -27, -.5], ['#c08a5a', '#55ab86', -3.0, -20, .4]].forEach(([c, b, x, z, v], i) => { const m = add(BG, new THREE.PlaneGeometry(1.5, 2.25), basic(walkerT(c, '#2a2230', b), { transparent: true, alphaTest: .3 }), x, 1.1, z); walkers.push([m, x, v, i]); });
 
+// 两侧道具: 绿植、座椅、隔离柱. 背景层里虚化, 靠近镜头时在前景层淡入清晰版
+const sideBG = new THREE.Group(), sideFG = []; BG.add(sideBG);
+{ const M = (c, o) => stdm(c, { ...o }), kinds = [
+    g => { add(g, new THREE.CylinderGeometry(.36, .27, .62, 24), M('#ff8f7d'), 0, .31, 0); const r = rng(5); for (let i = 0; i < 22; i++) { const a = i * 2.4, q = .12 + r() * .3, m = add(g, new THREE.SphereGeometry(.2, 12, 10), M(['#3fae62', '#58c676', '#2f9153'][i % 3]), Math.cos(a) * q, .78 + r() * .95, Math.sin(a) * q); m.scale.set(.75, 1.5, .5); m.rotation.set(Math.sin(a) * .5, -a, -Math.cos(a) * .5); } },
+    g => { for (let i = 0; i < 2; i++) { const z = (i - .5) * .72; add(g, box(.66, .12, .64, .05), M(i ? '#ffc94d' : '#5aa8ff'), 0, .55, z); add(g, box(.12, .72, .64, .05), M(i ? '#ffc94d' : '#5aa8ff'), .32, .95, z); } add(g, box(.12, .5, .12, .02), M('#6d7796'), 0, .26, 0); add(g, box(.5, .07, 1.2, .03), M('#6d7796'), 0, .04, 0); },
+    g => { add(g, new THREE.CylinderGeometry(.2, .23, .06, 24), M('#39415f'), 0, .03, 0); add(g, new THREE.CylinderGeometry(.045, .045, 1.15, 14), M('#e8edf8'), 0, .6, 0); add(g, new THREE.SphereGeometry(.09, 16, 12), M('#ff5f86'), 0, 1.2, 0); add(g, box(.03, .13, 2.3, .01), M('#ff5f86'), 0, .98, 1.15); }];
+  for (let i = 0; i < 22; i++) for (const s of [-1, 1]) { const k = (i + (s > 0 ? 1 : 0)) % 2, z = 9 - i * 2.4; for (const fg of [0, 1]) { const g = new THREE.Group(); kinds[k](g); g.position.set(s * 3.55, 0, z); if (s < 0) g.scale.x = -1; if (fg) { const ms = []; g.traverse(q => { if (q.isMesh) { q.material.transparent = true; q.castShadow = true; ms.push(q.material); } }); FG.add(g); sideFG.push([g, z, ms]); } else sideBG.add(g); } } }
 // ------------------------------------------------ 反光地面 (镜面渲染 + 竖向模糊)
 const RT = new THREE.WebGLRenderTarget(W / 2, H / 2, { samples: 2, type: THREE.UnsignedByteType }), mcam = camera.clone();
 const FU = { uM: { value: RT.texture }, uMat: { value: new THREE.Matrix4() }, uFg: { value: 0 }, uFade: { value: new THREE.Vector2(4, 10) } };
@@ -62,9 +67,11 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 64), new THREE.ShaderMa
   fragmentShader: `uniform sampler2D uM; uniform float uFg; uniform vec2 uFade; varying vec4 vP; varying vec3 vW;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   void main(){ vec2 g=vW.xz/2.0+vec2(.5,.1), f=fract(g), id=floor(g); float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); float dist=length(cameraPosition-vW), aa=.0012*dist;
-    vec3 c=mix(vec3(.72,.77,.89),vec3(.77,.82,.93),h(id)); c=mix(vec3(.54,.60,.76),c,smoothstep(.004,.008+aa,e));
+    vec3 c=mix(vec3(.64,.71,.87),vec3(.82,.87,.96),mod(id.x+id.y,2.)); c*=.97+.05*h(id); c=mix(vec3(.36,.43,.64),c,smoothstep(.006,.011+aa,e));
+    float sx=abs(vW.x+2.75); vec2 b=fract(vec2(vW.x+2.75+.36,vW.z)/.18)-.5; float sm=smoothstep(.36+aa,.36,sx), seam=smoothstep(.012,.02+aa,abs(fract(vW.z/.72)-.5)*.72);
+    vec3 yc=mix(vec3(.80,.52,.06),mix(vec3(.96,.72,.14),vec3(1.,.86,.40),smoothstep(.34,.24,length(b))),seam); c=mix(c,yc,sm);
     vec2 uv=vP.xy/vP.w; vec3 r=vec3(0.); float w=0.; for(int i=-4;i<=4;i++) for(int j=-1;j<=1;j++){ float k=exp(-float(i*i)*.12); r+=k*texture2D(uM,uv+vec2(float(j)*.0035,float(i)*.0045)).rgb; w+=k; } r/=w;
-    vec3 v=normalize(cameraPosition-vW); float fr=.30+.38*pow(1.-max(v.y,0.),4.); c=mix(c,r,fr);
+    vec3 v=normalize(cameraPosition-vW); float fr=.30+.38*pow(1.-max(v.y,0.),4.); fr*=mix(1.,.55,sm); c=mix(c,r,fr);
     float a=uFg>.5?1.-smoothstep(uFade.x,uFade.y,dist):1.; gl_FragColor=vec4(c,a); }` })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -22); scene.add(floor);
 const shad = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: .24, color: '#1a2350', depthWrite: false })); shad.rotation.x = -Math.PI / 2; shad.position.y = .004; shad.receiveShadow = true; FG.add(shad);
 const blobT = tex(128, 128, g => { const a = g.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, 'rgba(20,24,66,.62)'); a.addColorStop(.55, 'rgba(20,24,66,.3)'); a.addColorStop(1, 'rgba(20,24,66,0)'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); });
@@ -76,90 +83,88 @@ const mom = makeCat({ coat: 2.9, flip: 1, headScale: 1.30, iris: [.90, .68, .22]
 FG.add(girl.grp, mom.grp); mom.grp.scale.setScalar(.84); const bG = blob(2.7), bM = blob(2.2), bC = blob(1.5);
 const cast = o => { o.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); return o; };
 // 手机
-const phone = new THREE.Group(); add(phone, box(.40, .80, .06, .06), stdm('#ff8fab', { roughness: .35 })); add(phone, box(.35, .74, .02, .04), basic(null, { color: '#d8f0ff' }), 0, 0, -.03); add(phone, box(.16, .2, .03, .05), stdm('#fff3f6', { roughness: .3 }), -.085, .25, .035); for (const y of [.2, .3]) { const l = add(phone, new THREE.CylinderGeometry(.035, .035, .02, 20), stdm('#2a2f48', { roughness: .15 }), -.085, y, .055); l.rotation.x = Math.PI / 2; }
+const phone = new THREE.Group(); add(phone, box(.40, .80, .06, .06), stdm('#565d78', { roughness: .35 })); add(phone, box(.35, .74, .02, .04), basic(null, { color: '#d8f0ff' }), 0, 0, -.03); add(phone, box(.16, .2, .03, .05), stdm('#6d7592', { roughness: .3 }), -.085, .25, .035); for (const y of [.2, .3]) { const l = add(phone, new THREE.CylinderGeometry(.035, .035, .02, 20), stdm('#2a2f48', { roughness: .15 }), -.085, y, .055); l.rotation.x = Math.PI / 2; }
 { const p = stdm('#fff', { roughness: .5 }), b = add(phone, new THREE.SphereGeometry(.055, 20, 12), p, .01, -.1, .03); b.scale.set(1.15, .9, .2); for (let i = 0; i < 4; i++) { const q = add(phone, new THREE.SphereGeometry(.024, 14, 10), p, .01 + (i - 1.5) * .045, -.03 + (i % 3 ? .018 : 0), .03); q.scale.z = .4; } } cast(phone); FG.add(phone);
 // 奶茶
 const cup = new THREE.Group(), teaM = stdm('#d39a63', { roughness: .4 }), tea = add(cup, new THREE.CylinderGeometry(.205, .155, .50, 32), teaM, 0, .27, 0);
 add(cup, new THREE.CylinderGeometry(.232, .17, .62, 36, 1, true), stdm('#ffffff', { transparent: true, opacity: .30, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .31, 0).renderOrder = 3;
 add(cup, new THREE.CylinderGeometry(.245, .245, .05, 36), stdm('#fffaf5', { roughness: .3 }), 0, .635, 0); add(cup, new THREE.CylinderGeometry(.17, .21, .06, 36), stdm('#fffaf5', { roughness: .3 }), 0, .68, 0);
 { const r = rng(3); for (let i = 0; i < 26; i++) { const a = i * 2.4, y = .05 + r() * .13; add(cup, new THREE.SphereGeometry(.034, 12, 10), stdm('#3a1f1a', { roughness: .25 }), Math.cos(a) * (.145 + y * .1), y, Math.sin(a) * (.145 + y * .1)); } }
-const lab = add(cup, new THREE.CylinderGeometry(.216, .197, .2, 24, 1, true, -.75, 1.5), basic(tex(256, 128, g => { g.fillStyle = '#ff7d96'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(128, 104); g.bezierCurveTo(40, 58, 78, 8, 128, 42); g.bezierCurveTo(178, 8, 216, 58, 128, 104); g.fill(); })), 0, .36, 0); lab.renderOrder = 4;
+const lab = add(cup, new THREE.CylinderGeometry(.216, .197, .2, 24, 1, true, -.75, 1.5), basic(tex(256, 128, g => { g.fillStyle = '#ff7d96'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(128, 104); g.bezierCurveTo(40, 58, 78, 8, 128, 42); g.bezierCurveTo(178, 8, 216, 58, 128, 104); g.fill(); })), 0, .36, 0); lab.visible = false;
 const straw = add(cup, new THREE.CylinderGeometry(.026, .026, .64, 14), stdm("#ff6f8b", { roughness: .4 }), 0, .62, -.03); straw.rotation.x = -.10; cast(cup); tea.castShadow = true; FG.add(cup);
 // 行李箱 (原点=轮子着地处, +y=拉杆方向)
-const bag = new THREE.Group(); { const m = stdm('#2fb3a4', { roughness: .32 }), d = stdm('#1f8a80', { roughness: .4 }), k = stdm('#333a55', { roughness: .5 }), al = stdm('#dfe5f0', { roughness: .25, metalness: .2 });
+const bag = new THREE.Group(); { const m = stdm('#343947', { roughness: .62 }), d = stdm('#22262f', { roughness: .45 }), k = stdm('#333a55', { roughness: .5 }), al = stdm('#dfe5f0', { roughness: .25, metalness: .2 });
   add(bag, box(.86, 1.12, .44, .13), m, 0, .70, 0); for (let i = 0; i < 5; i++) add(bag, box(.055, .98, .05, .025), d, -.28 + i * .14, .70, .215); for (const s of [-1, 1]) { add(bag, new THREE.CylinderGeometry(.022, .022, .62, 12), al, s * .16, 1.5, -.12); for (const z of [-.13, .13]) { const w = add(bag, new THREE.CylinderGeometry(.085, .085, .07, 20), k, s * .32, .085, z); w.rotation.z = Math.PI / 2; } }
   add(bag, box(.42, .085, .10, .04), k, 0, 1.81, -.12); add(bag, box(.3, .06, .1, .03), k, 0, 1.29, 0); add(bag, new THREE.CylinderGeometry(.13, .13, .02, 28), stdm('#ffd84f'), .16, .95, .235).rotation.x = Math.PI / 2; const h = add(bag, new THREE.CylinderGeometry(.1, .1, .02, 28), stdm('#ff7d96'), -.18, .5, .235); h.rotation.x = Math.PI / 2; } cast(bag); FG.add(bag);
 const LH = 1.80, Y = V(0, 1, 0);
-const setBag = (hand, b) => { const y = hand.y, base = V(hand.x + (b.dx || 0), b.y || 0, 0), k = Math.sqrt(Math.max(.05, LH * LH - (y - base.y) ** 2 - (b.dx || 0) ** 2)); base.z = hand.z - k * (b.dir ?? 1); bag.position.copy(base); const d = hand.clone().sub(base).normalize(); bag.quaternion.setFromUnitVectors(Y, d); if (b.dir === -1) bag.rotateY(Math.PI); bC.position.set(base.x + d.x * .4, .009, base.z + d.z * .4); };
+// 箱子: 在猫自身坐标里从手拖到地上, 再跟着猫转
+const setBag = (c, hand, b = {}) => { const gy = c.grp.position.y, base = V(hand.x + (b.dx || 0), (b.y || 0) - gy, 0); base.z = hand.z - Math.sqrt(Math.max(.05, LH * LH - (hand.y - base.y) ** 2 - (b.dx || 0) ** 2)); const d = hand.clone().sub(base).normalize(); bag.position.copy(wp(c, base)); bag.quaternion.copy(c.grp.quaternion).multiply(new THREE.Quaternion().setFromUnitVectors(Y, d)); if (b.tw) bag.rotateY(b.tw); const q = wp(c, base.addScaledVector(d, .4)); bC.position.set(q.x, .009, q.z); };
 const wp = (c, v) => c.grp.localToWorld(v.clone());
 
 // ------------------------------------------------ 分镜  [开始, 结束, act(u=镜头内秒, t)]
 const CAM = { p: V(0, 0, 0), l: V(0, 0, 0) };
 const cam = (x, y, z, lx, ly, lz) => { CAM.p.set(x, y, z); CAM.l.set(lx, ly, lz); };
-const PW = .86, SG = .30, vel = (S, st, P, sc = 1) => 2 * S * sc / (st * P);
 const N = [0, 0, 1, 1], calm = { eye: N, look: [0, 0], mouth: [.5, 0, .13] };
 // 妈妈: 双手捧奶茶, u01=吸的强度
 function holdCup(u, up = 0, dx = 0) { const c = V(dx, 1.40 + up, .98); return { c, hr: V(dx + .25, 1.60 + up, .96), hl: V(dx - .25, 1.60 + up, .96) }; }
 function placeCup(h, tilt = 0, tz = 0) { cup.position.copy(wp(mom, h.c)); cup.quaternion.copy(mom.grp.quaternion); cup.rotateX(tilt); cup.rotateZ(tz); cup.scale.setScalar(1.0); }
 function placePhone(p, rx, ry, rz = 0) { phone.position.copy(wp(girl, p)); phone.rotation.set(rx, ry + girl.grp.rotation.y, rz, 'YXZ'); }
-const S1 = 3.5, S2 = 5.9, S3 = 7.9, S4 = 9.6, S5 = 11.7;
+const S1 = 3.4, S2 = 5.4, S3 = 7.1, S4 = 9.1, S5 = 12.3;
+const HR = V(.93, 1.10, -.22), HB = HR.clone().add(V(.06, -.05, 0));
+// 真走路: 沿朝向 a 前进 dist, 步态相位由走过的距离决定 (脚不打滑). 妈妈在 (右 mx, 后 mz)
+const go = (x, z, a, dist, mx, mz, S, st = .6) => {
+  const dx = Math.sin(a), dz = Math.cos(a), gx = x + dx * dist, gz = z + dz * dist;
+  girl.grp.position.set(gx, 0, gz); girl.grp.rotation.y = a; mom.grp.position.set(gx + mx * dz - mz * dx, 0, gz - mx * dx - mz * dz); mom.grp.rotation.y = a;
+  return { x: gx, z: gz, pg: dist * st / (2 * S), pm: dist * st / (2 * S * .84) + .3 };
+};
 const shots = [
   [0, S1, (u, t) => { // 边走边看手机, 妈妈抱着奶茶跟在后面
-    const v = vel(SG, .6, PW), z = -3.4 + v * u, gl = pulse(u, 1.15, 1.9, .2);
-    girl.grp.position.set(-.90, 0, z); girl.grp.rotation.y = .10; mom.grp.position.set(1.16, 0, z - .75 + .05 * Math.sin(u * 2)); mom.grp.rotation.y = -.10;
-    const ph = V(-.46, 1.66 + .02 * Math.sin(u * 7), 1.02), hr = V(.93, 1.10, -.22);
-    girl.pose({ t, phase: u / PW, S: SG, yaw: lerp(-.20, .16, gl), headPitch: lerp(.17, -.04, gl), eye: [.86 * (1 - blink(u, [.7, 2.6])), .16 * (1 - gl), 1, lerp(.055, .2, gl)], look: [lerp(-.45, .5, gl), lerp(-.75, .3, gl)], mouth: [lerp(-.35, .1, gl), .35 * gl, .10], hl: V(-.52, 1.40, .98), hr });
-    placePhone(ph, .30, -.10); setBag(wp(girl, hr.clone().add(V(.06, -.05, 0))), { dx: -.16 });
-    const sip = pulse(u, .3, 1.5, .25) + pulse(u, 2.3, 3.3, .25), h = holdCup(u, .07 * sip);
-    mom.pose({ t, phase: u / PW * 1.0 + .35, S: .27, lift: .17, yaw: .10 * Math.sin(u * 1.4) - .06, headPitch: .03 + .06 * sip, roll: .05 * Math.sin(u * 2.1), eye: [.96 * (1 - blink(u, [1.9, 3.1])), 0, 1, 1], look: [.7 * Math.sin(u * 1.9 + 1), .45], mouth: [.75, .12 * sip, lerp(.12, .06, sip)], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
-    cam(.12 + .05 * Math.sin(t), 1.95, z + 12.7 - .35 * smooth(u / S1), .12, 2.22, z - .2); }],
-  [S1, S2, (u, t) => { // 近景: 越走越急, 满头大汗
-    const P = .62, v = vel(SG, .6, P), z = -2.6 + v * u, sc = pulse(u, 1.15, 1.75, .15);
-    girl.grp.position.set(-.55, 0, z); girl.grp.rotation.y = .12; mom.grp.position.set(1.14, 0, z - 1.9); mom.grp.rotation.y = -.12;
-    const hr = V(.93, 1.10, -.22), ph = V(-.62, 1.86 + .03 * Math.sin(u * 13), 1.0);
-    girl.pose({ t, phase: u / P, S: SG, yaw: -.22 + .42 * sc, headPitch: .10 - .08 * sc, roll: -.04, eye: [.8 * (1 - blink(u, [.5, 2.1])), .34, 1, lerp(.03, .07, sc)], look: [lerp(-.75, .8, sc), lerp(-.35, .1, sc)], mouth: [-.9, .22 + .12 * Math.sin(u * 11), .11], hl: V(-.68, 1.58, .97), hr, earFlat: .45, pant: 1.6 });
-    placePhone(ph, .22, -.28, .1); setBag(wp(girl, hr.clone().add(V(.06, -.05, 0))), { dx: -.16 });
-    const h = holdCup(u, .07); mom.pose({ t, phase: u / P + .3, S: .30, lift: .2, yaw: -.04, headPitch: .06, roll: .06 * Math.sin(u * 5), eye: [.95 * (1 - blink(u, [1.3])), 0, 1, 1], look: [.6 * Math.sin(u * 2.4), .5], mouth: [.75, .12, .06], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
-    cam(.10 + .06 * Math.sin(t * 1.3), 2.15, z + 10.6 - .5 * smooth(u / 2.4), .10, 2.38, z); }],
-  [S2, S3, (u, t) => { // 停下: 我去, 这是哪里?
-    const L = K(u, [[0, -.1], [.28, -.1], [.52, .95], [.95, .95], [1.2, -.85], [1.75, -.85], [1.95, .3]]), jmp = .10 * Math.sin(Math.PI * clamp((u - .28) / .24));
-    girl.grp.position.set(-.86, jmp, 0); girl.grp.rotation.y = .12 * L; mom.grp.position.set(1.02, 0, .05); mom.grp.rotation.y = -.05;
-    const hr = V(.93, 1.10, -.22), al = smooth((u - .25) / .25), ph = V(-.50, lerp(1.66, 1.42, al), 1.02);
-    girl.pose({ t, yaw: L * .85, headPitch: -.10 * al, roll: .05 * L, twist: .12 * L, eye: [1 - blink(u, [1.07]), 0, 1, 1], eyeS: lerp(1, 1.16, al), look: [.55 * Math.sign(L) * al, .3], mouth: [-.35, .62 * al, .095], hl: V(-.56, lerp(1.40, 1.17, al), .97), hr, tailV: 8 });
-    placePhone(ph, .3, -.1); setBag(wp(girl, hr.clone().add(V(.06, -.05, 0))), { dx: -.16 });
-    const ML = K(u, [[.6, 0], [.95, .7], [1.35, .7], [1.6, -.55], [2, -.55]]), h = holdCup(u, .02);
-    mom.pose({ t, yaw: ML, headPitch: -.06, roll: .16 * Math.sin(u * 3), eye: [.97 * (1 - blink(u, [.5, 1.5])), 0, 1, 1], eyeS: 1.1, look: [ML * .6, .5], mouth: [.2, 0, .09], hr: h.hr, hl: h.hl }); placeCup(h);
-    cam(.08 + .04 * Math.sin(t), 1.9, 12.3 - .5 * back(u / .4) - .25 * u, .08, 2.3, 0); }],
-  [S3, S4, (u, t) => { // 大特写: 糟糕, 走错了
-    const a = smooth(u / .16), lk = smooth((u - .72) / .2), sh = Math.sin(u * 46) * .012 * pulse(u, .1, 1.6);
-    girl.grp.position.set(-.72 + sh, 0, 0); girl.grp.rotation.y = .06; mom.grp.position.set(.76, 0, .42); mom.grp.rotation.y = -.06;
-    const hr = V(.93, 1.10, -.22);
-    girl.pose({ t, yaw: .02 + .62 * lk, headPitch: -.04, roll: -.04 + .06 * lk, rise: .05 * a, eye: [1, 0, 1, 1], eyeS: lerp(1, 1.24, a), look: [.75 * lk, .1], mouth: [-.4, lerp(.45, .62, lk) * a + .07 * Math.sin(u * 30) * lk, lerp(.08, .10, lk)], hl: V(-.75, 1.75, .92), hr, earFlat: .5 * a, tailV: 12 });
-    placePhone(V(-.72, 2.0, .98), .15, -.2, .15); setBag(wp(girl, hr), {});
-    const h = holdCup(u, -.02); mom.pose({ t, yaw: -.03 - .60 * lk, headPitch: -.04, roll: .05 - .05 * lk, eye: [1 - blink(u, [.62]), 0, 1, 1], eyeS: lerp(1.05, 1.24, a), look: [-.75 * lk, .15], mouth: [-.3, .32 * a, .07], hr: h.hr, hl: h.hl }); placeCup(h);
-    cam(.02 + sh * 2, 2.5, 9.6 - .75 * back(u / .3) - .2 * u, .02, 2.52 + sh, 0); }],
-  [S4, S5, (u, t) => { // 背影: 妈妈快跑啊
-    const P = .34, S = .40, v = 4.6, z = 1.0 - v * u, f = Math.PI, hop = .13 * Math.abs(Math.sin(u / P * TAU));
-    girl.grp.position.set(-.30, hop, z); girl.grp.rotation.y = f - .10; mom.grp.position.set(1.12, .11 * Math.abs(Math.sin(u / P * TAU + 1)), z + .55); mom.grp.rotation.y = f + .10; // 朝里跑: 自身 +x = 画面左
-    const hr = V(1.02, 1.25, -.30), look = pulse(u, .45, 1.25, .2);
-    // 闺女: 左手 (画面右) 拽妈妈, 右手拖箱子, 回头喊
-    girl.pose({ t, phase: u / P, S, st: .45, lift: .42, bob: .09, pitch: .30, yaw: -1.35 * look, headPitch: -.22, eye: [1, 0, 1, 1], eyeS: 1.15, look: [-.7, .1], mouth: [.2, .8 * look, .12], hr, hl: V(-.92, 1.28, -.12), tailUp: .75, tailV: 13, earFlat: .7 });
-    phone.visible = false; const bw = wp(girl, hr); setBag(bw, { dir: -1, dx: -.20 + .12 * Math.sin(u * 15), y: .14 * Math.abs(Math.sin(u * 17)) });
-    const mh = mom.grp.worldToLocal(wp(girl, V(-.98, 1.24, -.14))), c = V(-.62, 1.75 + .06 * Math.sin(u * 30), .62);
-    mom.pose({ t, phase: u / P + .3, S, st: .45, lift: .42, bob: .09, pitch: .24, roll: .12 * Math.sin(u * 18), yaw: .85, headPitch: -.2, eye: [1, 0, 1, 1], eyeS: 1.15, look: [.4, .2], mouth: [.3, .4, .09], hr: mh, hl: V(-.72, 1.80, .55), tailUp: .8, tailV: 14, earFlat: .6 });
-    placeCup({ c: V(-.88, 1.60, .66) }, .15 * Math.sin(u * 20), .2 * Math.sin(u * 17));
-    cam(.05 + .05 * Math.sin(u * 31), 1.75 + .05 * Math.sin(u * 37), z + 12.6 + 1.2 * smooth(u / 2.1), .02, 2.1, z); }],
-  [S5, 15, (u, t) => { // 检票口: 赶上了 → 还想再来一杯 → 牵手
-    const E = smooth((u - 1.95) / .5), side = pulse(u, 1.1, 1.85, .22), pant = 1 - smooth((u - .5) / .6);
-    girl.grp.position.set(-.74, 0, 0); girl.grp.rotation.y = lerp(.06, .16, E); mom.grp.position.set(lerp(.98, .84, E), 0, .30); mom.grp.rotation.y = lerp(-.05, -.16, E);
-    const sw = .05 * Math.sin(u * 5) * E, hand = V(.17, 1.30 + sw, 1.02), hr = V(.92, 1.12, .30).lerp(girl.grp.worldToLocal(hand.clone()), E);
-    girl.pose({ t, pant: 1 + 6 * pant, yaw: lerp(.02 + .55 * side, .42, E), headPitch: .10 * pant - .02 + .03 * E, roll: .03 * Math.sin(u * 2) + .07 * E, lean: -.05 * E, pitch: .10 * pant, eye: [lerp(.9, .96, E) * (1 - pulse(u, .15, .75, .12)) * (1 - blink(u, [2.75])), .30 * side, lerp(-.6, 1, E), lerp(1, .035, side)], look: [lerp(.95 * side, .7, E), -.1], mouth: [lerp(lerp(.5, -.9, side), 1, E), .45 * pant, .13], hl: V(-.50, 1.18, .97), hr, earFlat: .4 * side });
-    placePhone(V(-.44, 1.42, 1.03), .25, -.1); bag.visible = bC.visible = false;
-    const up = pulse(u, .75, 1.9, .25), c = V(.42, 1.36 + .42 * up, .94), wob = .16 * Math.sin(u * 15) * up;
-    mom.pose({ t, yaw: lerp(-.08 - .45 * up, -.42, E), headPitch: -.10 * up, roll: .10 * up * Math.sin(u * 4) - .08 * E, lean: .07 * E, eye: [.98 * (1 - E * pulse(u, 2.3, 9, .2)) * (1 - blink(u, [.5])), 0, 1, 1], eyeS: 1.12 + .06 * up, look: [-.75 * up, .35], mouth: [1, .22 * up * Math.abs(Math.sin(u * 9)), .13], hr: V(.58, c.y + .2, .93), hl: V(-.35, 1.5, .95).lerp(mom.grp.worldToLocal(hand.clone().add(V(.10, -.04, .10))), E) });
-    placeCup({ c }, .1 * up, wob);
-    cam(.06 + .03 * Math.sin(t), 2.0, 11.9 - .5 * back(u / .4) - .8 * smooth((u - 1.9) / 1.2), .06, 2.32, 0); }],
+    const g = go(.75, -6.2, -.24, 1.75 * u, 1.86, .75, .38), gl = pulse(u, .75, 1.95, .2);
+    girl.pose({ t, phase: g.pg, S: .38, lift: .32, bob: .075, pitch: .06, yaw: lerp(-.05, .42, gl), headPitch: lerp(.17, -.06, gl), eye: [.88 * (1 - blink(u, [.5, 2.6])), .16 * (1 - gl), 1, lerp(.055, .2, gl)], look: [lerp(-.45, .3, gl), lerp(-.75, .3, gl)], mouth: [lerp(-.35, -.3, gl), .42 * gl, .09], hl: V(-.52, 1.44, .98), hr: HR });
+    placePhone(V(-.46, 1.70 + .02 * Math.sin(u * 9), 1.02), .30, .05); setBag(girl, HB, { dx: .05, y: .012 * Math.abs(Math.sin(u * 23)) });
+    const sip = pulse(u, .2, 1.5, .25) + pulse(u, 2.2, 3.3, .25), h = holdCup(u, .07 * sip);
+    mom.pose({ t, phase: g.pm, S: .38, lift: .30, bob: .08, yaw: .24 + .16 * Math.sin(u * 1.6), headPitch: .03 + .06 * sip, roll: .06 * Math.sin(u * 2.1), eye: [.96 * (1 - blink(u, [1.7, 3.0])), 0, 1, 1], look: [.7 * Math.sin(u * 1.9 + 1), .45], mouth: [.75, .12 * sip, lerp(.12, .06, sip)], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
+    cam(1.55, 1.55, 9.6 - .2 * u, .55 + g.x * .5, 2.35, g.z); }],
+  [S1, S2, (u, t) => { // 越走越急, 满头大汗
+    const g = go(.45, -4.6, -.16, 2.1 * u, 1.95, 1.7, .38), sc = pulse(u, .95, 1.55, .15);
+    girl.pose({ t, phase: g.pg, S: .38, lift: .34, bob: .085, pitch: .10, yaw: -.02 + .5 * sc, headPitch: .08 - .08 * sc, roll: -.04, eye: [.85 * (1 - blink(u, [.5, 1.8])), .30, 1, lerp(.035, .07, sc)], look: [lerp(-.75, .8, sc), lerp(-.35, .1, sc)], mouth: [-.9, .24 + .12 * Math.sin(u * 11), .11], hl: V(-.78, 1.62, .92), hr: HR, earFlat: .45, pant: 1.6 });
+    placePhone(V(-.72, 1.90 + .03 * Math.sin(u * 13), .96), .22, -.2, .12); setBag(girl, HB, { dx: .05, y: .02 * Math.abs(Math.sin(u * 27)) });
+    const h = holdCup(u, .07); mom.pose({ t, phase: g.pm, S: .38, lift: .32, bob: .085, yaw: .12, headPitch: .06, roll: .08 * Math.sin(u * 6), eye: [.95 * (1 - blink(u, [1.3])), 0, 1, 1], look: [.6 * Math.sin(u * 2.4), .5], mouth: [.75, .12, .06], hr: h.hr, hl: h.hl, eyeS: 1.06 }); placeCup(h);
+    cam(1.1 + .04 * Math.sin(u * 9), 1.5 + .03 * Math.sin(u * 13), 8.1, .4 + g.x * .5, 2.3, g.z); }],
+  [S2, S3, (u, t) => { // 急停: 我去, 这是哪里?
+    const q = clamp(u / .35), g = go(-.95, -.5, -.05, .5 * (1 - (1 - q) ** 2), 1.95, -.05, .3), L = K(u, [[0, 0], [.18, 0], [.42, 1.15], [.80, 1.15], [1.02, -.75], [1.4, -.75], [1.6, .5]]), al = smooth((u - .2) / .25);
+    girl.grp.position.y = .12 * Math.sin(Math.PI * clamp((u - .3) / .22));
+    girl.pose({ t, phase: g.pg, S: .3 * (1 - q), pitch: -.10 * pulse(u, .1, .4, .12), yaw: L, headPitch: -.12 * al, twist: .16 * L, eye: [1 - blink(u, [.91]), 0, 1, 1], eyeS: lerp(1, 1.18, al), look: [.5 * Math.sign(L) * al, .3], mouth: [-.35, .62 * al, .095], hl: V(-.56, lerp(1.44, 1.17, al), .97), hr: HR, tailV: 8 });
+    placePhone(V(-.50, lerp(1.70, 1.42, al), 1.02), .3, 0); setBag(girl, HB, { dx: .05 });
+    const ML = K(u, [[.4, 0], [.75, -.6], [1.05, -.6], [1.3, .7], [2, .7]]), h = holdCup(u, .02);
+    mom.pose({ t, phase: g.pm, S: .3 * (1 - q), yaw: ML, headPitch: -.08, roll: .16 * Math.sin(u * 3), eye: [.97 * (1 - blink(u, [.4, 1.2])), 0, 1, 1], eyeS: 1.1, look: [ML * .6, .5], mouth: [.2, 0, .09], hr: h.hr, hl: h.hl }); placeCup(h);
+    cam(.9 + .5 * u, 1.55, 11.4 - .4 * back(u / .4), .15, 2.35, 0); }],
+  [S3, S4, (u, t) => { // 特写: 糟糕, 走错了 → 伸手去拽妈妈
+    const a = smooth(u / .16), lk = smooth((u - .7) / .2), gr = smooth((u - 1.5) / .3), sh = Math.sin(u * 46) * .012 * pulse(u, .1, 1.9);
+    girl.grp.position.set(-.88 + sh, 0, 0); girl.grp.rotation.y = .06 + .25 * gr; mom.grp.position.set(.95, 0, .35); mom.grp.rotation.y = -.06;
+    const h = holdCup(u, -.02), hr = HR.clone().lerp(V(1.05, 1.60, 1.0), gr);
+    girl.pose({ t, yaw: .02 + .70 * lk, headPitch: -.04, roll: -.04 + .06 * lk, lean: -.08 * gr, rise: .05 * a, eye: [1 - blink(u, [.55]), .25 * gr, 1, lerp(1, .1, gr)], eyeS: lerp(1, 1.24, a), look: [.75 * lk, .1], mouth: [-.4, lerp(.45, .66, lk) * a + .08 * Math.sin(u * 30) * lk, lerp(.08, .10, lk)], hl: V(-.72, 1.55, .95), hr, earFlat: .5 * a, tailV: 12 });
+    placePhone(V(-.68, 1.82, 1.0), .15, -.2, .15); if (gr < .05) setBag(girl, HR, {}); else { setBag(girl, HR, {}); }
+    mom.pose({ t, yaw: -.03 - .66 * lk, headPitch: -.04, roll: .05 - .05 * lk, eye: [1 - blink(u, [.6]), 0, 1, 1], eyeS: lerp(1.05, 1.24, a), look: [-.75 * lk, .15], mouth: [-.3, .32 * a, .07], hr: h.hr, hl: h.hl }); placeCup(h);
+    cam(.05 + sh * 2, 2.35, 7.9 - .6 * back(u / .3) - .15 * u, .03, 2.45 + sh, 0); }],
+  [S4, S5, (u, t) => { // 背影狂奔: 妈妈快跑啊! 来不及啦!
+    const g = runAt(u), hop = Math.abs(Math.sin(g.pg * TAU)), look = pulse(u, .5, 1.15, .18) + pulse(u, 1.9, 2.4, .18);
+    girl.grp.position.y = .20 * hop; mom.grp.position.y = .18 * Math.abs(Math.sin(g.pm * TAU));
+    const hr = V(1.02, 1.28 + .06 * Math.sin(u * 30), -.45);
+    girl.pose({ t, phase: g.pg, S: .52, st: .42, lift: .55, bob: .10, pitch: .55, yaw: -1.25 * look, headPitch: -.42, eye: [1, 0, 1, 1], eyeS: 1.15, look: [-.7, .1], mouth: [.2, .75 * look, .12], hr, hl: V(-.95, 1.30, .10), tailUp: .85, tailV: 15, earFlat: .8 });
+    phone.visible = false; setBag(girl, hr, { dx: .10 + .22 * Math.sin(u * 13), y: .20 * Math.abs(Math.sin(u * 15)), tw: .35 * Math.sin(u * 13) });
+    const mh = mom.grp.worldToLocal(wp(girl, V(-.99, 1.27, .08)));
+    mom.pose({ t, phase: g.pm, S: .50, st: .42, lift: .52, bob: .10, pitch: .48, roll: .16 * Math.sin(u * 17), yaw: .55 * pulse(u, -.5, .8, .3), headPitch: -.35, eye: [1, 0, 1, 1], eyeS: 1.15, look: [.4, .2], mouth: [.3, .4, .09], hr: mh, hl: V(-.86, 1.72, .72), tailUp: .85, tailV: 16, earFlat: .7 });
+    placeCup({ c: V(-1.02, 1.55, .78) }, .22 * Math.sin(u * 20), .28 * Math.sin(u * 17));
+    const k = Math.exp(-u * .5); cam(3.0 + .06 * Math.sin(u * 31), 1.3 + .06 * Math.sin(u * 37), g.z + 8.8 + 2.6 * u, g.x + .55, 2.2 + .04 * Math.sin(u * 41), g.z); }],
+  [S5, 15.01, (u, t) => { // 接着赶路: 闺女边走边喊, 妈妈继续吸奶茶
+    const g = go(.95, -6.6, -.22, 2.5 * u, 1.90, .8, .40), sh = Math.max(pulse(u, .9, 1.5, .15), pulse(u, 1.85, 9, .15));
+    girl.pose({ t, phase: g.pg, S: .40, lift: .36, bob: .09, pitch: .12, yaw: lerp(-.04, .35, sh), headPitch: lerp(.15, -.10, sh), eye: [.92 * (1 - blink(u, [.45, 1.7])), .28 * (1 - sh), 1, lerp(.05, .2, sh)], look: [lerp(-.5, .3, sh), lerp(-.7, .3, sh)], mouth: [.2, sh * (.6 + .12 * Math.sin(u * 23)), .12], hl: V(-.52, 1.44, .98), hr: HR, earFlat: .4, pant: 1.6 });
+    placePhone(V(-.46, 1.70 + .03 * Math.sin(u * 13), 1.02), .3, .05); setBag(girl, HB, { dx: .05, y: .03 * Math.abs(Math.sin(u * 29)) });
+    const h = holdCup(u, .07); mom.pose({ t, phase: g.pm, S: .40, lift: .34, bob: .09, yaw: .2 + .2 * Math.sin(u * 1.7), headPitch: .05, roll: .10 * Math.sin(u * 5), eye: [.97 * (1 - blink(u, [1.2, 2.3])), 0, 1, 1], look: [.7 * Math.sin(u * 2.2), .6], mouth: [.75, .12, .06], hr: h.hr, hl: h.hl, eyeS: 1.12 }); placeCup(h);
+    cam(1.6 + .04 * Math.sin(u * 11), 1.5 + .04 * Math.sin(u * 15), 9.9, g.x * .8 + .62, 2.35, g.z); }],
 ];
+function runAt(u) { const d = 6.2 * (u - .22 * (1 - Math.exp(-u / .22))); return go(-1.7, 3.2, Math.PI - .05, d, -1.90, .10, .52, .42); }
 const cutOf = t => { let i = shots.findIndex(s => t < s[1]); return i < 0 ? shots.length - 1 : i; };
 
 // ------------------------------------------------ 2D 文字
@@ -171,33 +176,33 @@ const drop = (x, y, s, r) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); c
 const heart = (x, y, s, a, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(0, .9); ctx.bezierCurveTo(-1.5, -.1, -.9, -1.1, 0, -.45); ctx.bezierCurveTo(.9, -1.1, 1.5, -.1, 0, .9); ctx.lineWidth = .28; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#ff5f86'; ctx.fill(); ctx.restore(); };
 const sweat = (t, c, n, sp) => { for (let i = 0; i < n; i++) { const u = (t * sp + i * .37) % 1, s = i % 2 ? 1 : -1, [x, y] = headP(c, s * (.62 + .55 * u), .55 + .75 * Math.sin(u * 2.5) - .5 * u + (i % 3) * .1); ctx.globalAlpha = 1 - smooth((u - .7) / .3); drop(x, y, 17 + (i % 3) * 4, s * (.9 - .7 * u)); ctx.globalAlpha = 1; } };
 function overlay(t, i, u) {
-  if (i === 4) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineCap = 'round'; const r = rng(Math.floor(t * 15)); for (let k = 0; k < 26; k++) { const a = r() * TAU, q = 720 + r() * 260, l = 150 + r() * 260; ctx.lineWidth = 3 + r() * 7; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * q * .8, 1000 + Math.sin(a) * q); ctx.lineTo(540 + Math.cos(a) * (q + l) * .8, 1000 + Math.sin(a) * (q + l)); ctx.stroke(); } ctx.restore(); }
+  const st = shots[i][0];
+  if (i === 1) sweat(t, girl, 7, 1.3); if (i === 3) sweat(t, girl, 6, 1.7); if (i === 5) sweat(t, girl, 5, 1.5);
+  if (i === 4) { // 脚下扬尘 + 速度线 + 汗
+    for (let k = Math.floor(u / .11); k >= 0 && u - k * .11 < .75; k--) { const u0 = k * .11, q = (u - u0) / .75, w = runAt(u0), r = rng(k + 3); for (let j = 0; j < 4; j++) { const [x, y] = proj(V(w.x - .5 + j * .75 + (r() - .5) * .5, .12 + .35 * q, w.z + .4 + q * .6)), s = Math.abs(proj(V(w.x + .3, 0, w.z))[0] - proj(V(w.x, 0, w.z))[0]) * (.45 + .9 * q) * (.7 + .5 * r()); ctx.globalAlpha = .34 * (1 - q) * smooth(q * 4); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.arc(x + s * .8, y + s * .2, s * .7, 0, TAU); ctx.fill(); } } ctx.globalAlpha = 1;
+    runAt(u); sweat(t, girl, 6, 1.9); sweat(t, mom, 4, 1.8);
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineCap = 'round'; const r = rng(Math.floor(t * 15)); for (let k = 0; k < 28; k++) { const a = r() * TAU, q = 640 + r() * 260, l = 160 + r() * 280; ctx.lineWidth = 3 + r() * 6; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * q * .8, 960 + Math.sin(a) * q); ctx.lineTo(540 + Math.cos(a) * (q + l) * .8, 960 + Math.sin(a) * (q + l)); ctx.stroke(); } ctx.restore(); }
   // 标题卡 (一直在, 每次切镜轻弹一下)
-  const p = 1 + .03 * Math.sin(Math.PI * clamp(u / .22)) * (t > .3 ? 1 : 0); ctx.save(); ctx.translate(540, 226); ctx.scale(p, p); ctx.shadowColor = 'rgba(30,20,80,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-462, -138, 924, 276, 34); ctx.fill(); ctx.restore();
-  TITLE.forEach((s, k) => text(s, 540, 226 + (k ? 62 : -60) * p, (k ? 116 : 106) * p, k ? '#ff5f9a' : '#ffd91f', [[DK, 14]], HY, 1, 0));
-  const st = shots[i][0], E = i === 5 ? smooth((u - 1.95) / .3) : 0;
-  if (i === 1) sweat(t, girl, 7, 1.3); if (i === 3) sweat(t, girl, 6, 1.7); if (i === 4) sweat(t, mom, 5, 1.8);
+  const p = 1 + .03 * Math.sin(Math.PI * clamp(u / .22)) * (t > .3 ? 1 : 0); ctx.save(); ctx.translate(540, 196); ctx.scale(p, p); ctx.shadowColor = 'rgba(30,20,80,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-492, -104, 984, 208, 22); ctx.fill(); ctx.restore();
+  TITLE.forEach((s, k) => text(s, 540, 196 + (k ? 44 : -44) * p, 76 * p, '#ffd91f', [[DK, 17]], KL, 1, 0));
   // 名字: 贴在肚子上
-  const nm = (s, c, y) => { const [x, Y] = proj(c.grp.localToWorld(V(0, y, .8))); text(s, x, Y, 74, '#ffe23a', [[DK, 17]], KL, 1 - E); };
-  if (i !== 3) { nm('闺女', girl, .72); nm('我', mom, .66); } else { const [a, b] = [headP(girl, 0, -1.55), headP(mom, 0, -1.72)]; text('闺女', a[0] - 40, a[1], 78, '#ffe23a', [[DK, 17]]); text('我', b[0] + 170, b[1] - 60, 78, '#ffe23a', [[DK, 17]]); }
-  const g = (dx, dy) => headP(girl, dx, dy), m = (dx, dy) => headP(mom, dx, dy);
-  if (i === 0) { white('*看导航', 170, g(0, .95)[1], t, -.4, 60); white('*看车票', 150, g(0, -1.55)[1], t, -.2, 60); { const [x, y] = proj(V(bag.position.x, 1.75, bag.position.z + .5)); white('*拉行李', x + 6, g(0, -2.25)[1], t, .0, 56); } pink('*不带脑子跟着', 850, m(0, 1.18)[1], t, .15, 62); }
-  if (i === 1) { white('*满头大汗', 210, g(0, 1.25)[1], t, st + .05, 66); pink('*不带脑子跟着', 850, m(0, 1.12)[1], t, st + .1, 60); white('*导航说往左…', 720, 1715, t, st + 1.0, 78); }
-  if (i === 2) { text('*我去！这是哪里？', 540, 1715 + 5 * Math.sin(t * 5), 96, '#ffffff', [[DK, 20]], KL, back((t - st - .3) / .3), -.02); pink('*一脸迷茫～', 850, m(0, 1.28)[1] - 0, t, st + .6, 64); const [x, y] = m(.75, .9); text('？', x, y + 60, 110, '#ffe23a', [[DK, 18]], KL, back((t - st - .7) / .3), .2 * Math.sin(t * 6)); }
-  if (i === 3) { text('*糟糕！走错了！', 540, 520 + 4 * Math.sin(t * 40), 100, '#ffffff', [[DK, 22]], KL, back((t - st - .08) / .25), -.03); }
-  if (i === 4) { text('*妈妈快跑啊！来不及啦！', 540, 545 + 4 * Math.sin(t * 34), 84, '#ffffff', [[DK, 20]], KL, back((t - st - .08) / .25), -.02); }
-  if (i === 5) {
-    const e = smooth((u - 1.95) / .35); if (e < .99) { ctx.globalAlpha = 1 - e; white('*呼…赶上了', 300, 1715, t, st + .1, 78); pink('*还想再来一杯～', 800, m(0, 1.3)[1] + 25, t, st + .8, 66); ctx.globalAlpha = 1; }
-    for (let k = 0; k < 9; k++) { const q = (u - 2.0 - k * .14) / 1.5; if (q < 0 || q > 1) continue; const x = 540 + [-430, -120, 395, 60, -300, 230, -440, 430, -30][k] + 26 * Math.sin(q * 6 + k); heart(x, 830 - 330 * q - (k % 3) * 25, (24 + k % 3 * 9) * back(q / .18), 1 - smooth((q - .6) / .4), .25 * Math.sin(q * 6 + k)); }
-    const o = [['#8a2352', 20]]; text('小时候我牵着你', 540, 1575, 100, '#ffffff', o, KL, back((u - 2.05) / .32)); text('长大了你牵着我', 540, 1702, 100, '#ffe23a', o, KL, back((u - 2.4) / .32));
-  }
+  const g = (dx, dy) => headP(girl, dx, dy), m = (dx, dy) => headP(mom, dx, dy), gp = girl.grp.position, mp = mom.grp.position;
+  const nm = (s, p, y, sz = 60) => { const [x, Y] = proj(V(p.x, y, p.z)); text(s, x, Y, sz, '#ffe23a', [[DK, 14]], KL, 1); };
+  if (i === 3) { nm('闺女', gp, 1.0, 76); nm('我', mp, .62, 76); } else { nm('闺女', gp, .62); nm('我', mp, .52); }
+  const bp = () => proj(V(gp.x + 1.0, 1.55, gp.z));
+  if (i === 0 || i === 5) { const [a, b] = g(-.95, .98), c = g(-1.3, -1.35); white('*看导航', a, b, t, i ? st : -.4, 56); white('*看车票', c[0], c[1], t, i ? st + .08 : -.2, 56); const e = bp(); white('*拉行李', e[0] + 10, e[1], t, i ? st + .16 : 0, 52); }
+  if (i === 0) pink('*不带脑子跟着', m(0, 1.05)[0], m(0, 1.05)[1], t, .1, 58);
+  if (i === 1) { white('*满头大汗～', g(-.9, 1.15)[0], g(0, 1.15)[1], t, st + .05, 62); pink('*不带脑子跟着', m(.3, 1.05)[0], m(0, 1.05)[1], t, st + .1, 58); }
+  if (i === 2) { white('*我去！这是哪里？', g(.1, 0)[0], g(0, 1.15)[1], t, st + .25, 64); pink('*一脸迷茫～', m(.2, 0)[0], m(0, 1.02)[1], t, st + .5, 60); }
+  if (i === 3) text('*糟糕～走错了！', 540, 400 + 4 * Math.sin(t * 40), 96, '#ffffff', [[DK, 22]], KL, back((t - st - .08) / .25), -.03);
+  if (i === 4) text('*妈妈快跑啊！来不及啦！', 540, 430 + 4 * Math.sin(t * 34), 82, '#ffffff', [[DK, 20]], KL, back((t - st - .08) / .25), -.02);
+  if (i === 5) { pink('*一脸懵圈', m(.1, 0)[0], m(0, 1.02)[1], t, st + .25, 58); pink('呆呆傻傻', m(0, 0)[0] + 10, proj(V(mp.x, -.38, mp.z))[1], t, st + .6, 62); }
 }
 
 window.renderAt = t => {
   const i = cutOf(t), u = t - shots[i][0]; phone.visible = bag.visible = bC.visible = true;
   shots[i][2](u, t);
-  tea.scale.y = [.96, .8, .62, .55, .5, .06][i]; tea.position.y = .02 + .25 * tea.scale.y;
-  exitS.visible = i === 2 || i === 3; gateS.visible = gates.visible = i === 5; exitS.rotation.z = .02 * Math.sin(t * 2);
+  tea.scale.y = [.96, .84, .74, .7, .62, .55][i]; tea.position.y = .02 + .25 * tea.scale.y;
   for (const [m, x, v, k] of walkers) { m.position.x = x + v * (t - 7); m.position.y = 1.1 + .06 * Math.abs(Math.sin(t * 7 + k)); m.rotation.z = .05 * Math.sin(t * 7 + k); }
   for (const [b, c] of [[bG, girl], [bM, mom]]) { b.position.set(c.grp.position.x, .008, c.grp.position.z + .05); b.material.opacity = 1; }
   camera.position.copy(CAM.p); camera.up.set(0, 1, 0); camera.lookAt(CAM.l); camera.updateMatrixWorld(true);
@@ -206,11 +211,12 @@ window.renderAt = t => {
   // 镜面
   mcam.position.set(CAM.p.x, -CAM.p.y, CAM.p.z); mcam.up.set(0, -1, 0); mcam.lookAt(f.x, -f.y, f.z); mcam.updateMatrixWorld(true); mcam.projectionMatrix.copy(camera.projectionMatrix);
   FU.uMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
-  BG.visible = FG.visible = true; floor.visible = shad.visible = bG.visible = bM.visible = false; const cv = bC.visible; bC.visible = false; renderer.setRenderTarget(RT); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#9fb4dc', 1); renderer.clear(); renderer.render(scene, mcam); renderer.setRenderTarget(null);
+  for (const q of sideFG) q[0].visible = false; BG.visible = FG.visible = true; floor.visible = shad.visible = bG.visible = bM.visible = false; const cv = bC.visible; bC.visible = false; renderer.setRenderTarget(RT); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#9fb4dc', 1); renderer.clear(); renderer.render(scene, mcam); renderer.setRenderTarget(null);
   floor.visible = shad.visible = bG.visible = bM.visible = true; bC.visible = cv;
   // 背景 (虚化) → 前景
   FG.visible = false; FU.uFg.value = 0; renderer.setClearColor('#9fb4dc', 1); renderer.render(scene, camera);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = `blur(${i === 3 ? 9 : 5}px)`; ctx.drawImage(renderer.domElement, -14, -24, W + 28, H + 48); ctx.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = `blur(${i === 3 ? 6 : 2.2}px)`; ctx.drawImage(renderer.domElement, -14, -24, W + 28, H + 48); ctx.filter = 'none';
+  for (const [g, z, ms] of sideFG) { const a = 1 - smooth((CAM.p.z - z - cd - 1) / 5); g.visible = a > .02 && z < CAM.p.z - 1.5; for (const m of ms) m.opacity = a; }
   BG.visible = false; FG.visible = true; FU.uFg.value = 1; renderer.setClearColor(0, 0); renderer.render(scene, camera); ctx.drawImage(renderer.domElement, 0, 0, W, H);
   // 轻柔窗光
   ctx.save(); ctx.globalCompositeOperation = 'soft-light'; const g = ctx.createLinearGradient(0, 200, W, 1500); g.addColorStop(0, 'rgba(255,246,220,.5)'); g.addColorStop(.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(70,50,130,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键生成《当闺女带我出门时》: 配乐 -> 逐帧渲染 (4 进程并行, 1.5 倍超采样) -> 编码.  KEEP_FRAMES=1 可续渲
+# 一键生成《当我崽带我出门时》: 配乐 -> 逐帧渲染 (4 进程并行, 1.5 倍超采样) -> 编码.  KEEP_FRAMES=1 可续渲
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -d node_modules/three ] || npm install
