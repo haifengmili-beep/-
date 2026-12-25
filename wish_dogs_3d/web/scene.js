@@ -177,7 +177,7 @@ function frame(t, i, lt) {
 }
 window.renderAt = t => {
   let i = SH.length - 1; while (i > 0 && t < SH[i].t0 - 1e-6) i--; const T = Math.min(t, TL.freeze), cl = frame(T, i, T - SH[i].t0); UI.forEach(f => { ctx.globalAlpha = 1; f(); }); if (t > TL.freeze) { const q = t - TL.freeze; const g = ctx.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150); g.addColorStop(0, 'rgba(60,20,46,0)'); g.addColorStop(1, `rgba(60,20,46,${0.42 * smooth(q / 0.12)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); title('圣诞快乐', q - 0.45, 9, '#ffe14a', 138, 180, 0); } caption(t); ctx.globalAlpha = 1;
-  const fl = t < TL.freeze ? (cl < 0.16 ? (i ? 0.42 : 0.7) * (1 - cl / 0.16) : 0) : 0.55 * (1 - clamp((t - TL.freeze) / 0.14)), en = clamp((t - TL.dur + 0.7) / 0.6); if (fl + en > 0) { ctx.fillStyle = `rgba(255,250,242,${Math.max(fl, en)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.97);
+  const fl = t < TL.freeze ? (i && cl < 0.16 ? 0.42 * (1 - cl / 0.16) : 0) : 0.55 * (1 - clamp((t - TL.freeze) / 0.14)), en = clamp((t - TL.dur + 0.7) / 0.6); if (fl + en > 0) { ctx.fillStyle = `rgba(255,250,242,${Math.max(fl, en)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.97);
 };
 // 封面: 定格那一镜 (圣诞老人举手 + 顶着靠垫的狗), 标题居中
 const COV = '小狗的圣诞愿望清单';
