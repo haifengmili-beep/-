@@ -62,3 +62,6 @@
 ## 交付
 - 视频放在各自文件夹的 `output/`（或 `out/`）下，提交并推送到当前开发分支，把 mp4 发给用户（聊天里发 30MB 以内的压缩版，60MB 的用户看不到）。
 - 渲染帧（`output/frames/`）和 `node_modules/` 不提交。
+
+## 表情包
+- `cat_stickers/`：十只不同花色的毛绒小猫动图（`web/plushcat.js` 的 `COATS` 有各花色；`build.sh` 出彩底 GIF、透明 GIF、抖音用 3 秒 MP4）。用户要的是**会动的动图**。
