@@ -1,0 +1,6 @@
+{
+  "name": "doodle-dog-stickers",
+  "private": true,
+  "description": "手绘涂鸦风奶油小狗表情包",
+  "dependencies": { "@fontsource/zcool-kuaile": "5.3.1" }
+}
