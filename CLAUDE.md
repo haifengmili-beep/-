@@ -45,3 +45,7 @@
 ## 交付
 - 视频放在各自文件夹的 `output/`（或 `out/`）下，提交并推送到当前开发分支，把 mp4 发给用户。
 - 渲染帧（`output/frames/`）和 `node_modules/` 不提交。
+
+## 竖屏治愈系毛绒狗（照片级真实场景）
+- 参考实现 `fireside_dogs_3d/`：毛绒角色（`web/cast.js` 的奶油白小狗、三色柯基）放在照片扫描材质的雪后小院里（`tex/`，CC0，来源见 `tex/SOURCES.md`），背景单独渲染一层再虚化。
+- 用 `timeline.json` 改镜头时间和字幕；`./sheet.sh out.jpg t1 t2…` 出预览拼图，`./build.sh` 一键成片（约 12 分钟）。不要口播、HUD、弹幕、白闪；字幕放在画面中上部。
