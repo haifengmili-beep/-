@@ -1,0 +1,9 @@
+{
+  "name": "fireside-dogs-3d",
+  "private": true,
+  "description": "毛绒小狗雪天围炉烤红薯 — three.js 竖屏 3D",
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "three": "0.165.0"
+  }
+}

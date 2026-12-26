@@ -1,0 +1,5 @@
+{ "fps": 30, "dur": 26,
+  "shots": [[0,"grill"],[3,"turn"],[7,"steal"],[11,"pour"],[15,"blow"],[18,"sip"],[22,"sneeze"]],
+  "caps": [[0,2.9,"今天给*弟弟*烤红薯","Roasting sweet potatoes for my little brother"],
+           [15.15,17.9,"等一等，*吹凉了*再喝","Wait, let me cool it down first"],
+           [24.1,26,"冬天就是要*围炉*呀","Winter is for sitting by the fire"]] }
