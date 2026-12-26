@@ -234,6 +234,6 @@ function coverScene(dist, y) {
 const covTitle = (x, y, ls, size) => ls.forEach((s, i) => { const Y = y + i * size * 1.2; txt(s, x, Y, size, '#fff', '#ffffff', size * 0.36); txt(s, x, Y, size, i === ls.length - 1 ? '#ffe14a' : '#ffffff', INK, size * 0.22); });
 const covBubs = k => { say('坐下', W / 2 - 300, 645, 50 * k, 1, [W / 2 - 190, 710], { bg: '#fff3b8' }); say('出去玩', W / 2 + 290, 630, 50 * k, 1, [W / 2 + 190, 710], { bg: '#d8efff' }); say('洗澡?', W / 2 + 305, 830, 46 * k, 1, [W / 2 + 200, 810], { bg: '#ffe0ec' }); say('零食', W / 2 - 310, 840, 46 * k, 1, [W / 2 - 200, 810], { bg: '#d3f3de' }); };
 window.renderCover = () => { ctx.drawImage(coverScene(10.8, 2.42), 0, 0); covBubs(1); covTitle(W / 2, 175, ['狗狗能听懂', '多少句话？'], 142); return out.toDataURL('image/jpeg', 0.95); };
-// 3:4: 标题和脸收进中间 4:3 的横条里
-window.renderCoverV = () => { const cv = document.createElement('canvas'); cv.width = 1620; cv.height = 2160; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; ctx.drawImage(coverScene(12.5, 2.72), 0, 0); say('坐下', W / 2 - 290, 590, 42, 1, [W / 2 - 175, 640], { bg: '#fff3b8' }); say('出去玩', W / 2 + 285, 580, 42, 1, [W / 2 + 180, 640], { bg: '#d8efff' }); covTitle(W / 2, 305, ['狗狗能听懂', '多少句话？'], 104); g.drawImage(out, (W - 810) / 2, 0, 810, 1080, 0, 0, 1620, 2160); return cv.toDataURL('image/jpeg', 0.93); };
+// 3:4: 抖音主页只留正中间 56%×56%, 标题和脸都收在里面
+window.renderCoverV = () => { const cv = document.createElement('canvas'); cv.width = 1620; cv.height = 2160; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; ctx.drawImage(coverScene(17, 2.75), 0, 0); covTitle(W / 2, 312, ['狗狗能听懂', '多少句话？'], 78); g.drawImage(out, (W - 810) / 2, 0, 810, 1080, 0, 0, 1620, 2160); return cv.toDataURL('image/jpeg', 0.93); };
 window.READY = true;
