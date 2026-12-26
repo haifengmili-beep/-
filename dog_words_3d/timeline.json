@@ -1,0 +1,703 @@
+{
+ "fps": 30,
+ "dur": 162.35,
+ "shots": [
+  [
+   0,
+   "go",
+   [
+    0.15
+   ]
+  ],
+  [
+   3.558,
+   "bath",
+   [
+    0.0,
+    2.73
+   ]
+  ],
+  [
+   11.304,
+   "three",
+   [
+    0.0,
+    7.323
+   ]
+  ],
+  [
+   22.681,
+   "list",
+   [
+    0.0
+   ]
+  ],
+  [
+   28.081,
+   "range",
+   [
+    0.0,
+    8.861
+   ]
+  ],
+  [
+   42.727,
+   "chaser",
+   [
+    0.0
+   ]
+  ],
+  [
+   52.358,
+   "act",
+   [
+    0.0
+   ]
+  ],
+  [
+   56.965,
+   "star",
+   [
+    0.0
+   ]
+  ],
+  [
+   63.058,
+   "quad",
+   [
+    0.0
+   ]
+  ],
+  [
+   73.073,
+   "only",
+   [
+    0.0,
+    3.092,
+    8.108
+   ]
+  ],
+  [
+   84.273,
+   "mri",
+   [
+    0.0,
+    3.477
+   ]
+  ],
+  [
+   93.342,
+   "brain",
+   [
+    0.0,
+    4.439
+   ]
+  ],
+  [
+   103.965,
+   "cap",
+   [
+    0.0
+   ]
+  ],
+  [
+   110.712,
+   "think",
+   [
+    0.0,
+    4.653
+   ]
+  ],
+  [
+   119.996,
+   "wave",
+   [
+    0.0,
+    3.285
+   ]
+  ],
+  [
+   131.373,
+   "mumble",
+   [
+    0.0
+   ]
+  ],
+  [
+   135.935,
+   "hand",
+   [
+    0.0
+   ]
+  ],
+  [
+   143.188,
+   "park",
+   [
+    0.0
+   ]
+  ],
+  [
+   148.973,
+   "end",
+   [
+    0.0,
+    7.9
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.15,
+   1.15,
+   "你说“*出去玩*”",
+   "You say \"let's go out\""
+  ],
+  [
+   1.15,
+   3.558,
+   "它一下冲到门口",
+   "and it dashes to the door."
+  ],
+  [
+   3.558,
+   4.351,
+   "你说“*洗澡*”",
+   "You say \"bath time\""
+  ],
+  [
+   4.351,
+   6.288,
+   "它转身就躲",
+   "and it runs and hides."
+  ],
+  [
+   6.288,
+   8.313,
+   "狗狗到底能听懂*多少句话*？",
+   "So how much do dogs really understand?"
+  ],
+  [
+   8.313,
+   9.365,
+   "是真懂意思",
+   "Do they get the meaning,"
+  ],
+  [
+   9.365,
+   11.304,
+   "还是只听你的语气？",
+   "or just your tone of voice?"
+  ],
+  [
+   11.304,
+   12.179,
+   "先说结论",
+   "The short answer:"
+  ],
+  [
+   12.179,
+   14.009,
+   "大多数狗能听懂*一些词*",
+   "most dogs understand some words,"
+  ],
+  [
+   14.009,
+   15.362,
+   "但它们往往是把",
+   "but they usually take in"
+  ],
+  [
+   15.362,
+   17.033,
+   "*词、语气和当时的场景*",
+   "the word, the tone and the situation"
+  ],
+  [
+   17.033,
+   18.627,
+   "连在一起听的",
+   "all together."
+  ],
+  [
+   18.627,
+   19.949,
+   "能像小朋友一样",
+   "Dogs that can learn"
+  ],
+  [
+   19.949,
+   21.581,
+   "记住一大堆名字的狗",
+   "a long list of names, like a child,"
+  ],
+  [
+   21.581,
+   22.681,
+   "*非常少*",
+   "are very rare."
+  ],
+  [
+   22.681,
+   24.402,
+   "加拿大达尔豪斯大学",
+   "Dalhousie University in Canada"
+  ],
+  [
+   24.402,
+   26.123,
+   "请*165只狗*的主人",
+   "asked the owners of 165 dogs"
+  ],
+  [
+   26.123,
+   28.081,
+   "填了一份词语清单",
+   "to fill in a word checklist."
+  ],
+  [
+   28.081,
+   29.642,
+   "平均下来，主人觉得",
+   "On average, owners felt"
+  ],
+  [
+   29.642,
+   32.024,
+   "自家狗能回应*89个*词和短语",
+   "their dog responds to 89 words and phrases,"
+  ],
+  [
+   32.024,
+   34.078,
+   "少的15个，多的215个",
+   "from as few as 15 to as many as 215,"
+  ],
+  [
+   34.078,
+   35.639,
+   "最多的是“过来”“趴下”",
+   "mostly commands"
+  ],
+  [
+   35.639,
+   36.942,
+   "这类口令",
+   "like \"come\" and \"down\"."
+  ],
+  [
+   36.942,
+   38.516,
+   "不过研究人员也说",
+   "But the researchers point out"
+  ],
+  [
+   38.516,
+   40.256,
+   "这是*主人看到的反应*",
+   "this is what owners observed,"
+  ],
+  [
+   40.256,
+   42.727,
+   "不等于狗懂每个词的意思",
+   "not proof that dogs know each word's meaning."
+  ],
+  [
+   42.727,
+   44.522,
+   "那狗最多能记住多少？",
+   "So how many can a dog remember?"
+  ],
+  [
+   44.522,
+   47.0,
+   "美国有只边牧叫*Chaser*",
+   "A Border Collie in the US named Chaser"
+  ],
+  [
+   47.0,
+   49.308,
+   "研究人员陪它练了大约三年",
+   "trained with researchers for about three years"
+  ],
+  [
+   49.308,
+   52.358,
+   "它记住了*1022个*玩具的名字",
+   "and learned the names of 1,022 toys."
+  ],
+  [
+   52.358,
+   53.819,
+   "还能把名字和动作",
+   "She could also understand"
+  ],
+  [
+   53.819,
+   56.965,
+   "*分开听懂*",
+   "names and actions separately."
+  ],
+  [
+   56.965,
+   59.026,
+   "拿来一个没见过的新玩具",
+   "Shown a toy she had never seen,"
+  ],
+  [
+   59.026,
+   60.262,
+   "它能用*排除法*",
+   "she used the process of elimination"
+  ],
+  [
+   60.262,
+   63.058,
+   "猜出新名字说的就是它",
+   "to work out that the new name meant that toy."
+  ],
+  [
+   63.058,
+   64.932,
+   "先别急着回家考你的狗",
+   "Don't rush home to test your dog just yet."
+  ],
+  [
+   64.932,
+   67.132,
+   "2021年匈牙利一项研究",
+   "In a 2021 study in Hungary,"
+  ],
+  [
+   67.132,
+   68.68,
+   "*34只*普通家庭狗",
+   "34 ordinary family dogs"
+  ],
+  [
+   68.68,
+   70.066,
+   "主人每天陪它们",
+   "played with toys every day"
+  ],
+  [
+   70.066,
+   71.614,
+   "边玩玩具边念名字",
+   "while their owners said the names,"
+  ],
+  [
+   71.614,
+   73.073,
+   "练了*三个月*",
+   "for three months."
+  ],
+  [
+   73.073,
+   74.419,
+   "*只有1只*学会了",
+   "Only one of them learned."
+  ],
+  [
+   74.419,
+   76.165,
+   "其他的基本靠蒙",
+   "The rest were basically guessing."
+  ],
+  [
+   76.165,
+   77.866,
+   "能记住很多名字的狗",
+   "Dogs that learn many names"
+  ],
+  [
+   77.866,
+   79.89,
+   "研究人员叫它“*天才学词狗*”",
+   "are called \"gifted word learners\","
+  ],
+  [
+   79.89,
+   81.181,
+   "非常少见",
+   "and they are very rare."
+  ],
+  [
+   81.181,
+   82.21,
+   "所以你的狗",
+   "So if your dog"
+  ],
+  [
+   82.21,
+   84.273,
+   "记不住玩具名，*很正常*",
+   "can't remember toy names, that's normal."
+  ],
+  [
+   84.273,
+   85.973,
+   "那普通狗听你说话时",
+   "So what goes on in a dog's brain"
+  ],
+  [
+   85.973,
+   87.75,
+   "脑子里在干什么？",
+   "when you talk to it?"
+  ],
+  [
+   87.75,
+   89.975,
+   "2016年，匈牙利研究人员",
+   "In 2016, researchers in Hungary"
+  ],
+  [
+   89.975,
+   91.706,
+   "给*13只*训练过的狗",
+   "scanned 13 trained dogs"
+  ],
+  [
+   91.706,
+   93.342,
+   "做了*核磁共振*",
+   "using MRI."
+  ],
+  [
+   93.342,
+   95.446,
+   "发现狗的大脑会分开处理",
+   "They found the brain separately processes"
+  ],
+  [
+   95.446,
+   97.781,
+   "词的*意思*和说话的*语气*",
+   "what a word means and how it is said."
+  ],
+  [
+   97.781,
+   99.127,
+   "只有词是夸它的",
+   "Only when the word was praise"
+  ],
+  [
+   99.127,
+   100.473,
+   "语气也是夸它的",
+   "and the tone was praise too"
+  ],
+  [
+   100.473,
+   102.136,
+   "大脑里管“*奖励*”的区域",
+   "did the brain's reward areas"
+  ],
+  [
+   102.136,
+   103.965,
+   "才反应最强",
+   "respond most strongly."
+  ],
+  [
+   103.965,
+   105.999,
+   "2024年又有一项研究",
+   "Another study, in 2024,"
+  ],
+  [
+   105.999,
+   107.545,
+   "给*18只狗*测脑电",
+   "recorded the brain waves of 18 dogs."
+  ],
+  [
+   107.545,
+   108.766,
+   "主人说出一个",
+   "Owners said the name"
+  ],
+  [
+   108.766,
+   110.712,
+   "它熟悉的玩具名字",
+   "of a toy the dog knew well,"
+  ],
+  [
+   110.712,
+   112.622,
+   "再拿出对的或错的玩具",
+   "then showed the right toy or a wrong one."
+  ],
+  [
+   112.622,
+   115.365,
+   "狗的大脑反应*不一样*",
+   "The brain responses were different."
+  ],
+  [
+   115.365,
+   117.042,
+   "也就是说，听到名字时",
+   "In other words, on hearing the name,"
+  ],
+  [
+   117.042,
+   118.079,
+   "它心里*可能*",
+   "a dog may actually"
+  ],
+  [
+   118.079,
+   119.996,
+   "真会想到那个东西",
+   "picture that object in its mind."
+  ],
+  [
+   119.996,
+   121.679,
+   "不过，狗*可能*不太在意",
+   "But dogs may not pay much attention"
+  ],
+  [
+   121.679,
+   123.281,
+   "词里的每个音",
+   "to every sound in a word."
+  ],
+  [
+   123.281,
+   124.981,
+   "2020年一项研究",
+   "In a 2020 study,"
+  ],
+  [
+   124.981,
+   127.005,
+   "给*17只狗*听熟悉的口令",
+   "17 dogs heard familiar commands,"
+  ],
+  [
+   127.005,
+   128.706,
+   "再把口令改掉一个音",
+   "then versions with one sound changed"
+  ],
+  [
+   128.706,
+   129.597,
+   "变成假词",
+   "to make nonsense words."
+  ],
+  [
+   129.597,
+   131.373,
+   "大脑反应*差不多*",
+   "Their brains responded about the same."
+  ],
+  [
+   131.373,
+   132.527,
+   "所以你把“*坐下*”",
+   "So if you say \"sit\""
+  ],
+  [
+   132.527,
+   133.681,
+   "说得含糊一点",
+   "a little unclearly,"
+  ],
+  [
+   133.681,
+   135.935,
+   "它*可能*照样坐",
+   "your dog may sit anyway."
+  ],
+  [
+   135.935,
+   137.473,
+   "想让它听得更明白",
+   "To make things clearer for your dog,"
+  ],
+  [
+   137.473,
+   139.659,
+   "一个口令就用*一个固定的词*",
+   "use one fixed word per command,"
+  ],
+  [
+   139.659,
+   140.712,
+   "*语气也固定*",
+   "keep the same tone,"
+  ],
+  [
+   140.712,
+   143.188,
+   "最好再配个*手势*",
+   "and ideally add a hand signal."
+  ],
+  [
+   143.188,
+   144.06,
+   "它没反应",
+   "If it doesn't respond,"
+  ],
+  [
+   144.06,
+   145.406,
+   "不一定是不听话",
+   "it isn't necessarily being naughty."
+  ],
+  [
+   145.406,
+   146.91,
+   "*可能*只是换了地方",
+   "Maybe the place has changed,"
+  ],
+  [
+   146.91,
+   148.973,
+   "换了语气，它没认出来",
+   "or the tone, and it didn't recognise the cue."
+  ],
+  [
+   148.973,
+   151.056,
+   "所以狗狗能听懂多少句话？",
+   "So how much do dogs understand?"
+  ],
+  [
+   151.056,
+   152.973,
+   "大多是*几十到一百来个*",
+   "Mostly a few dozen to a hundred or so"
+  ],
+  [
+   152.973,
+   154.556,
+   "跟它生活有关的词",
+   "words tied to their daily life,"
+  ],
+  [
+   154.556,
+   156.873,
+   "再加上你的语气和动作",
+   "plus your tone and your gestures."
+  ],
+  [
+   156.873,
+   158.25,
+   "转给养狗的朋友",
+   "Share this with a fellow dog owner,"
+  ],
+  [
+   158.25,
+   160.35,
+   "关注我，*一起读懂狗狗*",
+   "and follow me to understand dogs together."
+  ]
+ ]
+}

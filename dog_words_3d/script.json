@@ -1,0 +1,160 @@
+{
+ "cps": 5.2,
+ "pause": 0.4,
+ "tail": 2.0,
+ "beats": [
+  {
+   "shot": "go",
+   "zh": "你说“*出去玩*”，|它一下冲到门口；",
+   "en": "You say \"let's go out\"|and it dashes to the door.",
+   "hold": 0.7
+  },
+  {
+   "shot": "bath",
+   "zh": "你说“*洗澡*”，|它转身就躲。",
+   "en": "You say \"bath time\"|and it runs and hides.",
+   "hold": 0.6
+  },
+  {
+   "shot": "bath",
+   "zh": "狗狗到底能听懂*多少句话*？|是真懂意思，|还是只听你的语气？",
+   "en": "So how much do dogs really understand?|Do they get the meaning,|or just your tone of voice?"
+  },
+  {
+   "shot": "three",
+   "zh": "先说结论：|大多数狗能听懂*一些词*，|但它们往往是把|*词、语气和当时的场景*|连在一起听的。",
+   "en": "The short answer:|most dogs understand some words,|but they usually take in|the word, the tone and the situation|all together."
+  },
+  {
+   "shot": "three",
+   "zh": "能像小朋友一样|记住一大堆名字的狗，|*非常少*。",
+   "en": "Dogs that can learn|a long list of names, like a child,|are very rare."
+  },
+  {
+   "shot": "list",
+   "zh": "加拿大达尔豪斯大学|请*165只狗*的主人|填了一份词语清单。",
+   "en": "Dalhousie University in Canada|asked the owners of 165 dogs|to fill in a word checklist."
+  },
+  {
+   "shot": "range",
+   "zh": "平均下来，主人觉得|自家狗能回应*89个*词和短语，|少的15个，多的215个，|最多的是“过来”“趴下”|这类口令。",
+   "en": "On average, owners felt|their dog responds to 89 words and phrases,|from as few as 15 to as many as 215,|mostly commands|like \"come\" and \"down\"."
+  },
+  {
+   "shot": "range",
+   "zh": "不过研究人员也说，|这是*主人看到的反应*，|不等于狗懂每个词的意思。",
+   "en": "But the researchers point out|this is what owners observed,|not proof that dogs know each word's meaning."
+  },
+  {
+   "shot": "chaser",
+   "zh": "那狗最多能记住多少？|美国有只边牧叫*Chaser*，|研究人员陪它练了大约三年，|它记住了*1022个*玩具的名字，",
+   "en": "So how many can a dog remember?|A Border Collie in the US named Chaser|trained with researchers for about three years|and learned the names of 1,022 toys."
+  },
+  {
+   "shot": "act",
+   "zh": "还能把名字和动作|*分开听懂*。",
+   "en": "She could also understand|names and actions separately.",
+   "hold": 1.9
+  },
+  {
+   "shot": "star",
+   "zh": "拿来一个没见过的新玩具，|它能用*排除法*，|猜出新名字说的就是它。",
+   "en": "Shown a toy she had never seen,|she used the process of elimination|to work out that the new name meant that toy.",
+   "hold": 0.5
+  },
+  {
+   "shot": "quad",
+   "zh": "先别急着回家考你的狗。|2021年匈牙利一项研究，|*34只*普通家庭狗，|主人每天陪它们|边玩玩具边念名字，|练了*三个月*，",
+   "en": "Don't rush home to test your dog just yet.|In a 2021 study in Hungary,|34 ordinary family dogs|played with toys every day|while their owners said the names,|for three months."
+  },
+  {
+   "shot": "only",
+   "zh": "*只有1只*学会了，|其他的基本靠蒙。",
+   "en": "Only one of them learned.|The rest were basically guessing."
+  },
+  {
+   "shot": "only",
+   "zh": "能记住很多名字的狗，|研究人员叫它“*天才学词狗*”，|非常少见。",
+   "en": "Dogs that learn many names|are called \"gifted word learners\",|and they are very rare."
+  },
+  {
+   "shot": "only",
+   "zh": "所以你的狗|记不住玩具名，*很正常*。",
+   "en": "So if your dog|can't remember toy names, that's normal."
+  },
+  {
+   "shot": "mri",
+   "zh": "那普通狗听你说话时，|脑子里在干什么？",
+   "en": "So what goes on in a dog's brain|when you talk to it?"
+  },
+  {
+   "shot": "mri",
+   "zh": "2016年，匈牙利研究人员|给*13只*训练过的狗|做了*核磁共振*，",
+   "en": "In 2016, researchers in Hungary|scanned 13 trained dogs|using MRI."
+  },
+  {
+   "shot": "brain",
+   "zh": "发现狗的大脑会分开处理|词的*意思*和说话的*语气*；",
+   "en": "They found the brain separately processes|what a word means and how it is said."
+  },
+  {
+   "shot": "brain",
+   "zh": "只有词是夸它的、|语气也是夸它的，|大脑里管“*奖励*”的区域|才反应最强。",
+   "en": "Only when the word was praise|and the tone was praise too|did the brain's reward areas|respond most strongly.",
+   "hold": 0.4
+  },
+  {
+   "shot": "cap",
+   "zh": "2024年又有一项研究，|给*18只狗*测脑电。|主人说出一个|它熟悉的玩具名字，",
+   "en": "Another study, in 2024,|recorded the brain waves of 18 dogs.|Owners said the name|of a toy the dog knew well,"
+  },
+  {
+   "shot": "think",
+   "zh": "再拿出对的或错的玩具，|狗的大脑反应*不一样*。",
+   "en": "then showed the right toy or a wrong one.|The brain responses were different.",
+   "hold": 0.6
+  },
+  {
+   "shot": "think",
+   "zh": "也就是说，听到名字时，|它心里*可能*|真会想到那个东西。",
+   "en": "In other words, on hearing the name,|a dog may actually|picture that object in its mind."
+  },
+  {
+   "shot": "wave",
+   "zh": "不过，狗*可能*不太在意|词里的每个音。",
+   "en": "But dogs may not pay much attention|to every sound in a word."
+  },
+  {
+   "shot": "wave",
+   "zh": "2020年一项研究，|给*17只狗*听熟悉的口令，|再把口令改掉一个音|变成假词，|大脑反应*差不多*。",
+   "en": "In a 2020 study,|17 dogs heard familiar commands,|then versions with one sound changed|to make nonsense words.|Their brains responded about the same."
+  },
+  {
+   "shot": "mumble",
+   "zh": "所以你把“*坐下*”|说得含糊一点，|它*可能*照样坐。",
+   "en": "So if you say \"sit\"|a little unclearly,|your dog may sit anyway.",
+   "hold": 0.7
+  },
+  {
+   "shot": "hand",
+   "zh": "想让它听得更明白，|一个口令就用*一个固定的词*，|*语气也固定*，|最好再配个*手势*。",
+   "en": "To make things clearer for your dog,|use one fixed word per command,|keep the same tone,|and ideally add a hand signal.",
+   "hold": 0.7
+  },
+  {
+   "shot": "park",
+   "zh": "它没反应，|不一定是不听话，|*可能*只是换了地方、|换了语气，它没认出来。",
+   "en": "If it doesn't respond,|it isn't necessarily being naughty.|Maybe the place has changed,|or the tone, and it didn't recognise the cue."
+  },
+  {
+   "shot": "end",
+   "zh": "所以狗狗能听懂多少句话？|大多是*几十到一百来个*|跟它生活有关的词，|再加上你的语气和动作。",
+   "en": "So how much do dogs understand?|Mostly a few dozen to a hundred or so|words tied to their daily life,|plus your tone and your gestures."
+  },
+  {
+   "shot": "end",
+   "zh": "转给养狗的朋友，|关注我，*一起读懂狗狗*。",
+   "en": "Share this with a fellow dog owner,|and follow me to understand dogs together."
+  }
+ ]
+}

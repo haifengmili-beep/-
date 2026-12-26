@@ -1,0 +1,9 @@
+{
+  "name": "dog-words-3d",
+  "private": true,
+  "description": "狗狗能听懂多少句话 — three.js 横屏 3D 毛绒科普",
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "three": "0.165.0"
+  }
+}
