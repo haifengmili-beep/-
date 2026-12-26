@@ -219,9 +219,18 @@ function overlay(t, i, u) {
   if (i === 5) { pink('*一脸懵圈', m(.1, 0)[0], m(0, 1.02)[1], t, st + .25, 58); pink('呆呆傻傻', m(0, 0)[0] + 10, proj(V(mp.x, -.38, mp.z))[1], t, st + .6, 62); }
 }
 
-window.renderAt = t => {
+// 封面: 标题和两张脸都在正中 1080x810 里 (主页裁成 3:4 或 4:3 都完整)
+function coverText(t) {
+  sweat(t, girl, 7, 1.3);
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineCap = 'round'; const r = rng(11); for (let k = 0; k < 40; k++) { const a = r() * TAU, q = 700 + r() * 240, l = 180 + r() * 300; ctx.lineWidth = 4 + r() * 8; if (Math.sin(a) < -.25) continue; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * q * .8, 1100 + Math.sin(a) * q); ctx.lineTo(540 + Math.cos(a) * (q + l) * .8, 1100 + Math.sin(a) * (q + l)); ctx.stroke(); } ctx.restore();
+  text('当我崽带我出门时', 540, 652, 122, '#ffffff', [['#ffffff', 48], [DK, 30]], KL, 1, 0);
+  text('我已经成了被照顾一方', 540, 790, 98, '#ffd91f', [['#ffffff', 44], [DK, 27]], KL, 1, 0);
+  for (const [n, c, y] of [['闺女', girl, .62], ['我', mom, .52]]) { const p = c.grp.position, [x, Y] = proj(V(p.x, y, p.z)); text(n, x, Y, 72, '#ffe23a', [[DK, 17]]); }
+}
+window.renderAt = (t, cover) => {
   const i = cutOf(t), u = t - shots[i][0]; phone.visible = bag.visible = bC.visible = true;
   shots[i][2](u, t); dust(i, u);
+  if (cover) { const g = girl.grp.position; cam(g.x + 2.6, 1.5, g.z + cover.d, g.x + .66, cover.y, g.z); }
   tea.scale.y = [.96, .84, .74, .7, .62, .55][i]; tea.position.y = .02 + .25 * tea.scale.y;
   for (const [m, x, v, k] of walkers) { m.material.opacity = smooth((girl.grp.position.z - m.position.z - 4) / 4); m.visible = m.material.opacity > .05; m.position.x = x + v * (t - 7); m.position.y = 1.1 + .06 * Math.abs(Math.sin(t * 7 + k)); m.rotation.z = .05 * Math.sin(t * 7 + k); }
   for (const [b, c] of [[bG, girl], [bM, mom]]) { b.position.set(c.grp.position.x, .008, c.grp.position.z + .05); b.material.opacity = 1; }
@@ -240,7 +249,7 @@ window.renderAt = t => {
   BG.visible = false; FG.visible = true; FU.uFg.value = 1; renderer.setClearColor(0, 0); renderer.render(scene, camera); ctx.drawImage(renderer.domElement, 0, 0, W, H);
   // 轻柔窗光
   ctx.save(); ctx.globalCompositeOperation = 'soft-light'; const g = ctx.createLinearGradient(0, 200, W, 1500); g.addColorStop(0, 'rgba(255,246,220,.5)'); g.addColorStop(.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(70,50,130,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-  overlay(t, i, u);
+  if (cover) coverText(t); else overlay(t, i, u);
   return out.toDataURL('image/jpeg', .95);
 };
 window.READY = true;

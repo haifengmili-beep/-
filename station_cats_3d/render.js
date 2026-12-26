@@ -30,7 +30,9 @@ function serve() {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
-  if (mode === 'preview') {
+  if (mode === 'cover') { // node render.js cover [t] [镜头距离] [视线高度] [输出文件]
+    const [t = 14.2, d = 9.4, y = 3.0, f = 'output/_cover.jpg'] = args; const u = await page.evaluate(([t, d, y]) => window.renderAt(t, { d, y }), [+t, +d, +y]); fs.writeFileSync(path.resolve(ROOT, f), Buffer.from(u.split(',')[1], 'base64'));
+  } else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
     const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true });
