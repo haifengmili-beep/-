@@ -1,0 +1,620 @@
+{
+ "fps": 30,
+ "dur": 148.47,
+ "shots": [
+  [
+   0,
+   "door",
+   [
+    0.15
+   ]
+  ],
+  [
+   4.135,
+   "face",
+   [
+    0.0,
+    5.123
+   ]
+  ],
+  [
+   12.55,
+   "freeze",
+   [
+    0.0
+   ]
+  ],
+  [
+   18.458,
+   "cal",
+   [
+    0.0
+   ]
+  ],
+  [
+   24.35,
+   "leave",
+   [
+    0.0
+   ]
+  ],
+  [
+   30.296,
+   "swap",
+   [
+    0.0,
+    5.123
+   ]
+  ],
+  [
+   38.812,
+   "whisper",
+   [
+    0.0
+   ]
+  ],
+  [
+   45.688,
+   "greet",
+   [
+    0.0
+   ]
+  ],
+  [
+   50.435,
+   "bars",
+   [
+    0.0,
+    6.177
+   ]
+  ],
+  [
+   62.035,
+   "wrong",
+   [
+    0.0
+   ]
+  ],
+  [
+   68.442,
+   "globe",
+   [
+    0.0,
+    4.062
+   ]
+  ],
+  [
+   76.573,
+   "coin",
+   [
+    0.0,
+    6.746
+   ]
+  ],
+  [
+   85.958,
+   "signs",
+   [
+    0.0,
+    1.946
+   ]
+  ],
+  [
+   94.665,
+   "mood",
+   [
+    0.0,
+    5.6
+   ]
+  ],
+  [
+   105.588,
+   "calm",
+   [
+    0.0
+   ]
+  ],
+  [
+   113.119,
+   "after",
+   [
+    0.0,
+    3.1,
+    8.985
+   ]
+  ],
+  [
+   126.373,
+   "ball",
+   [
+    0.0
+   ]
+  ],
+  [
+   129.865,
+   "tidy",
+   [
+    0.0
+   ]
+  ],
+  [
+   133.296,
+   "stay",
+   [
+    0.0
+   ]
+  ],
+  [
+   137.196,
+   "end",
+   [
+    0.0,
+    5.408
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.15,
+   1.833,
+   "你一回家，垃圾桶翻了",
+   "You come home: the bin's tipped over"
+  ],
+  [
+   1.833,
+   4.135,
+   "纸巾撒了一地",
+   "and there are tissues everywhere."
+  ],
+  [
+   4.135,
+   5.663,
+   "再看狗：耳朵往后贴",
+   "And the dog: ears pinned back,"
+  ],
+  [
+   5.663,
+   6.869,
+   "眼睛不敢看你",
+   "eyes looking away,"
+  ],
+  [
+   6.869,
+   9.258,
+   "尾巴夹着，还在舔嘴巴",
+   "tail tucked, licking its lips."
+  ],
+  [
+   9.258,
+   10.762,
+   "这副“*我错了*”的表情",
+   "That \"I'm sorry\" face"
+  ],
+  [
+   10.762,
+   12.55,
+   "养狗的都见过",
+   "is one every dog owner knows."
+  ],
+  [
+   12.55,
+   14.098,
+   "可科学家做过实验",
+   "But scientists have tested it:"
+  ],
+  [
+   14.098,
+   15.484,
+   "这张脸，可能跟它",
+   "this face may have little to do"
+  ],
+  [
+   15.484,
+   18.458,
+   "有没有做错事，*关系不大*",
+   "with whether the dog did anything wrong."
+  ],
+  [
+   18.458,
+   20.518,
+   "2009年，美国心理学家",
+   "In 2009, US psychologist"
+  ],
+  [
+   20.518,
+   22.414,
+   "霍洛维茨请来*14只狗*",
+   "Alexandra Horowitz recruited 14 dogs"
+  ],
+  [
+   22.414,
+   24.35,
+   "和它们的主人",
+   "and their owners."
+  ],
+  [
+   24.35,
+   25.841,
+   "主人放下一块零食",
+   "The owner puts down a treat,"
+  ],
+  [
+   25.841,
+   27.019,
+   "告诉狗“*不许吃*”",
+   "tells the dog \"No, don't eat it\","
+  ],
+  [
+   27.019,
+   30.296,
+   "然后离开房间",
+   "and leaves the room."
+  ],
+  [
+   30.296,
+   31.985,
+   "主人不在时，研究人员",
+   "While the owner is away, the researcher"
+  ],
+  [
+   31.985,
+   33.513,
+   "有时把零食喂给狗",
+   "sometimes feeds the treat to the dog,"
+  ],
+  [
+   33.513,
+   35.419,
+   "有时直接拿走",
+   "and sometimes just takes it away."
+  ],
+  [
+   35.419,
+   36.607,
+   "所以狗吃没吃",
+   "So whether the dog ate it"
+  ],
+  [
+   36.607,
+   38.812,
+   "是*研究人员决定*的",
+   "is up to the researcher."
+  ],
+  [
+   38.812,
+   40.644,
+   "关键在后面：主人回来前",
+   "Here's the key: before the owner returns,"
+  ],
+  [
+   40.644,
+   42.158,
+   "研究人员会先告知",
+   "the researcher reports"
+  ],
+  [
+   42.158,
+   43.034,
+   "狗吃没吃",
+   "whether the dog ate it,"
+  ],
+  [
+   43.034,
+   45.688,
+   "但有时*故意说反*",
+   "but sometimes says the opposite."
+  ],
+  [
+   45.688,
+   47.337,
+   "主人一听“吃了”就骂狗",
+   "Told \"it ate it\", the owner scolds."
+  ],
+  [
+   47.337,
+   48.2,
+   "听到“没吃”",
+   "Told \"it didn't\","
+  ],
+  [
+   48.2,
+   50.435,
+   "就友好地打招呼",
+   "they greet the dog warmly."
+  ],
+  [
+   50.435,
+   52.183,
+   "结果，狗有没有真的吃",
+   "The result: actually eating the treat"
+  ],
+  [
+   52.183,
+   54.097,
+   "对“愧疚脸”没有明显影响",
+   "had no clear effect on the \"guilty look\"."
+  ],
+  [
+   54.097,
+   56.612,
+   "起作用的是*主人骂没骂*",
+   "What mattered was being scolded."
+  ],
+  [
+   56.612,
+   58.738,
+   "挨骂时，狗做出的“愧疚动作”",
+   "Scolded dogs showed on average"
+  ],
+  [
+   58.738,
+   62.035,
+   "平均是被友好招呼时的*4倍*",
+   "about 4 times as many \"guilty\" behaviours."
+  ],
+  [
+   62.035,
+   63.583,
+   "最冤的是根本*没吃*",
+   "Most unfairly, dogs that hadn't eaten it"
+  ],
+  [
+   63.583,
+   64.805,
+   "*却挨了骂*的狗",
+   "but got scolded anyway"
+  ],
+  [
+   64.805,
+   68.442,
+   "它们的“愧疚脸”反而更明显",
+   "looked even \"guiltier\"."
+  ],
+  [
+   68.442,
+   70.008,
+   "后来，匈牙利的团队",
+   "Later, a team in Hungary"
+  ],
+  [
+   70.008,
+   72.504,
+   "用*64只狗*再做了一次",
+   "ran it again with 64 dogs."
+  ],
+  [
+   72.504,
+   73.893,
+   "偷吃的狗也没有",
+   "Dogs that stole the food didn't look"
+  ],
+  [
+   73.893,
+   76.573,
+   "比没吃的狗显得更“愧疚”",
+   "any \"guiltier\" than those that hadn't."
+  ],
+  [
+   76.573,
+   78.282,
+   "2015年还有一项",
+   "In 2015, another study"
+  ],
+  [
+   78.282,
+   79.665,
+   "*96只狗*的实验",
+   "tested 96 dogs:"
+  ],
+  [
+   79.665,
+   81.699,
+   "主人不说话，只看狗10秒",
+   "owners silently watched for 10 seconds"
+  ],
+  [
+   81.699,
+   83.319,
+   "猜它偷没偷吃",
+   "and guessed whether the dog had eaten."
+  ],
+  [
+   83.319,
+   85.958,
+   "结果跟*瞎猜差不多*",
+   "They did about as well as chance."
+  ],
+  [
+   85.958,
+   87.904,
+   "那这张脸是什么？",
+   "So what is this face?"
+  ],
+  [
+   87.904,
+   89.435,
+   "耳朵后贴、躲开眼神",
+   "Ears back, eyes averted,"
+  ],
+  [
+   89.435,
+   90.804,
+   "压低身子、舔嘴巴",
+   "body low, lips licked:"
+  ],
+  [
+   90.804,
+   92.818,
+   "在狗身上也是*紧张、害怕*时",
+   "in dogs these are also common signs"
+  ],
+  [
+   92.818,
+   94.665,
+   "常见的信号",
+   "of stress and fear."
+  ],
+  [
+   94.665,
+   96.551,
+   "不少研究者认为，它更像",
+   "Many researchers think it's more like"
+  ],
+  [
+   96.551,
+   97.944,
+   "是在说“*别生气了*”",
+   "\"please don't be angry\","
+  ],
+  [
+   97.944,
+   100.265,
+   "想让你的火气降下来",
+   "a way to calm you down."
+  ],
+  [
+   100.265,
+   101.633,
+   "它读懂的，可能是",
+   "What it reads may be"
+  ],
+  [
+   101.633,
+   103.0,
+   "你的*脸色和语气*",
+   "your face and your tone,"
+  ],
+  [
+   103.0,
+   105.588,
+   "不一定是自己犯的错",
+   "not necessarily its own mistake."
+  ],
+  [
+   105.588,
+   107.476,
+   "不过要说清楚，这些实验",
+   "To be clear, these studies"
+  ],
+  [
+   107.476,
+   109.2,
+   "*没有证明狗不会愧疚*",
+   "don't prove dogs can't feel guilt."
+  ],
+  [
+   109.2,
+   110.431,
+   "只说明这张脸",
+   "They only show this face"
+  ],
+  [
+   110.431,
+   113.119,
+   "不能当作它知错的证据",
+   "isn't proof that a dog knows it did wrong."
+  ],
+  [
+   113.119,
+   114.604,
+   "所以看见一地狼藉",
+   "So when you find a mess,"
+  ],
+  [
+   114.604,
+   116.219,
+   "*别事后骂*它",
+   "don't scold after the fact."
+  ],
+  [
+   116.219,
+   117.628,
+   "它可能没把骂声",
+   "It may not connect the scolding"
+  ],
+  [
+   117.628,
+   119.533,
+   "和半小时前的事连起来",
+   "with something from half an hour ago."
+  ],
+  [
+   119.533,
+   122.104,
+   "反而觉得你一进门就生气",
+   "It just sees you angry at the door."
+  ],
+  [
+   122.104,
+   123.33,
+   "下次可能躲到",
+   "Next time it may hide"
+  ],
+  [
+   123.33,
+   126.373,
+   "你看不见的地方去搞破坏",
+   "and make the mess where you can't see."
+  ],
+  [
+   126.373,
+   127.402,
+   "更有用的是",
+   "What helps more:"
+  ],
+  [
+   127.402,
+   129.865,
+   "出门前带它*消耗体力*",
+   "burn off some energy before you go out,"
+  ],
+  [
+   129.865,
+   133.296,
+   "把垃圾桶和零食*收好*",
+   "put the bin and the treats away,"
+  ],
+  [
+   133.296,
+   134.624,
+   "平时多练“不许动”",
+   "practise \"stay\" regularly,"
+  ],
+  [
+   134.624,
+   137.196,
+   "*做对了就奖励*",
+   "and reward it for getting it right."
+  ],
+  [
+   137.196,
+   138.744,
+   "下次再看到这张脸",
+   "Next time you see this face,"
+  ],
+  [
+   138.744,
+   139.967,
+   "先别急着生气",
+   "don't rush to get angry."
+  ],
+  [
+   139.967,
+   142.604,
+   "它可能只是在*看你的脸色*",
+   "It may just be reading your mood."
+  ],
+  [
+   142.604,
+   144.335,
+   "转给身边养狗的朋友",
+   "Share this with a friend who has a dog,"
+  ],
+  [
+   144.335,
+   146.465,
+   "关注我，一起读懂狗狗",
+   "and follow for more on understanding dogs."
+  ]
+ ]
+}

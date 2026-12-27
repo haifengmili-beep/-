@@ -1,0 +1,185 @@
+{
+ "cps": 5.2,
+ "pause": 0.4,
+ "tail": 2.0,
+ "beats": [
+  {
+   "shot": "door",
+   "zh": "你一回家，垃圾桶翻了，|纸巾撒了一地。",
+   "en": "You come home: the bin's tipped over|and there are tissues everywhere.",
+   "hold": 0.7
+  },
+  {
+   "shot": "face",
+   "zh": "再看狗：耳朵往后贴，|眼睛不敢看你，|尾巴夹着，还在舔嘴巴。",
+   "en": "And the dog: ears pinned back,|eyes looking away,|tail tucked, licking its lips.",
+   "hold": 0.3
+  },
+  {
+   "shot": "face",
+   "zh": "这副“*我错了*”的表情，|养狗的都见过。",
+   "en": "That \"I'm sorry\" face|is one every dog owner knows.",
+   "hold": 0.2
+  },
+  {
+   "shot": "freeze",
+   "zh": "可科学家做过实验：|这张脸，可能跟它|有没有做错事，*关系不大*。",
+   "en": "But scientists have tested it:|this face may have little to do|with whether the dog did anything wrong.",
+   "hold": 0.7
+  },
+  {
+   "shot": "cal",
+   "zh": "2009年，美国心理学家|霍洛维茨请来*14只狗*|和它们的主人。",
+   "en": "In 2009, US psychologist|Alexandra Horowitz recruited 14 dogs|and their owners.",
+   "hold": 0.3
+  },
+  {
+   "shot": "leave",
+   "zh": "主人放下一块零食，|告诉狗“*不许吃*”，|然后离开房间。",
+   "en": "The owner puts down a treat,|tells the dog \"No, don't eat it\",|and leaves the room.",
+   "hold": 1.7
+  },
+  {
+   "shot": "swap",
+   "zh": "主人不在时，研究人员|有时把零食喂给狗，|有时直接拿走。",
+   "en": "While the owner is away, the researcher|sometimes feeds the treat to the dog,|and sometimes just takes it away.",
+   "hold": 0.3
+  },
+  {
+   "shot": "swap",
+   "zh": "所以狗吃没吃，|是*研究人员决定*的。",
+   "en": "So whether the dog ate it|is up to the researcher.",
+   "hold": 0.3
+  },
+  {
+   "shot": "whisper",
+   "zh": "关键在后面：主人回来前，|研究人员会先告知|狗吃没吃，|但有时*故意说反*。",
+   "en": "Here's the key: before the owner returns,|the researcher reports|whether the dog ate it,|but sometimes says the opposite.",
+   "hold": 0.9
+  },
+  {
+   "shot": "greet",
+   "zh": "主人一听“吃了”就骂狗，|听到“没吃”|就友好地打招呼。",
+   "en": "Told \"it ate it\", the owner scolds.|Told \"it didn't\",|they greet the dog warmly.",
+   "hold": 0.5
+  },
+  {
+   "shot": "bars",
+   "zh": "结果，狗有没有真的吃，|对“愧疚脸”没有明显影响，|起作用的是*主人骂没骂*。",
+   "en": "The result: actually eating the treat|had no clear effect on the \"guilty look\".|What mattered was being scolded.",
+   "hold": 0.2
+  },
+  {
+   "shot": "bars",
+   "zh": "挨骂时，狗做出的“愧疚动作”|平均是被友好招呼时的*4倍*。",
+   "en": "Scolded dogs showed on average|about 4 times as many \"guilty\" behaviours.",
+   "hold": 0.6
+  },
+  {
+   "shot": "wrong",
+   "zh": "最冤的是根本*没吃*、|*却挨了骂*的狗，|它们的“愧疚脸”反而更明显。",
+   "en": "Most unfairly, dogs that hadn't eaten it|but got scolded anyway|looked even \"guiltier\".",
+   "hold": 1.2
+  },
+  {
+   "shot": "globe",
+   "zh": "后来，匈牙利的团队|用*64只狗*再做了一次，",
+   "en": "Later, a team in Hungary|ran it again with 64 dogs.",
+   "hold": 0.2
+  },
+  {
+   "shot": "globe",
+   "zh": "偷吃的狗也没有|比没吃的狗显得更“愧疚”。",
+   "en": "Dogs that stole the food didn't look|any \"guiltier\" than those that hadn't.",
+   "hold": 0.4
+  },
+  {
+   "shot": "coin",
+   "zh": "2015年还有一项|*96只狗*的实验，|主人不说话，只看狗10秒，|猜它偷没偷吃，",
+   "en": "In 2015, another study|tested 96 dogs:|owners silently watched for 10 seconds|and guessed whether the dog had eaten."
+  },
+  {
+   "shot": "coin",
+   "zh": "结果跟*瞎猜差不多*。",
+   "en": "They did about as well as chance.",
+   "hold": 0.7
+  },
+  {
+   "shot": "signs",
+   "zh": "那这张脸是什么？",
+   "en": "So what is this face?",
+   "hold": 0.2
+  },
+  {
+   "shot": "signs",
+   "zh": "耳朵后贴、躲开眼神、|压低身子、舔嘴巴，|在狗身上也是*紧张、害怕*时|常见的信号。",
+   "en": "Ears back, eyes averted,|body low, lips licked:|in dogs these are also common signs|of stress and fear.",
+   "hold": 0.4
+  },
+  {
+   "shot": "mood",
+   "zh": "不少研究者认为，它更像|是在说“*别生气了*”，|想让你的火气降下来。",
+   "en": "Many researchers think it's more like|\"please don't be angry\",|a way to calm you down.",
+   "hold": 0.2
+  },
+  {
+   "shot": "mood",
+   "zh": "它读懂的，可能是|你的*脸色和语气*，|不一定是自己犯的错。",
+   "en": "What it reads may be|your face and your tone,|not necessarily its own mistake.",
+   "hold": 0.5
+  },
+  {
+   "shot": "calm",
+   "zh": "不过要说清楚，这些实验|*没有证明狗不会愧疚*，|只说明这张脸|不能当作它知错的证据。",
+   "en": "To be clear, these studies|don't prove dogs can't feel guilt.|They only show this face|isn't proof that a dog knows it did wrong.",
+   "hold": 0.4
+  },
+  {
+   "shot": "after",
+   "zh": "所以看见一地狼藉，|*别事后骂*它。",
+   "en": "So when you find a mess,|don't scold after the fact.",
+   "hold": 0.2
+  },
+  {
+   "shot": "after",
+   "zh": "它可能没把骂声|和半小时前的事连起来，|反而觉得你一进门就生气，",
+   "en": "It may not connect the scolding|with something from half an hour ago.|It just sees you angry at the door.",
+   "hold": 0.1
+  },
+  {
+   "shot": "after",
+   "zh": "下次可能躲到|你看不见的地方去搞破坏。",
+   "en": "Next time it may hide|and make the mess where you can't see.",
+   "hold": 0.6
+  },
+  {
+   "shot": "ball",
+   "zh": "更有用的是：|出门前带它*消耗体力*，",
+   "en": "What helps more:|burn off some energy before you go out,",
+   "hold": 0.4
+  },
+  {
+   "shot": "tidy",
+   "zh": "把垃圾桶和零食*收好*，",
+   "en": "put the bin and the treats away,",
+   "hold": 1.3
+  },
+  {
+   "shot": "stay",
+   "zh": "平时多练“不许动”，|*做对了就奖励*。",
+   "en": "practise \"stay\" regularly,|and reward it for getting it right.",
+   "hold": 1.0
+  },
+  {
+   "shot": "end",
+   "zh": "下次再看到这张脸，|先别急着生气，|它可能只是在*看你的脸色*。",
+   "en": "Next time you see this face,|don't rush to get angry.|It may just be reading your mood.",
+   "hold": 0.2
+  },
+  {
+   "shot": "end",
+   "zh": "转给身边养狗的朋友，|关注我，一起读懂狗狗。",
+   "en": "Share this with a friend who has a dog,|and follow for more on understanding dogs."
+  }
+ ]
+}
