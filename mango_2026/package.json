@@ -1,0 +1,6 @@
+{
+  "name": "mango-2026",
+  "private": true,
+  "description": "芒果的2026年终总结 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
