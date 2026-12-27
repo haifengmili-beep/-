@@ -1,0 +1,181 @@
+{
+ "cps": 5.55,
+ "pause": 0.4,
+ "tail": 1.4,
+ "beats": [
+  {
+   "shot": "sigh",
+   "zh": "你家狗是不是也这样|趴得好好的",
+   "en": "Does your dog do this too?|Lying there, all cozy",
+   "hold": 0.5
+  },
+  {
+   "shot": "sigh",
+   "zh": "突然长长地“*唉——*”一声|像刚下班的*打工人*？",
+   "en": "then suddenly, a long sigh|like someone just off work?",
+   "hold": 0.7
+  },
+  {
+   "shot": "lungs",
+   "zh": "其实叹气首先是|身体的*本能*",
+   "en": "A sigh is, first of all|a body reflex",
+   "hold": 0.3
+  },
+  {
+   "shot": "lungs",
+   "zh": "肺里有很多小气囊|叫*肺泡*",
+   "en": "Lungs hold lots of tiny air sacs|called alveoli",
+   "hold": 0.3
+  },
+  {
+   "shot": "sacs",
+   "zh": "呼吸浅的时候|有些会慢慢*瘪下去*",
+   "en": "When breathing is shallow|some slowly deflate",
+   "hold": 0.2
+  },
+  {
+   "shot": "sacs",
+   "zh": "深深叹一口气|就能把它们*重新撑开*",
+   "en": "One deep sigh|pops them open again",
+   "hold": 0.6
+  },
+  {
+   "shot": "mouse",
+   "zh": "2016年《自然》杂志上的|一项研究",
+   "en": "A 2016 study|in the journal Nature"
+  },
+  {
+   "shot": "mouse",
+   "zh": "在老鼠的脑干里|找到一小群|*专门管叹气*的神经细胞",
+   "en": "found, in the mouse brainstem|a small group of nerve cells|dedicated to sighing",
+   "hold": 0.2
+  },
+  {
+   "shot": "mouse",
+   "zh": "老鼠每小时大约叹*40次*",
+   "en": "Mice sigh about 40 times an hour",
+   "hold": 0.4
+  },
+  {
+   "shot": "mouse",
+   "zh": "去掉这群细胞|叹气*几乎就没了*",
+   "en": "Without those cells|sighing almost disappeared",
+   "hold": 0.4
+  },
+  {
+   "shot": "three",
+   "zh": "兽医说|这是*哺乳动物都有*的反射|*狗也一样*",
+   "en": "Vets say|all mammals share this reflex|dogs included",
+   "hold": 0.8
+  },
+  {
+   "shot": "eyes",
+   "zh": "不过，狗的叹气|也常常带着*情绪*",
+   "en": "But a dog's sigh|often carries emotion too",
+   "hold": 0.2
+  },
+  {
+   "shot": "eyes",
+   "zh": "分辨的窍门|在*眼睛*",
+   "en": "The trick to telling them apart|is in the eyes",
+   "hold": 0.6
+  },
+  {
+   "shot": "cozy",
+   "zh": "吃饱了、被摸舒服了|它趴下来|下巴搭在爪子上",
+   "en": "Well fed and nicely petted|it lies down|chin on its paws"
+  },
+  {
+   "shot": "cozy",
+   "zh": "眼睛*半眯*着叹一口气|意思大概是：*真舒服*",
+   "en": "and sighs with half-closed eyes|Roughly: so comfy",
+   "hold": 0.7
+  },
+  {
+   "shot": "wait",
+   "zh": "要是眼睛*睁得圆圆的*|一直盯着你叹气",
+   "en": "But if its eyes are wide open|staring at you as it sighs",
+   "hold": 0.2
+  },
+  {
+   "shot": "wait",
+   "zh": "那可能是*失望*|说好的出门呢|你又坐回电脑前了",
+   "en": "it may be disappointed|What about our walk?|You're back at the computer",
+   "hold": 0.5
+  },
+  {
+   "shot": "rain",
+   "zh": "关在家一整天没事干|它也会*叹气*",
+   "en": "Stuck at home with nothing to do|it sighs too",
+   "hold": 0.5
+  },
+  {
+   "shot": "mess",
+   "zh": "周围很乱时|它一边叹气|一边打哈欠、舔嘴唇",
+   "en": "When things are chaotic|it may sigh|while yawning and licking its lips",
+   "hold": 0.2
+  },
+  {
+   "shot": "mess",
+   "zh": "可能是*有点紧张*",
+   "en": "It may be a bit stressed",
+   "hold": 0.4
+  },
+  {
+   "shot": "learn",
+   "zh": "还有的狗发现|一叹气你就来摸它",
+   "en": "And some dogs notice|that a sigh gets them petted"
+  },
+  {
+   "shot": "learn",
+   "zh": "就*学会了*",
+   "en": "so they learn the trick",
+   "hold": 1.1
+  },
+  {
+   "shot": "vet",
+   "zh": "单纯叹气一般*不用担心*",
+   "en": "Sighing alone is usually fine",
+   "hold": 0.3
+  },
+  {
+   "shot": "vet",
+   "zh": "但如果它呼吸很费力|大口喘不上气|有呼哧呼哧的杂音",
+   "en": "But if breathing looks hard|if it's gasping for air|or wheezing"
+  },
+  {
+   "shot": "vet",
+   "zh": "或者老是哼哼|碰到某个地方就躲",
+   "en": "or it keeps groaning|and flinches when touched somewhere"
+  },
+  {
+   "shot": "vet",
+   "zh": "别等|*尽快联系兽医*",
+   "en": "Don't wait|Call your vet right away",
+   "hold": 0.6
+  },
+  {
+   "shot": "sum",
+   "zh": "所以下次听到“唉”|*先看眼睛*",
+   "en": "So next time you hear that sigh|check the eyes first"
+  },
+  {
+   "shot": "sum",
+   "zh": "*半眯*是满足|*睁着*可能是在等你",
+   "en": "Half-closed: content|Wide open: maybe waiting for you",
+   "hold": 0.5
+  },
+  {
+   "shot": "door",
+   "zh": "要是睁着|不如带它*出去走一圈*",
+   "en": "If they're open|why not go for a walk?",
+   "hold": 0.7
+  },
+  {
+   "shot": "out",
+   "zh": "关注我|*一起读懂狗狗*",
+   "en": "Follow me|to understand dogs together",
+   "hold": 0.6
+  }
+ ]
+}

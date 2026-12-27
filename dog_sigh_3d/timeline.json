@@ -1,0 +1,500 @@
+{
+ "fps": 30,
+ "dur": 99.23,
+ "shots": [
+  [
+   0,
+   "sigh",
+   [
+    0.1,
+    3.523
+   ]
+  ],
+  [
+   7.505,
+   "lungs",
+   [
+    0.0,
+    2.863
+   ]
+  ],
+  [
+   13.05,
+   "sacs",
+   [
+    0.0,
+    3.122
+   ]
+  ],
+  [
+   19.875,
+   "mouse",
+   [
+    0.0,
+    3.102,
+    7.666,
+    10.448
+   ]
+  ],
+  [
+   33.466,
+   "three",
+   [
+    0.0
+   ]
+  ],
+  [
+   37.909,
+   "eyes",
+   [
+    0.0,
+    2.942
+   ]
+  ],
+  [
+   43.293,
+   "cozy",
+   [
+    0.0,
+    3.823
+   ]
+  ],
+  [
+   51.279,
+   "wait",
+   [
+    0.0,
+    3.483
+   ]
+  ],
+  [
+   59.266,
+   "rain",
+   [
+    0.0
+   ]
+  ],
+  [
+   62.688,
+   "mess",
+   [
+    0.0,
+    3.844
+   ]
+  ],
+  [
+   68.593,
+   "learn",
+   [
+    0.0,
+    2.922
+   ]
+  ],
+  [
+   73.736,
+   "vet",
+   [
+    0.0,
+    2.502,
+    7.046,
+    9.969
+   ]
+  ],
+  [
+   86.146,
+   "sum",
+   [
+    0.0,
+    2.382
+   ]
+  ],
+  [
+   91.77,
+   "door",
+   [
+    0.0
+   ]
+  ],
+  [
+   95.213,
+   "out",
+   [
+    0.0
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.1,
+   1.658,
+   "你家狗是不是也这样",
+   "Does your dog do this too?"
+  ],
+  [
+   1.658,
+   3.523,
+   "趴得好好的",
+   "Lying there, all cozy"
+  ],
+  [
+   3.523,
+   4.964,
+   "突然长长地“*唉——*”一声",
+   "then suddenly, a long sigh"
+  ],
+  [
+   4.964,
+   7.505,
+   "像刚下班的*打工人*？",
+   "like someone just off work?"
+  ],
+  [
+   7.505,
+   8.731,
+   "其实叹气首先是",
+   "A sigh is, first of all"
+  ],
+  [
+   8.731,
+   10.368,
+   "身体的*本能*",
+   "a body reflex"
+  ],
+  [
+   10.368,
+   11.712,
+   "肺里有很多小气囊",
+   "Lungs hold lots of tiny air sacs"
+  ],
+  [
+   11.712,
+   13.05,
+   "叫*肺泡*",
+   "called alveoli"
+  ],
+  [
+   13.05,
+   14.162,
+   "呼吸浅的时候",
+   "When breathing is shallow"
+  ],
+  [
+   14.162,
+   16.172,
+   "有些会慢慢*瘪下去*",
+   "some slowly deflate"
+  ],
+  [
+   16.172,
+   17.298,
+   "深深叹一口气",
+   "One deep sigh"
+  ],
+  [
+   17.298,
+   19.875,
+   "就能把它们*重新撑开*",
+   "pops them open again"
+  ],
+  [
+   19.875,
+   21.752,
+   "2016年《自然》杂志上的",
+   "A 2016 study"
+  ],
+  [
+   21.752,
+   22.977,
+   "一项研究",
+   "in the journal Nature"
+  ],
+  [
+   22.977,
+   24.249,
+   "在老鼠的脑干里",
+   "found, in the mouse brainstem"
+  ],
+  [
+   24.249,
+   25.221,
+   "找到一小群",
+   "a small group of nerve cells"
+  ],
+  [
+   25.221,
+   27.541,
+   "*专门管叹气*的神经细胞",
+   "dedicated to sighing"
+  ],
+  [
+   27.541,
+   30.323,
+   "老鼠每小时大约叹*40次*",
+   "Mice sigh about 40 times an hour"
+  ],
+  [
+   30.323,
+   31.421,
+   "去掉这群细胞",
+   "Without those cells"
+  ],
+  [
+   31.421,
+   33.466,
+   "叹气*几乎就没了*",
+   "sighing almost disappeared"
+  ],
+  [
+   33.466,
+   34.114,
+   "兽医说",
+   "Vets say"
+  ],
+  [
+   34.114,
+   35.916,
+   "这是*哺乳动物都有*的反射",
+   "all mammals share this reflex"
+  ],
+  [
+   35.916,
+   37.909,
+   "*狗也一样*",
+   "dogs included"
+  ],
+  [
+   37.909,
+   39.007,
+   "不过，狗的叹气",
+   "But a dog's sigh"
+  ],
+  [
+   39.007,
+   40.851,
+   "也常常带着*情绪*",
+   "often carries emotion too"
+  ],
+  [
+   40.851,
+   41.703,
+   "分辨的窍门",
+   "The trick to telling them apart"
+  ],
+  [
+   41.703,
+   43.293,
+   "在*眼睛*",
+   "is in the eyes"
+  ],
+  [
+   43.293,
+   44.677,
+   "吃饱了、被摸舒服了",
+   "Well fed and nicely petted"
+  ],
+  [
+   44.677,
+   45.478,
+   "它趴下来",
+   "it lies down"
+  ],
+  [
+   45.478,
+   47.116,
+   "下巴搭在爪子上",
+   "chin on its paws"
+  ],
+  [
+   47.116,
+   48.724,
+   "眼睛*半眯*着叹一口气",
+   "and sighs with half-closed eyes"
+  ],
+  [
+   48.724,
+   51.279,
+   "意思大概是：*真舒服*",
+   "Roughly: so comfy"
+  ],
+  [
+   51.279,
+   52.872,
+   "要是眼睛*睁得圆圆的*",
+   "But if its eyes are wide open"
+  ],
+  [
+   52.872,
+   54.762,
+   "一直盯着你叹气",
+   "staring at you as it sighs"
+  ],
+  [
+   54.762,
+   55.865,
+   "那可能是*失望*",
+   "it may be disappointed"
+  ],
+  [
+   55.865,
+   56.968,
+   "说好的出门呢",
+   "What about our walk?"
+  ],
+  [
+   56.968,
+   59.266,
+   "你又坐回电脑前了",
+   "You're back at the computer"
+  ],
+  [
+   59.266,
+   60.824,
+   "关在家一整天没事干",
+   "Stuck at home with nothing to do"
+  ],
+  [
+   60.824,
+   62.688,
+   "它也会*叹气*",
+   "it sighs too"
+  ],
+  [
+   62.688,
+   63.625,
+   "周围很乱时",
+   "When things are chaotic"
+  ],
+  [
+   63.625,
+   64.562,
+   "它一边叹气",
+   "it may sigh"
+  ],
+  [
+   64.562,
+   66.532,
+   "一边打哈欠、舔嘴唇",
+   "while yawning and licking its lips"
+  ],
+  [
+   66.532,
+   68.593,
+   "可能是*有点紧张*",
+   "It may be a bit stressed"
+  ],
+  [
+   68.593,
+   69.706,
+   "还有的狗发现",
+   "And some dogs notice"
+  ],
+  [
+   69.706,
+   71.515,
+   "一叹气你就来摸它",
+   "that a sigh gets them petted"
+  ],
+  [
+   71.515,
+   73.736,
+   "就*学会了*",
+   "so they learn the trick"
+  ],
+  [
+   73.736,
+   76.238,
+   "单纯叹气一般*不用担心*",
+   "Sighing alone is usually fine"
+  ],
+  [
+   76.238,
+   77.82,
+   "但如果它呼吸很费力",
+   "But if breathing looks hard"
+  ],
+  [
+   77.82,
+   78.95,
+   "大口喘不上气",
+   "if it's gasping for air"
+  ],
+  [
+   78.95,
+   80.782,
+   "有呼哧呼哧的杂音",
+   "or wheezing"
+  ],
+  [
+   80.782,
+   81.895,
+   "或者老是哼哼",
+   "or it keeps groaning"
+  ],
+  [
+   81.895,
+   83.705,
+   "碰到某个地方就躲",
+   "and flinches when touched somewhere"
+  ],
+  [
+   83.705,
+   84.163,
+   "别等",
+   "Don't wait"
+  ],
+  [
+   84.163,
+   86.146,
+   "*尽快联系兽医*",
+   "Call your vet right away"
+  ],
+  [
+   86.146,
+   87.349,
+   "所以下次听到“唉”",
+   "So next time you hear that sigh"
+  ],
+  [
+   87.349,
+   88.528,
+   "*先看眼睛*",
+   "check the eyes first"
+  ],
+  [
+   88.528,
+   89.48,
+   "*半眯*是满足",
+   "Half-closed: content"
+  ],
+  [
+   89.48,
+   91.77,
+   "*睁着*可能是在等你",
+   "Wide open: maybe waiting for you"
+  ],
+  [
+   91.77,
+   92.575,
+   "要是睁着",
+   "If they're open"
+  ],
+  [
+   92.575,
+   95.213,
+   "不如带它*出去走一圈*",
+   "why not go for a walk?"
+  ],
+  [
+   95.213,
+   95.821,
+   "关注我",
+   "Follow me"
+  ],
+  [
+   95.821,
+   97.834,
+   "*一起读懂狗狗*",
+   "to understand dogs together"
+  ]
+ ]
+}

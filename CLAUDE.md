@@ -5,6 +5,14 @@
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
+## 狗狗科普视频（以后默认，与下面的猫视频规则冲突时以这里为准）
+- 参考实现：`dog_sigh_3d/`（竖屏 1080×1920）。新视频复制整个文件夹，改 `script.json`（字幕稿）和 `web/scene.js`（分镜）。
+- **狗一律用方块狗**（`web/blockdog.js`，和《狗狗会吃醋吗？》同一只：橘色柴犬、红项圈金铃铛），越萌越好。
+- **主人一律用《愧疚脸》那个**（`web/people.js`）：圆脸毛绒双马尾女生，紫色星星卫衣、米色短裤。
+- 不配旁白、不加音效，只有配乐 + 大字幕（中文 + 小英文）；不要弹幕和 HUD。
+- 第 0 帧就是清晰的满色画面，不要白色标题卡开场。右上角保留“动画演绎，仅供科普参考”。
+- 封面出 9:16 和 3:4 两张，标题和狗脸都要落在 3:4 图正中 1080×810 的范围内。
+
 ## 3D 风格与制作流程
 - three.js（`web/scene.js` 场景 + `web/lib.js` 角色）在无头 Chromium 里逐帧渲染（`render.js`，
   `window.renderAt(t)` 决定性出一帧），再用 ffmpeg 合成；`build.sh` 一键：配乐 → 4 进程并行渲染 → 编码。
