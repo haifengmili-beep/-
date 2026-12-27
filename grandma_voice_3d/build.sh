@@ -9,5 +9,5 @@ wait $A
 seq 0 23 | xargs -P 4 -I{} sh -c "node render.js frames \$(({} * $Q)) \$((({} + 1) * $Q)) > /dev/null"
 [ "$(ls output/frames | wc -l)" = $N ]
 node render.js cover
-ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav -c:v libx264 -preset slow -crf ${CRF:-23} -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -shortest output/grandma_voice.mp4
+ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wav -c:v libx264 -preset slow -crf ${CRF:-24.5} -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -shortest output/grandma_voice.mp4
 echo "done -> output/grandma_voice.mp4"
