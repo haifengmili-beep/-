@@ -1,0 +1,1 @@
+{ "name": "dog-block-stickers", "private": true, "dependencies": { "three": "0.165.0", "@fontsource/zcool-kuaile": "^5.0.0" } }
