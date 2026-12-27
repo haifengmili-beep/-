@@ -1,0 +1,310 @@
+{
+ "fps": 30,
+ "dur": 137.7,
+ "scenes": [
+  {
+   "n": "hook",
+   "d": 3.3,
+   "x": 0,
+   "caps": [
+    [
+     0,
+     3.25,
+     "爷爷走了三百天。\n今天，他回消息了。",
+     "Grandpa has been gone 300 days. Today, he texted back."
+    ]
+   ]
+  },
+  {
+   "n": "tea",
+   "d": 6.6,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.4,
+     "这天早上。",
+     "Earlier that day."
+    ],
+    [
+     2.9,
+     6.4,
+     "三百天前，爷爷走了。",
+     "Grandpa passed away 300 days ago."
+    ]
+   ]
+  },
+  {
+   "n": "voice",
+   "d": 10.2,
+   "x": 0,
+   "caps": [
+    [
+     0.4,
+     3.0,
+     "老头子，今天降温了，\n你那边冷不冷？",
+     "Old man, it got colder today. Is it cold where you are?",
+     "gran",
+     1
+    ],
+    [
+     3.1,
+     5.3,
+     "菜市场西红柿又涨了，\n八块一斤。",
+     "Tomatoes went up again. Eight yuan!",
+     "gran",
+     1
+    ],
+    [
+     5.4,
+     8.0,
+     "楼道灯坏了，我刚才\n差点踩空，也没人扶。",
+     "The stair light is out. I almost fell, and no one was there.",
+     "gran",
+     1
+    ],
+    [
+     8.2,
+     10.1,
+     "每天一条，一天没断过。",
+     "One message a day. She never missed one."
+    ]
+   ]
+  },
+  {
+   "n": "oldvoice",
+   "d": 7.6,
+   "x": 0,
+   "caps": [
+    [
+     3.5,
+     6.1,
+     "秀兰，我到楼下了，\n你慢点下来。",
+     "Xiulan, I'm downstairs. Take your time.",
+     "papa",
+     1
+    ]
+   ]
+  },
+  {
+   "n": "who",
+   "d": 7.8,
+   "x": 0,
+   "caps": []
+  },
+  {
+   "n": "bed",
+   "d": 10.0,
+   "x": 0,
+   "caps": [
+    [
+     6.3,
+     9.9,
+     "从那天起，每天夜里，\n都会有回复。",
+     "From then on, every night, there was a reply."
+    ]
+   ]
+  },
+  {
+   "n": "clues",
+   "d": 9.6,
+   "x": 0,
+   "caps": [
+    [
+     0.6,
+     3.2,
+     "降压药，\n是爷爷走后才开的。",
+     "She only started these pills after he was gone.",
+     "small"
+    ]
+   ]
+  },
+  {
+   "n": "rental",
+   "d": 11.0,
+   "x": 0,
+   "caps": [
+    [
+     0.2,
+     2.1,
+     "同一天夜里，城里。",
+     "That same night, in the city."
+    ],
+    [
+     4.3,
+     6.7,
+     "……楼道灯坏了，我刚才\n差点踩空，也没人扶。",
+     "...The stair light is out. I almost fell...",
+     "gran",
+     1
+    ],
+    [
+     6.9,
+     10.9,
+     "爷爷走后，这个号要注销。\n小磊把它转到了自己名下。",
+     "The number was to be cancelled. Xiaolei kept it in his name."
+    ]
+   ]
+  },
+  {
+   "n": "send",
+   "d": 11.4,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     2.7,
+     "三百天，他只听，不回。",
+     "For 300 days, he only listened."
+    ],
+    [
+     2.9,
+     5.4,
+     "这一天，他忍不住了。",
+     "This time, he had to answer."
+    ],
+    [
+     6.7,
+     9.0,
+     "您好，3号楼2单元的\n楼道灯坏了，",
+     "Hello, the stair light in Building 3 is broken.",
+     "lei",
+     2
+    ],
+    [
+     9.1,
+     11.3,
+     "麻烦明天一早来修一下，\n楼里有老人。",
+     "Please fix it early tomorrow. An old lady lives here.",
+     "lei",
+     2
+    ]
+   ]
+  },
+  {
+   "n": "stairs",
+   "d": 7.8,
+   "x": 0,
+   "caps": [
+    [
+     0.4,
+     2.6,
+     "第二天早上。",
+     "The next morning."
+    ]
+   ]
+  },
+  {
+   "n": "visit",
+   "d": 10.2,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     1.7,
+     "周末。",
+     "The weekend."
+    ],
+    [
+     1.9,
+     4.5,
+     "奶奶，我路过，\n顺便来看看你。",
+     "Grandma, I was just passing by.",
+     "lei"
+    ]
+   ]
+  },
+  {
+   "n": "thumb",
+   "d": 10.8,
+   "x": 0,
+   "caps": [
+    [
+     1.4,
+     3.7,
+     "回消息的时候，\n别用那个竖大拇指。",
+     "When you text back, don't use that thumbs-up.",
+     "gran"
+    ],
+    [
+     3.9,
+     6.1,
+     "你爷爷不会用。",
+     "Your grandpa never knew how.",
+     "gran"
+    ]
+   ]
+  },
+  {
+   "n": "known",
+   "d": 15.0,
+   "x": 0,
+   "caps": [
+    [
+     0.3,
+     3.1,
+     "还有，他打字比你慢多了，\n一句话要打五分钟。",
+     "And he typed much slower. Five minutes a line.",
+     "gran"
+    ],
+    [
+     3.4,
+     5.6,
+     "奶奶，你……早就知道？",
+     "Grandma... you knew all along?",
+     "lei"
+    ],
+    [
+     5.9,
+     7.6,
+     "第一天就知道。",
+     "From the very first day.",
+     "gran"
+    ],
+    [
+     8.4,
+     10.4,
+     "我就是想，\n有个地方说说话。",
+     "I just wanted somewhere to talk.",
+     "gran"
+    ],
+    [
+     10.6,
+     12.0,
+     "你也是。",
+     "So did you.",
+     "gran"
+    ]
+   ]
+  },
+  {
+   "n": "balcony",
+   "d": 10.4,
+   "x": 0,
+   "caps": [
+    [
+     0.8,
+     3.2,
+     "老头子，孙子回来了，\n排骨吃了三块。",
+     "Old man, our grandson is home. He ate three ribs.",
+     "gran",
+     1
+    ],
+    [
+     3.4,
+     5.2,
+     "你放心。",
+     "Don't you worry.",
+     "gran",
+     1
+    ]
+   ]
+  },
+  {
+   "n": "end",
+   "d": 6.0,
+   "x": 0,
+   "caps": []
+  }
+ ]
+}
