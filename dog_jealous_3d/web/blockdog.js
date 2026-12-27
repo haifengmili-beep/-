@@ -128,7 +128,7 @@ export function makeBlockDog(key) {
   root.traverse(o => { if (o.isMesh) { o.castShadow = o !== face && o !== mouth; o.receiveShadow = o !== face; } });
   const pts = {}; for (const [n, par, x, y, z] of [['crown', head, 0, HY + HH / 2, 0.2], ['cheekL', head, -HW / 2, 0.3, 0.2], ['cheekR', head, HW / 2, 0.3, 0.2], ['back', body, 0, 0.42, 0.3], ['nose', muz, 0, 0.1, ML], ['above', head, 0, 1.35, 0.1], ['butt', body, 0, 0.1, -0.2], ['neck', neck, 0, 0.02, -0.2], ['mid', head, 0, 0.4, 0.1]]) { const o = new THREE.Object3D(); o.position.set(x, y, z); par.add(o); pts[n] = o; }
   const st = {};
-  return {
+  return { tail,
     root, D, head, body, legs, tail, muz, jaw,
     pt(n, v = new THREE.Vector3()) { root.updateWorldMatrix(true, true); return pts[n].getWorldPosition(v); },
     place(x, z, ry = 0, s = 1, y = 0) { root.position.set(x, y, z); root.rotation.set(0, ry, 0); root.scale.setScalar(s * S0); return this; },

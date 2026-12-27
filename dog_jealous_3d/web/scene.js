@@ -155,7 +155,7 @@ function setup(name, lt, dur, gt, sh) {
       living(gt, { sx: 0.2 }); const g = seg(lt, 0.7, 1.2), eat = lt > 1.3; dog.place(0.62, 0.45, -0.5, 0.95); dog.update(gt, { sit: 1, eyes: eat ? 'happy' : 'wide', look: -0.6, lookY: -0.3, wag: eat ? 1.9 : 0.6, wagAmp: 0.6, pitch: eat ? 0.05 * Math.sin(lt * 18) : 0, open: eat ? 0 : 0.35 * g, tilt: 0.08 }); const n = dog.pt('nose').add(V(-0.16, -0.12, 0.12)); girl.place(-0.85, -0.15, 0.5, 0.92); const h = V(-0.35, 0.95, 0.75).lerp(n.clone().add(V(-0.12, -0.02, 0)), eat ? 1 - seg(lt, 1.35, 1.8) : g); girl.update(gt, { pose: 'kneel', R: h, L: V(-0.85, 0.7, 0.6), eyes: 'happy', lean: 0.12, yaw: 0.12, pitch: 0.05 }); if (!eat) { const q = girl.hand(1); put(P.treat, q.x + 0.12, q.y, q.z + 0.12, 1.1, 0.3); } else heartsAt(dog.pt('above').add(V(0, -0.2, 0)), lt - 1.3, 6, 0.55); L(() => title(['*安静*就奖励'], lt - 0.05, 330, 160)); return cam(0.0, 3.5, { z: 0.2 });
     }
     case 'fence': {
-      living(gt, { sx: 0.1 }); put(P.fence, 0, 0, 0.3, 1.05); put(P.bed1, -0.95, 0, 0.2, 0.56); put(P.bed2, 0.95, 0, 0.2, 0.56); dog.place(-0.95, 0.15, 0.45, 0.8, 0.08); dog.update(gt, { lie: 1, eyes: Math.sin(gt * 0.8 + 1) > 0.2 ? 'sleep' : 'normal', wag: 0.4, wagAmp: 0.3, look: 0.3, pitch: 0.06 }); pal.place(0.95, 0.15, 0.2, 0.86, 0.08); pal.update(gt, { lie: 1, ph: 2, eyes: Math.sin(gt * 0.8 + 2.5) > 0.2 ? 'sleep' : 'normal', wag: 0.4, look: -0.3, pitch: 0.06 });
+      living(gt, { sx: 0.1, plant: false }); put(P.fence, 0, 0, 0.3, 1.05); put(P.bed1, -0.95, 0, 0.2, 0.56); put(P.bed2, 0.95, 0, 0.2, 0.56); dog.place(-0.95, 0.15, 0.45, 0.8, 0.08); dog.update(gt, { lie: 1, eyes: Math.sin(gt * 0.8 + 1) > 0.2 ? 'sleep' : 'normal', wag: 0.4, wagAmp: 0.3, look: 0.3, pitch: 0.06 }); pal.place(0.95, 0.15, 0.2, 0.86, 0.08); pal.update(gt, { lie: 1, ph: 2, eyes: Math.sin(gt * 0.8 + 2.5) > 0.2 ? 'sleep' : 'normal', wag: 0.4, look: -0.3, pitch: 0.06 });
       L(() => { title(['低吼、龇牙', '*先分开*'], lt - 0.05, 250, 132); const a = lt - k(2); if (a > 0) pill('找兽医 / 专业训练师', W / 2, 600, 62, '#4fbf95', '#ffffff', a); }); return cam(0, 3.75, { z: 0.2, el: 0.22, az: 0.32 });
     }
     case 'end': {
@@ -183,5 +183,5 @@ window.renderAt = gt => {
   if (gt > TL.dur - 0.9) { ctx.fillStyle = `rgba(255,255,255,${clamp((gt - TL.dur + 0.9) / 0.9)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.94);
 };
-window.renderCover = () => { const im = shoot('cover', 5, 9, 1.2, { beats: [0, 99, 99], caps: [0] }, 0); ctx.drawImage(im, 0, 0); rich('狗狗会*吃醋*吗？', W / 2, 662, 160, 860, INK, 38, '#ffffff', Y); rich('科学家用*假狗*测了一下', W / 2, 1490, 72, 820, INK, 22, '#ffffff', Y); return out.toDataURL('image/jpeg', 0.95); };
+window.renderCover = () => { dog.tail.visible = false; const im = shoot('cover', 5, 9, 1.2, { beats: [0, 99, 99], caps: [0] }, 0); dog.tail.visible = true; ctx.drawImage(im, 0, 0); rich('狗狗会*吃醋*吗？', W / 2, 662, 160, 860, INK, 38, '#ffffff', Y); rich('科学家用*假狗*测了一下', W / 2, 1490, 72, 820, INK, 22, '#ffffff', Y); return out.toDataURL('image/jpeg', 0.95); };
 window.READY = true;
