@@ -1,0 +1,421 @@
+{
+ "fps": 30,
+ "dur": 97.86,
+ "shots": [
+  [
+   0,
+   "rush",
+   [
+    0.1
+   ]
+  ],
+  [
+   3.933,
+   "paw",
+   [
+    0.0,
+    1.973
+   ]
+  ],
+  [
+   9.821,
+   "test",
+   [
+    0.0
+   ]
+  ],
+  [
+   14.425,
+   "three",
+   [
+    0.0
+   ]
+  ],
+  [
+   22.223,
+   "push",
+   [
+    0.0,
+    4.31,
+    7.554
+   ]
+  ],
+  [
+   32.915,
+   "butt",
+   [
+    0.0
+   ]
+  ],
+  [
+   37.548,
+   "italy",
+   [
+    0.0,
+    6.828
+   ]
+  ],
+  [
+   47.843,
+   "real",
+   [
+    0.0,
+    2.945
+   ]
+  ],
+  [
+   56.556,
+   "wall",
+   [
+    0.0,
+    4.886
+   ]
+  ],
+  [
+   65.081,
+   "heart",
+   [
+    0.0,
+    4.497
+   ]
+  ],
+  [
+   74.47,
+   "walk",
+   [
+    0.0
+   ]
+  ],
+  [
+   78.968,
+   "play",
+   [
+    0.0
+   ]
+  ],
+  [
+   81.635,
+   "treat",
+   [
+    0.0
+   ]
+  ],
+  [
+   84.109,
+   "fence",
+   [
+    0.0
+   ]
+  ],
+  [
+   88.995,
+   "end",
+   [
+    0.0,
+    4.897
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.1,
+   1.475,
+   "你摸一下别的狗",
+   "You pet another dog"
+  ],
+  [
+   1.475,
+   3.933,
+   "自家狗*马上挤过来*",
+   "and yours squeezes right in"
+  ],
+  [
+   3.933,
+   5.906,
+   "把头往你手底下钻",
+   "pushing its head under your hand"
+  ],
+  [
+   5.906,
+   7.071,
+   "这是在*吃醋*吗？",
+   "Is that jealousy?"
+  ],
+  [
+   7.071,
+   8.547,
+   "科学家还真用一只",
+   "Scientists actually tested it"
+  ],
+  [
+   8.547,
+   9.821,
+   "*假狗*测过",
+   "with a fake dog"
+  ],
+  [
+   9.821,
+   12.101,
+   "2014年，美国的研究人员",
+   "In 2014, US researchers"
+  ],
+  [
+   12.101,
+   14.425,
+   "去*36只狗*的家里",
+   "visited 36 dogs at home"
+  ],
+  [
+   14.425,
+   16.018,
+   "让主人当着狗的面",
+   "In front of the dog, owners"
+  ],
+  [
+   16.018,
+   18.449,
+   "摸一只会叫会摇尾巴的*玩具狗*",
+   "petted a toy dog that barked and wagged"
+  ],
+  [
+   18.449,
+   20.546,
+   "或者摆弄一个*南瓜灯小桶*",
+   "or fussed over a jack-o'-lantern pail"
+  ],
+  [
+   20.546,
+   22.223,
+   "念一本*立体书*",
+   "or read a pop-up book"
+  ],
+  [
+   22.223,
+   23.649,
+   "主人摸玩具狗时",
+   "When owners petted the toy dog"
+  ],
+  [
+   23.649,
+   26.533,
+   "*78%*的狗去推主人、碰主人",
+   "78% of dogs pushed or touched them"
+  ],
+  [
+   26.533,
+   28.189,
+   "四分之一还冲玩具狗",
+   "A quarter even"
+  ],
+  [
+   28.189,
+   29.777,
+   "*咬了过去*",
+   "snapped at the toy dog"
+  ],
+  [
+   29.777,
+   31.136,
+   "换成南瓜桶和书",
+   "With the pail and the book"
+  ],
+  [
+   31.136,
+   32.915,
+   "咬的*各只有一只*",
+   "only one dog each snapped"
+  ],
+  [
+   32.915,
+   34.291,
+   "86%的狗还去",
+   "And 86% of the dogs"
+  ],
+  [
+   34.291,
+   37.548,
+   "闻了玩具狗的*屁股*",
+   "sniffed the toy dog's rear"
+  ],
+  [
+   37.548,
+   40.026,
+   "不过2018年，意大利的团队",
+   "But in 2018, an Italian team"
+  ],
+  [
+   40.026,
+   42.503,
+   "用不会动也不会叫的假狗重做",
+   "redid it with a fake dog that was still and silent"
+  ],
+  [
+   42.503,
+   44.376,
+   "*没有一只狗去咬*",
+   "Not one dog snapped"
+  ],
+  [
+   44.376,
+   47.843,
+   "也*看不出明显的吃醋*",
+   "and no clear jealousy was seen"
+  ],
+  [
+   47.843,
+   49.5,
+   "同一年，匈牙利的研究",
+   "That same year, a Hungarian study"
+  ],
+  [
+   49.5,
+   50.788,
+   "换成*真狗*",
+   "used real dogs"
+  ],
+  [
+   50.788,
+   52.36,
+   "主人摸另一只狗时",
+   "When owners petted another dog"
+  ],
+  [
+   52.36,
+   54.595,
+   "狗比主人摆弄玩具车、报纸时",
+   "dogs interrupted more often"
+  ],
+  [
+   54.595,
+   56.556,
+   "*更常跑来打断*",
+   "than with a toy car or a newspaper"
+  ],
+  [
+   56.556,
+   59.047,
+   "2021年新西兰的实验更绝",
+   "A 2021 New Zealand study went further"
+  ],
+  [
+   59.047,
+   61.442,
+   "主人在挡板后面摸假狗",
+   "Owners petted a fake dog behind a barrier"
+  ],
+  [
+   61.442,
+   62.322,
+   "狗*看不见*",
+   "The dogs couldn't see it"
+  ],
+  [
+   62.322,
+   65.081,
+   "照样*使劲*往主人那边拉",
+   "yet still pulled hard toward their owners"
+  ],
+  [
+   65.081,
+   66.6,
+   "所以，狗可能有一种",
+   "So dogs may have"
+  ],
+  [
+   66.6,
+   67.639,
+   "简单的“*吃醋*”",
+   "a simple form of jealousy"
+  ],
+  [
+   67.639,
+   69.578,
+   "怕你的*关注*被分走",
+   "They fear losing your attention"
+  ],
+  [
+   69.578,
+   71.432,
+   "但它是不是和人一样酸",
+   "But is it the same as ours?"
+  ],
+  [
+   71.432,
+   72.319,
+   "研究者说",
+   "Researchers say"
+  ],
+  [
+   72.319,
+   74.47,
+   "现在下结论*还太早*",
+   "it's too early to tell"
+  ],
+  [
+   74.47,
+   76.424,
+   "家里来了新狗或新宝宝",
+   "When a new dog or baby arrives"
+  ],
+  [
+   76.424,
+   78.968,
+   "让它散步、吃饭的*时间不变*",
+   "keep walks and meals on schedule"
+  ],
+  [
+   78.968,
+   81.635,
+   "每天*单独陪它*一会儿",
+   "Spend some time alone with it every day"
+  ],
+  [
+   81.635,
+   84.109,
+   "它安静等着就*奖励*",
+   "Reward it for waiting calmly"
+  ],
+  [
+   84.109,
+   85.489,
+   "要是它低吼、龇牙",
+   "If it growls or bares its teeth"
+  ],
+  [
+   85.489,
+   86.707,
+   "*先把它们分开*",
+   "separate them first"
+  ],
+  [
+   86.707,
+   88.995,
+   "再找兽医或专业训练师",
+   "then see a vet or a qualified trainer"
+  ],
+  [
+   88.995,
+   90.834,
+   "下次它挤过来，别嫌它烦",
+   "Next time it squeezes in, don't be annoyed"
+  ],
+  [
+   90.834,
+   92.193,
+   "它可能只是在说",
+   "It may just be saying"
+  ],
+  [
+   92.193,
+   93.892,
+   "*也看看我*",
+   "\"Look at me too\""
+  ],
+  [
+   93.892,
+   96.06,
+   "关注我，*一起读懂狗狗*",
+   "Follow me to understand dogs together"
+  ]
+ ]
+}
