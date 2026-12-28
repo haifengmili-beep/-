@@ -52,7 +52,7 @@ const hearts = Array.from({ length: 9 }, (_, i) => { const t = canvasTex(128, 12
 const talk = t => 0.25 + 0.75 * Math.abs(Math.sin(t * 9.5) * Math.cos(t * 3.7 + 0.6));
 let dense = 0;
 function play(t) {
-  const dn = t > 8.8 && t < CUT ? 1.6 : 1; if (dn !== dense) { dense = dn; furDense(son.root, dn); furDense(mom.root, dn); }
+  const dn = t > 8.8 ? 1.6 : 1; if (dn !== dense) { dense = dn; furDense(son.root, dn); furDense(mom.root, dn); }
   const z = t * WALK, st = t * 2, B2 = t >= CUT, sw = Math.sin(st * Math.PI), bob = 0.05 * Math.abs(Math.cos(st * Math.PI)), hug = B2 ? 0 : seg(t, 8.95, 9.5);
   son.root.position.set(-0.6, 0, z); mom.root.position.set(B2 ? 0.66 : lerp(lerp(0.58, 0.68, seg(t, 6.8, 7.5)), 0.54, hug), 0, z + 0.32);
   const s = { steps: st, stride: 0.48, hop: bob, lean: 0.03 * sw, tilt: -0.03 * sw, pout: 1, lid: 0.42, cross: 0.35 }, m = { steps: st + 0.12, stride: 0.48, hop: bob * 1.2, lean: -0.04 * sw };
@@ -84,7 +84,7 @@ function play(t) {
 function cam(t, cover) {
   const z = t * WALK, k = t - CUT, pu = seg(t, 8.5, 9.6); let d, x, y, ty;
   if (cover) { d = 11.6; x = 0; y = 1.5; ty = 2.45; }
-  else if (k >= 0) { const pz = seg(t, 12.2, 12.9); d = 10.4 - 0.16 * k + 0.9 * (1 - back(k / 0.45)) - 1.9 * pz; x = 0.12 - 0.14 * pz; y = 1.3 + 0.2 * pz; ty = 2.2 + 0.08 * pz; }
+  else if (k >= 0) { const pz = seg(t, 12.1, 13.0); d = 6.6 - 0.2 * smooth(k / 0.5) - 0.05 * k - 0.4 * pz; x = lerp(-0.1, -0.22, pz); y = 1.75; ty = lerp(2.12, 2.2, pz); }
   else { d = lerp(10 - 0.1 * t + 0.4 * (1 - back(t / 0.45)), 6.9 - 0.15 * (t - 9.6), pu); x = lerp(0, -0.08, pu); y = lerp(1.35, 1.75, pu); ty = lerp(2.2, 2.12, pu); }
   const hx = 0.035 * Math.sin(t * 1.9) + 0.015 * Math.sin(t * 4.3), hy = 0.025 * Math.sin(t * 2.3 + 1);
   camera.fov = 36; camera.position.set(x + hx, y + hy, z + d); camera.lookAt(x + hx * 0.5, ty + hy, z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -100,7 +100,7 @@ function overlay(t) {
   const B = t >= CUT;
   if (t < 8.75 || B) { const a = B ? t - CUT + 0.1 : t + 0.5; title('高傲的儿子', 300, 250, 96, a, t, -0.03); title('掉价的妈', 800, 400, 96, a - (B ? 0.15 : 0), t, 0.03); }
   // 肚皮上的名字
-  { const k = t > 9 && !B ? 1.25 : 1, tag = (c, n, y) => { const v = c.bodyG.localToWorld(V(0, y, 0.5)).project(camera), x = (v.x + 1) / 2 * W, yy = (1 - v.y) / 2 * H; ctx.save(); ctx.font = `900 ${54 * k}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#3a2350'; ctx.lineWidth = 14 * k; ctx.strokeText(n, x, yy); ctx.fillStyle = '#ffe23a'; ctx.fillText(n, x, yy); ctx.restore(); }; tag(son, '儿子', 0.66); if (t < 9.3 || B) tag(mom, '我', 0.66); }
+  { const k = t > 9 && !B ? 1.25 : 1, tag = (c, n, y) => { const v = c.bodyG.localToWorld(V(0, y, 0.5)).project(camera), x = (v.x + 1) / 2 * W, yy = (1 - v.y) / 2 * H; ctx.save(); ctx.font = `900 ${54 * k}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#3a2350'; ctx.lineWidth = 14 * k; ctx.strokeText(n, x, yy); ctx.fillStyle = '#ffe23a'; ctx.fillText(n, x, yy); ctx.restore(); }; tag(son, '儿子', 0.66); if (t < 9.3 || (B && t < 12.2)) tag(mom, '我', 0.66); }
   danmu(t);
   const say = (s, a, b, x, y, sz = 50, c) => { if (t >= a && t < b) bubble(s, x, y, sz, t - a, t, c); }, P = '#d13f6c', I = '#4a3a5e';
   say('……', 2.0, 3.0, 175, 560, 60, I); say('儿子～看看妈妈嘛！', 5.05, 6.8, 760, 560, 46, P); say('唉……', 7.35, 8.55, 175, 560, 58, I); say('妈妈最爱你啦！', 9.7, 10.95, 700, 1720, 58, P); say('（翻白眼）', 13.0, 14.1, 230, 560, 50, I);
