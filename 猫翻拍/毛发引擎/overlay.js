@@ -37,7 +37,7 @@ window.comp = async (movie, name, cover) => {
   const fy = d.foot[1] * H; if (d.set !== 'entrance') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); ctx.restore(); }
   ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none';
   const g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, H * 0.68); g.addColorStop(0, 'rgba(40,20,30,0)'); g.addColorStop(1, 'rgba(40,20,30,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (cover === 'proud') { title('高傲的儿子', 540, 420, 150, 1, 0, -0.03); title('掉价的妈', 540, 590, 150, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 540, 400, 150, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
+  if (cover === 'proud') { title('高傲的儿子', 540, 420, 150, 1, 0, -0.03); title('掉价的妈', 540, 590, 150, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
   return cv.toDataURL('image/jpeg', 0.95);
 };
 document.fonts.load('900 50px Title', '喵').then(() => { window.READY = true; });
