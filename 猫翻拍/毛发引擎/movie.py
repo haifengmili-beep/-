@@ -62,8 +62,9 @@ def steps(root, t, t0, t1, n, first=0, up=.05, yaw=0.):
 # ================================================================ 带儿子逛超市 (18 秒)
 C1, C2, C3 = 6.5, 8.7, 13.; START = dict(aisle=.55, entrance=1.35, airport=5.2)
 REST = [(-.30, -.09, .41), (.30, -.09, .41)]; POCK = ((-.075, -.160, .765), (.075, -.160, .765)); HANG = [(-.30, -.08, .76), (.30, -.08, .76)]
+ARM = lambda q: [(-.31, -.08 + .09 * q, .76), (.31, -.08 - .09 * q, .76)]   # 儿子的胳膊垂在身边自然摆 (揣兜会看不见胳膊)
 def market(t):
-    s = dict(t=t, smile=-1, lid=(.38, -.5), hp=0., hy=0., ht=0., pos=(0, 0, 0), hands=POCK); m = dict(t=t, smile=1); P = {}; z, cx, cy = 1., 0., 0.; off = None
+    s = dict(t=t, smile=-1, lid=(.38, -.5), hp=0., hy=0., ht=0., pos=(0, 0, 0), hands=ARM(0)); m = dict(t=t, smile=1); P = {}; z, cx, cy = 1., 0., 0.; off = None
     if t < C1:
         # 0-1.1 迎着镜头走来 -> 妈妈扒货架 -> 踮脚够两次 -> 儿子从身后伸手越过头顶拿下来
         d, am = run(t, .55, .7, .6); off = START['aisle'] - d; bs, ss = bobs(d, .30, .012 * am); bm, sm = bobs(d, .21, .012 * am)
@@ -78,12 +79,12 @@ def market(t):
         go = lambda q: (lerp(-.32, .0, seg(q, 3.2, 3.95)), lerp(.03, .27, seg(q, 3.2, 3.95))); up = win(t, 3.65, 4.15, 4.4, 5.05); bk = seg(t, 5.05, 5.5); sd = win(t, 1.9, 2.1, 3.3, 3.6); gx, gy = go(t); sl = .13 * up; sy = .30 * up; sp = (gx, gy, bs)
         s.update(pos=sp, lean=sl + .010 * ss * am, yaw=sy, feet=gait(d, .30, .07, am) if t < 1.4 else steps(go, t, 3.2, 3.95, 4, 1, .06, sy), look=(.80 * sd + .55 * up - .1 * bk, -.45 * sd + .60 * up - .35 * win(t, 4.6, 4.9, 5.3, 5.5)), hy=.18 * sd + .12 * up, hp=-.14 * up + .04 * sd); s['mouth'] = .75 * win(t, 2.75, 2.9, 3.15, 3.3); s['smile'] = -1 + .5 * (s['mouth'] > 0)
         if 2.8 < t < 3.2: s['eyes'] = 'shut'
-        p1 = seg(t, 4.35, 4.95); top = (.70, .10, 1.67); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); pk = POCK[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (POCK[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
+        p1 = seg(t, 4.35, 4.95); top = (.70, .10, 1.67); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); arm = ARM(ss * am); pk = arm[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (arm[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
         P['hero'] = (seg(t, 4.17, 4.24), p1, seg(t, 4.85, 5.05)); z = 1.03 + .09 * seg(t, .9, 2.4); cy = .016 * seg(t, .9, 2.4); cx = .030 * seg(t, .9, 2.4)
     elif t < C2:
         k = t - C1; q = sin(t * 6); m.update(pos=(-.25, -.06, .006 * abs(q)), yaw=.12, hy=.24, hp=-.22 + .22 * seg(t, 7.6, 7.8), ht=.08 + .15 * seg(t, 7.5, 7.8) + .025 * q, look=(.40, .60), mouth=.30 + .25 * sin(t * 8), hands=((-.19, -.445, .56), (.19, -.445, .55)), hoff=(.035 * seg(t, 7.5, 7.8), 0, 0))
         if t > 7.7: m['eyes'] = 'happy'; m['mouth'] = 0
-        g = win(t, 6.7, 6.95, 7.4, 7.6); s.update(pos=(.22, .04, 0), look=(-.8 * g, -.5 * g), hy=-.10 * g); rollup(s, t, 7.5, 8.2, 8.9, 9, -1); P['hug'] = 1; z = 1.36 + .02 * k; cy = .065; cx = -.01
+        g = win(t, 6.7, 6.95, 7.4, 7.6); s.update(pos=(.22, .04, 0), hands=ARM(.12 * sin(t * 2.2)), look=(-.8 * g, -.5 * g), hy=-.10 * g); rollup(s, t, 7.5, 8.2, 8.9, 9, -1); P['hug'] = 1; z = 1.36 + .02 * k; cy = .065; cx = -.01
     elif t < C3:
         # 妈妈弯着腰, 一步一挪拎四大袋 -> 撑不住放地上喘 -> 儿子俯身一把全提走
         gr = seg(t, 10.85, 11.1); hv = seg(t, 11.12, 11.38); sp_ = seg(t, 11.5, 12.0); got = t > 11.15; dn = win(t, 10.35, 10.5, 11.1, 11.2); T0, T1, N = 8.5, 10.4, 6; heave = abs(sin(pi * (t - T0) / ((T1 - T0) / N))) if t < T1 else 0
@@ -96,7 +97,7 @@ def market(t):
         go = lambda q: (lerp(.47, .40, seg(q, 8.5, 10.1)) - .13 * seg(q, 10.6, 10.95) + .03 * seg(q, 11.5, 12.1), lerp(.62, .06, np.clip((q - 8.5) / 1.6, 0, 1))); sx, sy = go(t); lk = win(t, 9.0, 9.3, 11.0, 11.3); bend = seg(t, 10.7, 10.95) * (1 - hv); ov = win(t, 11.12, 11.38, 11.5, 12.0); st = go; ft = steps(go, t, 8.5, 10.1, 4, 0, .06) if t < 10.3 else steps(go, t, 10.6, 10.95, 2, 0, .05) if t < 11.3 else steps(go, t, 11.5, 12.1, 2, 1, .05)
         sl = -.20 * bend; yw = -.30 * bend - .05 * ov; spos = (sx, sy, .02 * ov); s.update(pos=spos, lean=sl, yaw=yw, feet=ft, squash=.06 * bend - .03 * ov, look=(-.85 * lk, -.55 * lk), hy=-.20 * lk, hp=.10 * bend); mp = A(*m['pos'])
         gp = [mp + A(q * .30, -.20, .515) for q in (-1, 1)]; hi = [(-.315, -.30, .98), (.315, -.30, .98)]; H = []
-        for i in (0, 1): a_ = mixp(POCK[i], locp(gp[i], spos, yw, sl), gr); b_ = mixp(hi[i], HANG[i], sp_); b_ = mixp(b_, (HANG[i][0] * 1.02, -.16, .77), sp_); H.append(mixp(a_, b_, hv))
+        for i in (0, 1): a_ = mixp(ARM(.7 * sin(pi * (t - 8.5) / .4) * (1 - seg(t, 9.7, 10.1)))[i], locp(gp[i], spos, yw, sl), gr); b_ = mixp(hi[i], HANG[i], sp_); b_ = mixp(b_, (HANG[i][0] * 1.02, -.16, .77), sp_); H.append(mixp(a_, b_, hv))
         s['hands'] = H; rollup(s, t, 11.9, 12.5, 13.2, 13.4, -1); P['bags'] = (1. if t > 11.1 else 0.,); z = 1.0 + .035 * seg(t, 8.7, 10.4) + .010 * (t - C2); P['press'] = .5; cy = -.004
     else:
         # 真的往外走: 儿子提着四大袋走在前面, 妈妈小跑追上来抱胳膊
