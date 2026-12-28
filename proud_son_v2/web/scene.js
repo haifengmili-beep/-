@@ -54,7 +54,7 @@ let dense = 0;
 function play(t) {
   const dn = t > 8.8 && t < CUT ? 1.6 : 1; if (dn !== dense) { dense = dn; furDense(son.root, dn); furDense(mom.root, dn); }
   const z = t * WALK, st = t * 2, B2 = t >= CUT, sw = Math.sin(st * Math.PI), bob = 0.05 * Math.abs(Math.cos(st * Math.PI)), hug = B2 ? 0 : seg(t, 8.95, 9.5);
-  son.root.position.set(-0.68, 0, z); mom.root.position.set(B2 ? 0.98 : lerp(lerp(0.7, 0.98, seg(t, 6.8, 7.5)), 0.62, hug), 0, z + lerp(0.03, 0.22, hug));
+  son.root.position.set(-0.6, 0, z); mom.root.position.set(B2 ? 0.66 : lerp(lerp(0.58, 0.68, seg(t, 6.8, 7.5)), 0.54, hug), 0, z + 0.32);
   const s = { steps: st, stride: 0.48, hop: bob, lean: 0.03 * sw, tilt: -0.03 * sw, pout: 1, lid: 0.42, cross: 0.35 }, m = { steps: st + 0.12, stride: 0.48, hop: bob * 1.2, lean: -0.04 * sw };
   // 抱臂: 高冷招牌动作
   const fold = B2 ? 1 : win(t, 1.3, 1.7, 8.7, 9.1); s.pose = [[-1.3, 0, 0.72, fold], [-1.02, 0, -0.72, fold]]; s.armS = 0.42;
