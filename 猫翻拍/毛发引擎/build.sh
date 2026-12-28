@@ -4,9 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"; M=$1; export PY=${PY:-python3}; mkdir -p out
 [ -f out/Heavy.otf ] || curl -sfL -o out/Heavy.otf https://raw.githubusercontent.com/adobe-fonts/source-han-sans/release/SubsetOTF/CN/SourceHanSansCN-Heavy.otf
-case $M in proud) D="../01_高傲的儿子掉价的妈"; O=proud_son_fur; SETS=airport; CV=${CV:-00245};; market) D="../02_带儿子逛超市"; O=supermarket_son_fur; SETS="aisle checkout entrance"; CV=${CV:-00180};; esac
+case $M in proud) D="../01_高傲的儿子掉价的妈"; O=proud_son_fur; SETS=airport; TR=; CV=${CV:-00245};; market) D="../02_带儿子逛超市"; O=supermarket_son_fur; SETS="aisle checkout"; TR="aisle entrance"; CV=${CV:-00202};; esac
 export SPP=10 BN=2 AT=.06 TH=1
-[ "${ONLY:-}" = comp ] || { for k in 0 1 2 3; do $PY movie.py $M frames $k 4 out/$M > out/$M.$k.log 2>&1 & done; wait; ./plates.sh out/plates $SETS; }
+[ "${ONLY:-}" = comp ] || { mkdir -p out/plates; for k in 0 1 2 3; do (for st in $TR; do $PY sets.py track $M $st $k 4 720 1280 10 out/plates; done) > out/$M.t$k.log 2>&1 & done; wait   # 走路镜头: 逐帧背景
+  for k in 0 1 2 3; do $PY movie.py $M frames $k 4 out/$M > out/$M.$k.log 2>&1 & done; wait; ./plates.sh out/plates $SETS; }
 rm -rf out/$M.jpg; for k in 0 1 2 3; do node comp.js $M out/plates out/$M out/$M.jpg $k 4 & done; wait
 (cd "$D" && python3 make_audio.py)
 ffmpeg -y -v error -framerate 24 -i out/$M.jpg/c_%05d.jpg -i "$D/output/_audio.wav" -c:v libx264 -preset medium -crf 18 -maxrate 9000k -bufsize 18M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf "scale=1080:1920:in_range=full:out_range=tv:out_color_matrix=bt709" -movflags +faststart \

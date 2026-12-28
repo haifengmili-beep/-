@@ -35,39 +35,77 @@ def proud(t):
         s.update(look=(gl * .85, -.5 * gl), hy=.05 * gl, lid=(.38 - .04 * gl, -.5), ears=.6 * gl, noblink=t > 12.2); s['look'] = tuple(np.array(s['look']) * (1 - 0)); rollup(s, t, 12.95, 13.5, 20, 21, 1); s['hy'] = lerp(s['hy'], -.30, aw); s['ht'] = -.05 * aw
     z = lerp(1.0 + .008 * t, 1.36 + .012 * (t - 9.6), seg(t, 8.5, 9.6)); z = z if not B else 1.42 + .01 * (t - CUT) + .06 * seg(t, 12.1, 13.); cy = lerp(0, .100, seg(t, 8.5, 9.6)) if not B else .112; cx = lerp(0, -.038, seg(t, 8.5, 9.6)) if not B else lerp(-.040, -.055, seg(t, 12.1, 13.))
     return 'airport', s, m, dict(zoom=z, cx=cx, cy=cy, pz=1.16 - .012 * t), {}
-# ================================================================ 带儿子逛超市 (16 秒, 妈妈左 儿子右)
-C1, C2, C3 = 6, 8.5, 11.5
+# ---------------------------------------------------------------- 走路: 脚踩在地上不滑, 背景按走过的距离往后退
+def run(t, v, t0, D):
+    """匀速 v 走到 t0, 再用 D 秒慢慢停下; 返回 (走过的距离, 步幅大小 0..1)"""
+    x = np.clip((t - t0) / D, 0, 1); return v * (min(t, t0) + D * (x - x * x / 2)), 1 - seg(t, t0 + D * .35, t0 + D * 1.05)
+def gait(d, L, up, amp=1.):
+    o = []; a = .55 * L
+    for i in (0, 1):
+        u = (d / (2 * L) + i / 2 + .1) % 1; y, z = (-a + 2 * a * u / .55, 0) if u < .55 else (a - 2 * a * smooth(0, 1, (u - .55) / .45), up * sin(pi * (u - .55) / .45)); o.append((float(y) * amp, float(z) * amp))
+    return tuple(o)
+def bobs(d, L, h): return h * abs(np.cos(pi * d / L)), sin(pi * d / L)
+def steps(root, t, t0, t1, n, first=0, up=.05, yaw=0.):
+    """从 root(t0) 走到 root(t1), 一共 n 步, 两脚轮流, 落地的脚钉在原地"""
+    dt = (t1 - t0) / n; P0, P1 = A(*root(t0))[:2], A(*root(t1))[:2]; now = A(*root(t))[:2]; at = lambda k: A(*root(min(t1, t0 + k * dt)))[:2]; o = []
+    for i in (0, 1):
+        p, z = P0, 0.
+        for k in range(n):
+            if (first + k) % 2 != i: continue
+            u = (t - t0 - k * dt) / dt; tgt = P1 if k >= n - 2 else at(k + 1.5)
+            if u >= 1: p = tgt
+            elif u > 0: w = smooth(0, 1, u); p = p + (tgt - p) * w; z = up * sin(pi * u); break
+        e = p - now; c, s = np.cos(yaw), np.sin(yaw); o.append((float(-s * e[0] + c * e[1]), float(z), float(c * e[0] + s * e[1])))
+    return tuple(o)
+# ================================================================ 带儿子逛超市 (18 秒)
+C1, C2, C3 = 6.5, 8.7, 13.; START = dict(aisle=.55, entrance=1.35, airport=4.)
+REST = [(-.30, -.09, .41), (.30, -.09, .41)]; POCK = ((-.075, -.160, .765), (.075, -.160, .765)); HANG = [(-.30, -.08, .76), (.30, -.08, .76)]
 def market(t):
-    s = dict(t=t, smile=-1, lid=(.38, -.5), hp=0., hy=0., ht=0., pos=(0, 0, 0)); m = dict(t=t, smile=1); P = {}; z, cx, cy = 1., 0., 0.
+    s = dict(t=t, smile=-1, lid=(.38, -.5), hp=0., hy=0., ht=0., pos=(0, 0, 0), hands=POCK); m = dict(t=t, smile=1); P = {}; z, cx, cy = 1., 0., 0.; off = None
     if t < C1:
-        turn = seg(t, .5, 1.); up = win(t, .95, 1.3, 3.0, 3.35); get = seg(t, 4.35, 4.8); jp = abs(sin((t - 1.7) * pi * 2.5)) if 1.7 < t < 2.9 else 0; mv = seg(t, 2.85, 3.45); mw = win(t, 2.85, 2.95, 3.35, 3.45)
-        m.update(pos=(lerp(.36, -.36, mv), lerp(-.05, -.28, win(t, 2.8, 3.1, 3.2, 3.5)) - .05 * mv, .11 * jp + .012 * abs(sin(t * 5)) + .03 * get * abs(sin(t * 7))), yaw=lerp(-.05, .55, turn) - .35 * mv - .15 * get, hp=-.28 * turn * (1 - get), look=(.25 * turn * (1 - get), .65 * turn * (1 - get)), hy=.15 * mv * (1 - get), squash=(.06 * (1 - jp) if 1.7 < t < 2.9 else 0), feet=walk(t * 4.5, .06 * mw, .05 * mw), noblink=t < 1); m['mouth'] = .35 + .3 * sin(t * 12) if up > .5 else (.7 * get if t > 4.4 else .25 * mv); m['smile'] = lerp(1, -.4, up)
-        rest = [(-.24, -.10, .30), (.24, -.10, .30)]; rr = [(-.40, -.16, .94 + .03 * sin(t * 13)), (.41, -.12, .98 + .03 * sin(t * 13 + 1.5))]; hg = [(-.10, -.34, .42), (.11, -.34, .42)]; m['hands'] = [mixp(mixp(rest[i], rr[i], up), hg[i], get) for i in (0, 1)]
-        if t > 4.75: m['eyes'] = 'happy'
-        go = seg(t, 2.9, 3.4); gw = win(t, 2.9, 3.0, 3.3, 3.4); rc = win(t, 3.25, 3.6, 4.45, 4.85); p1 = seg(t, 3.8, 4.4); sd = win(t, .9, 1.1, 2.7, 3.)
-        s.update(pos=(lerp(-.36, .20, go), lerp(.05, .02, go), .004 * sin(t * 2)), yaw=.05 * go + .14 * rc * (1 - p1), feet=walk(t * 4, .11 * gw, .06 * gw), look=(.75 * sd + .5 * rc * (1 - p1) - .5 * p1 * rc, -.4 * sd + .55 * rc * (1 - p1) - .4 * p1 * rc), hy=.16 * sd + .25 * rc * (1 - p1) - .15 * p1 * rc, hp=-.12 * rc * (1 - p1) + .03 * sd); s['mouth'] = .75 * win(t, 2.2, 2.35, 2.7, 2.85); s['smile'] = -1 + .5 * (s['mouth'] > 0)
-        if 2.25 < t < 2.75: s['eyes'] = 'shut'
-        top = np.array((.46, -.10, 1.52)); low = np.array((-.22, -.34, .84)); pth = lerp(top, low, p1) + np.array((.10, -.12, 0)) * sin(pi * p1); s['hands'] = (None, mixp((.21, -.04, .74), pth, rc)); rollup(s, t, 4.95, 5.5, 6.2, 6.4, -1)
-        P['hero'] = (seg(t, 3.55, 3.7), p1, seg(t, 4.4, 4.75)); z = 1 + .006 * t + .05 * seg(t, 3.0, 4.0); cy = .01 * seg(t, 3, 4)
-        if t > 3.4: P['press'] = .5
+        # 0-1.1 迎着镜头走来 -> 妈妈扒货架 -> 踮脚够两次 -> 儿子从身后伸手越过头顶拿下来
+        d, am = run(t, .55, .7, .6); off = START['aisle'] - d; bs, ss = bobs(d, .30, .012 * am); bm, sm = bobs(d, .21, .012 * am)
+        turn = seg(t, .95, 1.4); t1 = win(t, 1.45, 1.75, 2.15, 2.4); t2 = win(t, 2.45, 2.85, 3.75, 4.05); tip = .75 * t1 + 1.0 * t2; rc = max(t1, t2); back = seg(t, 4.45, 5.0); sh = sin(t * 34) * .5 + sin(t * 21) * .5
+        root = lambda q: (lerp(.33, .30, seg(q, .95, 1.4)) + .03 * seg(q, 4.45, 5.), -.06 - .14 * seg(q, 3.45, 3.95)); mx, my = root(t); yaw = .74 * turn - .44 * back; ln = .05 * rc + .012 * sh * rc; pos = (mx + .05 * rc, my, bm)
+        ft = gait(d, .21, .05, am) if t < .95 else steps(root, t, .95, 1.4, 2, 0, .04, yaw) if t < 1.4 else steps(root, t, 3.45, 3.95, 2, 0, .035, yaw) if t < 4.2 else steps(root, t, 4.45, 5., 2, 0, .035, yaw)
+        if .95 < t < 4.2: ft = tuple((a_[0], a_[1], a_[2]) for a_ in ft)
+        m.update(pos=pos, yaw=yaw, lean=ln + .012 * sm * am, feet=ft, tip=tip + .035 * sh * rc, squash=-.05 * rc + .03 * win(t, 2.2, 2.35, 2.42, 2.55), hp=-.42 * turn * (1 - .75 * back) - .10 * rc, hy=-.05 * turn * (1 - back), ht=-.20 * rc, hoff=(-.055 * rc, 0, 0), look=(.35 * turn * (1 - back), .65 * turn * (1 - .6 * back)), noblink=t < .8 or 1.4 < t < 4)
+        reach = mixp((.66, -.02, 1.02), (.685 + .012 * sin(t * 15), .06, 1.43 + .10 * rc + .022 * sin(t * 24)), rc); near = (.62, -.30, .90 + .06 * rc); lf = [locp(near, pos, yaw, ln), locp(reach, pos, yaw, ln)]; hg = [(-.13, -.34, .60), (.13, -.34, .58)]; hk = seg(t, 1.05, 1.4)
+        m['hands'] = [mixp(mixp(REST[i], lf[i], hk), hg[i], back) for i in (0, 1)]; m['mouth'] = (.25 + .3 * abs(sin(t * 11))) * rc if t < 4.2 else .75 * seg(t, 4.75, 5.); m['smile'] = lerp(lerp(1, -.5, rc), 1, seg(t, 4.2, 4.7))
+        if t > 5.25: m['eyes'] = 'happy'
+        go = lambda q: (lerp(-.32, .0, seg(q, 3.2, 3.95)), lerp(.03, .27, seg(q, 3.2, 3.95))); up = win(t, 3.65, 4.15, 4.4, 5.05); bk = seg(t, 5.05, 5.5); sd = win(t, 1.9, 2.1, 3.3, 3.6); gx, gy = go(t); sl = .13 * up; sy = .30 * up; sp = (gx, gy, bs)
+        s.update(pos=sp, lean=sl + .010 * ss * am, yaw=sy, feet=gait(d, .30, .07, am) if t < 1.4 else steps(go, t, 3.2, 3.95, 4, 1, .06, sy), look=(.80 * sd + .55 * up - .1 * bk, -.45 * sd + .60 * up - .35 * win(t, 4.6, 4.9, 5.3, 5.5)), hy=.18 * sd + .12 * up, hp=-.14 * up + .04 * sd); s['mouth'] = .75 * win(t, 2.75, 2.9, 3.15, 3.3); s['smile'] = -1 + .5 * (s['mouth'] > 0)
+        if 2.8 < t < 3.2: s['eyes'] = 'shut'
+        p1 = seg(t, 4.35, 4.95); top = (.70, .10, 1.67); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); pk = POCK[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (POCK[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
+        P['hero'] = (seg(t, 4.17, 4.24), p1, seg(t, 4.85, 5.05)); z = 1.03 + .09 * seg(t, .9, 2.4); cy = .016 * seg(t, .9, 2.4); cx = .030 * seg(t, .9, 2.4)
     elif t < C2:
-        k = t - C1; q = sin(t * 6); m.update(pos=(-.27, -.06, .012 * abs(q)), yaw=.10, hy=.20, hp=-.18 + .18 * seg(t, 7.2, 7.4), ht=.12 + .13 * seg(t, 7.1, 7.4) + .03 * q, look=(.35, .55), mouth=.35 + .25 * sin(t * 8), hands=((-.17, -.35, .40), (.17, -.35, .40)), hoff=(.03 * seg(t, 7.1, 7.4), 0, 0))
-        if t > 7.3: m['eyes'] = 'happy'; m['mouth'] = 0
-        g = win(t, 6.1, 6.35, 7., 7.2); s.update(pos=(.22, .02, 0), look=(-.8 * g, -.5 * g), hy=-.10 * g, hands=((.155, -.215, 1.005), (-.135, -.265, .975))); rollup(s, t, 7.05, 7.9, 8.6, 8.8, -1); P['hug'] = 1; z = 1.32 + .02 * k; cy = .055; cx = -.01
+        k = t - C1; q = sin(t * 6); m.update(pos=(-.25, -.06, .006 * abs(q)), yaw=.12, hy=.24, hp=-.22 + .22 * seg(t, 7.6, 7.8), ht=.08 + .15 * seg(t, 7.5, 7.8) + .025 * q, look=(.40, .60), mouth=.30 + .25 * sin(t * 8), hands=((-.19, -.445, .56), (.19, -.445, .55)), hoff=(.035 * seg(t, 7.5, 7.8), 0, 0))
+        if t > 7.7: m['eyes'] = 'happy'; m['mouth'] = 0
+        g = win(t, 6.7, 6.95, 7.4, 7.6); s.update(pos=(.22, .04, 0), look=(-.8 * g, -.5 * g), hy=-.10 * g); rollup(s, t, 7.5, 8.2, 8.9, 9, -1); P['hug'] = 1; z = 1.36 + .02 * k; cy = .065; cx = -.01
     elif t < C3:
-        k = t - C2; tk = seg(t, 9.75, 10.25); got = t >= 10.25; up = seg(t, 10.25, 10.6); hv = 1 - tk
-        m.update(pos=(-.36, -.06, .035 * abs(sin(t * 7)) * up), lean=hv * .04 * sin(t * 5.5), squash=.04 * hv, yaw=.05, ht=.05 * sin(t * 4), hy=.25 * seg(t, 9.6, 9.9), hp=-.2 * tk, look=(.4 * tk, .6 * tk), smile=lerp(-.8, 1, tk)); m['mouth'] = .7 if got else (.3 + .25 * sin(t * 9) if t > 9.5 else 0); dn = [(-.335, -.12, .335), (.335, -.12, .335)]; ch = [(-.12, -.33, .60 + .03 * sin(t * 9)), (.12, -.33, .60 + .03 * sin(t * 9))]; m['hands'] = [mixp(dn[i], ch[i], up) for i in (0, 1)]
-        if got: m['eyes'] = 'happy'
-        elif t < 9.5: m['eyes'] = 'shut'
-        lk = win(t, 8.8, 9., 10.2, 10.5); s.update(pos=(lerp(.40, .27, seg(t, 9.35, 9.8)) + .04 * up, .02, 0), look=(-.8 * lk, -.5 * lk), hy=-.2 * lk, hp=.06 * tk * (1 - up), lean=-.09 * tk * (1 - up), yaw=-.25 * tk * (1 - up)); r0 = [(-.21, -.05, .74), (.21, -.05, .74)]; rch = [(-.42, -.26, .62), (-.12, -.36, .60)]; cr = [(-.27, -.10, .76), (.27, -.10, .76)]; s['hands'] = [mixp(mixp(r0[i], rch[i], tk), cr[i], up) for i in (0, 1)]; rollup(s, t, 10.5, 11.1, 11.8, 12, -1); P['bags'] = (seg(t, 9.95, 10.35),); z = 1.0 + .012 * k; P['press'] = .5
+        # 妈妈弯着腰, 一步一挪拎四大袋 -> 撑不住放地上喘 -> 儿子俯身一把全提走
+        gr = seg(t, 10.85, 11.1); hv = seg(t, 11.12, 11.38); sp_ = seg(t, 11.5, 12.0); got = t > 11.15; dn = win(t, 10.35, 10.5, 11.1, 11.2); T0, T1, N = 8.5, 10.4, 6; heave = abs(sin(pi * (t - T0) / ((T1 - T0) / N))) if t < T1 else 0
+        root = lambda q: (lerp(-.36, -.27, np.clip((q - T0) / (T1 - T0), 0, 1)), lerp(.62, -.04, np.clip((q - T0) / (T1 - T0), 0, 1))); mx, my = root(t); wob_ = sin(pi * (t - T0) / ((T1 - T0) / N) ) if t < T1 else 0; free = seg(t, 11.15, 11.5)
+        bz = (.075 + .05 * heave) * (1 - dn) * (1 - free); hh = .505 + bz; ln = .085 * wob_ * (1 - dn); m.update(pos=(mx - .03 * hv * (1 - sp_) - .07 * sp_, my, 0), lean=ln, squash=.075 * (1 - free) + .02 * dn + .012 * sin(t * 16) * dn, feet=steps(root, t, T0, T1, N, 0, .05), yaw=.03 + .22 * free, hoff=(0, -.05 * (1 - free), -.035 * (1 - free)), hp=(.13 + .05 * dn) * (1 - free) - .22 * free, ht=.07 * wob_ * (1 - dn), hy=.28 * free, look=(.45 * free, .6 * free), smile=lerp(-.9, 1, seg(t, 11.7, 12)), noblink=got)
+        m['mouth'] = (.5 if t < 11.75 else .7) * seg(t, 11.15, 11.3) if got else .35 + .3 * abs(sin(t * 8)); hold = [(-.30, -.20, hh), (.30, -.20, hh)]; loose = [(-.33, -.24, .70), (.33, -.24, .70)]; ch = [(-.12, -.30, .70 + .02 * sin(t * 10)), (.12, -.30, .70 + .02 * sin(t * 10))]; m['hands'] = [mixp(mixp(hold[i], loose[i], free), ch[i], seg(t, 11.8, 12.1)) for i in (0, 1)]
+        if t < 10.95 and (t < 10.4 or sin(t * 5) > -2): m['lid'] = (.42 + .2 * abs(sin(t * 4)), -.35)
+        if got and t < 11.8: m['lid'] = (1.05, -.85)
+        if t > 12.05: m['eyes'] = 'happy'
+        go = lambda q: (lerp(.47, .40, seg(q, 8.5, 10.1)) - .13 * seg(q, 10.6, 10.95) + .03 * seg(q, 11.5, 12.1), lerp(.62, .06, np.clip((q - 8.5) / 1.6, 0, 1))); sx, sy = go(t); lk = win(t, 9.0, 9.3, 11.0, 11.3); bend = seg(t, 10.7, 10.95) * (1 - hv); ov = win(t, 11.12, 11.38, 11.5, 12.0); st = go; ft = steps(go, t, 8.5, 10.1, 4, 0, .06) if t < 10.3 else steps(go, t, 10.6, 10.95, 2, 0, .05) if t < 11.3 else steps(go, t, 11.5, 12.1, 2, 1, .05)
+        sl = -.20 * bend; yw = -.30 * bend - .05 * ov; spos = (sx, sy, .02 * ov); s.update(pos=spos, lean=sl, yaw=yw, feet=ft, squash=.06 * bend - .03 * ov, look=(-.85 * lk, -.55 * lk), hy=-.20 * lk, hp=.10 * bend); mp = A(*m['pos'])
+        gp = [mp + A(q * .30, -.20, .515) for q in (-1, 1)]; hi = [(-.315, -.30, .98), (.315, -.30, .98)]; H = []
+        for i in (0, 1): a_ = mixp(POCK[i], locp(gp[i], spos, yw, sl), gr); b_ = mixp(hi[i], HANG[i], sp_); b_ = mixp(b_, (HANG[i][0] * 1.02, -.16, .77), sp_); H.append(mixp(a_, b_, hv))
+        s['hands'] = H; rollup(s, t, 11.9, 12.5, 13.2, 13.4, -1); P['bags'] = (1. if t > 11.1 else 0.,); z = 1.0 + .035 * seg(t, 8.7, 10.4) + .010 * (t - C2); P['press'] = .5; cy = -.004
     else:
-        k = t - C3; st = k * 1.9; sw = sin(st * pi); bob = .012 * abs(np.cos(st * pi)); h = seg(t, 13.35, 13.8); g = win(t, 11.85, 12.05, 13.2, 13.35); wk = 1; q = sin(t * 7)
-        s.update(pos=(.22, 0, bob), lean=.010 * sw, feet=walk(st, .13, .07), hands=((-.27, -.10, .76), (.27, -.10, .76)), mouth=.8 * g * talk(t), look=(-.6 * g, -.35 * g), hy=-.12 * g, ears=.5 * h, smile=-1 + .5 * g); rollup(s, t, 13.75, 14.6, 17, 18, -1)
-        m.update(pos=(lerp(-.37, -.27, h), -.06, bob * 1.3), lean=-.015 * sw, feet=walk(st * 1.4, .07, .05), yaw=.08, hy=.25, hp=-.22 * (1 - h), look=(.4, .6), ht=(.26 + .04 * q) * h, hoff=((.05 + .012 * q) * h, 0, .01 * q * h), mouth=.35 * g if t < 13.3 else (.5 if t < 14.3 else 0)); rest = [(-.24, -.10, .30), (.24, -.10, .30)]; hh = [(.10, -.36, .56 + .01 * q), (.42, -.27, .66 + .01 * q)]; m['hands'] = [mixp(rest[i], hh[i], h) for i in (0, 1)]
-        if h > .4: m['eyes'] = 'happy'
-        P['bags'] = (1,); z = 1 + .008 * k + .22 * seg(t, 13.3, 14.1); cy = .01 * seg(t, 13.3, 14.1)
-    return ('aisle' if t < C2 else 'checkout' if t < C3 else 'entrance'), s, m, dict(zoom=z, cx=cx, cy=cy, pz=1.05 - .012 * (t - C3) if t >= C3 else 1.), P
-MOV = dict(proud=(proud, 14., 'l'), market=(market, 16., 'r'))
+        # 真的往外走: 儿子提着四大袋走在前面, 妈妈小跑追上来抱胳膊
+        k = t - C3; d, am = run(k, .48, 6., .7); off = START['entrance'] - d; bs, ss = bobs(d, .29, .012 * am); lag = .55 * (1 - seg(t, 13.9, 15.1)); dm = d + .55 - lag; bm, sm = bobs(dm, .20, .014 * am); h = seg(t, 15.0, 15.45); g = win(t, 13.35, 13.55, 14.75, 14.95); q = sin(t * 6.5)
+        s.update(pos=(.25, 0, bs), lean=.012 * ss * am - .012 * h * q, feet=gait(d, .29, .07, am), hands=[(-.31, -.17, .77), (.31, -.10, .77)], mouth=.8 * g * talk(t), look=(-.7 * g, -.35 * g), hy=-.16 * g, ears=.5 * h, smile=-1 + .5 * g); rollup(s, t, 15.4, 16.2, 19, 20, -1)
+        m.update(pos=(lerp(-.44, -.29, seg(t, 13.9, 15.2)), .0 + lag, bm), lean=-.016 * sm * am + .05 * h, feet=gait(dm, .20, .05, am), yaw=.10 + .16 * h, hy=.26, hp=-.20 * (1 - h), look=(.4, .6), ht=(.20 + .03 * q) * h, hoff=((.03 + .010 * q) * h, 0, .008 * q * h), mouth=.45 * win(t, 13.3, 13.5, 14.7, 14.9) if t < 15 else (.55 if t < 16 else 0)); sw = .05 * sm * am; run_ = [(-.27, -.12 - sw, .46), (.27, -.12 + sw, .46)]; hh = [(.10, -.36, .77 + .01 * q), (.42, -.22, .85 + .01 * q)]; m['hands'] = [mixp(run_[i], hh[i], h) for i in (0, 1)]
+        if h > .5: m['eyes'] = 'happy'
+        P['bags'] = (1.,); P['walk'] = ss * am; z = 1 + .05 * seg(t, 13.2, 15) + .13 * seg(t, 15.0, 16.0) + .006 * k; cy = .008 * seg(t, 15, 16)
+    st = 'aisle' if t < C2 else 'checkout' if t < C3 else 'entrance'
+    return st, s, m, dict(zoom=z, cx=cx, cy=cy, pz=1., off=off if off is not None else 0. if st == 'aisle' else None), P
+MOV = dict(proud=(proud, 14., 'l'), market=(market, 18., 'r'))
 # ---------------------------------------------------------------- 道具
 def group(ds):
     e = bpy.data.objects.new('g', None); bpy.context.scene.collection.objects.link(e)
@@ -76,11 +114,15 @@ def group(ds):
 def props():
     G = {}; mk = lambda i, sc=1.: obj(bagmesh(tmat(label(*SN[i], 600, 800), rough=.28, spec=.6, coat=.35)), (0, 0, 0), 0, sc)
     G['hero'] = group([mk(1, 1.0)]); G['h0'], G['h1'], G['h2'] = group([mk(2, .95)]), group([mk(1, .95)]), group([mk(0, 1.05)])
-    im = Image.new('RGB', (700, 760), (250, 248, 242)); d = ImageDraw.Draw(im); d.text((350, 330), '喵喵', font=F(190), fill=(206, 34, 44), anchor='mm'); d.text((350, 520), '超市', font=F(150), fill=(206, 34, 44), anchor='mm')
-    for b in range(2):
-        o = [obj(bagmesh(tmat(im, rough=.35, spec=.5), .27, .27, .085))]; hm = mat('hd', (.95, .94, .90), rough=.4)
-        for q in (-1, 1): u = np.linspace(0, pi, 15); c = np.stack([.05 * np.cos(u) * (1 + .3 * np.cos(u) ** 2), 0 * u + q * .012, .25 + .085 * sin(u)], -1); o.append(Mesh('h', tube(c, .006, 6), tubef(15, 6), hm).o)
-        for j, (x, a) in enumerate(((-.07, .16), (.06, -.14), (0, .03))): p = mk((b * 3 + j + 3) % 8, .72); p.location = (x, .02 - j * .012, .125 + .03 * (j == 2)); p.rotation_euler = (0, a, 0); o.append(p)
+    # 四个大购物袋: 0/1 手提白袋 (前), 2/3 红袋和牛皮纸色袋 (后), 提手高 .50
+    def cov(bg, fg): im = Image.new('RGB', (700, 760), bg); d = ImageDraw.Draw(im); d.text((350, 330), '喵喵', font=F(200), fill=fg, anchor='mm'); d.text((350, 530), '超市', font=F(160), fill=fg, anchor='mm'); return im
+    for b, (bg, fg, w, h) in enumerate((((250, 248, 242), (206, 34, 44), .37, .37), ((250, 248, 242), (206, 34, 44), .37, .37), ((214, 44, 50), (255, 250, 240), .33, .39), ((226, 178, 116), (120, 50, 30), .33, .39))):
+        o = [obj(bagmesh(tmat(cov(bg, fg), rough=.35, spec=.5), w, h, .125))]; hm = mat('hd', tuple((A(*bg) / 255 * .9)), rough=.4)
+        for q in (-1, 1): u = np.linspace(0, pi, 17); c = np.stack([.085 * np.cos(u) * (.35 + .65 * (1 - sin(u))), 0 * u + q * .016, h - .02 + (.515 - h) * sin(u) ** .8], -1); o.append(Mesh('h', tube(c, .0075, 6), tubef(17, 6), hm).o)
+        for j, (x, a) in enumerate(((-.10, .20), (.09, -.18), (0, .03))): p = mk((b * 3 + j + 3) % 8, .82); p.location = (x, .03 - j * .025, h - .135 + .03 * (j == 2)); p.rotation_euler = (0, a, 0); o.append(p)
+        if b == 1:
+            wt, gr_ = mat('leekw', (.93, .95, .84), rough=.4), mat('leekg', (.13, .42, .10), rough=.45)
+            for j in range(3): x = .085 + j * .022; u = np.linspace(0, 1, 9)[:, None]; c = A(x, .05, h - .2) + u * A(.05 + .03 * j, .01, .30); o.append(Mesh('l', tube(c, .012, 8, (1, 0, 0)), tubef(9, 8), wt).o); c2 = c[-1] + u * A(.05 + .05 * j, -.02, .17) - u ** 2 * A(-.05, 0, .05 * j); o.append(Mesh('l', tube(c2, .012 * (1 - .8 * u[:, 0]), 8, (1, 0, 0)), tubef(9, 8), gr_).o)
         G['b%d' % b] = group(o)
     return G
 def put(o, p, r=(0, 0, 0), s=1.): o.location = p; o.rotation_euler = r; o.scale = (s,) * 3
@@ -91,7 +133,7 @@ def main():
     else: ts = [(t, float(t)) for t in sys.argv[3].split(',')]
     sc = setup(W, H, spp, int(os.environ.get('BN', 3))); sc.cycles.adaptive_threshold = float(os.environ.get('AT', .03)); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 30
     if os.environ.get('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['TH'])
-    son, mom = Cat('son'), Cat('mom'); G = props() if name == 'market' else {}
+    mk = name == 'market'; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
     fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.7, .66, .60), rough=.6)); fl.o.is_shadow_catcher = True; world((1, 1, 1), 1); key = area((-2.0, -3.4, 3.4), (0, 0, .9), 1.7, 200); rim = area((2.3, 2.2, 2.7), (0, 0, 1.2), 1.3, 120); rim2 = area((-2.3, 2.2, 2.7), (0, 0, 1.2), 1.0, 90)
     for i, t in ts:
         f = f'{out}/c_{i:05d}.png' if mode == 'frames' else f'{out}/c_{i}.png'
@@ -101,15 +143,17 @@ def main():
         for g in G.values(): put(g, (0, 0, -50))
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
         if 'hero' in P:
-            g1, p1, g2 = P['hero']; a = np.array((.88, .02, 1.42)); h = son.hand[1] + A(.0, -.055, lerp(-.02, -.14, p1)); q = w3(mom, (0, -.375, .29)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.1, -.15, seg(p1, .1, .7)), M['yaw'], g2)
+            g1, p1, g2 = P['hero']; a = np.array((.86, .50 - (C.get("off") or 0), 1.65)); h = son.hand[1] + A(.01, -.05, lerp(-.02, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.1, -.15, seg(p1, .1, .7)), M['yaw'], g2)
             put(G['hero'], p, (-.08, .06 * sin(t * 9) * g1 * (1 - g2), ry), 1.)
         if 'hug' in P:
-            for n, x, y, zz, r in (('h0', -.145, -.335, .25, -.22), ('h1', .145, -.335, .25, .22), ('h2', 0, -.395, .225, .03)): put(G[n], w3(mom, (x, y, zz)), (-.10, r + .03 * sin(t * 6), M['yaw']))
+            for n, x, y, zz, r in (('h0', -.150, -.330, .47, -.22), ('h1', .150, -.330, .47, .22), ('h2', 0, -.395, .44, .03)): put(G[n], w3(mom, (x, y, zz)), (-.10, r + .03 * sin(t * 6), M['yaw']))
         if 'bags' in P:
-            for j in (0, 1): p = lerp(mom.hand[j], son.hand[j], P['bags'][0]) + A(0, -.03, -.325); p[2] = max(p[2], .006); put(G['b%d' % j], p, (.05 * sin(t * 5 + j), .06 * sin(t * (5.97 if t > C3 else 5.5) + j), .15 * sin(t * 2.2 + j * 2)))
+            w_ = P.get('walk', 0); sg = win(t, 11.12, 11.4, 11.5, 12.4) if t < C3 else 0
+            for j in range(4):
+                i = j % 2; q = 1 if i else -1; p = lerp(mom.hand[i], son.hand[i], P['bags'][0]) + (A(q * (.02 + .03 * P['bags'][0]), -.055, -.505) if j < 2 else mixp((-q * .15, -.17, -.50), (-q * .10, -.16, -.505), seg(t, 11.45, 11.9))); p[2] = max(p[2], .004); air = min(1, p[2] / .04); put(G['b%d' % j], p, (air * (.05 * sin(t * 5 + j) + .10 * w_ * q), air * (.05 * sin(t * 5.5 + j) + .10 * sin(t * 13 + j) * sg), .10 * sin(j * 2.3) + (.12 * q if j > 1 else -.06 * q)))
         hx = .004 * sin(t * 1.9) + .0016 * sin(t * 4.3); hy = .003 * sin(t * 2.3 + 1); z, cx, cy = C['zoom'], C['cx'] + hx, C['cy'] + hy; loc, at, fov = CAM[st]; camera(loc, at, fov); cd = sc.camera.data; T = np.tan(np.radians(fov / 2)); cd.angle = 2 * np.arctan(T / z); cd.shift_x = cx * z; cd.shift_y = cy * z
         bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
-        info = dict(t=t, set=st, zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, .80 if name == 'proud' else .92))), momB=pr(w3(mom, (0, -.26, .27))), foot=pr((0, 0, 0)))
+        of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .27 if name == 'proud' else .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()

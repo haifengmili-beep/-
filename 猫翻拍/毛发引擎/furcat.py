@@ -60,9 +60,14 @@ def bez(a, b, c, u): u = np.asarray(u)[..., None]; return (1 - u) ** 2 * a + 2 *
 # ---------------------------------------------------------------- 猫
 KIND = {
  'son': dict(leg=.60, hip=.60, neck=1.27, hs=.345, head=1.56, belly=.215, chest=.165, arm=.50, armr=.060, legr=.088, legx=.105, sh=.150, eye=.20, ex=.40, ez=.02, slant=.17, iris=((.62, .34, .05), (.28, .11, .01)), base=(.150, .098, .072), dark=(.030, .019, .015), white=(.97, .94, .89), n=(100000, 100000, 20000, 12000), fl=1.),
- 'mom': dict(leg=.17, hip=.20, neck=.62, hs=.330, head=.885, belly=.262, chest=.205, arm=.30, armr=.062, legr=.092, legx=.125, sh=.185, eye=.25, ex=.42, ez=-.02, slant=-.02, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.2)}
+ 'mom': dict(leg=.17, hip=.20, neck=.62, hs=.330, head=.885, belly=.262, chest=.205, arm=.30, armr=.062, legr=.092, legx=.125, sh=.185, eye=.25, ex=.42, ez=-.02, slant=-.02, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.2),
+ 'mama': dict(leg=.30, hip=.33, neck=.845, hs=.283, head=1.085, belly=.222, chest=.178, arm=.49, armr=.056, legr=.088, legx=.112, sh=.165, eye=.205, ex=.40, ez=.0, slant=.0, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.15)}
+KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36))
+def locp(w, pos, yaw=0, lean=0):
+    """世界坐标里的点 -> hands 用的身体坐标"""
+    return tuple(((A(*w) - A(*pos)) @ rot(yaw)) @ rot(0, 0, lean))
 class Cat:
-    def __init__(s, kind, n=1.):
+    def __init__(s, kind, n=1., dress=False):
         s.kind = kind; s.k = k = dict(KIND[kind]); s.son = kind == 'son'; furm = furmat('fur_' + kind); skin = mat('skin_' + kind, rough=.9, attr=True, spec=.1)
         w, bs, dk = [A(*k[i]) for i in ('white', 'base', 'dark')]; E, R = k['eye'], k['ex']; s.ec = [A(-R, -.745, k['ez']), A(R, -.745, k['ez'])]
         # ---- 头
@@ -77,7 +82,7 @@ class Cat:
             st = np.where(z > .25, np.abs(np.sin(x * 8.5 + wv * 5)) - .55 - .2 * smooth(.9, .3, z), np.sin(z * 15 - np.abs(x) * 5 + wv * 18) * smooth(.45, .75, np.abs(x)) - .15); c = bs + (dk - bs) * smooth(0, .3, st)[:, None]
             bl = smooth(.055, .0, np.abs(x) - .05 - .10 * smooth(.35, -.2, z)) * f * smooth(.95, .75, z); mz = smooth(.08, -.05, np.sqrt((x / .43) ** 2 + ((z + .42) / .34) ** 2) - 1) * f; ch = smooth(-.50, -.64, z + .10 * np.abs(x)) * smooth(.6, .1, y)
             c = c + (w - c) * np.clip(np.maximum.reduce([bl, mz, ch]), 0, 1)[:, None]
-            b = np.exp(-(((np.abs(x) - .66) / .17) ** 2 + ((z + .27) / .13) ** 2)) * f * (.38 if s.son else .75); return c * (1 - b[:, None]) + b[:, None] * (A(.55, .16, .13) if s.son else A(1., .30, .25))
+            b = np.exp(-(((np.abs(x) - .66) / .17) ** 2 + ((z + .27) / .13) ** 2)) * f * (.38 if s.son else .48 if kind == 'mama' else .75); return c * (1 - b[:, None]) + b[:, None] * (A(.55, .16, .13) if s.son else A(1., .30, .25))
         s.face = face; p = scatter(hv, ht, int(k['n'][0] * n)); p = p[(p[:, 1] < .55)]; de = [np.linalg.norm(p - c, axis=1) / E for c in s.ec]; ok = np.minimum(*de) > 1.09; p = p[ok]; de = np.minimum(de[0][ok], de[1][ok]); nn = grad(hf, p); nose = A(0, -1.05, -.16); fl = norm(p - nose) + A(0, .25, -.25)
         x, y, z = p.T; near = smooth(1.75, 1.08, de)[:, None]; out = np.where(x[:, None] < 0, p - s.ec[0], p - s.ec[1]); fl = norm(fl) * (1 - near) + norm(out) * near * 1.3; mu = smooth(.42, .2, np.sqrt(x ** 2 + (z + .27) ** 2)) * (y < -.6); L = (.075 + .06 * smooth(.35, .85, np.abs(x)) * smooth(.35, -.2, z)) * k['fl'] * (1 - .55 * near[:, 0]) * (1 - .55 * mu); keep = ((x / .095) ** 2 + ((z + .175) / .06) ** 2 > 1) | (y > -.7); p, nn, fl, L = p[keep], nn[keep], fl[keep], L[keep]
         s.Hs = strands(p, nn, fl, L, clump=9); s.Hc = face(p) * rng.uniform(.82, 1.12, (len(p), 1)); s.mreg = p; s.skinH = Mesh('head', hv, ht, skin, face(hv) * .7); s.hv = hv
@@ -115,12 +120,44 @@ class Cat:
         s.tl = tl = .62 if s.son else .42; tr = .045 if s.son else .052
         tf = lambda p: cap(p, (0, 0, 0), (0, 0, -tl), tr * .9, tr); tv, tt = grid(tf, (-.1, -.1, -tl - .1), (.1, .1, .1), .013); p = scatter(tv, tt, int(k['n'][3] * n)); tc = lambda p: bs + (dk - bs) * np.maximum(smooth(0, .4, np.sin(p[:, 2] * 58) - .1), smooth(-tl + .06, -tl, p[:, 2]))[:, None]
         s.Ts = strands(p, grad(tf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .038), clump=22); s.Tc = tc(p) * rng.uniform(.82, 1.12, (len(p), 1)); s.tv = tv; s.skinT = Mesh('tail', tv, tt, skin, tc(tv) * .7)
+        # ---- 衣服: 妈妈 = 针织开衫 + 珍珠项链, 儿子 = 灰卫衣 (口袋 + 帽子 + 抽绳)
+        s.Cs = None; kn = np.zeros((0, 3))
+        if dress:
+            zl, zt = (hz - .02, nz + .01) if s.son else (hz - .045, nz - .035); so = .050 if s.son else .036; sl = .84 if s.son else .74
+            def torso(p): return smin(ell(p, (0, 0, hz + th * .30), (b, b * .92, th * .50)), ell(p, (0, .01, hz + th * .74), (c, c * .88, th * .42)), .12)
+            def cf(p):
+                z = p[..., 2]; w = .020 + .095 * smooth(hz + th * .45, zt, z) + .03 * smooth(hz + .06, zl, z); d = torso(p) - so
+                if s.son:
+                    x, y = p[..., 0], p[..., 1]; pk = np.maximum(np.maximum(np.abs(x) - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085), y + .05); d = d - .024 * smooth(.010, -.004, pk)
+                    d = np.maximum(d, np.maximum(zl - z, z - zt)); u = np.stack([x / 1.12, y - .01, z], -1); rr = np.hypot(u[..., 0], u[..., 1]); hz_ = nz - .045 + .05 * smooth(-.15, .12, y); return smin(d, np.hypot(rr - .150, (z - hz_) * .8) - .043 - .022 * smooth(0, .14, y), .02)
+                d = np.maximum(d, np.maximum(zl - z, z - zt)); return np.maximum(d, -np.maximum(np.abs(p[..., 0]) - w, p[..., 1] + .04))
+            def sf(p): return np.maximum(cap(p, (0, 0, .015), (0, 0, -al * sl), ar * 1.12 + (.030 if s.son else .020), ar + (.026 if s.son else .017)), -al * sl - p[..., 2])
+            kc = A(*KNIT[kind]); tone = lambda a, z, lo, n: kc * (.78 + .22 * np.sin(a * n) * np.where(z < lo, 1, .55) + .12 * np.sin(z * 170) * (z > lo))[:, None] * np.where(z < lo, .82, 1)[:, None]
+            cv, ct = grid(cf, (-.36, -.36, zl - .04), (.36, .36, nz + .10), .011); sv, stt = grid(sf, (-.12, -.12, -al), (.12, .12, .12), .0095); knm = mat('knit', rough=.95, attr=True, spec=.08, sheen=.4)
+            def cc_(p):
+                q = tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], zl + .05, 44)
+                if s.son: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
+                return q
+            sc_ = lambda p: tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], -al * sl + .045, 14); s.clv, s.slv = cv, sv; s.cl = Mesh('cardi', cv, ct, knm, cc_(cv)); s.sl = [Mesh('sleeve', sv, stt, knm, sc_(sv)) for _ in (0, 1)]
+            p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * 1.25
+            hide = cf(s.Bs[:, 0]) < .004; s.Bs = s.Bs[~hide]; s.Bc = s.Bc[~hide]; ks = [a[:, 0, 2] < -al * sl + .004 for a in s.As]; s.As = [a[k_] for a, k_ in zip(s.As, ks)]; s.Ac = s.Ac[ks[0]]
+            def surf(x, z, f):
+                p = np.array([x, -.5, z], 'f8')
+                for _ in range(60): p[1] += .8 * f(p[None])[0]
+                return p
+            bs_, bf_ = sph(14, 10)
+            if s.son:
+                s.btv = np.concatenate([tube(np.array([surf(q * (.045 + .012 * np.sin(u * 3)), nz - .06 - .17 * u, cf) + A(0, -.006, 0) for u in np.linspace(0, 1, 12)]), .0062, 6, (1, 0, 0)) for q in (-1, 1)]); tf_ = tubef(12, 6); s.bt = Mesh('cord', s.btv, np.r_[tf_, tf_ + 72], mat('cord', (.86, .87, .88), rough=.7)); s.prv = bs_ * 0 + A(0, 0, hz); s.pr = Mesh('pearl', s.prv, bf_, knm)
+            else: bt_ = []; [bt_.append(surf(.034, z, lambda p: torso(p) - so) + bs_ * A(.013, .007, .013)) for z in np.linspace(zl + .05, hz + th * .52, 4)]; s.btv = np.concatenate(bt_); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(4)]), mat('btn', (.93, .86, .70), rough=.25, coat=.6))
+            pv = []
+            for a_ in () if s.son else np.linspace(-1.35, 1.35, 19): pv.append(surf(.118 * np.sin(a_), nz - .035 - .072 * np.cos(a_), lambda p: torso(p) - .020) + A(0, -.006, 0) + bs_ * .0122)
+            if not s.son: s.prv = np.concatenate(pv); s.pr = Mesh('pearl', s.prv, np.concatenate([bf_ + i * len(bs_) for i in range(19)]), mat('pearl', (.96, .92, .86), rough=.18, coat=.8, spec=.7))
         # ---- 眼皮上的短毛
         m4 = int(3600 * n); s.lb = np.arcsin(rng.uniform(-.99, .99, (2, 2, m4))); s.ls = rng.random((2, 2, m4)); s.lj = rng.normal(size=(2, 2, m4, 3)) * .012; lc = []
         for e in (0, 1):
             for l in (0, 1): c0 = s.ec[e] + A(0, -E, E * (.6 if l == 0 else -.6)); lc.append(np.repeat(face((s.ec[e] + E * 1.35 * np.stack([np.sin(s.lb[e, l]), -.55 * np.cos(s.lb[e, l]), (1 if l == 0 else -1) * (.35 + .6 * s.ls[e, l]) * np.cos(s.lb[e, l])], -1))), 1, 0) * rng.uniform(.85, 1.1, (m4, 1)))
         s.Lc = np.concatenate(lc); s.m4 = m4
-        s.nn = [len(s.Hs), len(s.Es), len(s.Es), len(s.Bs), len(s.As[0]), len(s.As[1]), len(s.Ts), 4 * m4]; cols = np.concatenate([s.Hc, s.Ec, s.Ec, s.Bc, s.Ac, s.Ac, s.Tc, s.Lc]); N = len(cols); rad = np.tile(.00105 * (1 - .75 * ST ** 1.5), (N, 1)) * rng.uniform(.8, 1.2, (N, 1)); s.hair = Hair('hair_' + kind, N, K, rad, cols, furm); s.N = N
+        s.nn = [len(s.Hs), len(s.Es), len(s.Es), len(s.Bs), len(s.As[0]), len(s.As[1]), len(s.Ts), 4 * m4]; cols = np.concatenate([s.Hc, s.Ec, s.Ec, s.Bc, s.Ac, s.Ac if s.son else s.Ac, s.Tc, s.Lc, kn]); N = len(cols); rad = np.tile(.00105 * (1 - .75 * ST ** 1.5), (N, 1)) * rng.uniform(.8, 1.2, (N, 1)); s.hair = Hair('hair_' + kind, N, K, rad, cols, furm); s.N = N
         # ---- 五官
         sp, sf = sph(64, 48); a = np.arccos(np.clip(-sp[:, 1], -1, 1)); i1, i2 = [A(*c) for c in k['iris']]; pr, ir = (.34, .80) if s.son else (.50, .92); g = smooth(pr, ir, a)[:, None]; ic = i2 + (i1 - i2) * g; ic = ic * (.8 + .3 * np.sin(np.arctan2(sp[:, 2], sp[:, 0]) * 23)[:, None] ** 2); ic = ic * (1 - .85 * smooth(ir - .12, ir, a)[:, None]); col = np.where(a[:, None] < pr, A(.004, .003, .003), np.where(a[:, None] < ir, ic, A(.90, .87, .83))); s.eyem = mat('eye_' + kind, rough=.12, attr=True, spec=.25, coat=.25); s.sp = sp; s.eyeb = [Mesh('eye', sp, sf, s.eyem, col) for _ in (0, 1)]
         glint = mat('glint', (1, 1, 1), emit=2.2); g2, gf = sph(12, 8); s.g2 = g2; s.gl = [Mesh('gl', g2, gf, glint) for _ in range(4)]
@@ -141,13 +178,14 @@ class Cat:
     def front(s, x, z):
         i = np.clip((x + .3) / .6 * 30, 0, 29.999); j = np.clip((z + .62) / .47 * 24, 0, 23.999); a, b = i.astype(int), j.astype(int); u, v = i - a, j - b; f = s.fy; return (f[b, a] * (1 - u) + f[b, a + 1] * u) * (1 - v) + (f[b + 1, a] * (1 - u) + f[b + 1, a + 1] * u) * v
     # ------------------------------------------------------------ 摆姿势
-    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0)):
+    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0):
         """hands: 每只手的目标点 (身体坐标系, x 右 y 前(-) z 上) 或 None=自然下垂; lid=(上眼皮角, 下眼皮角); eyes: 'happy'|'shut'; look: 眼珠 (右, 上)"""
-        k = s.k; s.P = dict(pos=A(*pos), yaw=yaw, lean=lean, squash=squash); hz, nz = k['hip'], k['neck']; br = .006 * np.sin(t * 2.4 + (0 if s.son else 1.3)); ph = 0 if s.son else 1.7
+        k = s.k; rz = .115 * tip; pos = A(*pos) + A(0, 0, rz); s.P = dict(pos=pos, yaw=yaw, lean=lean, squash=squash); hz, nz = k['hip'], k['neck']; br = .006 * np.sin(t * 2.4 + (0 if s.son else 1.3)); ph = 0 if s.son else 1.7
         Rb = rot(yaw, 0, 0); Rl = rot(0, 0, lean); sq = squash
         def body(p):
             q = p.copy(); z = p[..., 2]; w = smooth(hz + .04, max(hz * .25, .02), z); r = p[..., 0] > 0
-            for i, m in ((0, ~r), (1, r)): q[..., 1] += w * m * feet[i][0]; q[..., 2] += w * m * feet[i][1]
+            for i, m in ((0, ~r), (1, r)): q[..., 1] += w * m * feet[i][0]; q[..., 2] += w * m * feet[i][1]; q[..., 0] += w * m * (feet[i][2] if len(feet[i]) > 2 else 0)
+            if rz: q[..., 2] -= rz * smooth(hz * .55, .05, z) * smooth(.045, -.10, p[..., 1])
             up = smooth(hz, nz, z); q[..., 0] = q[..., 0] * (1 + br * up + sq * .5) + twist[0] * up ** 2; q[..., 1] = q[..., 1] * (1 + br * 2 * up + sq * .5) + twist[1] * up ** 2; q[..., 2] = q[..., 2] * (1 - sq); return q
         def world(p): return (p @ Rl.T) @ Rb.T + A(*pos)
         s.world, s.body = world, body; Rh = rot(hy, hp, ht); hc = A(twist[0], twist[1] - .02, k['head'] * (1 - sq) + br) + A(*hoff); hs = k['hs']
@@ -162,12 +200,14 @@ class Cat:
             H = S + A(q * .055, -.03, -L * .96) if H is None else A(*H); D = H - S; dl = np.linalg.norm(D); bend = np.sqrt(max(L * L - dl * dl, 0)) * .55; hint = A(q * .75, .25, -.75); hint = norm(hint - (hint @ D) / max(dl * dl, 1e-6) * D); C = (S + H) / 2 + hint * bend * 1.25
             def arm(p):
                 u = np.clip(-p[..., 2] / L, -.12, 1.0); c, d = bez(S, C, H, u); T = norm(d); a = norm(np.cross(T, A(0, 1., .15))); b = np.cross(T, a); ex = (-p[..., 2] - u * L); return c - a * p[..., 0:1] * 1 + b * -p[..., 1:2] + T * ex[..., None]
-            P.append(arm(s.As[i])); s.V['arm%d' % i] = arm(s.av); s.hand.append(world(H)); 
+            P.append(arm(s.As[i])); s.V['arm%d' % i] = arm(s.av)
+            if s.Cs is not None: s.V['sl%d' % i] = arm(s.slv); s.V['_s%d' % i] = arm(s.Ss)
+            s.hand.append(world(H))
         tb = A(.02, k['belly'] * .72, hz + .07); sw = .16 * np.sin(t * 1.9 + ph) + tail; side = 1 if s.son else -1; tl = s.tl; C = tb + A(side * .30 * tl / .5, .22, -.05); H = tb + A(side * (.36 + sw) * tl / .5 * .95, .16, tl * .62 + .08 * np.sin(t * 2.6 + ph))
         def tailf(p): u = np.clip(-p[..., 2] / tl, 0, 1); c, d = bez(tb, C, H, u); T = norm(d); a = norm(np.cross(T, A(0, 1., 0))); b = np.cross(T, a); return c + a * p[..., 0:1] + b * p[..., 1:2] + T * (-p[..., 2] - u * tl)[..., None]
         P.append(tailf(s.Ts)); s.V['tail'] = tailf(s.tv); s.V['head'] = head(s.hv); s.V['body'] = body(s.bv)
         # ---- 眼睛
-        up, lo = lid or ((.40, -.5) if s.son else (1.0, -.72)); per = 3.1 if s.son else 2.6; tt = (t + ph) % per; bk = 0 if (noblink or eyes) else max(0, 1 - abs(tt - .09) / .09)
+        up, lo = lid or ((.40, -.5) if s.son else (.74, -.62) if s.kind == 'mama' else (1.0, -.72)); per = 3.1 if s.son else 2.6; tt = (t + ph) % per; bk = 0 if (noblink or eyes) else max(0, 1 - abs(tt - .09) / .09)
         if eyes == 'happy': up = lo = .62; 
         if eyes == 'shut': up = lo = -.42
         up = up + (-.40 - up) * bk; lo = lo + (-.40 - lo) * bk; E = k['eye']; LS = []; s.eyeV = []
@@ -179,6 +219,7 @@ class Cat:
                 ed = up if l == 0 else lo; far = 1.75 if l == 0 else -1.75; aa = ed + (far - ed) * np.linspace(0, 1, s.na); s.V['lid%d' % (e * 2 + l)] = head(pt(np.tile(s.B0, s.na), np.repeat(aa, s.nl), E * 1.055)); s.V['lin%d' % (e * 2 + l)] = head(tube(pt(s.B0 * .97, np.full(s.nl, ed), E * 1.075), E * ((.085 if eyes else .055) if l == 0 else .03) * (np.cos(s.B0) ** .5 * .8 + .2), 6))
                 b = s.lb[e, l]; a = ed + (far - ed) * (.045 + .955 * s.ls[e, l]); r0 = pt(b, a, E * 1.05); r1 = pt(b * 1.04, a + (.42 if l == 0 else -.42), E * 1.05 + .062); d = ST[None, :, None]; LS.append(r0[:, None] + (r1 - r0 + s.lj[e, l])[:, None] * d * np.minimum(1, .35 + 3 * s.ls[e, l])[:, None, None])
         P.append(head(np.concatenate(LS)))
+        if s.Cs is not None: P += [body(s.Cs), s.V.pop('_s0'), s.V.pop('_s1')]; s.V['cl'] = body(s.clv); s.V['btn'] = body(s.btv); s.V['prl'] = body(s.prv)
         # ---- 鼻子嘴巴
         x = np.linspace(-1, 1, 31); ax = np.abs(x); m0 = -.345
         if smile >= 0: X = x * (.15 + .07 * smile); Z = m0 - .035 * np.sin(np.pi * np.minimum(ax * 1.35, 1)) + smile * .06 * smooth(.45, 1, ax)
@@ -189,7 +230,7 @@ class Cat:
         s.H = world(s.H); s.W2 = world(s.W2)
         for q in s.V: s.V[q] = world(s.V[q])
         Rw = Rb @ Rl; hc2 = world(hc[None])[0]; Rh2 = Rw @ Rh; bc = world(body(A([0, 0, hz + (nz - hz) * .3], [0, .01, hz + (nz - hz) * .74]) if False else body(np.array([[0, 0, hz + (nz - hz) * .3], [0, .01, hz + (nz - hz) * .74]]))))
-        def sdf(p): return smin(ell((p - hc2) @ Rh2, (0, -.05 * hs, -.05 * hs), A(1.12, .95, .86) * hs), smin(ell((p - bc[0]) @ Rw, (0, 0, 0), A(k['belly'], k['belly'] * .92, (nz - hz) * .5)), ell((p - bc[1]) @ Rw, (0, 0, 0), A(k['chest'], k['chest'] * .88, (nz - hz) * .42)), .1), .05)
+        def sdf(p): return smin(ell((p - hc2) @ Rh2, (0, -.05 * hs, -.05 * hs), A(1.12, .95, .86) * hs), smin(ell((p - bc[0]) @ Rw, (0, 0, 0), A(k['belly'], k['belly'] * .92, (nz - hz) * .5) + (0 if s.Cs is None else .05 if s.son else .03)), ell((p - bc[1]) @ Rw, (0, 0, 0), A(k['chest'], k['chest'] * .88, (nz - hz) * .42)), .1), .05)
         s.sdf = sdf; s.hc2 = hc2; return s
     def push(s, f, share, soft=.05, fur=.022, keep=()):
         """被另一只猫 (距离场 f) 顶住: 陷进去的部分推出来, 边上的肉鼓起来 -> 脸挤扁, 不穿插"""
@@ -202,6 +243,7 @@ class Cat:
             if q[:3] not in keep: s.V[q] = go(s.V[q])
     def commit(s):
         s.hair.set(s.H); s.wh.set(s.W2); V = s.V; s.skinH.set(V['head']); s.skinB.set(V['body']); s.skinT.set(V['tail']); s.nose.set(V['nose']); s.mline.set(V['mline']); s.mstem.set(V['mstem']); s.mo.set(V['mo']); s.tg.set(V['tg'])
+        if s.Cs is not None: s.cl.set(V['cl']); s.bt.set(V['btn']); s.pr.set(V['prl']); [s.sl[i].set(V['sl%d' % i]) for i in (0, 1)]
         for i in (0, 1): s.ears[i].set(V['ear%d' % i]); s.skinA[i].set(V['arm%d' % i]); s.eyeb[i].set(V['eye%d' % i])
         for i in range(4): s.lids[i].set(V['lid%d' % i]); s.liner[i].set(V['lin%d' % i]); s.gl[i].set(V['gl%d' % i])
 # ---------------------------------------------------------------- 舞台
