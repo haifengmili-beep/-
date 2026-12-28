@@ -79,7 +79,7 @@ def market(t):
         go = lambda q: (lerp(-.32, .08, seg(q, 3.2, 3.95)), lerp(.03, .29, seg(q, 3.2, 3.95))); up = win(t, 3.65, 4.15, 4.4, 5.05); bk = seg(t, 5.05, 5.5); sd = win(t, 1.9, 2.1, 3.3, 3.6); gx, gy = go(t); sl = .13 * up; sy = .30 * up; sp = (gx, gy, bs)
         s.update(pos=sp, lean=sl + .010 * ss * am, yaw=sy, feet=gait(d, .30, .07, am) if t < 1.4 else steps(go, t, 3.2, 3.95, 4, 1, .06, sy), look=(.80 * sd + .55 * up - .1 * bk, -.45 * sd + .60 * up - .35 * win(t, 4.6, 4.9, 5.3, 5.5)), hy=.18 * sd + .12 * up, hp=-.14 * up + .04 * sd); s['mouth'] = .75 * win(t, 2.75, 2.9, 3.15, 3.3); s['smile'] = -1 + .5 * (s['mouth'] > 0)
         if 2.8 < t < 3.2: s['eyes'] = 'shut'
-        p1 = seg(t, 4.35, 4.95); top = (.79, .33, 1.66); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); arm = ARM(ss * am); pk = arm[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (arm[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
+        p1 = seg(t, 4.35, 4.95); top = (.79, .33, 1.66); low = (.74, -.20, 1.08); w = A(*mixp(top, low, p1)) + A(.03, -.08, .0) * sin(pi * p1); arm = ARM(ss * am); pk = arm[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (arm[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
         P['hero'] = (seg(t, 4.17, 4.32), p1, seg(t, 4.85, 5.05)); z = 1.03 + .09 * seg(t, .9, 2.4); cy = .016 * seg(t, .9, 2.4); cx = .038 * seg(t, .9, 2.4)
     elif t < C2:
         k = t - C1; q = sin(t * 6); m.update(pos=(-.25, -.06, .006 * abs(q)), yaw=.12, hy=.24, hp=-.22 + .22 * seg(t, 7.6, 7.8), ht=.08 + .15 * seg(t, 7.5, 7.8) + .025 * q, look=(.40, .60), mouth=.30 + .25 * sin(t * 8), hands=((-.19, -.445, .56), (.19, -.445, .55)), hoff=(.035 * seg(t, 7.5, 7.8), 0, 0))
@@ -151,7 +151,7 @@ def main():
         for g in G.values(): put(g, (0, 0, -50))
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
         if 'hero' in P and t >= 4.17:
-            g1, p1, g2 = P['hero']; a = A(.865, .3975, 1.587); h = son.hand[1] + A(.02, lerp(.0, -.05, p1), lerp(-.08, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.5708, -.15, seg(p1, .1, .7)), M['yaw'], g2)
+            g1, p1, g2 = P['hero']; a = A(.865, .3975, 1.587); h = son.hand[1] + A(.02, lerp(.0, -.05, p1), lerp(-.08, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2) + A(.02, -.08, 0) * win(t, 4.5, 4.75, 4.9, 5.1); ry = lerp(lerp(-1.5708, -.15, seg(p1, .1, .7)), M['yaw'], g2)
             shade(lerp(.42, 1, seg(t, 4.35, 4.85))); put(G['hero'], p, (-.08 * g1, .06 * sin(t * 9) * g1 * (1 - g2), ry), .96)
         if 'hug' in P:
             for n, x, y, zz, r in (('h0', -.150, -.330, .47, -.22), ('h1', .150, -.330, .47, .22), ('h2', 0, -.395, .44, .03)): put(G[n], w3(mom, (x, y, zz)), (-.10, r + .03 * sin(t * 6), M['yaw']))
