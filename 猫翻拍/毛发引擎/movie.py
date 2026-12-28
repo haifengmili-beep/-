@@ -117,6 +117,10 @@ def group(ds):
 def props():
     G = {}; mk = lambda i, sc=1.: obj(bagmesh(tmat(label(*SN[i], 600, 800), rough=.28, spec=.6, coat=.35)), (0, 0, 0), 0, sc)
     G['hero'] = group([mk(1, 1.0)]); G['h0'], G['h1'], G['h2'] = group([mk(2, .95)]), group([mk(1, .95)]), group([mk(0, 1.05)])
+    m = G['hero'].children[0].data.materials[0]; hb = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); dim = m.node_tree.nodes.new('ShaderNodeHueSaturation'); lk = hb.inputs['Base Color'].links[0]
+    m.node_tree.links.new(lk.from_socket, dim.inputs['Color']); m.node_tree.links.new(dim.outputs[0], hb.inputs['Base Color'])
+    def shade(k): dim.inputs['Value'].default_value = k; hb.inputs['Coat Weight'].default_value = .35 * k ** 3; hb.inputs['Specular IOR Level'].default_value = .6 * k ** 3   # 还在货架里时压暗, 跟背景里的一样
+    G['_shade'] = shade
     # 四个大购物袋: 0/1 手提白袋 (前), 2/3 红袋和牛皮纸色袋 (后), 提手高 .50
     def cov(bg, fg): im = Image.new('RGB', (700, 760), bg); d = ImageDraw.Draw(im); d.text((350, 330), '喵喵', font=F(200), fill=fg, anchor='mm'); d.text((350, 530), '超市', font=F(160), fill=fg, anchor='mm'); return im
     for b, (bg, fg, w, h) in enumerate((((250, 248, 242), (206, 34, 44), .37, .37), ((250, 248, 242), (206, 34, 44), .37, .37), ((214, 44, 50), (255, 250, 240), .33, .39), ((226, 178, 116), (120, 50, 30), .33, .39))):
@@ -138,6 +142,7 @@ def main():
     if os.environ.get('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['TH'])
     mk = True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
     fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.7, .66, .60), rough=.6)); fl.o.is_shadow_catcher = True; world((1, 1, 1), 1); key = area((-2.0, -3.4, 3.4), (0, 0, .9), 1.7, 200); rim = area((2.3, 2.2, 2.7), (0, 0, 1.2), 1.3, 120); rim2 = area((-2.3, 2.2, 2.7), (0, 0, 1.2), 1.0, 90)
+    shade = G.pop('_shade', None)
     for i, t in ts:
         f = f'{out}/c_{i:05d}.png' if mode == 'frames' else f'{out}/c_{i}.png'
         if os.path.exists(f) and os.path.exists(f[:-3] + 'json'): continue
@@ -147,7 +152,7 @@ def main():
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
         if 'hero' in P and t >= 4.17:
             g1, p1, g2 = P['hero']; a = A(.865, .3975, 1.587); h = son.hand[1] + A(.02, lerp(.0, -.05, p1), lerp(-.08, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.5708, -.15, seg(p1, .1, .7)), M['yaw'], g2)
-            put(G['hero'], p, (-.08, .06 * sin(t * 9) * g1 * (1 - g2), ry), .96)
+            shade(lerp(.42, 1, seg(t, 4.35, 4.85))); put(G['hero'], p, (-.08 * g1, .06 * sin(t * 9) * g1 * (1 - g2), ry), .96)
         if 'hug' in P:
             for n, x, y, zz, r in (('h0', -.150, -.330, .47, -.22), ('h1', .150, -.330, .47, .22), ('h2', 0, -.395, .44, .03)): put(G[n], w3(mom, (x, y, zz)), (-.10, r + .03 * sin(t * 6), M['yaw']))
         if 'bags' in P:
