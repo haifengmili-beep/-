@@ -64,6 +64,7 @@ function aim(c, lt, gt, i, w = W, h = H) { const p = w / c.w, d = h / p / 2 / Ma
 // ---------------- 小图 (开场前渲好, 透明底)
 const pic = {};
 function portrait(id, setup, cy, size) { reset(); world(''); sky.visible = sparkle.visible = petals.visible = false; setup(); renderer.setSize(420, 420, false); renderer.setClearColor(0, 0); camera.aspect = 1; const d = size / 2 / Math.tan(Math.PI / 12); camera.position.set(0, cy + 0.1, d); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); renderer.render(scene, camera); const c = document.createElement('canvas'); c.width = c.height = 420; c.getContext('2d').drawImage(renderer.domElement, 0, 0); pic[id] = c; sky.visible = sparkle.visible = petals.visible = true; }
+portrait('dog', () => { dog.place(0, -0.4, 0); dog.update(1, { look: 0, eyes: 'wide', brow: 'up', tilt: 0.16 }); }, 1.42, 2.3);
 portrait('bear', () => put(P.bear, 0, 0, 0, 1, -0.2), 0.43, 1.05);
 portrait('duck', () => put(P.duck, 0, 0, 0, 1, -0.45), 0.32, 0.9);
 portrait('bunny', () => put(P.bunny, 0, 0, 0, 1, -0.2), 0.5, 1.2);
@@ -82,7 +83,7 @@ function setup(name, lt, dur, gt, sh) {
   reset(); const b = i => sh.beats[i] ?? 99, k = i => sh.caps[i] ?? 99;
   switch (name) {
     case 'run': {   // 叼着磨牙棒满屋转
-      living(gt, { cz: -2.75, wx: -0.7 }); warm(); const th = -1.35 + 1.62 * Math.max(0, lt - 0.7) + 0.5 * Math.min(lt, 0.7), x = 1.02 * Math.sin(th), z = 0.1 - 0.95 * Math.cos(th), hd = Math.atan2(1.02 * Math.cos(th), 0.95 * Math.sin(th));
+      living(gt, { cz: -2.75, wx: -0.7 }); warm(); const th = 1.2 + 1.62 * Math.max(0, lt - 0.7) + 0.5 * Math.min(lt, 0.7), x = 1.02 * Math.sin(th), z = 0.1 - 0.95 * Math.cos(th), hd = Math.atan2(1.02 * Math.cos(th), 0.95 * Math.sin(th));
       const w = Math.atan2(Math.sin(hd), Math.cos(hd)), see = Math.abs(w) < 2.1 ? 1 : 0; const st = seg(lt, 0, 0.8), X = lerp(0.05, x, st), Z = lerp(0.35, z, st), rr = lerp(0.25, w, st);
       dog.place(X, Z, rr, 0.98); dog.update(gt, { walk: 1, up: 0.05 + 0.04 * Math.abs(Math.sin(gt * 8.5)), yaw: see * clamp(-rr * 0.42, -0.6, 0.6), look: 0.8 * Math.sin(lt * 3), eyes: 'wide', brow: 'up', wag: 1.6, wagAmp: 0.7, mouth: 'none', open: 0.32, tilt: 0.05 * Math.sin(gt * 4) }); held(P.chew, dog, { s: 1.05 });
       L(() => { if (lt < b(1) - 0.05) title(['狗狗为什么', '爱*埋东西*？'], lt + 0.5, 270, 146); else title(['*不吃，先藏？*'], lt - b(1), 310, 150); }); return cam(0, 4.1, { z: 0.1, el: 0.17, py: 1330 });
@@ -208,6 +209,7 @@ const arrow = (pts, col, lw = 15) => { ctx.strokeStyle = ctx.fillStyle = col; ct
 function tips(lt, gt, sh) {   // 示意图三格
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff3dc'); g.addColorStop(1, '#ffe6d2'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); for (let q = 0; q < 26; q++) { ctx.fillStyle = ['#ffd9c0', '#ffe9b0', '#d9ecff', '#dff3da'][q % 4]; ctx.beginPath(); ctx.arc((q * 263) % 1080, ((q * 397 - gt * 30) % 1960 + 1960) % 1960 - 20, 16 + (q % 4) * 9, 0, 7); ctx.fill(); }
   title(['想让它*少埋*？'], lt + 0.1, 225, 130);
+  { const B1 = sh.beats[1] - 0.12, z = back(clamp((lt + 0.2) / 0.4)) * (1 - seg(lt, B1 - 0.05, B1 + 0.2)); if (z > 0.01) { ctx.fillStyle = '#ffd9c0'; ctx.beginPath(); ctx.arc(W / 2, 850, 370 * z, 0, 7); ctx.fill(); img('dog', W / 2, 850 + 10 * Math.sin(gt * 4), 700 * z, 0.06 * Math.sin(gt * 3)); } }
   const card = (j, c, s, f) => { const a = lt - sh.beats[j + 1] + 0.12, w = 900, h = 312, y = 490 + j * 340; if (a < 0) return; const z = back(clamp(a / 0.4)); ctx.save(); ctx.translate(W / 2, y + 4 * Math.sin(gt * 1.8 + j)); ctx.scale(z, z); ctx.fillStyle = 'rgba(75,37,80,0.14)'; rclip(-w / 2, -h / 2 + 12, w, h, 52); ctx.fill(); ctx.fillStyle = '#fff'; rclip(-w / 2, -h / 2, w, h, 52); ctx.fill(); ctx.fillStyle = c; rclip(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32, 40); ctx.fill(); f(a); txt(s, 0, 104, 58, INK); ctx.restore(); };
   card(0, '#cfe6ff', '一次给 1–2 个', a => { [['bear', -120], ['cookie', 120]].forEach(([p, x], i) => { const z = back(clamp((a - 0.2 - i * 0.2) / 0.35)); img(p, x, -38 + 6 * Math.sin(gt * 3 + i), 190 * z + 0.01, 0.08 * Math.sin(gt * 3 + i)); }); });
   card(1, '#ffe2b8', '玩具每周轮换', a => { const n = Math.floor(a / 0.75) % 3, u = (a / 0.75) % 1, ids = ['duck', 'bunny', 'ball']; ctx.fillStyle = '#fff'; rclip(-280, -118, 176, 164, 22); ctx.fill(); ctx.fillStyle = PK; rclip(-280, -118, 176, 46, [22, 22, 0, 0]); ctx.fill(); for (let i = 0; i < 14; i++) { ctx.fillStyle = Math.floor(i / 7) === n % 2 ? '#ff9ec0' : '#e4dbe6'; rclip(-268 + (i % 7) * 23, -52 + Math.floor(i / 7) * 42, 17, 28, 5); ctx.fill(); } arrow([[-74, -36], [-10, -36]], '#f29a2e'); const z = back(clamp(u / 0.35)); img(ids[n], 100, -38, 190 * z + 0.01); ctx.strokeStyle = '#f29a2e'; ctx.lineWidth = 12; for (let i = 0; i < 2; i++) { ctx.beginPath(); const s = gt * 2.4 + i * Math.PI; ctx.arc(100, -38, 112, s, s + 1.9); ctx.stroke(); } });
