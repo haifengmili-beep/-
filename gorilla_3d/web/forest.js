@@ -1,6 +1,7 @@
 // 维龙加火山的高山雨林: 竹林、蕨类、苔藓树、晨雾、远处火山. 植物全部实例化, 会随风轻摆
 import { THREE, V, clamp, smooth, lerp, rng, std, mesh, group, ball, cyl, canvasTex, blob, glowTex, halo, snow, sky, taper } from './lib.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lightHair } from './hair.js';
 let ENV; export const setEnv = e => { ENV = e; };
 const WIND = { value: 0 }, SHAKE = { value: 0 };
 // 顶点随风摆: 按模型空间高度加位移
@@ -25,7 +26,7 @@ export const PRE = {
 export function volcano(h, r, c, x, y, z) { const g = blob((u, o) => { const k = clamp((u.y + 1) / 2), a = Math.atan2(u.x, u.z), q = Math.pow(1 - k, 1.5) * r + r * 0.1, e = Math.min(1, Math.hypot(u.x, u.z) * 3); o.set(Math.sin(a) * q * e * (1 + 0.05 * Math.sin(a * 7)), k * h - (k > 0.985 ? h * 0.05 : 0), Math.cos(a) * q * e); }, 24); const m = mesh(g, new THREE.MeshBasicMaterial({ color: c, fog: false }), x, y, z, false); return m; }
 const base = (pre) => { const p = typeof pre === 'string' ? PRE[pre] : pre, s = new THREE.Scene(), ticks = []; s.environment = ENV; s.environmentIntensity = 0.32; s.fog = new THREE.Fog(p.fog[0], p.fog[1], p.fog[2]); const sk = sky(p.top, p.bot); s.add(sk);
   const l = new THREE.DirectionalLight(p.sun[0], p.sun[1]); l.position.set(...p.sun[2]); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 30 }); l.shadow.normalBias = 0.03; l.shadow.bias = -0.0005; l.shadow.radius = 4; const f = new THREE.DirectionalLight(p.fill[0], p.fill[1]); f.position.set(...p.fill[2]); const hm = new THREE.HemisphereLight(...p.hemi); s.add(l, l.target, f, hm);
-  const W = { scene: s, sun: l, fill: f, hemi: hm, ticks, add(...o) { for (const x of o) { s.add(x); x.traverse?.(c => { if (c.userData?.tick) ticks.push(c.userData.tick); }); } return o[0]; }, tick(t, shake = 0) { WIND.value = t; SHAKE.value = shake; ticks.forEach(q => q(t)); } }; return W; };
+  const W = { scene: s, sun: l, fill: f, hemi: hm, ticks, add(...o) { for (const x of o) { s.add(x); x.traverse?.(c => { if (c.userData?.tick) ticks.push(c.userData.tick); }); } return o[0]; }, tick(t, shake = 0) { WIND.value = t; SHAKE.value = shake; ticks.forEach(q => q(t)); lightHair(W, t); } }; return W; };
 const mistM = {}; const mist = (c, s, x, y, z, o, sp, seed) => { const m = new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, opacity: o, depthWrite: false, fog: false }), p = new THREE.Sprite(m); p.scale.set(s * 2.2, s * 0.75, 1); p.userData.tick = t => { p.position.set(x + 0.9 * Math.sin(t * sp + seed), y + 0.12 * Math.sin(t * 0.5 + seed * 2), z); m.opacity = o * (0.8 + 0.2 * Math.sin(t * 0.7 + seed * 3)); }; return p; };
 /** o: pre, seed, clear(空地半径), bamboo, back, fern, trees, vol, mist, near(前景蕨叶) */
 export function forest(o = {}) {

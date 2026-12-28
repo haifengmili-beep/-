@@ -35,6 +35,7 @@ function serve() {
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
   if (mode === 'lineup') { const u = await page.evaluate(() => window.lineup()); fs.writeFileSync(path.join(ROOT, 'output', '_lineup.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
+  else if (mode === 'portrait') { for (const a of args) { const [f, k, o] = a.split('|'); const u = await page.evaluate(([k, o]) => window.portrait(k, o), [k, JSON.parse(o || '{}')]); fs.writeFileSync(path.join(ROOT, 'output', f), Buffer.from(u.split(',')[1], 'base64')); } }
   else if (mode === 'cover') { const u = await page.evaluate(() => window.renderCover()); fs.writeFileSync(path.join(ROOT, 'output', 'cover.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
   else if (mode === 'coverv') { const u = await page.evaluate(() => window.renderCoverV()); fs.writeFileSync(path.join(ROOT, 'output', 'cover_3x4.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
   else if (mode === 'preview') {
