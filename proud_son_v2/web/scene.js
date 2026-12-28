@@ -3,6 +3,7 @@ import { THREE, clamp, smooth, lerp, back, seg, rng, group, ball, cyl, rbox, mes
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { W, H, renderer, camera, scene, composer, out, ctx, hemi, sun, amb, gradeU } from './engine.js';
 import { makeTabby } from './tabby.js';
+import { makeSquish } from './squish.js';
 { const f = new FontFace('Title', 'url(/web/title.woff2)'); await f.load(); document.fonts.add(f); }
 const L = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o }), B = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, ...o }), F = 'Title, "Noto Color Emoji", sans-serif', CUT = 11, WALK = 0.9;
 const win = (t, a, b, c, d) => seg(t, a, b) * (1 - seg(t, c, d));
@@ -47,6 +48,7 @@ const fl = plane(X1 - X0, LEN, L('#fff', { map: tile, transparent: true, opacity
 hemi.color.set('#ffffff'); hemi.groundColor.set('#c3cdf0'); hemi.intensity = 1.55; amb.intensity = 0.68; sun.color.set('#fff3dc'); sun.intensity = 2.0; sun.shadow.normalBias = 0.07;
 // ------------------------------------------------------------------ 演员
 const son = makeTabby('son', { W: 1.12, glove: 0.86, seed: 5, tailL: true }), mom = makeTabby('mom', { W: 1, seed: 9 }), SS1 = 1.06, MS = 0.88; scene.add(son.root, mom.root); son.root.scale.setScalar(SS1); mom.root.scale.setScalar(MS);
+const squish = makeSquish(son, mom);
 const npc = [['grey', 2.7, 0.5], ['ginger', -2.1, -6.5], ['calico', 2.75, -10], ['grey', -2.0, -16], ['ginger', 2.7, -20]].map(([k, x, z], i) => { const c = makeTabby(k, { seed: 20 + i * 3 }); c.root.scale.setScalar(0.74); furDense(c.root, 0.6); scene.add(c.root); const b = group(rbox(0.5, 0.66, 0.3, L(['#ff7d9c', '#5aa8f2', '#69c46d', '#b98cf0', '#ffcb45'][i]), 0, 0.4, 0, 0.09), rbox(0.3, 0.05, 0.05, L('#39406b'), 0, 1.0, 0, 0.02), rbox(0.03, 0.3, 0.03, L('#6d7898'), -0.12, 0.86, 0, 0.01), rbox(0.03, 0.3, 0.03, L('#6d7898'), 0.12, 0.86, 0, 0.01)); b.position.set(x + (x > 0 ? -0.62 : 0.62) * -1, 0, z + 0.1); scene.add(b); return { c, x, z, i }; });
 const hearts = Array.from({ length: 9 }, (_, i) => { const t = canvasTex(128, 128, g => { g.font = '96px "Noto Color Emoji"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['💕', '💗', '💖'][i % 3], 64, 70); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false })); s.renderOrder = 9; scene.add(s); return s; });
 const talk = t => 0.25 + 0.75 * Math.abs(Math.sin(t * 9.5) * Math.cos(t * 3.7 + 0.6));
@@ -54,7 +56,7 @@ let dense = 0;
 function play(t) {
   const dn = t > 8.8 ? 1.6 : 1; if (dn !== dense) { dense = dn; furDense(son.root, dn); furDense(mom.root, dn); }
   const z = t * WALK, st = t * 2, B2 = t >= CUT, sw = Math.sin(st * Math.PI), bob = 0.05 * Math.abs(Math.cos(st * Math.PI)), hug = B2 ? 0 : seg(t, 8.95, 9.5);
-  son.root.position.set(-0.6, 0, z); mom.root.position.set(B2 ? 0.66 : lerp(lerp(0.58, 0.68, seg(t, 6.8, 7.5)), 0.54, hug), 0, z + 0.32);
+  son.root.position.set(-0.6, 0, z); mom.root.position.set(B2 ? 0.66 : lerp(lerp(0.58, 0.68, seg(t, 6.8, 7.5)), 0.54, hug), 0, z + 0.16);
   const s = { steps: st, stride: 0.48, hop: bob, lean: 0.03 * sw, tilt: -0.03 * sw, pout: 1, lid: 0.42, cross: 0.35 }, m = { steps: st + 0.12, stride: 0.48, hop: bob * 1.2, lean: -0.04 * sw };
   // 抱臂: 高冷招牌动作
   const fold = B2 ? 1 : win(t, 1.3, 1.7, 8.7, 9.1); s.pose = [[-1.3, 0, 0.72, fold], [-1.02, 0, -0.72, fold]]; s.armS = 0.42;
@@ -62,20 +64,25 @@ function play(t) {
     const nz = win(t, -1, 0.4, 3.9, 4.4), rub = 0.05 * Math.sin(t * 5), push = nz * (0.5 + 0.5 * Math.sin(t * 5));
     m.eyes = t < 4.1 ? 'happy' : 'open'; m.mouth = t < 1.3 ? 0.6 + 0.3 * Math.sin(t * 9) : 0; m.tilt = (0.3 + rub) * nz; m.yaw = -0.3 * nz; m.hx = (-0.12 - 0.05 * push) * nz; m.hy = rub * nz; m.lean += 0.06 * nz;
     s.sqx = -0.02 * push; s.tilt += 0.06 * nz * (0.6 + 0.4 * push); s.hx = -0.03 * push;
-    if (t > 1.4 && t < 3) { s.eyes = 'shut'; s.pitch = -0.13 * win(t, 1.4, 1.8, 2.7, 3); }
-    const side = win(t, 3.05, 3.25, 5.0, 5.3); s.look = side; s.yaw = -0.14 * side; s.browR = side; s.lid = 0.42 - 0.06 * side;
+    // 一被贴就翻白眼: 眼珠从妈妈那边往上翻, 露着眼白停在上面
+    const roll = (a, b, c, d) => { const on = win(t, a, a + 0.3, c, d), an = Math.PI * lerp(0.12, 0.72, seg(t, a, b)); s.look = (s.look ?? 0) + on * Math.cos(an) * 0.95; s.lookY = (s.lookY ?? 0) + on * (2.1 * Math.sin(an) + 0.12 * Math.sin(t * 6)); s.lid -= 0.2 * on; s.pitch = (s.pitch ?? 0) - 0.07 * on; s.noBlink = s.noBlink || on > 0.02; };
+    roll(0.15, 1.5, 2.7, 3.0);
+    const side = win(t, 3.05, 3.25, 5.0, 5.3); s.look = (s.look ?? 0) + side; s.yaw = -0.14 * side; s.browR = side; s.lid = 0.42 - 0.06 * side;
     const up = win(t, 4.2, 4.7, 8.8, 9.1); m.yaw -= 0.42 * up; m.pitch = -0.14 * up; m.tilt += 0.1 * up * Math.sin(t * 6); m.wide = up; m.browUp = up; if (t > 4.9 && t < 8.7) m.mouth = talk(t) * (t < 6.9 || t > 7.2 ? 1 : 0.3);
     const paw = win(t, 5.0, 5.35, 6.7, 7.0); m.lean += 0.07 * paw;
     m.pose = [[0, 0.55, -1.62 + 0.14 * Math.sin(t * 14) * seg(t, 5.3, 5.5), paw], [-1.5, 0, 0.35 + 0.25 * Math.sin(t * 8), win(t, 5.4, 5.7, 8.5, 8.8)]]; m.armS = 0.3 * paw;
     if (t > 5.6 && t < 6.05) s.eyes = 'shut'; if (t > 6.05) s.lid = 0.5;
     const sg = win(t, 7.05, 7.4, 8.3, 8.6); s.mouth = 0.95 * sg; s.round = 1; s.pitch = (s.pitch ?? 0) - 0.17 * sg; s.lid += 0.12 * sg; if (t > 7.55 && t < 8.2) s.eyes = 'shut'; s.hy = 0.05 * sg - 0.05 * win(t, 8.4, 8.7, 9, 9.3); s.cross *= 1 - 0.8 * sg;
-    if (hug > 0) { const r2 = Math.sin((t - 9) * 7.5); m.eyes = t > 9.5 ? 'happy' : 'open'; m.mouth = 0; m.yaw = -0.28 * hug; m.pitch = 0; m.tilt = (0.34 + 0.06 * r2) * hug; m.hx = (-0.2 - 0.04 * r2) * hug; m.hy = 0.04 * r2 * hug; m.pose = [[0, 0.75, -1.5 + 0.06 * r2, hug], [-1.35, 0, -1.0 + 0.06 * r2, hug]]; m.armS = 0.75 * hug; s.lid = 0.46 + 0.08 * hug; s.tilt = (0.1 + 0.03 * r2) * hug; s.hx = (-0.05 - 0.03 * r2) * hug; s.sqx = -0.035 * hug * (1 + 0.5 * r2); s.look = 0.1 * hug; }
+    if (hug > 0) { const r2 = Math.sin((t - 9) * 7.5); m.eyes = t > 9.5 ? 'happy' : 'open'; m.mouth = 0; m.yaw = -0.28 * hug; m.pitch = 0; m.tilt = (0.34 + 0.06 * r2) * hug; m.hx = (-0.2 - 0.04 * r2) * hug; m.hy = 0.04 * r2 * hug; m.pose = [[0, 0.75, -1.5 + 0.06 * r2, hug], [-1.35, 0, -1.0 + 0.06 * r2, hug]]; m.armS = 0.75 * hug; s.lid = 0.46 + 0.08 * hug; s.tilt = (0.1 + 0.03 * r2) * hug; s.hx = (-0.05 - 0.03 * r2) * hug; s.sqx = -0.035 * hug * (1 + 0.5 * r2); roll(9.4, 10.6, 11.2, 11.5); }
   } else {
     m.eyes = 'happy'; m.mouth = 0.55 + 0.35 * Math.sin(t * 9); m.tilt = 0.08 + 0.08 * Math.sin(t * Math.PI * 2); m.yaw = -0.12; m.hop = 0.09 * Math.abs(Math.sin(t * Math.PI * 2)); m.pose = [[0, 0.3, -0.9 + 0.3 * Math.sin(t * Math.PI * 4), 0.8], null];
     // 12.3 斜眼瞟妈妈 -> 12.95 眼珠从妈妈那边往上翻一圈 (白眼) -> 13.5 扭头不理
     const gl = seg(t, 12.3, 12.5), ro = seg(t, 12.95, 13.5), aw = seg(t, 13.3, 13.65), an = Math.PI * ro; s.pout = 1; s.look = gl * Math.cos(an) * 1.05; s.lookY = 2.3 * Math.sin(an) + 0.9 * seg(t, 13.4, 13.5); s.lid = 0.42 + 0.06 * gl - 0.26 * win(t, 12.9, 13.05, 13.45, 13.65); s.cross = 0.35 + 0.55 * gl; s.yaw = 0.05 * gl * (1 - ro) - 0.3 * aw; s.pitch = -0.1 * ro; s.tilt += -0.05 * gl * (1 - ro) + 0.07 * aw; s.noBlink = t > 12.2; s.earBack = 0.7 * gl; s.browR = 0.5 * gl * (1 - ro);
   }
   son.act(t, s); mom.act(t, m);
+  // 贴多紧: 蹭脸时一下一下往里压, 抱的时候压得最深, 其它时候轻轻挨着
+  const press = B2 ? 0.22 + 0.04 * Math.sin(t * Math.PI * 2) : lerp(lerp(0.17, 0.4 + 0.08 * Math.sin(t * 5), win(t, -1, 0.4, 3.9, 4.4)), 0.54 + 0.06 * Math.sin((t - 9) * 7.5), hug);
+  squish(press, { armR: [0, 1].map(i => 1 - (m.pose?.[i]?.[3] ?? 0)) });
   hearts.forEach((h, i) => { const on = (t > 9.5 && t < CUT) || (t < 3 && i < 5), p = (t * 0.55 + i * 0.37) % 1; h.visible = on; if (!on) return; h.scale.setScalar((t > 9 ? 0.2 : 0.28) * Math.sin(Math.PI * p) ** 0.5); h.position.set((t > 9 ? 0.7 : 0.65) + 0.42 * Math.sin(i * 2.4) + 0.1 * Math.sin(t * 3 + i), 2.45 + p * 0.95, z + 0.9); });
   npc.forEach(({ c, x, z: nz, i }) => { c.root.position.set(x, 0, nz); c.root.rotation.y = -Math.sign(x) * 0.45; c.act(t + i, { hop: 0.05 * Math.abs(Math.sin(t * 3 + i)), tilt: 0.1 * Math.sin(t * 1.8 + i), yaw: 0.3 * Math.sin(t * 1.1 + i * 2), pose: [[0, 0, i % 2 ? -2.3 + 0.35 * Math.sin(t * 8) : -0.2, 1], null], eyes: i % 3 === 1 ? 'happy' : undefined, mouth: i % 3 === 1 ? 0.5 : 0 }); });
   leaves.forEach(([q, r, i]) => { q.rotation.z = r + 0.06 * Math.sin(t * 2 + i); }); boards.forEach((b, i) => { b.rotation.x = 0.02 * Math.sin(t * 1.6 + i); });

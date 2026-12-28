@@ -46,7 +46,7 @@ export function makeTabby(kind, o = {}) {
   const ears = [-1, 1].map(k => { const pv = group(), col = c.half && k > 0 ? c.half : c.base, eg = (w, h, d) => blob((u, q) => { const y = (u.y + 1) / 2; q.set(u.x * w * (1 - Math.pow(y, 1.4) * 0.84), y * h, u.z * d); }, 11); pv.position.set(k * 0.46, 0.36, 0.0); pv.add(fur(eg(0.24, 0.4, 0.1), p => [C(col).lerp(C(c.dark), smooth((p.y - 0.24) / 0.12)), 1], Fs)); const i = fur(eg(0.145, 0.28, 0.05), c.ear, { ...Fs, len: 0.02, n: 4 }); i.position.set(0, 0.03, 0.1); pv.add(i); pv.rotation.set(0.05, k * 0.25, -k * 0.36); head.add(pv); return { pv, k }; });
   root.traverse(q => { if (q.isMesh) { q.frustumCulled = false; q.receiveShadow = false; } });
   const seed = o.seed ?? 1, lift = [0, 0];
-  const c2 = { root, hop, bodyG, neck, head, arms, legs, tail, eyes };
+  const c2 = { earPv: ears.map(e => e.pv), root, hop, bodyG, neck, head, arms, legs, tail, eyes };
   c2.act = (t, a = {}) => {
     const br = Math.sin(t * 2.6 + seed), sq = a.squash ?? 0; bodyG.scale.set(1 + 0.012 * br, 1, 1 + 0.015 * br); hop.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5); hop.position.y = a.hop ?? 0; hop.rotation.set(0, a.twist ?? 0, a.lean ?? 0);
     neck.rotation.set(a.pitch ?? 0, a.yaw ?? 0, a.tilt ?? 0); neck.position.set(a.hx ?? 0, 1.42 + (a.hy ?? 0) + 0.008 * br, 0.02); head.scale.set(1 + (a.sqx ?? 0), 1 - (a.sqx ?? 0) * 0.6, 1);
