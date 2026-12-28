@@ -1,0 +1,6 @@
+{
+  "name": "station-cats-3d",
+  "private": true,
+  "description": "当闺女带我出门 (毛绒橘白猫闺女 + 三花猫妈妈) — three.js 3D 版",
+  "dependencies": { "@fontsource/zcool-kuaile": "5", "@fontsource/zcool-qingke-huangyou": "5", "three": "0.165.0" }
+}
