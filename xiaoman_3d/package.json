@@ -1,0 +1,1 @@
+{ "name": "xiaoman-3d", "private": true, "description": "小满 — three.js 3D 竖屏剧情短片", "dependencies": { "three": "0.165.0", "@fontsource/noto-serif-sc": "^5.0.0", "@fontsource/noto-sans-sc": "^5.0.0" } }
