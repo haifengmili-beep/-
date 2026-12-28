@@ -52,7 +52,7 @@ export const S = {};
   const g = G(room('#f2a9b6', '#e58fa0')), so = '#fff0d8', s2 = '#f8e2c0'; g.add(put(rug('#f7c56c', '#fff3dc', 2.6), 0, 0, 1.4));
   const a = pillow(so, 1.5, 0.36, 0.85); a.position.set(0, 0.5, -0.1); const b = pillow(so, 1.6, 0.75, 0.3); b.position.set(0, 1.25, -1.0); g.add(a, b); for (const k of [-1, 1]) { const q = pillow(s2, 0.24, 0.52, 0.9); q.position.set(k * 1.6, 0.62, -0.15); g.add(q); }
   const w = windowBox(1.7, 1.7, VIEW.snow, { fall: '#fff', curtain: '#ffd98a' }); w.position.set(-1.55, 3.35, -2.5); g.add(w);
-  const L = group(cyl(0.05, 0.05, 2.9, M('#c98f55'), 0, 1.45, 0), cyl(0.3, 0.46, 0.5, new THREE.MeshLambertMaterial({ color: '#ffe2a0', emissive: '#ffb84a', emissiveIntensity: 0.6 }), 0, 3.0, 0), cyl(0.3, 0.34, 0.07, M('#c98f55'), 0, 0.03, 0)); put(L, 1.95, 0, -1.6); g.add(L);
+  const L = group(cyl(0.05, 0.05, 2.9, M('#c98f55'), 0, 1.45, 0), cyl(0.3, 0.46, 0.5, new THREE.MeshLambertMaterial({ color: '#ffe2a0', emissive: '#ffb84a', emissiveIntensity: 0.6 }), 0, 3.0, 0), cyl(0.3, 0.34, 0.07, M('#c98f55'), 0, 0.03, 0)); put(L, 1.95, 0, -1.6); g.add(L); S.floorLamp = L;
   const fo = group(rbox(0.86, 0.6, 0.05, M('#e8883a'), 0, 0.3, 0, 0.03), rbox(0.3, 0.1, 0.05, M('#e8883a'), -0.24, 0.63, 0, 0.03)); const pg = card(0.78, 0.5, 390, 250, (c, W, H) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, W, H); c.fillStyle = '#7a3f2c'; c.textAlign = 'center'; c.font = `bold 62px ${FONT}`; c.fillText('年终报告', W / 2, 100); c.fillStyle = '#e2453f'; c.font = `bold 40px ${FONT}`; c.fillText('芒果 · 2026', W / 2, 180); }); pg.position.set(0, 0.3, 0.03); fo.add(pg); g.add(fo); S.folder = fo; S.open = { g, tick: all(w) };
 }
 { // 1月: 雪地小院

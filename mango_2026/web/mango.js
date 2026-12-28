@@ -1,4 +1,4 @@
-// 芒果本尊: 德文卷毛猫 + 臭脸 (半垂的上眼皮、皱眉、嘴角向下), 坐姿 / 趴姿, 各月帽子
+// 芒果本尊: 德文卷毛猫 (现在是笑脸: 圆眼睛、嘴角上翘), 坐姿 / 趴姿, 各月帽子
 import { THREE, clamp, lerp, group, ball, rbox, cyl, cone, mesh, fur, fball, taper, ringGeo, blob } from './furlib.js';
 import { makePlushCat } from './plushcat.js';
 import { santaHat, beanie } from './pup.js';
@@ -7,20 +7,20 @@ const arcG = (r, tube, a0, a1) => { const g = new THREE.TorusGeometry(r, tube, 8
 export function makeMango(o = {}) {
   const c = makePlushCat('rex', { hat: false, ...o }), ink = M('#6b4238'), lidM = M('#f0d2ad');
   // 去掉 w 形的微笑, 换成嘴角向下的一条弧
-  const [line, w1, w2] = c.muz.children.slice(3, 6); c.muz.remove(line, w1, w2);
-  const z = 0.225 * 0.62 + 0.062, frown = group(mesh(arcG(0.082, 0.0135, 0.14 * Math.PI, 0.86 * Math.PI), ink, 0, -0.105, z)), smile = group(mesh(arcG(0.05, 0.0125, 1.05 * Math.PI, 2 * Math.PI), ink, -0.05, -0.005, z), mesh(arcG(0.05, 0.0125, Math.PI, 1.95 * Math.PI), ink, 0.05, -0.005, z)); c.muz.add(frown, smile);
+  const [line, w1, w2] = c.muz.children.slice(3, 6); c.muz.remove(line, w1, w2); const mo = c.muz.children[3], moY = mo.position.y;
+  const z = 0.225 * 0.62 + 0.062, frown = group(mesh(arcG(0.082, 0.0135, 0.14 * Math.PI, 0.86 * Math.PI), ink, 0, -0.105, z)), smile = group(mesh(arcG(0.066, 0.0135, 0.98 * Math.PI, 2 * Math.PI), ink, -0.066, -0.005, z), mesh(arcG(0.066, 0.0135, Math.PI, 2.02 * Math.PI), ink, 0.066, -0.005, z)); c.muz.add(frown, smile);
   // 上眼皮 + 眉头
   const CUT = 0.40, lidG = new THREE.SphereGeometry(1, 36, 14, 0, Math.PI * 2, 0, Math.PI * CUT), edge = new THREE.TorusGeometry(Math.sin(Math.PI * CUT), 0.05, 8, 40); edge.rotateX(Math.PI / 2); edge.translate(0, Math.cos(Math.PI * CUT), 0);
   const lids = c.eyes.map(e => { const g = group(new THREE.Mesh(lidG, lidM), new THREE.Mesh(edge, ink)); g.scale.set(0.176, 0.212, 0.088); e.g.add(g); return { g, k: e.k }; });
-  const brows = [-1, 1].map(k => { const b = fball('#d99f68', k * 0.24, 0.2, 0.575, 0.1, 0.026, 0.03, { len: 0.02, n: 5, d: 6 }); c.head.add(b); return { b, k }; });
+  const brows = [-1, 1].map(k => { const b = fball('#e8bd8c', k * 0.26, 0.2, 0.575, 0.06, 0.022, 0.026, { len: 0.02, n: 5, d: 6 }); c.head.add(b); return { b, k }; });
   const up = c.update; let hats = {};
   c.wear = (name, h) => { c.head.add(h); hats[name] = h; h.visible = false; };
   c.act = (t, a = {}) => {
-    up(t, a); const gr = a.grump ?? 1, ey = a.eyes ?? 'open';
+    up(t, a); const gr = 0, ey = a.eyes ?? 'open';
     if (ey === 'peek') c.eyes.forEach(e => { const op = e.k > 0; e.o.visible = op; e.o.scale.y = 0.158 * 1.22; e.hp.visible = false; e.sl.visible = !op; });   // 半睁一只眼
-    lids.forEach(({ g, k }, i) => { const o = c.eyes[i].o; g.visible = o.visible; g.rotation.set(-(1 - gr) * 0.75, 0, k * 0.27 * gr); g.position.y = (1 - gr) * 0.05; g.scale.y = 0.212 * Math.max(0.35, o.scale.y / 0.193); });
-    brows.forEach(({ b, k }) => { b.rotation.z = k * (0.42 * gr + 0.05); b.position.y = 0.205 + 0.05 * (1 - gr) + (a.browUp ?? 0) * 0.05; b.position.z = 0.585; });
-    const open = (a.mouth ?? 0) > 0.04; frown.visible = !open && gr > 0.4; smile.visible = !open && gr <= 0.4;
+    lids.forEach(({ g, k }, i) => { const o = c.eyes[i].o; g.visible = o.visible && gr > 0.4; g.rotation.set(-(1 - gr) * 0.75, 0, k * 0.27 * gr); g.position.y = (1 - gr) * 0.05; g.scale.y = 0.212 * Math.max(0.35, o.scale.y / 0.193); });
+    brows.forEach(({ b, k }) => { b.rotation.z = -k * 0.2; b.position.y = 0.235 + (a.browUp ?? 0) * 0.05; b.position.z = 0.585; });
+    const open = (a.mouth ?? 0) > 0.04; frown.visible = false; smile.visible = !(open && a.round); mo.position.y = moY + (a.round ? 0 : 0.012); if (open && !a.round) { mo.scale.x = 0.074; mo.scale.y *= 1.25; }   // ω 嘴下面张开 = 笑
     for (const n in hats) hats[n].visible = n === a.hat;
     if (o.lie) { c.bodyG.scale.set(1.12, 0.6, 1.5); c.bodyG.position.set(0, 0, -0.5); c.neck.position.set(0, 0.24 + 0.012 * Math.sin(t * 2.6), 0.4); c.arms.forEach((p, i) => { const k = i ? 1 : -1; p.position.set(k * 0.6, 0.15, 0.55); p.rotation.set(-1.5, 0, k * 0.35); }); c.tail.position.set(0.25, 0.1, -0.9); }
   };
