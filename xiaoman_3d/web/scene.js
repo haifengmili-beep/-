@@ -170,8 +170,27 @@ window.renderAt = (t) => {
   const f = clamp((t - TL.dur + 1.2) / 1.0); if (f > 0) { ctx.fillStyle = `rgba(10,8,8,${f})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.95);
 };
-window.renderCover = () => {   // 标题在正中, 3:4 和 4:3 裁切都完整
-  hideAll(); const c = S.answer(59.3, 0.68); c.push = 0; c.lift = -0.02; c.fov = 40; renderCam(c, 0, 1, 1, 0); ctx.drawImage(renderer.domElement, 0, 0, W, H); const g = ctx.createLinearGradient(0, 1010, 0, 1420); g.addColorStop(0, 'rgba(16,16,30,0)'); g.addColorStop(0.3, 'rgba(16,16,30,0.66)'); g.addColorStop(0.8, 'rgba(16,16,30,0.66)'); g.addColorStop(1, 'rgba(16,16,30,0)'); ctx.fillStyle = g; ctx.fillRect(0, 1010, W, 410);
-  txt('她喊了一夜的“小满”', W / 2, 1130, 92, '#ffffff'); txt('妈，我在这儿！', W / 2, 1275, 134, '#ffd76a'); return out.toDataURL('image/jpeg', 0.95);
+window.renderCover = async () => {   // 左: 喊了一夜的老妈妈 (冷色)  右: 六岁走丢的小满 (金色).  脸和标题都在中间 y 555..1365, 4:3 和 3:4 裁切都完整
+  await document.fonts.load(`900 100px ${FONT}`, '89岁的她，喊了一夜谁是小满？抢救室');
+  const shoot = (p, px, py, d, fov = 26) => {   // 正面拍一个人, 头落在画面 (px, py)
+    p.root.updateMatrixWorld(true); const h = headOf(p); camera.fov = fov; camera.aspect = W / H; camera.setViewOffset(W, H, W / 2 - px, H / 2 - py, W, H); camera.updateProjectionMatrix(); camera.up.copy(UP); camera.position.set(h.x, h.y + 0.05, h.z + d); camera.lookAt(h); camera.updateMatrixWorld(); motes.material.uniforms.uTime.value = 3; composer.render(); };
+  const backdrop = (f) => { const c = new OffscreenCanvas(W, H); f(c.getContext('2d')); const b = new THREE.CanvasTexture(c); b.colorSpace = THREE.SRGBColorSpace; scene.background = b; };
+  const cut = (a, b) => { ctx.save(); ctx.beginPath(); ctx.moveTo(a ? W : 0, 0); ctx.lineTo(600, 0); ctx.lineTo(480, H); ctx.lineTo(a ? W : 0, H); ctx.closePath(); ctx.clip(); b(); ctx.restore(); };
+  // 左
+  hideAll(); mom.root.visible = true; backdrop((g) => { const q = g.createRadialGradient(330, 800, 40, 330, 860, 1250); q.addColorStop(0, '#5fa3ba'); q.addColorStop(0.45, '#22587a'); q.addColorStop(1, '#0a1d38'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+    g.filter = 'blur(60px)'; g.fillStyle = 'rgba(255,60,50,0.75)'; g.fillRect(30, 250, 500, 190); g.filter = 'blur(3px)'; g.fillStyle = '#d3202a'; g.beginPath(); g.roundRect(60, 268, 440, 150, 20); g.fill(); g.strokeStyle = '#ff9a8a'; g.lineWidth = 6; g.stroke(); g.filter = 'blur(1.5px)'; g.fillStyle = '#fff3ea'; g.font = `900 104px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('抢救室', 280, 346); });
+  hemiL('#dcefff', '#5f7f9c', 1.0); stand(mom, 0, 0, 0.1, 3, { spine: [0.04, 0, 0], face: { ...F('teary'), lid: 0.92, mouth: [-0.25, 0.2], brow: [0.35, 1], tears: 1, red: 0.8, blush: 0.4 }, look: [0.2, 0.05], blink: false }); { const h = headOf(mom); sunAt(1.2, h.y + 0.9, 2.0, 0, h.y - 0.1, 0, '#fff1dc', 2.1, 1.2); lamp(0, -0.7, h.y + 0.4, -0.5, '#7fd0ff', 3); gaze(mom, 0.75, h.y + 0.02, 1.9, 1); reach(mom, R_, V(0.004, h.y - 0.375, 0.4), V(-1, -0.7, 0), V(1, 0.12, 0.1), V(0, 0.6, 1), 0.15); }
+  shoot(mom, 275, 800, 2.35); cut(0, () => ctx.drawImage(renderer.domElement, 0, 0, W, H));
+  // 右
+  hideAll(); kid.root.visible = true; wheat(3); WH.g.visible = false; scene.fog = null; motes.visible = false; backdrop((g) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#ffe9a8'); q.addColorStop(0.35, '#ffc65e'); q.addColorStop(0.6, '#f09a35'); q.addColorStop(1, '#b86518'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+    g.filter = 'blur(40px)'; g.fillStyle = 'rgba(255,250,220,0.95)'; g.beginPath(); g.arc(860, 270, 120, 0, 7); g.fill(); let n = 5; const rd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    for (const [cnt, top, bl, sc, col] of [[60, 560, 5, 1, '#d98a2b'], [44, 700, 2.5, 1.5, '#f3b445']]) { g.filter = `blur(${bl}px)`; for (let k = 0; k < cnt; k++) { const x = 470 + 640 * (k + rd()) / cnt, y = top + rd() * 200, a = (rd() - 0.4) * 0.5; g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 4 * sc; g.beginPath(); g.moveTo(0, 0); g.lineTo(-a * 300, 1400); g.stroke(); for (let m = 0; m < 7; m++) for (const e of [-1, 1]) { g.save(); g.translate(e * 6 * sc, m * 15 * sc); g.rotate(e * 0.45); g.beginPath(); g.ellipse(0, 0, 6 * sc, 13 * sc, 0, 0, 7); g.fill(); g.lineWidth = 1.5 * sc; g.beginPath(); g.moveTo(0, -8 * sc); g.lineTo(e * 5, -48 * sc); g.stroke(); g.restore(); } g.restore(); } } }); stand(kid, WX, 0.2, -0.1, 3.4, { face: { ...F('teary'), lid: 1.0, mouth: [-0.2, 0.28], brow: [0.4, 1], tears: 1, red: 0.7, blush: 0.7 }, look: [-0.2, 0.05], blink: false }); { const h = headOf(kid); lamp(1, WX - 0.7, h.y + 0.4, 1.9, '#fff0d8', 3.5); gaze(kid, WX - 0.75, h.y + 0.02, 2.1, 1); reach(kid, R_, V(WX + 0.02, h.y - 0.42, -0.12), V(-0.6, -0.4, -1), V(1, 0, 0), V(0, 0, -1), 0.4); reach(kid, L_, V(WX - 0.022, h.y - 0.345, 0.52), V(1, -0.7, 0), V(-1, 0.12, 0.1), V(0, 0.6, 1), 0.15); G.uVig.value = 0.15; }
+  shoot(kid, 800, 800, 2.1); cut(1, () => ctx.drawImage(renderer.domElement, 0, 0, W, H));
+  // 中缝的光
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[70, 0.07], [36, 0.13], [14, 0.4], [6, 1]]) { ctx.strokeStyle = `rgba(255,226,160,${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(600, -10); ctx.lineTo(480, H + 10); ctx.stroke(); } ctx.restore();
+  // 标题
+  const g = ctx.createLinearGradient(0, 1000, 0, 1440); g.addColorStop(0, 'rgba(12,14,30,0)'); g.addColorStop(0.3, 'rgba(12,14,30,0.6)'); g.addColorStop(0.75, 'rgba(12,14,30,0.6)'); g.addColorStop(1, 'rgba(12,14,30,0)'); ctx.fillStyle = g; ctx.fillRect(0, 1000, W, 440);
+  txt('89岁的她，喊了一夜', W / 2, 1082, 92, '#ffffff', 20, 900); txt('谁是小满？', W / 2 + 34, 1243, 204, '#ffd53d', 38, 900);
+  return out.toDataURL('image/jpeg', 0.95);
 };
 window.READY = true;
