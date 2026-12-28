@@ -166,9 +166,16 @@ export function buildWheat(scene, X) {
   return { g, tick(t) { U.value = t; } };
 }
 // 鼻氧管: 挂在头上
-export function cannula(head) {
+export function cannula(head) {   // 每个点都贴着脸的表面走, 侧脸时也不会悬空
   const m = new THREE.MeshStandardMaterial({ color: '#bfeee0', roughness: 0.2, transparent: true, opacity: 0.92 }), g = new THREE.Group(); head.add(g);
-  for (const s of [-1, 1]) { const c = new THREE.CatmullRomCurve3([[0, -0.0505, 0.119], [0.03, -0.049, 0.1155], [0.058, -0.043, 0.105], [0.088, -0.028, 0.076], [0.108, -0.004, 0.03], [0.116, 0.022, 0.0]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))); add(g, new THREE.TubeGeometry(c, 30, 0.0026, 8), m); add(g, cyl(0.0026, 0.012), m, s * 0.0065, -0.0455, 0.119);
-    const d = new THREE.CatmullRomCurve3([[0.116, 0.0, 0.012], [0.112, -0.05, 0.05], [0.075, -0.115, 0.08], [0.012, -0.135, 0.095]].map(([x, y, z]) => new THREE.Vector3(s * x, y, z))); add(g, new THREE.TubeGeometry(d, 26, 0.0022, 8), m); }
+  const face = head.children.find(c => c.geometry && c.visible && c.geometry.attributes.position.count === 73 * 55); face.updateWorldMatrix(true, false); face.geometry.computeBoundingSphere();
+  const ray = new THREE.Raycaster(), inv = face.matrixWorld;
+  const on = (x, y, z, off) => { const d = new THREE.Vector3(x, y, z).normalize(), o = d.clone().multiplyScalar(0.4).applyMatrix4(inv), e = new THREE.Vector3().applyMatrix4(inv); ray.set(o, e.clone().sub(o).normalize()); const h = ray.intersectObject(face)[0]; return face.worldToLocal(h.point.clone()).add(d.multiplyScalar(off)); };
+  const path = (pts, off, r) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), q = []; for (let i = 0; i <= 26; i++) { const p = c.getPoint(i / 26); const v = on(Math.abs(p.x), p.y, p.z, off); if (p.x < 0) v.x *= -1; q.push(v); } add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), 60, r, 8), m); };
+  for (const s of [-1, 1]) {
+    path([[0, -0.0505, 0.119], [0.03, -0.047, 0.1155], [0.058, -0.038, 0.105], [0.088, -0.022, 0.076], [0.108, 0.002, 0.03], [0.116, 0.022, 0.0]].map(([x, y, z]) => [s * x, y, z]), 0.0016, 0.0024);
+    path([[0.116, 0.0, 0.004], [0.112, -0.04, 0.01], [0.088, -0.085, 0.015], [0.04, -0.118, 0.012]].map(([x, y, z]) => [s * x, y, z]), 0.0014, 0.002);
+    add(g, cyl(0.0024, 0.01), m, s * 0.0065, -0.0465, 0.1165);
+  }
   return g;
 }

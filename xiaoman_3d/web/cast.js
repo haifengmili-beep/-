@@ -2,7 +2,7 @@
 const C = { cute: true };
 export const CAST = {
   // 妈妈 89 岁: 雪白短发, 蓝白条病号服, 鼻氧管
-  mom: { ...C, scale: 0.95, head: 1.2, leg: 0.8, female: true, hairStyle: 'grannyshort', hair: '#efebe9', gray: 0.9, iris: '#6b4327', skin: '#f8d8c5', lips: '#dd9a94', old: 1, topKind: 'shirt', top: '#eaf1f9', stripes: '#a8c2e0', accent: '#dce8f4', pants: '#cfdcec', shoes: '#f4f4f4', seed: 5 },
+  mom: { ...C, scale: 0.95, head: 1.2, leg: 0.8, female: true, hairStyle: 'grannyshort', hair: '#efebe9', gray: 0.9, iris: '#6b4327', skin: '#f8d8c5', lips: '#dd9a94', old: 1, topKind: 'shirt', top: '#eaf1f9', tearRun: 0.046, stripes: '#a8c2e0', accent: '#dce8f4', pants: '#cfdcec', shoes: '#f4f4f4', seed: 5 },
   // 他 (小名小满) 66 岁: 白头发, 藏青开衫 + 米色衬衣
   man: { ...C, scale: 1.08, head: 1.13, leg: 0.88, female: false, hairStyle: 'guy', hair: '#e6e2df', gray: 0.9, iris: '#5c3b26', skin: '#f0cdb4', lips: '#cf9284', old: 1, topKind: 'cardigan', top: '#4a6084', inner: '#f0e4cf', pants: '#5a5560', shoes: '#4a3a34', seed: 21 },
   nurse: { ...C, scale: 1.02, head: 1.1, leg: 0.92, female: true, hairStyle: 'lowbun', tie: '#6fa9d8', hair: '#3a2620', iris: '#5c3b26', skin: '#fbdcc8', topKind: 'shirt', top: '#8ec6dc', accent: '#ffffff', pants: '#8ec6dc', shoes: '#ffffff', seed: 9 },

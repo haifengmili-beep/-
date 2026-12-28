@@ -378,11 +378,10 @@ export function makeHuman(spec = {}) {
     const tie = M(new THREE.TorusGeometry(0.042, 0.008, 10, 30), mat(S.tie || '#e58a8a')); tie.position.set(0, 0.098, -0.06); tie.rotation.x = PI / 2 - 0.55; hairG.add(tie);
     flower(-0.098, 0.066, 0.06, -1.0, S.flower || '#ffffff', 1.15);
   } else if (hs === 'grannyshort') {   // 花白短发: 蓬松侧分, 发尾到耳垂, 深浅两色的发缕
-    hairCap(lineF(0.45, 0.72, 1.15, 1.72, 2.12), 0.45, 0.024);
-    const dk = new THREE.MeshStandardMaterial({ color: '#ffffff', map: hairTex('#aaa3a1'), roughness: 0.55 });
-    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) { const a = 1.32 + i * 0.27; clump(sx * Math.sin(a) * 0.121, 0.045 - i * 0.004, Math.cos(a) * 0.118, -0.1, sx * a, sx * 0.05, 0.1 + 0.008 * (i % 2), 0.034, 0.02, -0.18, i % 3 === 1 ? dk : hairM); }
+    hairCap(lineF(0.45, 0.72, 1.15, 2.0, 2.2), 0.45, 0.024);
+    const dk = hairM;   // 全头同一种白发 (深色发缕看着像裂纹)
+    for (const sx of [-1, 1]) for (let i = 3; i < 6; i++) { const a = 1.32 + i * 0.27; clump(sx * Math.sin(a) * 0.121, 0.045 - i * 0.004, Math.cos(a) * 0.118, -0.1, sx * a, sx * 0.05, 0.1 + 0.008 * (i % 2), 0.034, 0.02, -0.18, i % 3 === 1 ? dk : hairM); }
     for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1; clump(u * 0.08, 0.02, -0.112 + Math.abs(u) * 0.015, 0.12, PI + u * 0.75, 0, 0.1, 0.036, 0.02, -0.2, i % 3 === 1 ? dk : hairM); }
-    for (const [ph, a0, a1] of [[-0.1, 0.35, 0.8], [-0.55, 0.35, 0.95], [0.95, 0.4, 1.0], [-1.0, 0.4, 1.05]]) { const c = new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map(u => { const a = lerp(a0, a1, u), R = 0.141, q = ph + 0.12 * Math.sin(u * 3); return new THREE.Vector3(Math.sin(a) * Math.sin(q) * R * 0.96, Math.cos(a) * R * 1.05, Math.sin(a) * Math.cos(q) * R * 1.01); })); hairG.add(M(new THREE.TubeGeometry(c, 20, 0.0021, 6), dk, false)); }
   } else if (hs === 'guy') {   // 年轻男生: 侧分碎短发, 前额几缕往一边落, 两鬓短
     hairCap(lineF(0.5, 0.8, 1.02, 1.4, 1.95), 0.5, 0.022);
     for (let i = 0; i < 7; i++) { const a = 0.42 - i * 0.24; clump(Math.sin(a) * 0.098, 0.106 - Math.abs(a + 0.2) * 0.014, Math.cos(a) * 0.098, -0.3, a - 0.15, -0.5 + i * 0.04, 0.062 + 0.012 * (i % 2), 0.028, 0.013, -0.12); }
@@ -646,8 +645,8 @@ export function makeHuman(spec = {}) {
       for (const { d, sx, k } of tears) {
         const u = ((t * 0.55 + k * 0.5 + (sx > 0 ? 0.23 : 0)) % 1);
         d.visible = tr > 0.05; tearM.opacity = 0.85 * tr;
-        const y = -0.03 - u * 0.066; d.position.set(sx * (0.05 - u * 0.004), y, 0.1 + 0.004 * Math.sin(u * PI) - u * u * 0.016);
-        d.scale.setScalar(0.42 + 0.5 * Math.sin(u * PI)); d.scale.y *= 1.4;
+        const y = -0.03 - u * (S.tearRun || 0.066); d.position.set(sx * (0.05 - u * 0.004), y, 0.1 + 0.004 * Math.sin(u * PI) - u * u * 0.016);
+        d.scale.setScalar((S.tearRun ? 0.02 : 0.42) + (S.tearRun ? 0.9 : 0.5) * Math.sin(u * PI)); d.scale.y *= 1.4;
       }
       return api;
     },
