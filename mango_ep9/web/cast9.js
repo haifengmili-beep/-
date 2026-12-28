@@ -46,7 +46,7 @@ export function makeMangoU() {
   p.cap = makeCap(NAVY, 1); p.head.add(p.cap); p.towel = makeTowelHead(); p.head.add(p.towel); p.mark = makeMark(); p.head.add(p.mark); p.steam = 0;
   const act = p.act; p.act = (t, a = {}) => {   // cap 0 正常 .. 1 盖到鼻子; towel, mark: 有没有
     act(t, a); const k = a.cap ?? 0; p.cap.visible = a.nocap !== true; p.cap.position.set(0, lerp(0.2, 0.09, k), lerp(-0.06, 0.03, k)); p.cap.rotation.set(lerp(-0.2, 0.4, k), 0, 0.03 * Math.sin(t * 1.7) + (a.capTilt || 0));
-    p.towel.visible = !!a.towel; p.towel.position.set(0, 0.02 + (a.towelY || 0), -0.02); p.towel.rotation.set(a.towelRx ?? -0.06, 0, 0.04 * Math.sin(t * 2.1)); p.mark.visible = !!a.mark;
+    p.towel.visible = !!a.towel; p.towel.position.set(0, 0.02 + (a.towelY || 0), -0.02); p.towel.scale.setScalar(1.045); p.towel.rotation.set(a.towelRx ?? -0.06, 0, 0.04 * Math.sin(t * 2.1)); p.mark.visible = !!a.mark;
     const es = a.towel ? lerp(0.35, 1.5, a.earUp || 0) : 1; p.ears.forEach(e => { e.pv.scale.setScalar(es); if (a.earUp) e.pv.rotation.z += 0.3 * Math.sin(t * 38 + e.k); }); p.hop.rotation.x = a.fwd || 0; p.root.rotation.z = 0;
     p.arms.forEach((m, i) => { const r = m.rotation, o = Math.abs(r.z), up = clamp((-r.x - 2.0) / 0.6) * (o > 0.4 ? 1 : 0); if (r.x > -1.02 && o < 0.6) r.x = -1.02; if (m.userData.z0 === undefined) m.userData.z0 = m.position.z; m.position.z = m.userData.z0 + 0.12 * (1 - up); m.scale.y = 1 + 0.75 * up; });
     p.hop.scale.y *= a.crouch ? 1 - 0.13 * a.crouch : 1; if (a.big) p.eyeMat.color.setScalar(1);
