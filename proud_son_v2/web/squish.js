@@ -33,7 +33,7 @@ export function makeSquish(left, right) {
     const R = profile(A, 1), Lm = profile(B, -1); let ov = -9; for (let i = 0; i < N; i++) if (yOf(i) > HEAD[0] && yOf(i) < HEAD[1] && R[i] > -50 && Lm[i] > -50) ov = Math.max(ov, R[i] + Lm[i]);
     const dx = ov - press; right.root.position.x += dx; right.root.updateMatrixWorld(true);
     let sy = 0, sw = 0; const xb = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const r = R[i] > -50, l = Lm[i] > -50, L = -Lm[i] + dx; xb[i] = r && l ? R[i] - share * (R[i] - L) : r ? R[i] + 0.05 : l ? L - 0.05 : NaN; if (r && l) { const o = Math.max(0, R[i] - L); sy += o * yOf(i); sw += o; } }
+    for (let i = 0; i < N; i++) { const r = R[i] > -50, l = Lm[i] > -50, L = -Lm[i] + dx; xb[i] = r && l ? R[i] - share * (R[i] - L) : r ? Math.max(R[i] + 0.05, (xb[i - 1] > -50 ? xb[i - 1] : -99) - 0.05) : l ? L - 0.05 : NaN; if (r && l) { const o = Math.max(0, R[i] - L); sy += o * yOf(i); sw += o; } }
     let last = xb.find(v => !isNaN(v)); for (let i = 0; i < N; i++) { if (isNaN(xb[i])) xb[i] = last; last = xb[i]; }
     { const k = Math.round((0.62 - Y0) / (Y1 - Y0) * (N - 1)); for (let i = 0; i < k; i++) xb[i] = xb[k]; }   // 脚的高度沿用肚子的接触面
     for (let it = 0; it < 5; it++) { const c = xb.slice(); for (let i = 0; i < N; i++) xb[i] = 0.25 * c[Math.max(0, i - 1)] + 0.5 * c[i] + 0.25 * c[Math.min(N - 1, i + 1)]; }
