@@ -15,7 +15,7 @@ function hearts(t, [x, y], n, a, b, w = 190, dx = 0) { if (t < a || t > b) retur
 function drops(t, [x, y]) { for (let i = 0; i < 4; i++) { const p = (t * 1.3 + i * 0.25) % 1, q = i % 2 ? 1 : -1; ctx.save(); ctx.globalAlpha = 1 - p; ctx.translate(x * W + q * (150 + 70 * p + i * 14), y * H + 70 - 60 * p + 110 * p * p); ctx.rotate(q * 0.6); ctx.scale(1 - 0.4 * p, 1 - 0.4 * p); const g = ctx.createRadialGradient(-5, 2, 1, 0, 6, 22); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#bfe6fb'); g.addColorStop(1, '#6db8e6'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(17, 0, 13, 12); ctx.arc(0, 12, 13, 0, Math.PI); ctx.quadraticCurveTo(-17, 0, 0, -26); ctx.fill(); ctx.restore(); } }
 const P = '#d13f6c', I = '#4a3a5e', OVER = {
   proud(t, d) {
-    const B = t >= CUT; hearts(t, d.momTop, 5, 0, 3); hearts(t, d.momTop, 5, 9.5, CUT);
+    const B = t >= CUT; hearts(t, d.momTop, 5, 0, 3, 95, 110); hearts(t, d.momTop, 5, 9.5, CUT, 80, 125);
     if (t < 8.75 || t > DM_END) { const a = B ? t - DM_END : t + 0.5; title('高傲的儿子', 300, 200, 96, a, t, -0.03); title('掉价的妈', 800, 330, 96, a - (B ? 0.15 : 0), t, 0.03); }
     const k = t > 9 && !B ? 1.2 : 1; if (t < 8.8 || B) tag(d.sonB, '儿子', k); if (t < 8.8 || (B && t < 12.2)) tag(d.momB, '我', k);
     danmu(t); say(t, '……', 2.0, 3.0, 165, 335, 60, I); say(t, '儿子～看看妈妈嘛！', 5.05, 6.8, 800, 445, 46, P); say(t, '唉……', 7.35, 8.55, 165, 335, 58, I); say(t, '妈妈最爱你啦！', 9.7, 10.95, 700, 1760, 58, P); say(t, '（翻白眼）', 13.0, 14.1, 230, 385, 50, I);

@@ -14,27 +14,29 @@ def walk(st, L, up): return tuple((-L * sin((st + i) * pi), up * max(0, np.cos((
 def rollup(o, t, a, b, c, d, side=-1):
     """翻白眼: 眼珠从妈妈那边往上翻一圈, 停在上面, 露出下面的眼白"""
     k = win(t, a, a + .3, c, d); an = pi * lerp(.10, .62, seg(t, a, b)); lk = o.get('look', (0, 0)); o['look'] = (lk[0] * (1 - k) + side * k * np.cos(an) * .9, lk[1] * (1 - k) + k * (1.25 * sin(an) + .05 * sin(t * 6))); up, lo = o.get('lid', (.40, -.5)); o['lid'] = (up + .24 * k, lo + .06 * k); o['hp'] = o.get('hp', 0) - .07 * k; o['noblink'] = o.get('noblink', False) or k > .02
-# ================================================================ 高傲的儿子 掉价的妈 (14 秒, 儿子左 妈妈右)
+# ================================================================ 高傲的儿子 掉价的妈 (14 秒, 儿子左 妈妈右, 一路迎着镜头往前走)
 def proud(t):
-    CUT = 11; st = t * 1.9; bob = .012 * abs(np.cos(st * pi)); hug = seg(t, 8.95, 9.5) * (1 - 0 * t); B = t >= CUT; sw = sin(st * pi)
-    s = dict(t=t, pos=(-.27, 0, bob), lean=.012 * sw, feet=walk(st, .13, .07), smile=-1, lid=(.38, -.5), hands=((.155, -.215, 1.005), (-.135, -.265, .975)), hp=0., hy=0., ht=0.); m = dict(t=t, pos=(.24, -.05, bob * 1.3), lean=-.02 * sw, feet=walk(st + .12, .07, .05), smile=1); press = .7
-    if not B:
-        nz = win(t, -1, .4, 3.9, 4.4); rub = sin(t * 5); m.update(ht=-(.26 + .05 * rub) * nz, hy=-.22 * nz, hoff=(-(.05 + .015 * rub) * nz, 0, .012 * rub * nz), eyes='happy' if t < 4.1 else None, mouth=.6 + .3 * sin(t * 9) if t < 1.3 else 0); m['yaw'] = -.10; s['ht'] = .03 * nz
-        s['look'] = (.75 * win(t, 3.05, 3.25, 5., 5.3), -.55 * win(t, 3.05, 3.25, 5., 5.3)); s['hy'] = .10 * win(t, 3.05, 3.4, 5., 5.3); rollup(s, t, .15, 1.5, 2.7, 3.0, 1)
-        up = win(t, 4.2, 4.7, 8.8, 9.1); m['hy'] -= .42 * up; m['hp'] = -.30 * up; m['ht'] += .06 * up * sin(t * 6); m['look'] = (-.45 * up, .65 * up); m['pos'] = (.24 + .06 * up * (1 - hug), -.05, bob * 1.3)
-        if 4.9 < t < 8.7: m['mouth'] = .9 * talk(t) * (.3 if 6.9 < t < 7.2 else 1)
-        paw = win(t, 5., 5.35, 8.5, 8.8); tug = sin(t * 13) * seg(t, 5.3, 5.5) * (1 - seg(t, 6.8, 7.1)); hl = (-.35, -.20, .60 + .035 * tug); rest = [(-.24, -.10, .30), (.24, -.10, .30)]; m['hands'] = [mixp(rest[0], hl, paw), mixp(rest[1], (.20, -.32, .62 + .05 * sin(t * 8)), paw)]; s['lean'] += .012 * tug * paw
-        if 5.6 < t < 6.05: s['eyes'] = 'shut'
-        if t > 6.05: s['lid'] = (.30, -.5)
-        sg = win(t, 7.05, 7.4, 8.3, 8.6); s['mouth'] = .8 * sg; s['smile'] = -1 + .6 * sg; s['hp'] -= .13 * sg; s['hoff'] = (0, 0, .02 * sg - .02 * win(t, 8.4, 8.7, 9, 9.3))
-        if 7.55 < t < 8.2: s['eyes'] = 'shut'
-        if hug > 0:
-            q = sin((t - 9) * 7.5); m.update(eyes='happy' if t > 9.4 else None, mouth=0, hy=-.22 * hug, hp=0, ht=-(.28 + .05 * q) * hug, hoff=(-(.055 + .015 * q) * hug, 0, .012 * q * hug), look=(0, 0)); m['pos'] = (.24 - .015 * hug, -.05, bob * 1.3); hh = [(-.44, -.26, .64 + .01 * q), (-.12, -.36, .57 + .01 * q)]; m['hands'] = [mixp(m['hands'][i], hh[i], hug) for i in (0, 1)]; s['ht'] = -.05 * hug - .015 * q * hug; s['lean'] -= .02 * hug; press = .7; s['ears'] = .5 * hug; s['lid'] = (.42, -.5); s['look'] = (.5 * hug, -.3 * hug); rollup(s, t, 9.4, 10.6, 11.2, 11.5, 1)
-    else:
-        m.update(eyes='happy', mouth=.55 + .3 * sin(t * 9), ht=-.10 - .06 * sin(t * pi * 2), hy=-.12, hands=[(-.42, -.24, .62), (.22, -.30, .66 + .04 * sin(t * pi * 4))]); gl = seg(t, 12.3, 12.5); aw = seg(t, 13.3, 13.65)
-        s.update(look=(gl * .85, -.5 * gl), hy=.05 * gl, lid=(.38 - .04 * gl, -.5), ears=.6 * gl, noblink=t > 12.2); s['look'] = tuple(np.array(s['look']) * (1 - 0)); rollup(s, t, 12.95, 13.5, 20, 21, 1); s['hy'] = lerp(s['hy'], -.30, aw); s['ht'] = -.05 * aw
-    z = lerp(1.0 + .008 * t, 1.36 + .012 * (t - 9.6), seg(t, 8.5, 9.6)); z = z if not B else 1.42 + .01 * (t - CUT) + .06 * seg(t, 12.1, 13.); cy = lerp(0, .100, seg(t, 8.5, 9.6)) if not B else .112; cx = lerp(0, -.038, seg(t, 8.5, 9.6)) if not B else lerp(-.040, -.055, seg(t, 12.1, 13.))
-    return 'airport', s, m, dict(zoom=z, cx=cx, cy=cy, pz=1.16 - .012 * t), {}
+    V = .48; d = V * t; bs, ss = bobs(d, .32, .012); bm, sm = bobs(d + .08, .225, .013); hug = seg(t, 8.95, 9.5); q = sin((t - 9) * 7.5) if t > 8 else sin(t * 5); up = win(t, 4.2, 4.7, 8.8, 9.15); nz = win(t, -1, .4, 3.9, 4.4); gl = win(t, 12.0, 12.25, 13., 13.3); aw = seg(t, 13.25, 13.65)
+    s = dict(t=t, pos=(-.27, 0, bs), lean=.012 * ss, feet=gait(d, .32, .07), smile=-1, lid=(.38, -.5), hands=[(-.31, -.08 + .09 * ss, .76), (.30, -.10 - .06 * ss * (1 - max(hug, .6 * nz)), .77)], hp=0., hy=0., ht=0.)
+    sw = .05 * sm; k = max(nz, hug); m = dict(t=t, pos=(.27 + .05 * up * (1 - hug), .0, bm), lean=.016 * sm - .05 * k, feet=gait(d + .08, .225, .05), smile=1, yaw=-.10 - .16 * k, hy=-.26 * k - .30 * up, hp=-.24 * up, ht=-(.20 + .03 * q) * k + .05 * up * sin(t * 6), hoff=(-(.03 + .010 * q) * k, 0, .008 * q * k), look=(-.45 * up, .65 * up), mouth=0)
+    # 妈妈的手: 走路摆手 / 扒着儿子袖子晃 / 抱住胳膊
+    paw = win(t, 5., 5.35, 8.5, 8.8); tug = sin(t * 13) * seg(t, 5.3, 5.5) * (1 - seg(t, 6.8, 7.1)); run_ = [(-.27, -.12 - sw, .46), (.27, -.12 + sw, .46)]; pl = [(-.36, -.22, .80 + .03 * tug), (.17, -.34, .74 + .05 * sin(t * 8))]; hh = [(-.40, -.20, .86 + .01 * q), (-.27, -.36, .73 + .01 * q)]
+    m['hands'] = [mixp(mixp(run_[i], pl[i], paw), hh[i], hug) for i in (0, 1)]
+    # 0-4 蹭儿子, 儿子翻白眼再斜她一眼
+    if t < 4.1: m['eyes'] = 'happy'; m['mouth'] = .6 + .3 * sin(t * 9) if t < 1.3 else 0
+    sd = win(t, 3.05, 3.25, 5., 5.3); s['look'] = (.75 * sd, -.55 * sd); s['hy'] = .10 * sd; s['ht'] = .03 * nz; rollup(s, t, .15, 1.5, 2.7, 3.0, 1)
+    # 5-8.7 "看看妈妈嘛", 儿子闭眼叹气
+    if 4.9 < t < 8.7: m['mouth'] = .9 * talk(t) * (.3 if 6.9 < t < 7.2 else 1)
+    s['lean'] += .012 * tug * paw; sg = win(t, 7.05, 7.4, 8.3, 8.6); s['mouth'] = .8 * sg; s['smile'] = -1 + .6 * sg; s['hp'] -= .13 * sg; s['hoff'] = (0, 0, .02 * sg - .02 * win(t, 8.4, 8.7, 9, 9.3))
+    if 5.6 < t < 6.05 or 7.55 < t < 8.2: s['eyes'] = 'shut'
+    if t > 6.05: s['lid'] = (.30, -.5)
+    # 9 秒起一把抱住胳膊贴上来, 儿子翻白眼; 结尾再白她一眼
+    if t > 8.95:
+        s['ht'] = -(.04 + .012 * q) * hug; s['lean'] -= .015 * hug; s['ears'] = .5 * hug; s['lid'] = (.42 - .04 * gl, -.5); s['look'] = (.5 * hug * (1 - seg(t, 11.2, 11.5)) + .85 * gl, -.3 * hug * (1 - seg(t, 11.2, 11.5)) - .5 * gl); s['hy'] = .05 * gl - .28 * aw; s['noblink'] = t > 12.; rollup(s, t, 9.4, 10.6, 11.2, 11.5, 1); rollup(s, t, 12.95, 13.5, 20, 21, 1)
+        if t > 9.4: m['eyes'] = 'happy'
+        if t > 11: m['mouth'] = (.55 + .3 * sin(t * 9)) * seg(t, 11, 11.2)
+    c = seg(t, 8.5, 9.6); z = lerp(1.0 + .008 * t, 1.34 + .012 * (t - 9.6), c) + .07 * seg(t, 11.6, 13.)
+    return 'airport', s, m, dict(zoom=z, cx=-.030 * c, cy=.100 * c, pz=1., off=START['airport'] - d), {}
 # ---------------------------------------------------------------- 走路: 脚踩在地上不滑, 背景按走过的距离往后退
 def run(t, v, t0, D):
     """匀速 v 走到 t0, 再用 D 秒慢慢停下; 返回 (走过的距离, 步幅大小 0..1)"""
@@ -58,7 +60,7 @@ def steps(root, t, t0, t1, n, first=0, up=.05, yaw=0.):
         e = p - now; c, s = np.cos(yaw), np.sin(yaw); o.append((float(-s * e[0] + c * e[1]), float(z), float(c * e[0] + s * e[1])))
     return tuple(o)
 # ================================================================ 带儿子逛超市 (18 秒)
-C1, C2, C3 = 6.5, 8.7, 13.; START = dict(aisle=.55, entrance=1.35, airport=4.)
+C1, C2, C3 = 6.5, 8.7, 13.; START = dict(aisle=.55, entrance=1.35, airport=5.2)
 REST = [(-.30, -.09, .41), (.30, -.09, .41)]; POCK = ((-.075, -.160, .765), (.075, -.160, .765)); HANG = [(-.30, -.08, .76), (.30, -.08, .76)]
 def market(t):
     s = dict(t=t, smile=-1, lid=(.38, -.5), hp=0., hy=0., ht=0., pos=(0, 0, 0), hands=POCK); m = dict(t=t, smile=1); P = {}; z, cx, cy = 1., 0., 0.; off = None
@@ -133,7 +135,7 @@ def main():
     else: ts = [(t, float(t)) for t in sys.argv[3].split(',')]
     sc = setup(W, H, spp, int(os.environ.get('BN', 3))); sc.cycles.adaptive_threshold = float(os.environ.get('AT', .03)); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 30
     if os.environ.get('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['TH'])
-    mk = name == 'market'; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
+    mk = True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
     fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.7, .66, .60), rough=.6)); fl.o.is_shadow_catcher = True; world((1, 1, 1), 1); key = area((-2.0, -3.4, 3.4), (0, 0, .9), 1.7, 200); rim = area((2.3, 2.2, 2.7), (0, 0, 1.2), 1.3, 120); rim2 = area((-2.3, 2.2, 2.7), (0, 0, 1.2), 1.0, 90)
     for i, t in ts:
         f = f'{out}/c_{i:05d}.png' if mode == 'frames' else f'{out}/c_{i}.png'
@@ -154,6 +156,6 @@ def main():
         hx = .004 * sin(t * 1.9) + .0016 * sin(t * 4.3); hy = .003 * sin(t * 2.3 + 1); z, cx, cy = C['zoom'], C['cx'] + hx, C['cy'] + hy; loc, at, fov = CAM[st]; camera(loc, at, fov); cd = sc.camera.data; T = np.tan(np.radians(fov / 2)); cd.angle = 2 * np.arctan(T / z); cd.shift_x = cx * z; cd.shift_y = cy * z
         bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
-        of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .27 if name == 'proud' else .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
+        of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()
