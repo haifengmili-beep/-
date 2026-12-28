@@ -64,7 +64,7 @@ function play(t) {
   [hero, hugA, hugB, hugC, ...bags, ...drops].forEach(o => { o.visible = false; });
   if (shot === 1) {
     // 妈妈: 看上货架 -> 踮脚够 -> 蹦着够 -> 儿子拿下来 -> 抱住
-    const turn = seg(t, 0.5, 1.0), up = win(t, 0.95, 1.3, 3.5, 3.9), get = seg(t, 4.35, 4.8), jp = t > 1.7 && t < 3.3 ? Math.abs(Math.sin((t - 1.7) * Math.PI * 2.5)) : 0;
+    m.noBlink = t < 0.95; const turn = seg(t, 0.5, 1.0), up = win(t, 0.95, 1.3, 3.5, 3.9), get = seg(t, 4.35, 4.8), jp = t > 1.7 && t < 3.3 ? Math.abs(Math.sin((t - 1.7) * Math.PI * 2.5)) : 0;
     const mv = seg(t, 2.95, 3.4); mp = [lerp(0.62, -0.78, mv), 0, 0.5, lerp(0.15, 0.6, turn) - 0.2 * get]; m.hop = 0.03 * Math.abs(Math.sin(t * 5)) + 0.2 * jp + 0.05 * up + 0.08 * get * Math.abs(Math.sin(t * 7)); m.squash = t > 1.7 && t < 3.3 ? 0.07 * (1 - jp) : 0; m.pitch = -0.3 * turn * (1 - get); m.lookY = 0.7 * turn * (1 - get); m.yaw = -0.25 * get; m.wide = 0.6 * up; m.browUp = turn; m.worry = up; m.mouth = t < 0.5 ? 0 : up > 0.5 ? 0.35 + 0.3 * Math.sin(t * 12) : 0.55 * get; m.lean = 0.05 * Math.sin(t * 11) * up; if (t > 4.7) m.eyes = 'happy';
     m.pose = [[-2.8 + 0.12 * Math.sin(t * 13), 0, -0.3, up], [-2.7 + 0.14 * Math.sin(t * 13 + 1.5), 0, 0.42, up]]; m.armS = 1.15 * up; if (get > 0) { m.pose = [[-1.35, 0, 0.42, get], [-1.35, 0, -0.42, get]]; m.armS = 0.1; }
     // 儿子: 插兜冷眼看 -> 叹气 -> 伸手轻松拿下
