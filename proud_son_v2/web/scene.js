@@ -72,7 +72,8 @@ function play(t) {
     if (hug > 0) { const r2 = Math.sin((t - 9) * 7.5); m.eyes = t > 9.5 ? 'happy' : 'open'; m.mouth = 0; m.yaw = -0.28 * hug; m.pitch = 0; m.tilt = (0.34 + 0.06 * r2) * hug; m.hx = (-0.2 - 0.04 * r2) * hug; m.hy = 0.04 * r2 * hug; m.pose = [[0, 0.75, -1.5 + 0.06 * r2, hug], [-1.35, 0, -1.0 + 0.06 * r2, hug]]; m.armS = 0.75 * hug; s.lid = 0.46 + 0.08 * hug; s.tilt = (0.1 + 0.03 * r2) * hug; s.hx = (-0.05 - 0.03 * r2) * hug; s.sqx = -0.035 * hug * (1 + 0.5 * r2); s.look = 0.1 * hug; }
   } else {
     m.eyes = 'happy'; m.mouth = 0.55 + 0.35 * Math.sin(t * 9); m.tilt = 0.08 + 0.08 * Math.sin(t * Math.PI * 2); m.yaw = -0.12; m.hop = 0.09 * Math.abs(Math.sin(t * Math.PI * 2)); m.pose = [[0, 0.3, -0.9 + 0.3 * Math.sin(t * Math.PI * 4), 0.8], null];
-    const pk = win(t, 12.5, 12.75, 13.5, 13.65); s.look = pk; s.yaw = 0.1 * pk; s.lid = 0.42 - 0.2 * pk; s.pout = t < 12.85; s.browR = pk; s.cross = 0.35 * (1 - seg(t, 12.5, 12.8));
+    // 12.3 斜眼瞟妈妈 -> 12.95 眼珠从妈妈那边往上翻一圈 (白眼) -> 13.5 扭头不理
+    const gl = seg(t, 12.3, 12.5), ro = seg(t, 12.95, 13.5), aw = seg(t, 13.3, 13.65), an = Math.PI * ro; s.pout = 1; s.look = gl * Math.cos(an) * 1.05; s.lookY = 2.3 * Math.sin(an) + 0.9 * seg(t, 13.4, 13.5); s.lid = 0.42 + 0.06 * gl - 0.26 * win(t, 12.9, 13.05, 13.45, 13.65); s.cross = 0.35 + 0.55 * gl; s.yaw = 0.05 * gl * (1 - ro) - 0.3 * aw; s.pitch = -0.1 * ro; s.tilt += -0.05 * gl * (1 - ro) + 0.07 * aw; s.noBlink = t > 12.2; s.earBack = 0.7 * gl; s.browR = 0.5 * gl * (1 - ro);
   }
   son.act(t, s); mom.act(t, m);
   hearts.forEach((h, i) => { const on = (t > 9.5 && t < CUT) || (t < 3 && i < 5), p = (t * 0.55 + i * 0.37) % 1; h.visible = on; if (!on) return; h.scale.setScalar((t > 9 ? 0.2 : 0.28) * Math.sin(Math.PI * p) ** 0.5); h.position.set((t > 9 ? 0.7 : 0.65) + 0.42 * Math.sin(i * 2.4) + 0.1 * Math.sin(t * 3 + i), 2.45 + p * 0.95, z + 0.9); });
@@ -83,7 +84,7 @@ function play(t) {
 function cam(t, cover) {
   const z = t * WALK, k = t - CUT, pu = seg(t, 8.5, 9.6); let d, x, y, ty;
   if (cover) { d = 11.6; x = 0; y = 1.5; ty = 2.45; }
-  else if (k >= 0) { d = 10.4 - 0.16 * k + 0.9 * (1 - back(k / 0.45)); x = 0.12; y = 1.3; ty = 2.2; }
+  else if (k >= 0) { const pz = seg(t, 12.2, 12.9); d = 10.4 - 0.16 * k + 0.9 * (1 - back(k / 0.45)) - 1.9 * pz; x = 0.12 - 0.14 * pz; y = 1.3 + 0.2 * pz; ty = 2.2 + 0.08 * pz; }
   else { d = lerp(10 - 0.1 * t + 0.4 * (1 - back(t / 0.45)), 6.9 - 0.15 * (t - 9.6), pu); x = lerp(0, -0.08, pu); y = lerp(1.35, 1.75, pu); ty = lerp(2.2, 2.12, pu); }
   const hx = 0.035 * Math.sin(t * 1.9) + 0.015 * Math.sin(t * 4.3), hy = 0.025 * Math.sin(t * 2.3 + 1);
   camera.fov = 36; camera.position.set(x + hx, y + hy, z + d); camera.lookAt(x + hx * 0.5, ty + hy, z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -102,7 +103,7 @@ function overlay(t) {
   { const k = t > 9 && !B ? 1.25 : 1, tag = (c, n, y) => { const v = c.bodyG.localToWorld(V(0, y, 0.5)).project(camera), x = (v.x + 1) / 2 * W, yy = (1 - v.y) / 2 * H; ctx.save(); ctx.font = `900 ${54 * k}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#3a2350'; ctx.lineWidth = 14 * k; ctx.strokeText(n, x, yy); ctx.fillStyle = '#ffe23a'; ctx.fillText(n, x, yy); ctx.restore(); }; tag(son, '儿子', 0.66); if (t < 9.3 || B) tag(mom, '我', 0.66); }
   danmu(t);
   const say = (s, a, b, x, y, sz = 50, c) => { if (t >= a && t < b) bubble(s, x, y, sz, t - a, t, c); }, P = '#d13f6c', I = '#4a3a5e';
-  say('……', 2.0, 3.0, 175, 560, 60, I); say('儿子～看看妈妈嘛！', 5.05, 6.8, 760, 560, 46, P); say('唉……', 7.35, 8.55, 175, 560, 58, I); say('妈妈最爱你啦！', 9.7, 10.95, 700, 1720, 58, P); say('（嘴角没压住）', 12.95, 14.1, 300, 560, 44, I);
+  say('……', 2.0, 3.0, 175, 560, 60, I); say('儿子～看看妈妈嘛！', 5.05, 6.8, 760, 560, 46, P); say('唉……', 7.35, 8.55, 175, 560, 58, I); say('妈妈最爱你啦！', 9.7, 10.95, 700, 1720, 58, P); say('（翻白眼）', 13.0, 14.1, 230, 560, 50, I);
 }
 function draw(t, cover) {
   play(t); cam(t, cover); gradeU.time.value = t; composer.render(); ctx.drawImage(renderer.domElement, 0, 0, W, H);
