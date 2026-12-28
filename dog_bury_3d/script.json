@@ -1,0 +1,247 @@
+{
+ "cps": 5.9,
+ "pause": 0.3,
+ "tail": 1.4,
+ "beats": [
+  {
+   "shot": "run",
+   "zh": "你家狗是不是也这样|给它一根*磨牙棒*",
+   "en": "Does your dog do this too?|You hand over a chew stick",
+   "hold": 0.2
+  },
+  {
+   "shot": "run",
+   "zh": "它不吃|叼着*满屋转*",
+   "en": "It won't eat it|just carries it round the house",
+   "hold": 0.5
+  },
+  {
+   "shot": "stash",
+   "zh": "塞进沙发缝|还用鼻子*拱两下*",
+   "en": "It stuffs it in the sofa|and nudges it in with its nose",
+   "hold": 0.6
+  },
+  {
+   "shot": "stash",
+   "zh": "一脸“*我啥也没干*”？",
+   "en": "with an “I did nothing” face?",
+   "hold": 0.7
+  },
+  {
+   "shot": "stash",
+   "zh": "别急着骂|这是刻在骨子里的|*存粮本能*",
+   "en": "Don't scold it yet|This is a deep-rooted|food-storing instinct",
+   "hold": 0.4
+  },
+  {
+   "shot": "wolf",
+   "zh": "狗的祖先和狼一样|过着*饱一顿饿一顿*的日子",
+   "en": "Dogs' ancestors, like wolves|lived feast to famine",
+   "hold": 0.4
+  },
+  {
+   "shot": "wolf",
+   "zh": "一次吃不完|就挖个坑*埋起来*",
+   "en": "Leftovers?|They dug a hole and buried them",
+   "hold": 0.6
+  },
+  {
+   "shot": "wolf",
+   "zh": "土能挡住太阳|*盖住气味*",
+   "en": "Soil blocks the sun|and covers the smell",
+   "hold": 0.4
+  },
+  {
+   "shot": "snow",
+   "zh": "饿了再*回来挖*",
+   "en": "Hungry later? Dig it up again",
+   "hold": 1.5
+  },
+  {
+   "shot": "bowl",
+   "zh": "现在的狗天天有饭吃|这个习惯却*留了下来*",
+   "en": "Today's dogs are fed every day|but the habit stayed",
+   "hold": 0.2
+  },
+  {
+   "shot": "gap",
+   "zh": "家里没有土|*沙发缝*",
+   "en": "With no soil at home|sofa gaps",
+   "hold": 0.5
+  },
+  {
+   "shot": "bed",
+   "zh": "*被窝*",
+   "en": "blankets",
+   "hold": 1.2
+  },
+  {
+   "shot": "slip",
+   "zh": "*你的拖鞋*",
+   "en": "and your slippers",
+   "hold": 1.3
+  },
+  {
+   "shot": "slip",
+   "zh": "都是它的“*地*”",
+   "en": "all become its “soil”",
+   "hold": 1.0
+  },
+  {
+   "shot": "push",
+   "zh": "有的狗还会|在光溜溜的地板上",
+   "en": "Some dogs even go|on a bare floor",
+   "hold": 0
+  },
+  {
+   "shot": "push",
+   "zh": "用鼻子一下一下“*推土*”",
+   "en": "pushing “soil” with their nose",
+   "hold": 0.8
+  },
+  {
+   "shot": "push",
+   "zh": "其实*啥也没盖住*|但它很满意",
+   "en": "Nothing gets covered at all|but they're so proud",
+   "hold": 0.7
+  },
+  {
+   "shot": "pile",
+   "zh": "那它为什么要藏？|第一种可能|*东西太多*",
+   "en": "So why hide things?|Possible reason one|too much stuff",
+   "hold": 0.2
+  },
+  {
+   "shot": "pile",
+   "zh": "吃饱了还有零食|玩具一大堆|多的就*先存着*",
+   "en": "Full, yet more treats|and piles of toys|so it saves the extras",
+   "hold": 0.1
+  },
+  {
+   "shot": "under",
+   "zh": "美国养犬俱乐部提到|*猎犬类*的狗更常这么干",
+   "en": "The American Kennel Club says|hounds do this more often",
+   "hold": 0.5
+  },
+  {
+   "shot": "rival",
+   "zh": "第二种|*怕被抢*",
+   "en": "Reason two|fear of losing it",
+   "hold": 0.3
+  },
+  {
+   "shot": "rival",
+   "zh": "家里有别的狗|或者以前饿过肚子",
+   "en": "Other dogs at home|or past hunger",
+   "hold": 0.1
+  },
+  {
+   "shot": "rival",
+   "zh": "它就想把宝贝|藏到*安全的地方*",
+   "en": "so it wants its treasure|somewhere safe",
+   "hold": 0.4
+  },
+  {
+   "shot": "chase",
+   "zh": "第三种，*无聊*|或者觉得*好玩*",
+   "en": "Reason three: boredom|or it's simply fun",
+   "hold": 0.1
+  },
+  {
+   "shot": "chase",
+   "zh": "你一追|它*更来劲*",
+   "en": "Chase it|and it's even more fun",
+   "hold": 0.4
+  },
+  {
+   "shot": "find",
+   "zh": "藏好的东西|它多半能*靠鼻子找回来*",
+   "en": "What it hides|it can usually sniff out again",
+   "hold": 0.4
+  },
+  {
+   "shot": "find",
+   "zh": "找不找|就*看心情*了",
+   "en": "Whether it bothers|depends on its mood",
+   "hold": 0.4
+  },
+  {
+   "shot": "lift",
+   "zh": "埋东西本身很正常|但要*留心*",
+   "en": "Burying things is normal|but keep an eye out",
+   "hold": 0.2
+  },
+  {
+   "shot": "lift",
+   "zh": "埋久的吃的*会发霉*|记得收走",
+   "en": "Old food goes mouldy|so clear it away",
+   "hold": 0.5
+  },
+  {
+   "shot": "lift",
+   "zh": "袜子、小玩具|小心*被吞下去*",
+   "en": "Socks and small toys|could get swallowed",
+   "hold": 0.5
+  },
+  {
+   "shot": "vet",
+   "zh": "它要是护着藏宝点|冲你低吼",
+   "en": "If it guards its stash|and growls at you",
+   "hold": 0.1
+  },
+  {
+   "shot": "vet",
+   "zh": "或者突然埋得特别凶",
+   "en": "or suddenly buries like crazy",
+   "hold": 0.1
+  },
+  {
+   "shot": "vet",
+   "zh": "*找兽医*或训犬师看看",
+   "en": "see a vet or a dog trainer",
+   "hold": 0.6
+  },
+  {
+   "shot": "tips",
+   "zh": "想让它少埋？",
+   "en": "Want less burying?",
+   "hold": 0.1
+  },
+  {
+   "shot": "tips",
+   "zh": "零食玩具|一次给*一两个*",
+   "en": "Treats and toys|one or two at a time",
+   "hold": 0.2
+  },
+  {
+   "shot": "tips",
+   "zh": "玩具*每周轮换*",
+   "en": "Rotate toys weekly",
+   "hold": 0.4
+  },
+  {
+   "shot": "tips",
+   "zh": "它叼走东西别追|拿零食*跟它换*",
+   "en": "Don't chase it|trade for a treat",
+   "hold": 0.5
+  },
+  {
+   "shot": "pop",
+   "zh": "所以下次在沙发缝里|摸到它的*宝贝*",
+   "en": "So next time you find|its treasure in the sofa",
+   "hold": 0.5
+  },
+  {
+   "shot": "pop",
+   "zh": "别生气|它只是在替你们俩*存粮*",
+   "en": "don't be mad|it's saving food for you both",
+   "hold": 0.5
+  },
+  {
+   "shot": "lap",
+   "zh": "关注我|*一起读懂狗狗*",
+   "en": "Follow me|to understand dogs together",
+   "hold": 0.8
+  }
+ ]
+}

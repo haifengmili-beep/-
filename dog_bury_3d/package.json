@@ -1,0 +1,9 @@
+{
+  "name": "dog-sigh-3d",
+  "private": true,
+  "description": "狗狗为什么会叹气 — three.js 竖屏 3D 方块狗科普",
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "three": "0.165.0"
+  }
+}
