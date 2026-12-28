@@ -73,14 +73,14 @@ def market(t):
         ft = gait(d, .21, .05, am) if t < .95 else steps(root, t, .95, 1.4, 2, 0, .04, yaw) if t < 1.4 else steps(root, t, 3.45, 3.95, 2, 0, .035, yaw) if t < 4.2 else steps(root, t, 4.45, 5., 2, 0, .035, yaw)
         if .95 < t < 4.2: ft = tuple((a_[0], a_[1], a_[2]) for a_ in ft)
         m.update(pos=pos, yaw=yaw, lean=ln + .012 * sm * am, feet=ft, tip=tip + .035 * sh * rc, squash=-.05 * rc + .03 * win(t, 2.2, 2.35, 2.42, 2.55), hp=-.42 * turn * (1 - .75 * back) - .10 * rc, hy=-.05 * turn * (1 - back), ht=-.20 * rc, hoff=(-.055 * rc, 0, 0), look=(.35 * turn * (1 - back), .65 * turn * (1 - .6 * back)), noblink=t < .8 or 1.4 < t < 4)
-        reach = mixp((.66, -.02, 1.02), (.685 + .012 * sin(t * 15), .06, 1.43 + .10 * rc + .022 * sin(t * 24)), rc); near = (.62, -.30, .90 + .06 * rc); lf = [locp(near, pos, yaw, ln), locp(reach, pos, yaw, ln)]; hg = [(-.13, -.34, .60), (.13, -.34, .58)]; hk = seg(t, 1.05, 1.4)
+        reach = mixp((.66, -.02, 1.02), (.735 + .012 * sin(t * 15), .08, 1.29 + .09 * rc + .022 * sin(t * 24)), rc); near = (.68, -.26, .90 + .06 * rc); lf = [locp(near, pos, yaw, ln), locp(reach, pos, yaw, ln)]; hg = [(-.13, -.34, .60), (.13, -.34, .58)]; hk = seg(t, 1.05, 1.4)
         m['hands'] = [mixp(mixp(REST[i], lf[i], hk), hg[i], back) for i in (0, 1)]; m['mouth'] = (.25 + .3 * abs(sin(t * 11))) * rc if t < 4.2 else .75 * seg(t, 4.75, 5.); m['smile'] = lerp(lerp(1, -.5, rc), 1, seg(t, 4.2, 4.7))
         if t > 5.25: m['eyes'] = 'happy'
-        go = lambda q: (lerp(-.32, .0, seg(q, 3.2, 3.95)), lerp(.03, .27, seg(q, 3.2, 3.95))); up = win(t, 3.65, 4.15, 4.4, 5.05); bk = seg(t, 5.05, 5.5); sd = win(t, 1.9, 2.1, 3.3, 3.6); gx, gy = go(t); sl = .13 * up; sy = .30 * up; sp = (gx, gy, bs)
+        go = lambda q: (lerp(-.32, .08, seg(q, 3.2, 3.95)), lerp(.03, .29, seg(q, 3.2, 3.95))); up = win(t, 3.65, 4.15, 4.4, 5.05); bk = seg(t, 5.05, 5.5); sd = win(t, 1.9, 2.1, 3.3, 3.6); gx, gy = go(t); sl = .13 * up; sy = .30 * up; sp = (gx, gy, bs)
         s.update(pos=sp, lean=sl + .010 * ss * am, yaw=sy, feet=gait(d, .30, .07, am) if t < 1.4 else steps(go, t, 3.2, 3.95, 4, 1, .06, sy), look=(.80 * sd + .55 * up - .1 * bk, -.45 * sd + .60 * up - .35 * win(t, 4.6, 4.9, 5.3, 5.5)), hy=.18 * sd + .12 * up, hp=-.14 * up + .04 * sd); s['mouth'] = .75 * win(t, 2.75, 2.9, 3.15, 3.3); s['smile'] = -1 + .5 * (s['mouth'] > 0)
         if 2.8 < t < 3.2: s['eyes'] = 'shut'
-        p1 = seg(t, 4.35, 4.95); top = (.70, .10, 1.67); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); arm = ARM(ss * am); pk = arm[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (arm[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
-        P['hero'] = (seg(t, 4.17, 4.24), p1, seg(t, 4.85, 5.05)); z = 1.03 + .09 * seg(t, .9, 2.4); cy = .016 * seg(t, .9, 2.4); cx = .030 * seg(t, .9, 2.4)
+        p1 = seg(t, 4.35, 4.95); top = (.79, .33, 1.66); low = (.40, -.40, .98); w = A(*mixp(top, low, p1)) + A(.12, -.16, .0) * sin(pi * p1); arm = ARM(ss * am); pk = arm[1]; hw = locp(w, sp, sy, sl); out = locp((.50, -.05, 1.30), sp, sy, sl); k1 = seg(t, 3.6, 3.85); k2 = seg(t, 3.8, 4.15); h = mixp(mixp(pk, out, k1), hw, k2); s['hands'] = (arm[0], mixp(h, pk, bk)); rollup(s, t, 5.45, 6.0, 7, 7.2, 1)
+        P['hero'] = (seg(t, 4.17, 4.32), p1, seg(t, 4.85, 5.05)); z = 1.03 + .09 * seg(t, .9, 2.4); cy = .016 * seg(t, .9, 2.4); cx = .038 * seg(t, .9, 2.4)
     elif t < C2:
         k = t - C1; q = sin(t * 6); m.update(pos=(-.25, -.06, .006 * abs(q)), yaw=.12, hy=.24, hp=-.22 + .22 * seg(t, 7.6, 7.8), ht=.08 + .15 * seg(t, 7.5, 7.8) + .025 * q, look=(.40, .60), mouth=.30 + .25 * sin(t * 8), hands=((-.19, -.445, .56), (.19, -.445, .55)), hoff=(.035 * seg(t, 7.5, 7.8), 0, 0))
         if t > 7.7: m['eyes'] = 'happy'; m['mouth'] = 0
@@ -145,9 +145,9 @@ def main():
         son.pose(**S); mom.pose(**M); fs, fm = son.sdf, mom.sdf; keep = ('eye', 'gl', 'nos', 'mo', 'tg'); mom.push(fs, .74, keep=keep); son.push(fm, .30, keep=keep); son.commit(); mom.commit()
         for g in G.values(): put(g, (0, 0, -50))
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
-        if 'hero' in P:
-            g1, p1, g2 = P['hero']; a = np.array((.86, .50 - (C.get("off") or 0), 1.65)); h = son.hand[1] + A(.01, -.05, lerp(-.02, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.1, -.15, seg(p1, .1, .7)), M['yaw'], g2)
-            put(G['hero'], p, (-.08, .06 * sin(t * 9) * g1 * (1 - g2), ry), 1.)
+        if 'hero' in P and t >= 4.17:
+            g1, p1, g2 = P['hero']; a = A(.865, .3975, 1.587); h = son.hand[1] + A(.02, lerp(.0, -.05, p1), lerp(-.08, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2); ry = lerp(lerp(-1.5708, -.15, seg(p1, .1, .7)), M['yaw'], g2)
+            put(G['hero'], p, (-.08, .06 * sin(t * 9) * g1 * (1 - g2), ry), .96)
         if 'hug' in P:
             for n, x, y, zz, r in (('h0', -.150, -.330, .47, -.22), ('h1', .150, -.330, .47, .22), ('h2', 0, -.395, .44, .03)): put(G[n], w3(mom, (x, y, zz)), (-.10, r + .03 * sin(t * 6), M['yaw']))
         if 'bags' in P:
@@ -157,6 +157,6 @@ def main():
         hx = .004 * sin(t * 1.9) + .0016 * sin(t * 4.3); hy = .003 * sin(t * 2.3 + 1); z, cx, cy = C['zoom'], C['cx'] + hx, C['cy'] + hy; loc, at, fov = CAM[st]; camera(loc, at, fov); cd = sc.camera.data; T = np.tan(np.radians(fov / 2)); cd.angle = 2 * np.arctan(T / z); cd.shift_x = cx * z; cd.shift_y = cy * z
         bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
-        of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
+        of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else 'aisle_gap' if st == 'aisle' and t >= 4.17 else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()

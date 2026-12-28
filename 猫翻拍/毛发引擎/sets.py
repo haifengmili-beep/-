@@ -79,8 +79,8 @@ def products():
     lab = [tmat(label(a, b, c, d, e, 420, 300), rough=.35) for a, b, c, d, e in cans]; _p['can'] = [lathe([(0, .118), (.046, .118), (.05, .12), (.05, .112), (.05, .008), (.05, 0)], me, label=(l, .008, .112)) for l in lab]
     bx = [('猫粮', '全价', (120, 70, 170), (80, 40, 130), '🐱'), ('脆谷乐', '早餐', (240, 170, 30), (220, 120, 10), '🥣'), ('奶饼干', '牛奶味', (70, 150, 220), (40, 100, 180), '🍪'), ('鱼片粥', '即食', (220, 80, 80), (170, 40, 50), '🍲')]; _p['box'] = [boxd(mat('bx', tuple(np.array(c) / 255 * .8)), 0, tmat(label(a, b, c, d, e), rough=.4)) for a, b, c, d, e in bx]
     bt = [('橙汁', '100%', (250, 150, 20), (230, 110, 0), '🍊'), ('葡萄汁', '果味', (130, 60, 160), (90, 30, 120), '🍇'), ('牛奶', '鲜', (60, 140, 220), (30, 100, 180), '🥛'), ('草莓汁', '果味', (235, 70, 100), (200, 40, 70), '🍓')]; _p['bot'] = [lathe([(0, .27), (.018, .27), (.018, .245), (.016, .24), (.02, .215), (.042, .18), (.045, .16), (.045, .055), (.045, .01), (.04, 0)], mat('liq', tuple(np.array(c) / 255 * .85), rough=.12, spec=.6, coat=.5), label=(tmat(label(a, b, c, d, e, 420, 300), rough=.4), .055, .16)) for a, b, c, d, e in bt]; return _p
-def shelf(x, y0, y1, face, H=2.25, seed=0, hero=True):
-    """face=+1 朝 +x, -1 朝 -x"""
+def shelf(x, y0, y1, face, H=2.25, seed=0, hero=None):
+    """face=+1 朝 +x, -1 朝 -x; hero=y: 第 5 层 y 处站着要拿的那包虾条 (物体名 HERO, 藏起来就是拿走后的空位)"""
     r = np.random.default_rng(seed); P = products(); wh = mat('shelf', (.90, .87, .82), rough=.4); rail = [tmat(price(), rough=.4) for _ in range(3)]; rz = np.pi / 2 * face; L = y1 - y0; D = .46; bx = x - face * D / 2
     box(wh, (x - face * (D + .02), (y0 + y1) / 2, H / 2), (.04, L, H)); lv = [.12, .50, .86, 1.22, 1.58, 1.92]
     for y in np.arange(y0, y1 + .01, 1.5): box(wh, (bx, y, H / 2), (D, .035, H))
@@ -97,6 +97,10 @@ def shelf(x, y0, y1, face, H=2.25, seed=0, hero=True):
             if abs((y - y0) % 1.5) > .06 and r.random() > .025:
                 for dp in ((.06, .20) if kind != 'box' else (.09,)):
                     j = r.normal() * .006; px = x - face * (dp + abs(j))
+                    if hero and li == 4 and abs(y + w / 2 - hero) < .52:
+                        o = obj(P['bag'][1], (x - face * (.005 if dp < .1 and abs(y + w / 2 - hero) < .1 else dp), y + w / 2, z + (.007 if dp < .1 else .002)), rz, .96)
+                        if dp < .1 and abs(y + w / 2 - hero) < .1: o.name = 'HERO'
+                        continue
                     if kind == 'box': obj(P[kind][c], (px, y + w / 2, z + .14), rz + r.normal() * .03, (.18, .09, .28))
                     elif kind == 'bag': obj(P[kind][c], (px, y + w / 2, z + .002), rz + r.normal() * .06, (.96, 1, 1.0 + r.normal() * .02), rx=-.09)
                     else:
@@ -133,7 +137,7 @@ def cart(x, y, rz):
     from mathutils import Matrix; bpy.context.view_layer.update(); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rz, 4, 'Z')
     for o in os: o.matrix_world = M @ o.matrix_basis
 def aisle():
-    world((1, .98, .95), .62); store_base(-1.7, 1.7); shelf(.98, -4.5, 12, -1, seed=2); shelf(-1.62, -4.5, 12, 1, seed=1); fridge(14.2); hang('零食', '🍿', (222, 74, 54), -.62, 3.2, 2.62); hang('罐头', '🥫', (32, 150, 130), -.62, 6.6, 2.62); hang('饮料', '🥤', (54, 120, 210), -.62, 10, 2.62); cart(-.95, 5.2, .25)
+    world((1, .98, .95), .62); store_base(-1.7, 1.7); shelf(.86, -4.5, 12, -1, seed=2, hero=.3975); shelf(-1.62, -4.5, 12, 1, seed=1); fridge(14.2); hang('零食', '🍿', (222, 74, 54), -.62, 3.2, 2.62); hang('罐头', '🥫', (32, 150, 130), -.62, 6.6, 2.62); hang('饮料', '🥤', (54, 120, 210), -.62, 10, 2.62); cart(-.95, 5.2, .25)
 def checkout():
     world((1, .98, .95), .62); store_base(-3, 3)
     for i, x in enumerate((-1.62, 1.62)):
@@ -209,9 +213,10 @@ def track(movie, st, k, n, W, H, spp, out):
     """会走的镜头: 按每帧走过的距离逐帧渲背景 (相机跟着往后退), 已有的跳过"""
     import movie as M, math; from cams import CAM
     fn, dur, _ = M.MOV[movie]; L = sorted({round(c['off'] * 1000) for i in range(0, round(dur * M.FPS), int(os.environ.get('EVERY', 1))) for q, _, _, c, _ in (fn(i / M.FPS),) if q == st and c.get('off') is not None}); l, a, f = CAM[st]; sc = setup(W, H, spp, 4); sc.cycles.adaptive_threshold = .05; sc.render.threads_mode = 'FIXED'; sc.render.threads = 1; sc.render.use_persistent_data = True; SETS[st](); f = 2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * 1.06))
-    for o in L[k::n]:
-        p = f'{out}/{st}_{o:04d}.png'
+    for o in L[k::n] + (['gap'] if st == 'aisle' and k == 0 else []):
+        p = f'{out}/{st}_{o if o == "gap" else "%04d" % o}.png'
         if os.path.exists(p): continue
+        if o == 'gap': bpy.data.objects['HERO'].hide_render = True; o = 0   # 零食被拿走以后的货架
         d = o / 1000; camera((l[0], l[1] + d, l[2]), (a[0], a[1] + d, a[2]), f); render(p[:-4] + '_tmp.png'); os.replace(p[:-4] + '_tmp.png', p)
 if __name__ == '__main__' and sys.argv[1] == 'track': track(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:9]), sys.argv[9])
 elif __name__ == '__main__':
