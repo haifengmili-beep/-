@@ -1,0 +1,193 @@
+{
+ "cps": 5.55,
+ "pause": 0.4,
+ "tail": 1.4,
+ "beats": [
+  {
+   "shot": "peek",
+   "zh": "半夜，床边慢慢升起|*两只耳朵*",
+   "en": "Midnight. By the bed, slowly rising:|two ears",
+   "hold": 0.4
+  },
+  {
+   "shot": "peek",
+   "zh": "你家狗是不是也这样？",
+   "en": "Does your dog do this too?",
+   "hold": 0.4
+  },
+  {
+   "shot": "loop",
+   "zh": "抱下去，它又上来|再抱下去，*还上来*",
+   "en": "You put it down, it climbs back|Down again. Up again",
+   "hold": 1.3
+  },
+  {
+   "shot": "boss",
+   "zh": "有人说，狗上床|是想当家里的*老大*",
+   "en": "Some say a dog on the bed|wants to be the boss",
+   "hold": 0.4
+  },
+  {
+   "shot": "boss",
+   "zh": "兽医行为学家说|这其实是个*老误会*",
+   "en": "Veterinary behaviorists say|that is an old myth",
+   "hold": 0.7
+  },
+  {
+   "shot": "smell",
+   "zh": "那它图什么？|*第一条线索*，在鼻子里",
+   "en": "So what does it want?|Clue one is in its nose",
+   "hold": 0.3
+  },
+  {
+   "shot": "smell",
+   "zh": "你在床上睡了那么多晚|到处都是*你的味道*",
+   "en": "You have slept here so many nights|it smells of you everywhere",
+   "hold": 0.5
+  },
+  {
+   "shot": "scan",
+   "zh": "科学家训练了*12只狗*|在扫描仪里闻五种味道",
+   "en": "Scientists trained 12 dogs|to smell five scents in a scanner",
+   "hold": 0.4
+  },
+  {
+   "shot": "scan",
+   "zh": "闻到*熟悉的人*时|大脑里和期待有关的区域|反应*最强*",
+   "en": "For a familiar human|the brain area tied to expectation|responded the most",
+   "hold": 0.7
+  },
+  {
+   "shot": "pups",
+   "zh": "*第二条线索*，是暖和",
+   "en": "Clue two: warmth",
+   "hold": 0.2
+  },
+  {
+   "shot": "pups",
+   "zh": "小奶狗从出生起|就*挤成一团*取暖",
+   "en": "From birth, puppies|huddle together to keep warm",
+   "hold": 0.6
+  },
+  {
+   "shot": "cuddle",
+   "zh": "长大以后|就换成*挤着你*了",
+   "en": "Once grown up|they huddle with you",
+   "hold": 0.8
+  },
+  {
+   "shot": "wake",
+   "zh": "*第三条线索*|它的觉睡得很*碎*",
+   "en": "Clue three|its sleep is broken into bits",
+   "hold": 0.3
+  },
+  {
+   "shot": "wake",
+   "zh": "有研究拍下狗狗的夜晚|平均睡*16分钟*，醒*5分钟*",
+   "en": "A study filmed dogs at night|16 min asleep, 5 min awake on average",
+   "hold": 0.6
+  },
+  {
+   "shot": "wake",
+   "zh": "8个小时里|大约要醒*23次*",
+   "en": "In 8 hours|it wakes about 23 times",
+   "hold": 0.9
+  },
+  {
+   "shot": "wake",
+   "zh": "要是一睁眼就看到你|它大概会*更安心*",
+   "en": "If it opens its eyes and sees you|it probably feels safer",
+   "hold": 0.8
+  },
+  {
+   "shot": "pos1",
+   "zh": "贴着你的脸睡|多半是喜欢*亲近*你",
+   "en": "Sleeping by your face|it probably loves being close",
+   "hold": 0.6
+  },
+  {
+   "shot": "pos2",
+   "zh": "睡在你脚边|能陪着你，也能*看着门口*",
+   "en": "Sleeping by your feet|with you, and watching the door",
+   "hold": 0.6
+  },
+  {
+   "shot": "pos3",
+   "zh": "横着睡在正中间……|那就是*它舒服*",
+   "en": "Sideways, right in the middle...|well, it is just comfy",
+   "hold": 1.1
+  },
+  {
+   "shot": "study",
+   "zh": "那一起睡，*好不好*？",
+   "en": "So is sharing the bed a good idea?",
+   "hold": 0.2
+  },
+  {
+   "shot": "study",
+   "zh": "美国有项*40人*的研究|狗在*卧室*里，人睡得还不错",
+   "en": "In a US study of 40 people|with the dog in the room, they slept fine",
+   "hold": 0.5
+  },
+  {
+   "shot": "study",
+   "zh": "狗睡到*床上*|人就睡得*稍差一点点*",
+   "en": "With the dog on the bed|they slept slightly worse",
+   "hold": 0.8
+  },
+  {
+   "shot": "care",
+   "zh": "这几种情况|*先别一起睡*",
+   "en": "In these cases|do not share the bed",
+   "hold": 0.2
+  },
+  {
+   "shot": "care",
+   "zh": "床上有*小宝宝*|狗狗*护床*，会低吼",
+   "en": "A baby is on the bed|the dog guards the bed and growls",
+   "hold": 0.3
+  },
+  {
+   "shot": "care",
+   "zh": "或者它*腿脚不好*|跳上跳下会疼",
+   "en": "or its legs are bad|and jumping hurts",
+   "hold": 0.6
+  },
+  {
+   "shot": "near",
+   "zh": "不上床也没关系|把狗窝*搬到你床边*",
+   "en": "No bed? No problem|Move its bed next to yours",
+   "hold": 0.3
+  },
+  {
+   "shot": "near",
+   "zh": "再放一件你*穿过的衣服*",
+   "en": "and add something you have worn",
+   "hold": 0.8
+  },
+  {
+   "shot": "nights",
+   "zh": "如果它能活到12岁|就是*四千多个晚上*",
+   "en": "If it lives to twelve|that is over four thousand nights",
+   "hold": 0.7
+  },
+  {
+   "shot": "nights",
+   "zh": "今晚它又偷偷爬上来|就往旁边*挪一挪*吧",
+   "en": "When it sneaks up tonight|just scoot over a little",
+   "hold": 1.3
+  },
+  {
+   "shot": "end",
+   "zh": "你家狗睡在*哪儿*？|枕头边、脚边，还是正中间",
+   "en": "Where does your dog sleep?|By the pillow, your feet, or the middle?",
+   "hold": 0.6
+  },
+  {
+   "shot": "end",
+   "zh": "关注我|*一起读懂狗狗*",
+   "en": "Follow me|to understand dogs together",
+   "hold": 0.6
+  }
+ ]
+}

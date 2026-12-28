@@ -1,0 +1,489 @@
+{
+ "fps": 30,
+ "dur": 111.5,
+ "shots": [
+  [
+   0,
+   "peek",
+   [
+    0.1,
+    3.062
+   ]
+  ],
+  [
+   5.484,
+   "loop",
+   [
+    0.0
+   ]
+  ],
+  [
+   9.706,
+   "boss",
+   [
+    0.0,
+    3.323
+   ]
+  ],
+  [
+   16.832,
+   "smell",
+   [
+    0.0,
+    3.222
+   ]
+  ],
+  [
+   24.197,
+   "scan",
+   [
+    0.0,
+    4.404
+   ]
+  ],
+  [
+   33.665,
+   "pups",
+   [
+    0.0,
+    2.041
+   ]
+  ],
+  [
+   39.229,
+   "cuddle",
+   [
+    0.0
+   ]
+  ],
+  [
+   42.411,
+   "wake",
+   [
+    0.0,
+    2.862,
+    7.646,
+    11.108
+   ]
+  ],
+  [
+   57.602,
+   "pos1",
+   [
+    0.0
+   ]
+  ],
+  [
+   61.124,
+   "pos2",
+   [
+    0.0
+   ]
+  ],
+  [
+   64.827,
+   "pos3",
+   [
+    0.0
+   ]
+  ],
+  [
+   69.03,
+   "study",
+   [
+    0.0,
+    1.861,
+    6.545
+   ]
+  ],
+  [
+   79.297,
+   "care",
+   [
+    0.0,
+    2.402,
+    5.444
+   ]
+  ],
+  [
+   88.084,
+   "near",
+   [
+    0.0,
+    3.402
+   ]
+  ],
+  [
+   94.488,
+   "nights",
+   [
+    0.0,
+    4.163
+   ]
+  ],
+  [
+   103.414,
+   "end",
+   [
+    0.0,
+    4.063
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.1,
+   1.469,
+   "半夜，床边慢慢升起",
+   "Midnight. By the bed, slowly rising:"
+  ],
+  [
+   1.469,
+   3.062,
+   "*两只耳朵*",
+   "two ears"
+  ],
+  [
+   3.062,
+   5.484,
+   "你家狗是不是也这样？",
+   "Does your dog do this too?"
+  ],
+  [
+   5.484,
+   6.745,
+   "抱下去，它又上来",
+   "You put it down, it climbs back"
+  ],
+  [
+   6.745,
+   9.706,
+   "再抱下去，*还上来*",
+   "Down again. Up again"
+  ],
+  [
+   9.706,
+   10.819,
+   "有人说，狗上床",
+   "Some say a dog on the bed"
+  ],
+  [
+   10.819,
+   13.029,
+   "是想当家里的*老大*",
+   "wants to be the boss"
+  ],
+  [
+   13.029,
+   14.305,
+   "兽医行为学家说",
+   "Veterinary behaviorists say"
+  ],
+  [
+   14.305,
+   16.832,
+   "这其实是个*老误会*",
+   "that is an old myth"
+  ],
+  [
+   16.832,
+   17.796,
+   "那它图什么？",
+   "So what does it want?"
+  ],
+  [
+   17.796,
+   20.054,
+   "*第一条线索*，在鼻子里",
+   "Clue one is in its nose"
+  ],
+  [
+   20.054,
+   21.83,
+   "你在床上睡了那么多晚",
+   "You have slept here so many nights"
+  ],
+  [
+   21.83,
+   24.197,
+   "到处都是*你的味道*",
+   "it smells of you everywhere"
+  ],
+  [
+   24.197,
+   25.999,
+   "科学家训练了*12只狗*",
+   "Scientists trained 12 dogs"
+  ],
+  [
+   25.999,
+   28.601,
+   "在扫描仪里闻五种味道",
+   "to smell five scents in a scanner"
+  ],
+  [
+   28.601,
+   29.872,
+   "闻到*熟悉的人*时",
+   "For a familiar human"
+  ],
+  [
+   29.872,
+   31.742,
+   "大脑里和期待有关的区域",
+   "the brain area tied to expectation"
+  ],
+  [
+   31.742,
+   33.665,
+   "反应*最强*",
+   "responded the most"
+  ],
+  [
+   33.665,
+   35.706,
+   "*第二条线索*，是暖和",
+   "Clue two: warmth"
+  ],
+  [
+   35.706,
+   36.968,
+   "小奶狗从出生起",
+   "From birth, puppies"
+  ],
+  [
+   36.968,
+   39.229,
+   "就*挤成一团*取暖",
+   "huddle together to keep warm"
+  ],
+  [
+   39.229,
+   40.007,
+   "长大以后",
+   "Once grown up"
+  ],
+  [
+   40.007,
+   42.411,
+   "就换成*挤着你*了",
+   "they huddle with you"
+  ],
+  [
+   42.411,
+   43.348,
+   "*第三条线索*",
+   "Clue three"
+  ],
+  [
+   43.348,
+   45.273,
+   "它的觉睡得很*碎*",
+   "its sleep is broken into bits"
+  ],
+  [
+   45.273,
+   47.086,
+   "有研究拍下狗狗的夜晚",
+   "A study filmed dogs at night"
+  ],
+  [
+   47.086,
+   50.057,
+   "平均睡*16分钟*，醒*5分钟*",
+   "16 min asleep, 5 min awake on average"
+  ],
+  [
+   50.057,
+   50.994,
+   "8个小时里",
+   "In 8 hours"
+  ],
+  [
+   50.994,
+   53.519,
+   "大约要醒*23次*",
+   "it wakes about 23 times"
+  ],
+  [
+   53.519,
+   55.112,
+   "要是一睁眼就看到你",
+   "If it opens its eyes and sees you"
+  ],
+  [
+   55.112,
+   57.602,
+   "它大概会*更安心*",
+   "it probably feels safer"
+  ],
+  [
+   57.602,
+   58.715,
+   "贴着你的脸睡",
+   "Sleeping by your face"
+  ],
+  [
+   58.715,
+   61.124,
+   "多半是喜欢*亲近*你",
+   "it probably loves being close"
+  ],
+  [
+   61.124,
+   62.1,
+   "睡在你脚边",
+   "Sleeping by your feet"
+  ],
+  [
+   62.1,
+   64.827,
+   "能陪着你，也能*看着门口*",
+   "with you, and watching the door"
+  ],
+  [
+   64.827,
+   66.404,
+   "横着睡在正中间……",
+   "Sideways, right in the middle..."
+  ],
+  [
+   66.404,
+   69.03,
+   "那就是*它舒服*",
+   "well, it is just comfy"
+  ],
+  [
+   69.03,
+   70.891,
+   "那一起睡，*好不好*？",
+   "So is sharing the bed a good idea?"
+  ],
+  [
+   70.891,
+   72.704,
+   "美国有项*40人*的研究",
+   "In a US study of 40 people"
+  ],
+  [
+   72.704,
+   75.575,
+   "狗在*卧室*里，人睡得还不错",
+   "with the dog in the room, they slept fine"
+  ],
+  [
+   75.575,
+   76.539,
+   "狗睡到*床上*",
+   "With the dog on the bed"
+  ],
+  [
+   76.539,
+   79.297,
+   "人就睡得*稍差一点点*",
+   "they slept slightly worse"
+  ],
+  [
+   79.297,
+   80.198,
+   "这几种情况",
+   "In these cases"
+  ],
+  [
+   80.198,
+   81.699,
+   "*先别一起睡*",
+   "do not share the bed"
+  ],
+  [
+   81.699,
+   82.797,
+   "床上有*小宝宝*",
+   "A baby is on the bed"
+  ],
+  [
+   82.797,
+   84.741,
+   "狗狗*护床*，会低吼",
+   "the dog guards the bed and growls"
+  ],
+  [
+   84.741,
+   85.986,
+   "或者它*腿脚不好*",
+   "or its legs are bad"
+  ],
+  [
+   85.986,
+   88.084,
+   "跳上跳下会疼",
+   "and jumping hurts"
+  ],
+  [
+   88.084,
+   89.36,
+   "不上床也没关系",
+   "No bed? No problem"
+  ],
+  [
+   89.36,
+   91.486,
+   "把狗窝*搬到你床边*",
+   "Move its bed next to yours"
+  ],
+  [
+   91.486,
+   94.488,
+   "再放一件你*穿过的衣服*",
+   "and add something you have worn"
+  ],
+  [
+   94.488,
+   96.096,
+   "如果它能活到12岁",
+   "If it lives to twelve"
+  ],
+  [
+   96.096,
+   98.651,
+   "就是*四千多个晚上*",
+   "that is over four thousand nights"
+  ],
+  [
+   98.651,
+   100.259,
+   "今晚它又偷偷爬上来",
+   "When it sneaks up tonight"
+  ],
+  [
+   100.259,
+   103.414,
+   "就往旁边*挪一挪*吧",
+   "just scoot over a little"
+  ],
+  [
+   103.414,
+   104.716,
+   "你家狗睡在*哪儿*？",
+   "Where does your dog sleep?"
+  ],
+  [
+   104.716,
+   107.477,
+   "枕头边、脚边，还是正中间",
+   "By the pillow, your feet, or the middle?"
+  ],
+  [
+   107.477,
+   108.086,
+   "关注我",
+   "Follow me"
+  ],
+  [
+   108.086,
+   110.099,
+   "*一起读懂狗狗*",
+   "to understand dogs together"
+  ]
+ ]
+}
