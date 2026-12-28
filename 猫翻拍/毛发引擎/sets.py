@@ -180,7 +180,7 @@ def plane(x, y, z, rz, s=1.):
     os += [quad([(0, 17.6, 3.9), (0, 21.6, 3.6), (0, 22.6, 8), (0, 21, 8)], bl), box(dk, (0, 1.05, 3.15), (1.3, .7, .28), .08)]; bpy.context.view_layer.update(); M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(s, 4)
     for o in os: o.matrix_world = M @ o.matrix_basis
 def airport():
-    sky(-1.95, e=.62); X0, X1, Y0, Y1, H = -1.75, 1.75, -8, 15.4, 4.2; quad([(X0, Y0, 0), (X1 + 2, Y0, 0), (X1 + 2, Y1, 0), (X0, Y1, 0)], tmat(tile((214, 210, 204), (170, 166, 160), 4, var=4), rough=.10, spec=.5, rep=(2.4, 10))); quad([(X0, Y1, H), (X1 + 2, Y1, H), (X1 + 2, Y0, H), (X0, Y0, H)], mat('ce', (.90, .90, .89), rough=.8)); wd = mat('slat', (.66, .43, .24), rough=.45); wh = mat('wh', (.93, .93, .93), rough=.35); em = mat('le', (1, .94, .84), emit=14)
+    sky(-1.95, e=.9); X0, X1, Y0, Y1, H = -1.75, 1.75, -8, 15.4, 4.2; quad([(X0, Y0, 0), (X1 + 2, Y0, 0), (X1 + 2, Y1, 0), (X0, Y1, 0)], tmat(tile((214, 210, 204), (170, 166, 160), 4, var=4), rough=.10, spec=.5, rep=(2.4, 10))); quad([(X0, Y1, H), (X1 + 2, Y1, H), (X1 + 2, Y0, H), (X0, Y0, H)], mat('ce', (.90, .90, .89), rough=.8)); wd = mat('slat', (.66, .43, .24), rough=.45); wh = mat('wh', (.93, .93, .93), rough=.35); em = mat('le', (1, .94, .84), emit=14)
     for y in np.arange(Y0, Y1, .42): box(wd, ((X0 + X1) / 2 - .2, y, H - .16), (X1 - X0 - .5, .10, .20))
     for x in (-.95, .85): box(em, (x, (Y0 + Y1) / 2, H - .28), (.10, Y1 - Y0, .04))
     quad([(-60, -30, -.6), (X0 - .1, -30, -.6), (X0 - .1, 90, -.6), (-60, 90, -.6)], mat('ap', (.46, .47, .48), rough=.8)); gl = mat('glass', (.8, .92, 1), rough=.02, alpha=.07, spec=.9)
