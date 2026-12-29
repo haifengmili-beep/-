@@ -30,7 +30,9 @@ function serve() {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
-  if (mode === 'preview') {
+  if (mode === 'cover') {   // node render.js cover -> output/cover_9x16.jpg + cover_3x4.jpg
+    for (const k of ['9x16', '3x4']) { const url = await page.evaluate(k => window.renderCover(k), k); fs.writeFileSync(path.join(ROOT, 'output', `cover_${k}.jpg`), Buffer.from(url.split(',')[1], 'base64')); }
+  } else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {
     const dir = path.join(ROOT, 'output', 'frames'); fs.mkdirSync(dir, { recursive: true });

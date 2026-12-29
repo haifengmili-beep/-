@@ -849,4 +849,28 @@ window.renderAt = (gt) => {
   if (i === SCENES.length - 1 && rt > dur - 0.5) { ctx.fillStyle = `rgba(20,14,36,${clamp((rt - dur + 0.5) / 0.5)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.96);
 };
+// 封面: 专门摆的一张 (不是成片截图). 标题和猫脸都放在中间 1080x810 带里, 3:4 和 4:3 裁切都不丢
+window.renderCover = (kind = '9x16', o = {}) => {
+  labels = []; flashAt = -1;
+  setup('hook', 2.6, 5, 2.6, 2.6);
+  mango.update(2.6, { eyes: 'wide', brow: 'worry', mouth: 'wobble', sweat: true, ears: 0.5, yaw: 0.12, tilt: -0.08, arm: [{ x: -0.4, z: 0.2 }, { x: -1.05, z: -0.05, bend: -0.3 }] });
+  cup.update(1, 0.25);
+  const cp = o.cam || [0.3, 2.35, 8.2], ct = o.tgt || [0.12, 2.1, 0.5];
+  camera.position.set(...cp); camera.lookAt(...ct);
+  sparkle.material.uniforms.uTime.value = 3; petals.material.uniforms.uTime.value = 3;
+  sparkle.position.set(ct[0], 0, ct[2]); petals.position.copy(sparkle.position);
+  composer.render();
+  ctx.drawImage(renderer.domElement, 0, 0);
+  // 上下压一点暗角, 让字更跳
+  let g = ctx.createLinearGradient(0, 480, 0, 900); g.addColorStop(0, 'rgba(66,38,63,0)'); g.addColorStop(0.5, 'rgba(66,38,63,0.28)'); g.addColorStop(1, 'rgba(66,38,63,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 480, W, 420);
+  pill('猫咪芒果视频 · 第一集', 540, 330, 50, PINK, '#fff', 1);
+  txt('上班第一天', 540, 618, 112, '#ffffff', INK, 22);
+  txt('问题不大？', 540, 780, 168, '#ffe14a', INK, 28);
+  drawLatteInset(cup, 860, 1130, 135, 1, '这是……我？');
+  stamp('问题很大', 250, 1300, 1, '#e8455f', 66, -0.16);
+  pill('上班第 47 分钟', 540, 1560, 46, INK, '#fff', 1);
+  if (kind === '3x4') { const c = document.createElement('canvas'); c.width = 1080; c.height = 1440; c.getContext('2d').drawImage(out, 0, 240, 1080, 1440, 0, 0, 1080, 1440); return c.toDataURL('image/jpeg', 0.95); }
+  return out.toDataURL('image/jpeg', 0.95);
+};
 window.READY = true;
