@@ -15,11 +15,11 @@ def dist(t):
 def rain(t): return past(t) if K1 <= t < K2 else now(t)
 def now(t):
     d, am = dist(t); bs, ss = bobs(d, .29, .012 * am); bm, sm = bobs(d + .06, .20, .012 * am); c = t >= K2; q = sin(t * 5.5); tl = seg(t, .95, 1.75) * (1 - seg(t, 12.95, 13.5)); half = seg(t, 12.95, 13.5)
-    sp, mp = (.34, .02, bs), (-.29 + .020 * seg(t, 10.9, 11.4), -.05, bm); off = sets_start - d
+    sp, mp = (.425, .02, bs), (-.285 + .020 * seg(t, 10.9, 11.4), -.05, bm); off = sets_start - d
     hug = seg(t, 10.9, 11.4); sip = 1 - seg(t, 1.35, 1.75); up = seg(t, 1.8, 2.15) if not c else 1 - .75 * hug
     # 儿子: 靠妈妈那只手撑伞, 另一只垂着; 被问就看向别处
     say = win(t, 3.65, 3.75, 4.2, 4.3) + win(t, 11.75, 11.85, 12.35, 12.45); away = win(t, 3.3, 3.6, 5.3, 5.4); pk = win(t, .55, .8, 1.5, 1.75)
-    sl = .010 * ss * am - .015 * hug; hd = (.080 - .035 * tl, -.18, 1.035 + bs + .012 * q * hug)
+    sl = .010 * ss * am - .015 * hug; hd = (.075 - .030 * tl, -.16, 1.035 + bs + .012 * q * hug)
     s = dict(t=t, pos=sp, lean=sl, feet=gait(d, .29, .07, am), smile=-1, lid=(.40, -.5), hands=[locp(hd, sp, 0, sl), (.31, -.08 - .08 * ss * am, .76)], look=(-.85 * pk + .95 * away, -.40 * pk + .25 * away), hy=-.10 * pk + .26 * away, hp=-.05 * away, mouth=.55 * say, ht=-.03 * hug)
     if say > .1: s['smile'] = -.5
     if c:
@@ -34,9 +34,9 @@ def now(t):
         if 11.3 < t < 12.7 or t > 13.0: m['eyes'] = 'happy'; m['ht'] += 0
         P['tear'] = float(np.clip((t - 9.75) / 1.1, 0, 1)) if 9.75 < t < 10.95 else None
     m['hands'] = [h0, h1]; P['cupat'] = cup
-    P.update(umb=(hd, -.015 - .305 * tl + .02 * sin(t * 1.7) * (1 - tl * .5), -.02, 1.30), wet=.15 + .85 * seg(t, 1.6, 4.2) if not c else 1., side='son')
-    z = 1.0 + .012 * t + .10 * seg(t, 1.9, 4.6) if not c else lerp(1.42 + .035 * (t - K2), 1.36, seg(t, 12.6, 15.2)); k = seg(t, 1.9, 4.6) if not c else 1
-    return 'street', s, m, dict(zoom=z, cx=0. if not c else -.005, cy=.012 * k if not c else .045, pz=1., off=off), P
+    P.update(umb=(hd, -.105 - .215 * tl + .010 * sin(t * 1.7), -.02, 1.30), wet=.15 + .85 * seg(t, 1.6, 4.2) if not c else 1., side='son')
+    z = 1.0 + .012 * t + .10 * seg(t, 1.9, 4.6) if not c else lerp(1.34 + .035 * (t - K2), 1.30, seg(t, 12.6, 15.2)); k = seg(t, 1.9, 4.6) if not c else 1
+    return 'street', s, m, dict(zoom=z, cx=.012 if not c else .022, cy=.012 * k if not c else .045, pz=1., off=off), P
 sets_start = 2.6; START['street'] = sets_start
 def past(t):
     u = t - K1; q = sin(t * 5); tl = seg(t, 5.45, 6.2); ask = win(t, 6.0, 6.15, 7.2, 7.35); an = win(t, 7.5, 7.65, 8.6, 8.75); hop = max(0, sin(pi * np.clip((t - 5.25) / .36, 0, 1))) * .10

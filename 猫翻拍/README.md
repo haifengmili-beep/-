@@ -7,6 +7,7 @@
 | 01 | 高傲的儿子 掉价的妈 | 14 秒 | 机场大厅 | `01_高傲的儿子掉价的妈/output/proud_son_fur.mp4` |
 | 02 | 带儿子逛超市 | 18 秒 | 超市货架、收银台、门口 | `02_带儿子逛超市/output/supermarket_son_fur.mp4` |
 | 03 | 儿子一接电话，我立马假装看报纸 | 15 秒 | 客厅沙发 | `03_假装看报纸偷听/output/fake_newspaper.mp4` |
+| 04 | 伞往你那边斜（下雨了 儿子来接我） | 15 秒 | 雨天老街、小学门口 | `04_伞往你那边斜/output/umbrella_tilt.mp4` |
 
 ## 固定角色
 - **儿子**：深色虎斑，个子高，穿灰卫衣（两只胳膊要露在身边、走路会摆，不要揣兜，揣兜看着像没胳膊），一脸高冷不耐烦，爱翻白眼，不笑
@@ -19,7 +20,8 @@
 - `sets.py` 场景：机场、货架、收银台、超市门口；`cams.py` 机位
 - `movie.py` 每条片子的动作时间线；`overlay.js` 字幕、弹幕、爱心
 - `phone.py` 第 03 条：客厅、沙发、毯子、报纸（`Paper`）、手机；坐着的镜头可以照它改
-- `./build.sh proud`、`./build.sh market` 或 `./build.sh phone` 出片，每条约 2 小时多，中断后再跑会接着渲
+- `rain.py` 第 04 条：雨、伞、奶茶、小时候的儿子（`kid`）、老街和小学门口；雨丝由 `overlay.js` 画，伞底下没有雨
+- `./build.sh proud`、`./build.sh market` `./build.sh phone` 或 `./build.sh rain` 出片，每条约 2 小时多，中断后再跑会接着渲
 - 新片：在 `movie.py` 加一个动作函数，在 `overlay.js` 加字幕，需要新场景就加进 `sets.py`
 
 ## 做法
