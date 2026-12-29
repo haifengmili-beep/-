@@ -59,17 +59,18 @@ def bez(a, b, c, u): u = np.asarray(u)[..., None]; return (1 - u) ** 2 * a + 2 *
 
 # ---------------------------------------------------------------- 猫
 KIND = {
+ 'dad': dict(leg=.42, hip=.44, neck=1.09, hs=.340, head=1.385, belly=.262, chest=.200, arm=.52, armr=.066, legr=.100, legx=.122, sh=.182, eye=.20, ex=.40, ez=.0, slant=.06, iris=((.34, .50, .10), (.08, .16, .02)), base=(.235, .240, .262), dark=(.050, .050, .058), white=(.97, .95, .92), n=(100000, 90000, 20000, 30000), fl=1.1),
  'son': dict(leg=.60, hip=.60, neck=1.27, hs=.345, head=1.56, belly=.215, chest=.165, arm=.50, armr=.060, legr=.088, legx=.105, sh=.150, eye=.20, ex=.40, ez=.02, slant=.17, iris=((.62, .34, .05), (.28, .11, .01)), base=(.150, .098, .072), dark=(.030, .019, .015), white=(.97, .94, .89), n=(100000, 100000, 20000, 12000), fl=1.),
  'mom': dict(leg=.17, hip=.20, neck=.62, hs=.330, head=.885, belly=.262, chest=.205, arm=.30, armr=.062, legr=.092, legx=.125, sh=.185, eye=.25, ex=.42, ez=-.02, slant=-.02, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.2),
  'mama': dict(leg=.30, hip=.33, neck=.845, hs=.283, head=1.085, belly=.222, chest=.178, arm=.49, armr=.056, legr=.088, legx=.112, sh=.165, eye=.205, ex=.40, ez=.0, slant=.0, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.15)}
-KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36)); PINK = (1.0, .56, .64)   # dress='new': 妈妈粉开衫, 儿子蓝白棒球外套
+KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36), dad=(.030, .030, .036)); PINK = (1.0, .56, .64)   # dress='new': 妈妈粉开衫, 儿子蓝白棒球外套
 def locp(w, pos, yaw=0, lean=0):
     """世界坐标里的点 -> hands 用的身体坐标"""
     return tuple(((A(*w) - A(*pos)) @ rot(yaw)) @ rot(0, 0, lean))
 class Cat:
     def __init__(s, kind, n=1., dress=False):
         s.tee = None
-        s.kind = kind; s.k = k = dict(KIND[kind]); s.son = kind == 'son'; furm = furmat('fur_' + kind); skin = mat('skin_' + kind, rough=.9, attr=True, spec=.1)
+        s.kind = kind; s.k = k = dict(KIND[kind]); s.dad = kind == 'dad'; s.son = kind in ('son', 'dad'); furm = furmat('fur_' + kind); skin = mat('skin_' + kind, rough=.9, attr=True, spec=.1)
         w, bs, dk = [A(*k[i]) for i in ('white', 'base', 'dark')]; E, R = k['eye'], k['ex']; s.ec = [A(-R, -.745, k['ez']), A(R, -.745, k['ez'])]
         # ---- 头
         def hf(p):
@@ -118,18 +119,19 @@ class Cat:
         def acol(p): z = p[:, 2]; wv = wob(p, 14, 8); st = np.sin(z * 62 + wv * 1.5) - .2; cc = bs + (dk - bs) * smooth(0, .4, st)[:, None]; return cc + (w - cc) * smooth(-al + .10, -al + .055, z + .02 * wv)[:, None]
         p = scatter(av, at, int(k['n'][2] * n)); nn = grad(af, p, .002); L = .023 * k['fl'] * (1 - .55 * smooth(-al + .07, -al, p[:, 2])); s.As = [strands(p, nn, np.tile(A(0, 0, -1.), (len(p), 1)), L, clump=26, seed=30 + i) for i in (0, 1)]; s.Ac = acol(p) * rng.uniform(.82, 1.12, (len(p), 1)); s.av = av; s.skinA = [Mesh('arm', av, at, skin, acol(av) * .7) for _ in (0, 1)]
         # ---- 尾巴
-        s.tl = tl = .62 if s.son else .42; tr = .045 if s.son else .052
-        tf = lambda p: cap(p, (0, 0, 0), (0, 0, -tl), tr * .9, tr); tv, tt = grid(tf, (-.1, -.1, -tl - .1), (.1, .1, .1), .013); p = scatter(tv, tt, int(k['n'][3] * n)); tc = lambda p: bs + (dk - bs) * np.maximum(smooth(0, .4, np.sin(p[:, 2] * 58) - .1), smooth(-tl + .06, -tl, p[:, 2]))[:, None]
+        s.tl = tl = 1.25 if s.dad else .62 if s.son else .42; tr = .045 if s.son else .052
+        tf = lambda p: cap(p, (0, 0, 0), (0, 0, -tl), tr * .9, tr); tv, tt = grid(tf, (-.1, -.1, -tl - .1), (.1, .1, .1), .013); p = scatter(tv, tt, int(k['n'][3] * n)); tc = lambda p: np.repeat((dk * .62)[None], len(p), 0) if s.dad else bs + (dk - bs) * np.maximum(smooth(0, .4, np.sin(p[:, 2] * 58) - .1), smooth(-tl + .06, -tl, p[:, 2]))[:, None]
         s.Ts = strands(p, grad(tf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .038), clump=22); s.Tc = tc(p) * rng.uniform(.82, 1.12, (len(p), 1)); s.tv = tv; s.skinT = Mesh('tail', tv, tt, skin, tc(tv) * .7)
         # ---- 衣服: 妈妈 = 针织开衫 + 珍珠项链, 儿子 = 灰卫衣 (口袋 + 帽子 + 抽绳)
         s.Cs = None; kn = np.zeros((0, 3))
         if dress:
             zl, zt = (hz - .02, nz + .01) if s.son else (hz - .045, nz - .035); so = .050 if s.son else .036; sl = .84 if s.son else .74
             def torso(p): return smin(ell(p, (0, 0, hz + th * .30), (b, b * .92, th * .50)), ell(p, (0, .01, hz + th * .74), (c, c * .88, th * .42)), .12)
-            jk = s.son and dress == 'new'; so = .044 if jk else so
+            jk = s.son and dress == 'new' and not s.dad; so = .044 if jk else so
             def cf(p):
                 if jk: return jacket(p)
                 z = p[..., 2]; w = .020 + .095 * smooth(hz + th * .45, zt, z) + .03 * smooth(hz + .06, zl, z); d = torso(p) - so
+                if s.dad: d = np.maximum(d, np.maximum(zl - z, z - zt)); return smin(d, np.hypot(np.hypot(p[..., 0] / 1.1, p[..., 1] - .01) - .150, (z - nz + .045 - .04 * smooth(-.15, .12, p[..., 1])) * .8) - .026, .02)   # 爸爸: 黑毛衣, 尾巴贴上去就隐身
                 if s.son:
                     x, y = p[..., 0], p[..., 1]; pk = np.maximum(np.maximum(np.abs(x) - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085), y + .05); d = d - .024 * smooth(.010, -.004, pk)
                     d = np.maximum(d, np.maximum(zl - z, z - zt)); u = np.stack([x / 1.12, y - .01, z], -1); rr = np.hypot(u[..., 0], u[..., 1]); hz_ = nz - .045 + .05 * smooth(-.15, .12, y); return smin(d, np.hypot(rr - .150, (z - hz_) * .8) - .043 - .022 * smooth(0, .14, y), .02)
@@ -149,7 +151,7 @@ class Cat:
             def cc_(p):
                 if jk: return jcol(p)
                 q = tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], zl + .05, 44)
-                if s.son: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
+                if s.son and not s.dad: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
                 return q
             sc_ = lambda p: jcol(p, True) if jk else tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], -al * sl + .045, 14); s.clv, s.slv = cv, sv; s.cl = Mesh('cardi', cv, ct, knm, cc_(cv)); s.sl = [Mesh('sleeve', sv, stt, knm, sc_(sv)) for _ in (0, 1)]
             p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .006 if jk else .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .006 if jk else .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * (1.05 if jk else 1.25)
@@ -165,6 +167,10 @@ class Cat:
                 # 胸口的圆徽章: 奶白底, 红色字母 M
                 from sets import tmat; from PIL import Image, ImageDraw, ImageFont; import os; im = Image.new('RGB', (400, 400), (250, 242, 220)); d_ = ImageDraw.Draw(im); d_.ellipse([22, 22, 378, 378], outline=(214, 52, 52), width=20); d_.text((200, 196), 'M', font=ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'Heavy.otf'), 260), fill=(214, 52, 52), anchor='mm')
                 th_, rr_ = np.meshgrid(np.arange(32) / 32 * 2 * np.pi, np.linspace(0, 1, 7)); ux, uz = (rr_ * np.cos(th_)).ravel(), (rr_ * np.sin(th_)).ravel(); s.prv = np.array([surf(.152 + .048 * a_, zt - .185 + .048 * b_, cf) + A(0, -.0085, 0) for a_, b_ in zip(ux, uz)]); i_ = np.arange(32 * 6).reshape(6, 32); j_ = np.roll(i_, -1, 1); F_ = np.stack([i_, j_, j_ + 32, i_ + 32], -1).reshape(-1, 4); s.pr = Mesh('patch', s.prv, F_, tmat(im, rough=.8, spec=.1)); uv_ = s.pr.d.uv_layers.new(); ix_ = np.zeros(len(s.pr.d.loops), 'i'); s.pr.d.loops.foreach_get('vertex_index', ix_); uv_.data.foreach_set('uv', np.c_[(ux + 1) / 2, (uz + 1) / 2][ix_].ravel())
+            elif s.dad:
+                s.btv = np.concatenate([surf(0, z, cf) + bs_ * A(.013, .007, .013) for z in (zl + .30, zl + .40)]); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(2)]), mat('gold', (.95, .68, .20), rough=.2, coat=.8)); c0 = surf(0, nz - .115, cf) + A(0, -.026, 0); sp_, sf_ = sph(28, 20); W_ = []
+                for q in (-1, 1): e_ = sp_ * A(.066, .022, .052); e_[:, 2] *= .45 + .75 * (1 + q * sp_[:, 0]) / 2; W_.append(e_ + A(q * .062, 0, 0) + c0)
+                s.prv = np.concatenate(W_ + [sp_ * A(.021, .026, .025) + c0 + A(0, -.006, 0)]); s.pr = Mesh('bow', s.prv, np.concatenate([sf_ + i * len(sp_) for i in range(3)]), mat('bow', (.80, .03, .06), rough=.35, coat=.3, sheen=.3))
             elif s.son:
                 s.btv = np.concatenate([tube(np.array([surf(q * (.045 + .012 * np.sin(u * 3)), nz - .06 - .17 * u, cf) + A(0, -.006, 0) for u in np.linspace(0, 1, 12)]), .0062, 6, (1, 0, 0)) for q in (-1, 1)]); tf_ = tubef(12, 6); s.bt = Mesh('cord', s.btv, np.r_[tf_, tf_ + 72], mat('cord', (.86, .87, .88), rough=.7)); s.prv = bs_ * 0 + A(0, 0, hz); s.pr = Mesh('pearl', s.prv, bf_, knm)
             else: bt_ = []; [bt_.append(surf(.034, z, lambda p: torso(p) - so) + bs_ * A(.013, .007, .013)) for z in np.linspace(zl + .05, hz + th * .52, 4)]; s.btv = np.concatenate(bt_); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(4)]), mat('btn', (.93, .86, .70), rough=.25, coat=.6))
@@ -197,7 +203,7 @@ class Cat:
     def front(s, x, z):
         i = np.clip((x + .3) / .6 * 30, 0, 29.999); j = np.clip((z + .62) / .47 * 24, 0, 23.999); a, b = i.astype(int), j.astype(int); u, v = i - a, j - b; f = s.fy; return (f[b, a] * (1 - u) + f[b, a + 1] * u) * (1 - v) + (f[b + 1, a] * (1 - u) + f[b + 1, a + 1] * u) * v
     # ------------------------------------------------------------ 摆姿势
-    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0):
+    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0, tailp=None):
         """hands: 每只手的目标点 (身体坐标系, x 右 y 前(-) z 上) 或 None=自然下垂; lid=(上眼皮角, 下眼皮角); eyes: 'happy'|'shut'; look: 眼珠 (右, 上)"""
         k = s.k; rz = .115 * tip; pos = A(*pos) + A(0, 0, rz); s.P = dict(pos=pos, yaw=yaw, lean=lean, squash=squash); hz, nz = k['hip'], k['neck']; br = .006 * np.sin(t * 2.4 + (0 if s.son else 1.3)); ph = 0 if s.son else 1.7
         Rb = rot(yaw, 0, 0); Rl = rot(0, 0, lean); sq = squash
@@ -224,6 +230,12 @@ class Cat:
             s.hand.append(world(H))
         tb = A(.02, k['belly'] * .72, hz + .07); sw = .16 * np.sin(t * 1.9 + ph) + tail; side = 1 if s.son else -1; tl = s.tl; C = tb + A(side * .30 * tl / .5, .22, -.05); H = tb + A(side * (.36 + sw) * tl / .5 * .95, .16, tl * .62 + .08 * np.sin(t * 2.6 + ph))
         def tailf(p): u = np.clip(-p[..., 2] / tl, 0, 1); c, d = bez(tb, C, H, u); T = norm(d); a = norm(np.cross(T, A(0, 1., 0))); b = np.cross(T, a); return c + a * p[..., 0:1] + b * p[..., 1:2] + T * (-p[..., 2] - u * tl)[..., None]
+        if tailp is not None:   # 尾巴走指定的路线: 过这几个点的光滑曲线 (身体坐标)
+            Q_ = np.r_[[2 * A(*tailp[0]) - A(*tailp[1])], np.array(tailp, 'f8'), [2 * A(*tailp[-1]) - A(*tailp[-2])]]; n_ = len(tailp) - 1; u_ = np.linspace(0, n_ - 1e-6, 90); i_ = u_.astype(int); f_ = (u_ - i_)[:, None]; a_, b_, c_, d_ = Q_[i_], Q_[i_ + 1], Q_[i_ + 2], Q_[i_ + 3]; C_ = .5 * (2 * b_ + (c_ - a_) * f_ + (2 * a_ - 5 * b_ + 4 * c_ - d_) * f_ ** 2 + (3 * b_ - a_ - 3 * c_ + d_) * f_ ** 3)
+            l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C_, axis=0), axis=1))]; l_ /= l_[-1]; g_ = np.linspace(0, 1, 90); C_ = np.stack([np.interp(g_, l_, C_[:, j]) for j in range(3)], -1); T_ = norm(np.gradient(C_, axis=0)); N_ = [norm(np.cross(T_[0], A(0, .1, 1.)))]
+            for j in range(1, 90): v_ = N_[-1]; N_.append(norm(v_ - (v_ @ T_[j]) * T_[j]))
+            N_ = np.array(N_); B_ = np.cross(T_, N_); ip = lambda M_, u: np.stack([np.interp(u, g_, M_[:, j]) for j in range(3)], -1)
+            def tailf(p): u = np.clip(-p[..., 2] / tl, 0, 1); return ip(C_, u) + ip(N_, u) * p[..., 0:1] + ip(B_, u) * p[..., 1:2] + ip(T_, u) * (-p[..., 2] - u * tl)[..., None]
         P.append(tailf(s.Ts)); s.V['tail'] = tailf(s.tv); s.V['head'] = head(s.hv); s.V['body'] = body(s.bv)
         # ---- 眼睛
         up, lo = lid or ((.40, -.5) if s.son else (.74, -.62) if s.kind == 'mama' else (1.0, -.72)); per = 3.1 if s.son else 2.6; tt = (t + ph) % per; bk = 0 if (noblink or eyes) else max(0, 1 - abs(tt - .09) / .09)
