@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键生成《墨尔本打工猫 第九集：我负责捡球》3D 版: 配乐 -> 逐帧渲染 (4 进程并行) -> 编码
+# 一键生成《猫咪芒果视频 第九集：我负责捡球》3D 版: 配乐 -> 逐帧渲染 (4 进程并行) -> 编码
 # 画面按 1620x2880 + 4x MSAA 渲染再缩到 1080x1920 (边缘和 2 倍超采样看不出差别, 更快)
 # 依赖: python3 (numpy), node + playwright (自带 Chromium), ffmpeg
 set -euo pipefail
@@ -16,5 +16,5 @@ ffmpeg -y -v error -framerate 30 -i output/frames/f_%05d.jpg -i output/_audio.wa
   -af "acompressor=threshold=-24dB:ratio=3:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=44100,alimiter=limit=0.7:level=false" -ar 44100 -c:a aac -b:a 192k -shortest output/mango_ep9.mp4
 node render.js cover && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos -q:v 2 output/cover_9x16.jpg && ffmpeg -y -v error -i output/_cover.jpg -vf scale=1080:1920:flags=lanczos,crop=1080:1440:0:240 -q:v 2 output/cover_3x4.jpg
 # 聊天里发送用的小文件 (30MB 以内)
-ffmpeg -y -v error -i output/mango_ep9.mp4 -vf scale=720:-2 -c:v libx264 -preset medium -b:v 1440k -maxrate 2400k -bufsize 4800k -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k output/_墨尔本打工猫_第9集.mp4
+ffmpeg -y -v error -i output/mango_ep9.mp4 -vf scale=720:-2 -c:v libx264 -preset medium -b:v 1440k -maxrate 2400k -bufsize 4800k -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k output/_猫咪芒果视频_第9集.mp4
 echo "done -> output/mango_ep9.mp4"
