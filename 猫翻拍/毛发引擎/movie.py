@@ -171,6 +171,6 @@ def main():
         bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
         of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else 'aisle_gap' if st == 'aisle' and t >= 4.17 else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
-        if name == 'show': info.update(leg=pr(Q.leg_w), wand=pr(Q.tip_w), sonM=pr(son.head([[0, -1.1, -.36]])[0]))
+        if name == 'show': info.update(leg=pr(Q.leg_w), wand=pr(Q.tip_w), kick=pr((.10, -.35, .52)), dadC=pr(w3(son, (0, 0, .8))), sonM=pr(son.head([[0, -1.1, -.36]])[0]))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()

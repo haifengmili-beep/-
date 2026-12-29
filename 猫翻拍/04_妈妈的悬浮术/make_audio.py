@@ -41,7 +41,7 @@ for k, ch in enumerate(CH):
     for m, d in MEL[k] or []:
         if m and not 11.2 < q + b * BT < 14: add(music, tone(m, max(.25, d * BT * 1.2), 7 if sneak else 4, 'mar'), q + b * BT, .16); add(music, tone(m + 12, .2, 11, 'ep'), q + b * BT, .03)
         b += d
-roll(4.05, 5.0, .02, .09); brass((57, 64, 69, 73), 5.75, .8); brass((53, 60, 65, 69), 6.3, .5, .045); roll(14.05, 15.0, .02, .10); brass((45, 52, 57, 60, 63), 15.02, .75, .055); kick(15.02, .5)
+roll(4.05, 5.0, .02, .09); brass((57, 64, 69, 73), 5.75, .8); brass((53, 60, 65, 69), 6.3, .5, .045); roll(14.05, 15.0, .03, .12); brass((45, 48, 51, 57, 60), 15.0, .7, .07); kick(15.0, .55); [kick(14.07 + i * .45, .42) for i in range(2)]
 [brass(c, t, d, .055) for c, t, d in (((60, 64, 67, 72), 16.75, .22), ((60, 64, 67, 72), 17.0, .22), ((64, 67, 72, 76), 17.25, .7))]; kick(17.25, .45)
 # ------------------------------------------------ 音效 (小猫叫都很轻)
 def meow(t, f0, f1, f2, d, v):
@@ -67,7 +67,10 @@ talk(6.38, 7.6, 740, .024); slide(7.2, 420, 150, .22, .10); thump(7.4, .22); tal
 crunch(9.35); crunch(10.05, .19); [crunch(10.42 + i * .18, .06) for i in range(4)]
 add(sfx, tone(38, 1.0, 4, 'bass'), 11.27, .3); [tick(11.5 + i * .33, 1900 if i % 2 else 1500) for i in range(8)]; talk(11.45, 12.0, 560, .03)
 [meow(12.2 + i * .19, 300 - i * 8, 312 - i * 8, 280 - i * 10, .17, .085) for i in range(6)]; [(add(music, tone(m, .3, 8, 'mar'), 12.25 + i * .25, .13), i % 2 or add(music, tone(m - 24, .3, 8, 'bass'), 12.25 + i * .25, .2)) for i, m in enumerate((69, 68, 67, 66, 65, 64, 63))]; [add(music, tone(m, .28, 9, 'mar'), 9.75 + i * .125, .12) for i, m in enumerate((71, 72))]; slide(13.0, 700, 260, .5, .04)
-talk(14.05, 14.85, 640, .03); talk(15.05, 15.8, 700, .034); slide(15.68, 300, 900, .16, .10); [thump(15.85 + i * .085, .26 - i * .018) for i in range(10)]; whoosh(15.85, .8, .32)
+[meow(14.05 + i * .2, 560, 640, 430, .2, .055) for i in range(4)]; [meow(15.0 + i * .13, 640 + i * 25, 860 + i * 25, 560, .17, .09) for i in range(5)]   # 妈妈发火
+whoosh(15.55, .24, .30); k = tt(.35); add(sfx, np.sin(2 * np.pi * np.cumsum(55 + 150 * np.exp(-k * 28)) / SR) * np.exp(-k * 11), 15.78, .75); add(sfx, noise(.12, 3) * np.exp(-tt(.12) * 32), 15.78, .45)   # 砰
+meow(15.86, 420, 760, 300, .55, .11); slide(15.86, 520, 1500, .55, .06); whoosh(15.84, .5, .26)   # 飞出去
+[(add(sfx, noise(.12, 2) * np.exp(-tt(.12) * 30), 16.45 + a, v), tick(16.45 + a, f, v * .5)) for a, v, f in ((0, .16, 700), (.09, .11, 1100), (.17, .08, 850), (.27, .05, 1300))]; thump(16.45, .22)   # 画面外哐当落地
 chime(16.72); talk(16.85, 17.55, 780, .028)
 # 结尾半秒收尾
 mix = music + sfx; mix = mix[:N]; f = int(.35 * SR); mix[-f:] *= np.linspace(1, 0, f) ** .7; mix = np.tanh(mix * 1.15); mix *= .8 / np.abs(mix).max()

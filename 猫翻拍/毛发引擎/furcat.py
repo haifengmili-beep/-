@@ -203,7 +203,7 @@ class Cat:
     def front(s, x, z):
         i = np.clip((x + .3) / .6 * 30, 0, 29.999); j = np.clip((z + .62) / .47 * 24, 0, 23.999); a, b = i.astype(int), j.astype(int); u, v = i - a, j - b; f = s.fy; return (f[b, a] * (1 - u) + f[b, a + 1] * u) * (1 - v) + (f[b + 1, a] * (1 - u) + f[b + 1, a + 1] * u) * v
     # ------------------------------------------------------------ 摆姿势
-    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0, tailp=None):
+    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0, tailp=None, slant=None):
         """hands: 每只手的目标点 (身体坐标系, x 右 y 前(-) z 上) 或 None=自然下垂; lid=(上眼皮角, 下眼皮角); eyes: 'happy'|'shut'; look: 眼珠 (右, 上)"""
         k = s.k; rz = .115 * tip; pos = A(*pos) + A(0, 0, rz); s.P = dict(pos=pos, yaw=yaw, lean=lean, squash=squash); hz, nz = k['hip'], k['neck']; br = .006 * np.sin(t * 2.4 + (0 if s.son else 1.3)); ph = 0 if s.son else 1.7
         Rb = rot(yaw, 0, 0); Rl = rot(0, 0, lean); sq = squash
@@ -243,7 +243,7 @@ class Cat:
         if eyes == 'shut': up = lo = -.42
         up = up + (-.40 - up) * bk; lo = lo + (-.40 - lo) * bk; E = k['eye']; LS = []; s.eyeV = []
         for e in (0, 1):
-            q = -1 if e == 0 else 1; Q = rot(0, 0, 0) @ rot(0, 0, -q * k['slant']) @ rot(q * .30, 0, 0); c = s.ec[e]; pt = lambda b, a, r: (np.stack([np.sin(b), -np.cos(b) * np.cos(a), np.cos(b) * np.sin(a)], -1) * r) @ Q.T + c
+            q = -1 if e == 0 else 1; Q = rot(0, 0, 0) @ rot(0, 0, -q * (k['slant'] if slant is None else slant)) @ rot(q * .30, 0, 0); c = s.ec[e]; pt = lambda b, a, r: (np.stack([np.sin(b), -np.cos(b) * np.cos(a), np.cos(b) * np.sin(a)], -1) * r) @ Q.T + c
             Rk = rot(look[0] * .55, -look[1] * .55, 0) ; s.eyeV.append(head((s.sp * E) @ Rk.T + c)); s.V['eye%d' % e] = s.eyeV[-1]
             for g, (gx, gz, gr) in enumerate(((-.34, .36, .115), (.26, -.22, .05))): hid = 0 if (up - lo) > .35 else 1; s.V['gl%d' % (e * 2 + g)] = head(s.g2 * E * gr * (1 - hid) + c + norm(A(gx + look[0] * .25, -1, gz + look[1] * .2)) * E * (1.0 - .25 * hid))
             for l in (0, 1):
@@ -282,7 +282,7 @@ class Cat:
 def setup(w=720, h=1280, spp=16, bounces=4):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = bounces; c.diffuse_bounces = min(bounces, 3); c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 4; s.cycles_curves.shape = 'RIBBONS'; s.render.resolution_x = w; s.render.resolution_y = h; s.render.use_persistent_data = False; s.view_settings.view_transform = 'Khronos PBR Neutral'; return s
 def area(loc, at, size, e, col=(1, 1, 1)):
-    from mathutils import Vector; d = bpy.data.lights.new('a', 'AREA'); d.energy = e; d.size = size; d.color = col; o = bpy.data.objects.new('a', d); o.location = loc; o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); return o
+    from mathutils import Vector; d = bpy.data.lights.new('a', 'AREA'); d.energy = e; d.size = size; d.color = col; o = bpy.data.objects.new('a', d); o.location = loc; o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); o.visible_camera = False; return o
 def world(col, e): w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (*col, 1); b.inputs[1].default_value = e
 def camera(loc, at, fov=30, fstop=None, focus=None):
     from mathutils import Vector; s = bpy.context.scene

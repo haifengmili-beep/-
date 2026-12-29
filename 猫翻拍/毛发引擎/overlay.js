@@ -18,16 +18,16 @@ const P = '#d13f6c', I = '#4a3a5e', PK = [['#5a1230', 0.44], ['#ffffff', 0.36], 
     if (t < 4.0) { ctx.save(); ctx.globalAlpha = 1 - seg(t, 3.7, 4.0); title('我妈表演悬浮术', 540, 175, 122, t + 0.5, t, -0.015); title('我爸负责站着不动', 540, 322, 98, t + 0.5, t, 0.012); ctx.restore(); }
     const fl = t < 8.3 ? 1 - seg(t, 8.0, 8.3) : 0; if (fl > 0) sparkle(t, d.leg, 9, 165, 0.75 * fl); if ((t > 1.3 && t < 6.4)) sparkle(t + 5, d.wand, 5, 60, 0.9);
     if (t < 4.0 || (t > 6.5 && t < 7.8)) { tag([d.momTop[0] - 0.13, d.momTop[1] + 0.005], '妈妈'); tag([d.sonTop[0], d.sonTop[1] - 0.032], '爸爸'); }
-    say(t, '见证奇迹的时刻！', 0.15, 1.5, 420, 1500, 62, P); say(t, '上面，没线～', 1.6, 2.6, 380, 1500, 62, P); say(t, '下面，也没线～', 2.7, 3.85, 380, 1500, 62, P);
+    say(t, '见证奇迹的时刻！', 0.15, 1.5, 320, 590, 62, P); say(t, '上面，没线～', 1.6, 2.6, 310, 590, 62, P); say(t, '下面，也没线～', 2.7, 3.85, 310, 590, 62, P);
     say(t, '升——起——来——', 4.05, 5.0, 400, 330, 68, P); say(t, '（盯……）', 4.2, 5.0, 850, 470, 50, I);
     if (t >= 5.03 && t < 6.2) lines(['咳咳!!'], 350, 400, 160, t - 5.03, t, YE, '#fff', -0.06);
-    say(t, '看！它自己升起来了！', 6.35, 7.75, 470, 320, 62, P); say(t, '咕咚……', 7.1, 8.0, 860, 1480, 56, I);
-    say(t, '谢谢大家！谢谢！', 8.0, 9.2, 330, 1560, 56, P);
+    say(t, '看！它自己升起来了！', 6.35, 7.75, 470, 320, 62, P); say(t, '咕咚……', 7.1, 8.0, 880, 485, 56, I);
+    say(t, '谢谢大家！谢谢！', 8.0, 9.2, 320, 540, 56, P);
     if (t >= 9.33 && t < 10.9) { ctx.save(); ctx.globalAlpha = 1 - seg(t, 10.65, 10.9); lines(['嗷呜！'], 330, 330, 170, t - 9.33, t, OR, '#fff', -0.07); ctx.restore(); }
     crumbs(t, d.sonM, 9.35); crumbs(t, d.sonM, 10.05); showDM(t);
-    say(t, '……这是谁的尾巴？', 11.4, 12.15, 400, 340, 64, P); if (t > 11.25 && t < 12.2) drops(t, d.sonTop); if (t > 15.05 && t < 16.4) drops(t, d.sonTop);
-    say(t, '它自己飞过来的。', 12.15, 13.85, 640, 330, 74, I);
-    say(t, '下一个魔术——', 14.0, 15.0, 420, 340, 72, P); if (t >= 15.0 && t < 16.5) lines(['让你爸消失！'], 540, 330, 158, t - 15.0, t, PK, '#fff', -0.03); say(t, '看，变没了～', 16.75, 18.1, 560, 350, 92, P);
+    say(t, '……这是谁的尾巴？', 11.4, 12.15, 400, 265, 64, P); if (t > 11.25 && t < 12.2) drops(t, d.sonTop); if (t > 14.4 && t < 15.75) drops(t, d.sonTop);
+    say(t, '它自己飞过来的。', 12.15, 13.85, 640, 275, 74, I);
+    say(t, '下一个魔术——', 14.0, 15.0, 420, 340, 72, P); if (t >= 15.0 && t < 16.35) { const j = t < 15.7 ? 9 : 0; lines(['让你爸消失！'], 540 + j * Math.sin(t * 71), 330 + j * Math.sin(t * 57), 150, t - 15.0, t, RD, '#fff', -0.03); } anger(t, d); pow(t, d); say(t, '看，变没了～', 16.75, 18.1, 560, 350, 92, P);
   },
   phone(t, d) {
     if (t < 5.2) { ctx.save(); ctx.globalAlpha = 1 - seg(t, 4.9, 5.2); title('儿子一接电话', 540, 175, 108, t + 0.5, t, -0.02); title('我立马假装看报纸', 540, 315, 96, t + 0.5, t, 0.015); ctx.restore(); }
@@ -57,9 +57,12 @@ const P = '#d13f6c', I = '#4a3a5e', PK = [['#5a1230', 0.44], ['#ffffff', 0.36], 
     say(t, '好重啊……', 9.3, 10.85, 270, 640, 54, P); say(t, '给我！', 10.95, 12.1, 860, 300, 64, I); say(t, '哼，就知道叫我来当苦力', 13.4, 14.9, 600, 300, 54, I);
     if (t >= 15.05) lines(['被他识破了', '我的小心思'], 268, 372, 90, t - 15.05, t, YE);
   } };
+const RD = [['#4a0612', 0.46], ['#ffe93b', 0.36], ['#d81224', 0.24]];
+function anger(t, d) { const a = Math.min(seg(t, 13.95, 14.15), 1 - seg(t, 16.35, 16.55)); if (a <= 0.05) return; const [x, y] = [d.momTop[0] * W, d.momTop[1] * H], k = (1 + 0.16 * Math.sin(t * 15)) * a; ctx.save(); ctx.translate(x + 165, y + 35); ctx.scale(k, k); ctx.rotate(0.1 * Math.sin(t * 9)); ctx.font = '120px "Noto Color Emoji"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💢', 0, 0); ctx.restore(); for (let i = 0; i < 8; i++) { const p = (t * 1.6 + i * 0.25) % 1, q = i % 2 ? 1 : -1; ctx.save(); ctx.globalAlpha = a * 0.75 * (1 - p); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + q * (150 + 110 * p), y + 130 - 90 * p + (i % 3) * 12, 16 + 26 * p, 0, 7); ctx.fill(); ctx.restore(); } }
+function pow(t, d) { const a = t - 15.78; if (a < 0 || a > 0.6) return; const [x, y] = [d.kick[0] * W, d.kick[1] * H], k = back(a / 0.12, 2.5), al = 1 - seg(a, 0.35, 0.6); ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.lineCap = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 11; for (let i = 0; i < 12; i++) { const q = i * Math.PI / 6 + 0.2, r = 150 + 420 * a; ctx.beginPath(); ctx.moveTo(Math.cos(q) * r, Math.sin(q) * r); ctx.lineTo(Math.cos(q) * (r + 70), Math.sin(q) * (r + 70)); ctx.stroke(); } if (a < 0.13) { ctx.scale(k, k); for (const [r, c] of [[150, '#d81224'], [122, '#ffe93b'], [70, '#fff']]) { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 20; i++) { const q = i * Math.PI / 10, z = i % 2 ? r * 0.58 : r; ctx.lineTo(Math.cos(q) * z, Math.sin(q) * z); } ctx.closePath(); ctx.fill(); } } ctx.restore(); if (al > 0) { ctx.save(); ctx.globalAlpha = al; lines(['砰！'], x - 60, y + 300, 170, a, t, YE, '#fff', -0.08); ctx.restore(); } }
 function sparkle(t, [x, y], n, r, al) { for (let i = 0; i < n; i++) { const p = (t * 0.8 + i * 0.317) % 1, a = i * 2.4 + t * 0.5, z = 22 * Math.sin(Math.PI * p); ctx.save(); ctx.globalAlpha = al * Math.sin(Math.PI * p); ctx.translate(x * W + Math.cos(a) * r * (0.75 + 0.35 * p), y * H + Math.sin(a) * r * (0.9 + 0.35 * p)); ctx.rotate(t + i); ctx.fillStyle = i % 3 ? '#fff6c8' : '#ffd84a'; ctx.shadowColor = '#ffc83a'; ctx.shadowBlur = 18; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4, l = k % 2 ? z * 0.28 : z; ctx.lineTo(Math.cos(q) * l, Math.sin(q) * l); } ctx.closePath(); ctx.fill(); ctx.restore(); } }
 function crumbs(t, [x, y], t0) { const a = t - t0; if (a < 0 || a > 0.7) return; for (let i = 0; i < 12; i++) { const q = i * 2.4, v = 260 + 40 * (i % 5); ctx.save(); ctx.globalAlpha = 1 - a / 0.7; ctx.translate(x * W + Math.cos(q) * v * a, y * H + Math.sin(q) * v * a * 0.6 - 160 * a + 900 * a * a); ctx.rotate(q + a * 9); ctx.fillStyle = ['#d9822b', '#b85a18', '#f0c27a'][i % 3]; ctx.beginPath(); ctx.roundRect(-9, -7, 18 - (i % 3) * 3, 13, 4); ctx.fill(); ctx.restore(); } }
-const SD = [['等等 那是尾巴?!', 9.7, 1400], ['叔叔把道具吃了😂', 10.15, 1495], ['倒回去看 尾巴一直都在', 10.6, 1590]];
+const SD = [['等等 那是尾巴?!', 9.7, 405], ['叔叔把道具吃了😂', 10.15, 485], ['倒回去看 尾巴一直都在', 10.6, 565]];
 function showDM(t) { SD.forEach(([s, t0, y], i) => { const a = Math.min(seg(t, t0, t0 + 0.25), 1 - seg(t, 12.5, 12.8)); if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = `900 54px ${F}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; const w = ctx.measureText(s).width, x = 1000 - w - (t - t0) * 105 + i * 20; ctx.strokeStyle = 'rgba(58,35,80,.95)'; ctx.lineWidth = 12; ctx.strokeText(s, x, y); ctx.fillStyle = ['#fff', '#ffe45c', '#c9f5ff'][i]; ctx.fillText(s, x, y); ctx.restore(); }); }
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
 window.comp = async (movie, name, cover) => {
@@ -68,7 +71,7 @@ window.comp = async (movie, name, cover) => {
   const fy = d.foot[1] * H; if (d.set !== 'entrance' && d.set !== 'living') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); ctx.restore(); }
   ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none';
   const g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, H * 0.68); g.addColorStop(0, 'rgba(40,20,30,0)'); g.addColorStop(1, 'rgba(40,20,30,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (cover === 'show') { lines(['我妈变魔术'], 540, 1120, 150, 1, 0, YE, '#fff', -0.02); lines(['我爸把道具吃了'], 540, 1268, 128, 1, 0, OR, '#fff', 0.012); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
+  if (cover === 'show') { lines(['我妈变魔术'], 540, 1165, 150, 1, 0, YE, '#fff', -0.02); lines(['我爸把道具吃了'], 540, 1305, 128, 1, 0, OR, '#fff', 0.012); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
   return cv.toDataURL('image/jpeg', 0.95);
 };
 document.fonts.load('900 50px Title', '喵').then(() => { window.READY = true; });
