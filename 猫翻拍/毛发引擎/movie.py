@@ -142,7 +142,7 @@ def main():
     else: ts = [(t, float(t)) for t in sys.argv[3].split(',')]
     sc = setup(W, H, spp, int(os.environ.get('BN', 3))); sc.cycles.adaptive_threshold = float(os.environ.get('AT', .03)); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 30
     if os.environ.get('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['TH'])
-    mk = True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
+    mk = 'new' if name == 'phone' else True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
     if name == 'phone': import phone; Q = phone.Props(hn)
     fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.7, .66, .60), rough=.6)); fl.o.is_shadow_catcher = True; fl.o.hide_render = name == 'phone'; world((1, 1, 1), 1); key = area((-2.0, -3.4, 3.4), (0, 0, .9), 1.7, 200); rim = area((2.3, 2.2, 2.7), (0, 0, 1.2), 1.3, 120); rim2 = area((-2.3, 2.2, 2.7), (0, 0, 1.2), 1.0, 90)
     shade = G.pop('_shade', None)

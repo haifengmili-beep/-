@@ -62,12 +62,13 @@ KIND = {
  'son': dict(leg=.60, hip=.60, neck=1.27, hs=.345, head=1.56, belly=.215, chest=.165, arm=.50, armr=.060, legr=.088, legx=.105, sh=.150, eye=.20, ex=.40, ez=.02, slant=.17, iris=((.62, .34, .05), (.28, .11, .01)), base=(.150, .098, .072), dark=(.030, .019, .015), white=(.97, .94, .89), n=(100000, 100000, 20000, 12000), fl=1.),
  'mom': dict(leg=.17, hip=.20, neck=.62, hs=.330, head=.885, belly=.262, chest=.205, arm=.30, armr=.062, legr=.092, legx=.125, sh=.185, eye=.25, ex=.42, ez=-.02, slant=-.02, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.2),
  'mama': dict(leg=.30, hip=.33, neck=.845, hs=.283, head=1.085, belly=.222, chest=.178, arm=.49, armr=.056, legr=.088, legx=.112, sh=.165, eye=.205, ex=.40, ez=.0, slant=.0, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.15)}
-KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36))
+KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36)); PINK = (1.0, .56, .64)   # dress='new': 妈妈粉开衫, 儿子蓝白棒球外套
 def locp(w, pos, yaw=0, lean=0):
     """世界坐标里的点 -> hands 用的身体坐标"""
     return tuple(((A(*w) - A(*pos)) @ rot(yaw)) @ rot(0, 0, lean))
 class Cat:
     def __init__(s, kind, n=1., dress=False):
+        s.tee = None
         s.kind = kind; s.k = k = dict(KIND[kind]); s.son = kind == 'son'; furm = furmat('fur_' + kind); skin = mat('skin_' + kind, rough=.9, attr=True, spec=.1)
         w, bs, dk = [A(*k[i]) for i in ('white', 'base', 'dark')]; E, R = k['eye'], k['ex']; s.ec = [A(-R, -.745, k['ez']), A(R, -.745, k['ez'])]
         # ---- 头
@@ -125,28 +126,46 @@ class Cat:
         if dress:
             zl, zt = (hz - .02, nz + .01) if s.son else (hz - .045, nz - .035); so = .050 if s.son else .036; sl = .84 if s.son else .74
             def torso(p): return smin(ell(p, (0, 0, hz + th * .30), (b, b * .92, th * .50)), ell(p, (0, .01, hz + th * .74), (c, c * .88, th * .42)), .12)
+            jk = s.son and dress == 'new'; so = .044 if jk else so
             def cf(p):
+                if jk: return jacket(p)
                 z = p[..., 2]; w = .020 + .095 * smooth(hz + th * .45, zt, z) + .03 * smooth(hz + .06, zl, z); d = torso(p) - so
                 if s.son:
                     x, y = p[..., 0], p[..., 1]; pk = np.maximum(np.maximum(np.abs(x) - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085), y + .05); d = d - .024 * smooth(.010, -.004, pk)
                     d = np.maximum(d, np.maximum(zl - z, z - zt)); u = np.stack([x / 1.12, y - .01, z], -1); rr = np.hypot(u[..., 0], u[..., 1]); hz_ = nz - .045 + .05 * smooth(-.15, .12, y); return smin(d, np.hypot(rr - .150, (z - hz_) * .8) - .043 - .022 * smooth(0, .14, y), .02)
                 d = np.maximum(d, np.maximum(zl - z, z - zt)); return np.maximum(d, -np.maximum(np.abs(p[..., 0]) - w, p[..., 1] + .04))
+            gap = lambda z: .030 + .030 * smooth(zl + .10, zt - .10, z) + .055 * smooth(zt - .22, zt, z)
+            def teef(p): z = p[..., 2]; return np.maximum(torso(p) - .024, np.maximum(zl + .02 - z, z - zt + .012))
+            def jacket(p):
+                x, y, z = p[..., 0], p[..., 1], p[..., 2]; d = np.maximum(torso(p) - so + .010 * smooth(zl + .065, zl + .045, z), np.maximum(zl - z, z - zt)); rr = np.hypot(x / 1.10, y - .01); d = smin(d, np.hypot(rr - .150, (z - nz + .030 - .03 * smooth(-.15, .12, y)) * .62) - .026, .015); return np.maximum(d, -np.maximum(np.abs(x) - gap(z), y + .04))
+            def jcol(p, arm_=False):
+                z = p[:, 2]; blue, cream = A(.035, .16, .52), A(.92, .86, .74); a = np.arctan2(p[:, 0], -p[:, 1])
+                if arm_: lo = -al * sl; rib = z < lo + .062; u = (z - lo) / .062; base = cream
+                else: hem = z < zl + .058; col_ = z > nz - .068 + .03 * smooth(-.15, .12, p[:, 1]); rib = hem | (col_ & (np.hypot(p[:, 0] / 1.10, p[:, 1] - .01) < .195)); u = np.where(hem, (z - zl) / .058, (z - nz + .068) / .075); base = blue
+                st = ((u > .24) & (u < .42)) | ((u > .60) & (u < .78)); q = np.where(st[:, None], cream, blue) * (.90 + .10 * np.sin(a * (16 if arm_ else 60)))[:, None]; return np.where(rib[:, None], q, base * (.97 + .03 * wob(p, 30, 4))[:, None])
             def sf(p): return np.maximum(cap(p, (0, 0, .015), (0, 0, -al * sl), ar * 1.12 + (.030 if s.son else .020), ar + (.026 if s.son else .017)), -al * sl - p[..., 2])
-            kc = A(*KNIT[kind]); tone = lambda a, z, lo, n: kc * (.78 + .22 * np.sin(a * n) * np.where(z < lo, 1, .55) + .12 * np.sin(z * 170) * (z > lo))[:, None] * np.where(z < lo, .82, 1)[:, None]
-            cv, ct = grid(cf, (-.36, -.36, zl - .04), (.36, .36, nz + .10), .011); sv, stt = grid(sf, (-.12, -.12, -al), (.12, .12, .12), .0095); knm = mat('knit', rough=.95, attr=True, spec=.08, sheen=.4)
+            kc = A(*(PINK if dress == 'new' and not s.son else KNIT[kind])); tone = lambda a, z, lo, n: kc * (.78 + .22 * np.sin(a * n) * np.where(z < lo, 1, .55) + .12 * np.sin(z * 170) * (z > lo))[:, None] * np.where(z < lo, .82, 1)[:, None]
+            cv, ct = grid(cf, (-.36, -.36, zl - .04), (.36, .36, nz + .10), .0075 if jk else .011); sv, stt = grid(sf, (-.12, -.12, -al), (.12, .12, .12), .0095); knm = mat('knit', rough=.95, attr=True, spec=.08, sheen=.4)
             def cc_(p):
+                if jk: return jcol(p)
                 q = tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], zl + .05, 44)
                 if s.son: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
                 return q
-            sc_ = lambda p: tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], -al * sl + .045, 14); s.clv, s.slv = cv, sv; s.cl = Mesh('cardi', cv, ct, knm, cc_(cv)); s.sl = [Mesh('sleeve', sv, stt, knm, sc_(sv)) for _ in (0, 1)]
-            p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * 1.25
-            hide = cf(s.Bs[:, 0]) < .004; s.Bs = s.Bs[~hide]; s.Bc = s.Bc[~hide]; ks = [a[:, 0, 2] < -al * sl + .004 for a in s.As]; s.As = [a[k_] for a, k_ in zip(s.As, ks)]; s.Ac = s.Ac[ks[0]]
+            sc_ = lambda p: jcol(p, True) if jk else tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], -al * sl + .045, 14); s.clv, s.slv = cv, sv; s.cl = Mesh('cardi', cv, ct, knm, cc_(cv)); s.sl = [Mesh('sleeve', sv, stt, knm, sc_(sv)) for _ in (0, 1)]
+            p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .006 if jk else .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .006 if jk else .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * (1.05 if jk else 1.25)
+            hide = (np.minimum(cf(s.Bs[:, 0]), teef(s.Bs[:, 0])) if jk else cf(s.Bs[:, 0])) < .004; s.Bs = s.Bs[~hide]; s.Bc = s.Bc[~hide]; ks = [a[:, 0, 2] < -al * sl + .004 for a in s.As]; s.As = [a[k_] for a, k_ in zip(s.As, ks)]; s.Ac = s.Ac[ks[0]]
             def surf(x, z, f):
                 p = np.array([x, -.5, z], 'f8')
                 for _ in range(60): p[1] += .8 * f(p[None])[0]
                 return p
             bs_, bf_ = sph(14, 10)
-            if s.son:
+            if jk:
+                tv_, tt_ = grid(teef, (-.36, -.36, zl - .02), (.36, .36, nz + .06), .012); s.teev = tv_; s.tee = Mesh('tee', tv_, tt_, mat('tee', (.80, .80, .79), rough=.9, spec=.08, sheen=.1))
+                bz_ = np.linspace(zl + .09, zt - .20, 4); s.btv = np.concatenate([surf(-gap(z) - .020, z, cf) + bs_ * A(.0125, .006, .0125) for z in bz_]); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(4)]), mat('snap', (.95, .93, .88), rough=.2, coat=.8))
+                # 胸口的圆徽章: 奶白底, 红色字母 M
+                from sets import tmat; from PIL import Image, ImageDraw, ImageFont; import os; im = Image.new('RGB', (400, 400), (250, 242, 220)); d_ = ImageDraw.Draw(im); d_.ellipse([22, 22, 378, 378], outline=(214, 52, 52), width=20); d_.text((200, 196), 'M', font=ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'Heavy.otf'), 260), fill=(214, 52, 52), anchor='mm')
+                th_, rr_ = np.meshgrid(np.arange(32) / 32 * 2 * np.pi, np.linspace(0, 1, 7)); ux, uz = (rr_ * np.cos(th_)).ravel(), (rr_ * np.sin(th_)).ravel(); s.prv = np.array([surf(.152 + .048 * a_, zt - .185 + .048 * b_, cf) + A(0, -.0085, 0) for a_, b_ in zip(ux, uz)]); i_ = np.arange(32 * 6).reshape(6, 32); j_ = np.roll(i_, -1, 1); F_ = np.stack([i_, j_, j_ + 32, i_ + 32], -1).reshape(-1, 4); s.pr = Mesh('patch', s.prv, F_, tmat(im, rough=.8, spec=.1)); uv_ = s.pr.d.uv_layers.new(); ix_ = np.zeros(len(s.pr.d.loops), 'i'); s.pr.d.loops.foreach_get('vertex_index', ix_); uv_.data.foreach_set('uv', np.c_[(ux + 1) / 2, (uz + 1) / 2][ix_].ravel())
+            elif s.son:
                 s.btv = np.concatenate([tube(np.array([surf(q * (.045 + .012 * np.sin(u * 3)), nz - .06 - .17 * u, cf) + A(0, -.006, 0) for u in np.linspace(0, 1, 12)]), .0062, 6, (1, 0, 0)) for q in (-1, 1)]); tf_ = tubef(12, 6); s.bt = Mesh('cord', s.btv, np.r_[tf_, tf_ + 72], mat('cord', (.86, .87, .88), rough=.7)); s.prv = bs_ * 0 + A(0, 0, hz); s.pr = Mesh('pearl', s.prv, bf_, knm)
             else: bt_ = []; [bt_.append(surf(.034, z, lambda p: torso(p) - so) + bs_ * A(.013, .007, .013)) for z in np.linspace(zl + .05, hz + th * .52, 4)]; s.btv = np.concatenate(bt_); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(4)]), mat('btn', (.93, .86, .70), rough=.25, coat=.6))
             pv = []
@@ -220,6 +239,7 @@ class Cat:
                 b = s.lb[e, l]; a = ed + (far - ed) * (.045 + .955 * s.ls[e, l]); r0 = pt(b, a, E * 1.05); r1 = pt(b * 1.04, a + (.42 if l == 0 else -.42), E * 1.05 + .062); d = ST[None, :, None]; LS.append(r0[:, None] + (r1 - r0 + s.lj[e, l])[:, None] * d * np.minimum(1, .35 + 3 * s.ls[e, l])[:, None, None])
         P.append(head(np.concatenate(LS)))
         if s.Cs is not None: P += [body(s.Cs), s.V.pop('_s0'), s.V.pop('_s1')]; s.V['cl'] = body(s.clv); s.V['btn'] = body(s.btv); s.V['prl'] = body(s.prv)
+        if s.tee is not None: s.V['tee'] = body(s.teev)
         # ---- 鼻子嘴巴
         x = np.linspace(-1, 1, 31); ax = np.abs(x); m0 = -.345
         if smile >= 0: X = x * (.15 + .07 * smile); Z = m0 - .035 * np.sin(np.pi * np.minimum(ax * 1.35, 1)) + smile * .06 * smooth(.45, 1, ax)
@@ -243,7 +263,7 @@ class Cat:
             if q[:3] not in keep: s.V[q] = go(s.V[q])
     def commit(s):
         s.hair.set(s.H); s.wh.set(s.W2); V = s.V; s.skinH.set(V['head']); s.skinB.set(V['body']); s.skinT.set(V['tail']); s.nose.set(V['nose']); s.mline.set(V['mline']); s.mstem.set(V['mstem']); s.mo.set(V['mo']); s.tg.set(V['tg'])
-        if s.Cs is not None: s.cl.set(V['cl']); s.bt.set(V['btn']); s.pr.set(V['prl']); [s.sl[i].set(V['sl%d' % i]) for i in (0, 1)]
+        if s.Cs is not None: s.cl.set(V['cl']); s.bt.set(V['btn']); s.pr.set(V['prl']); s.tee is not None and s.tee.set(V['tee']); [s.sl[i].set(V['sl%d' % i]) for i in (0, 1)]
         for i in (0, 1): s.ears[i].set(V['ear%d' % i]); s.skinA[i].set(V['arm%d' % i]); s.eyeb[i].set(V['eye%d' % i])
         for i in range(4): s.lids[i].set(V['lid%d' % i]); s.liner[i].set(V['lin%d' % i]); s.gl[i].set(V['gl%d' % i])
 # ---------------------------------------------------------------- 舞台
