@@ -220,4 +220,4 @@ def track(movie, st, k, n, W, H, spp, out):
         d = o / 1000; camera((l[0], l[1] + d, l[2]), (a[0], a[1] + d, a[2]), f); render(p[:-4] + '_tmp.png'); os.replace(p[:-4] + '_tmp.png', p)
 if __name__ == '__main__' and sys.argv[1] == 'track': track(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:9]), sys.argv[9])
 elif __name__ == '__main__':
-    n, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; cam = eval(sys.argv[6]); s = setup(W, H, spp, 5); s.cycles.adaptive_threshold = .02; SETS[n](); camera(*cam); render(out)
+    n, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; cam = eval(sys.argv[6]); s = setup(W, H, spp, 5); s.cycles.adaptive_threshold = .02; n == 'living' and __import__('phone'); SETS[n]() if n in SETS else __import__('sets').SETS[n](); camera(*cam); render(out)

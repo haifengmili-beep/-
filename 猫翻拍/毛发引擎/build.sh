@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 真毛发版一键出片: ./build.sh <proud|market>   约 1 小时多 (4 核); 中断后再跑会接着渲
+# 真毛发版一键出片: ./build.sh <proud|market|phone>   约 1 小时多 (4 核); 中断后再跑会接着渲
 # 依赖: Python 3.13 + pip install bpy scikit-image pillow (PY=解释器路径), node + playwright, ffmpeg
 set -euo pipefail
 cd "$(dirname "$0")"; M=$1; export PY=${PY:-python3}; mkdir -p out
 [ -f out/Heavy.otf ] || curl -sfL -o out/Heavy.otf https://raw.githubusercontent.com/adobe-fonts/source-han-sans/release/SubsetOTF/CN/SourceHanSansCN-Heavy.otf
-case $M in proud) D="../01_高傲的儿子掉价的妈"; O=proud_son_fur; SETS=airport; TR=airport; CV=${CV:-00245};; market) D="../02_带儿子逛超市"; O=supermarket_son_fur; SETS="aisle checkout"; TR="aisle entrance"; CV=${CV:-00202};; esac
+case $M in proud) D="../01_高傲的儿子掉价的妈"; O=proud_son_fur; SETS=airport; TR=airport; CV=${CV:-00245};; market) D="../02_带儿子逛超市"; O=supermarket_son_fur; SETS="aisle checkout"; TR="aisle entrance"; CV=${CV:-00202};; phone) D="../03_假装看报纸偷听"; O=fake_newspaper; SETS=living; TR=""; CV=${CV:-00295};; esac
 export SPP=10 BN=2 AT=.06 TH=1
 [ "${ONLY:-}" = comp ] || { mkdir -p out/plates; for k in 0 1 2 3; do (for st in $TR; do $PY sets.py track $M $st $k 4 720 1280 10 out/plates; done) > out/$M.t$k.log 2>&1 & done; wait   # 走路镜头: 逐帧背景
   for k in 0 1 2 3; do $PY movie.py $M frames $k 4 out/$M > out/$M.$k.log 2>&1 & done; wait; ./plates.sh out/plates $SETS; }

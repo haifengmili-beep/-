@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node comp.js <proud|market> <背景目录> <猫帧目录> <输出目录> [k n | 名字,名字 | cover:名字]
+// node comp.js <proud|market|phone> <背景目录> <猫帧目录> <输出目录> [k n | 名字,名字 | cover:名字]
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const [mv, pd, cd, od, a, n] = process.argv.slice(2), R = { e: __dirname, p: pd, c: cd };
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
