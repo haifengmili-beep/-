@@ -5,17 +5,18 @@ def attrmat(name, **k): return mat(name, attr=True, **k)
 def gridf(n, m, wrap=True):
     i = np.arange((n - 1) * m).reshape(n - 1, m) if wrap else (np.arange(n - 1)[:, None] * m + np.arange(m - 1)); j = np.roll(i, -1, 1) if wrap else i + 1; return np.stack([i, i + m, j + m, j], -1).reshape(-1, 4)
 class Girl(Cat):
-    def __init__(s, n=1.):
-        super().__init__('girl', n); s.x = {}; s.furm = s.hair.c.materials[0]; k = s.k; hz, nz = k['hip'], k['neck']; th = nz - hz; b, c = k['belly'], k['chest']
+    def __init__(s, n=1., deco='hat'):
+        super().__init__('girl', n); s.x = {}; s.deco = deco; s.furm = s.hair.c.materials[0]; k = s.k; hz, nz = k['hip'], k['neck']; th = nz - hz; b, c = k['belly'], k['chest']
         s.torso = lambda p: smin(ell(p, (0, 0, hz + th * .30), (b, b * .92, th * .50)), ell(p, (0, .01, hz + th * .74), (c, c * .88, th * .42)), .12)
         # ---- 嘴: 碗状口腔 + 一圈贴在脸上的边
         na = 56; s.ma = np.arange(na) / na * 2 * np.pi; s.mr = [(2.088, .000), (2.035, -.008), (1.0, -.014), (.93, .004), (.80, .07), (.55, .15), (.25, .19), (.02, .20)]; cr = [(.95, .84, .70), (.90, .66, .56), (.50, .11, .13), (.42, .06, .08), (.30, .028, .042), (.12, .010, .016), (.05, .004, .007), (.04, .003, .005)]
         s.bowl = Mesh('bowl', np.zeros((na * 8, 3)), gridf(8, na)[:, ::-1], attrmat('bowl', rough=.45, spec=.3), np.repeat(np.array(cr), na, 0))
         # ---- 帽子盖住的头毛不要
         R0 = s.Hs[:, 0]; hid = (R0[:, 2] > .60) & (np.hypot(R0[:, 0], R0[:, 1] - .10) < .88) & (R0[:, 1] > -.62); s.hidH = np.zeros(0, bool)
+        if deco != 'hat': s.k['earp'] = (.56, .0, .60); hid = hid & False
         # ---- 裙子盖住的身体毛不要
         zt = 1.105; s.zt = zt; r0 = s.Bs[:, 0]; hb = (r0[:, 2] > .50) & (r0[:, 2] < zt - .012 + .02 * np.cos(np.arctan2(r0[:, 0], -r0[:, 1]) * 2) * (r0[:, 1] < 0)); s.trim(~hid, ~hb)
-        s.hat(); s.dress(); s.mic()
+        getattr(s, deco)(); s.dress(); s.mic()
     def trim(s, kh, kb):
         '''看不见的毛 (帽子里, 裙子里) 直接删掉, 渲得快一些'''
         s.Hs, s.Hc, s.mreg = s.Hs[kh], s.Hc[kh], s.mreg[kh]; s.Bs, s.Bc = s.Bs[kb], s.Bc[kb]; s.hidH = np.zeros(len(s.Hs), bool); bpy.data.objects.remove(s.hair.o); cols = np.concatenate([s.Hc, s.Ec, s.Ec, s.Bc, s.Ac, s.Ac, s.Tc, s.Lc]); N = len(cols); s.N = N; s.hair = Hair('hair_g', N, K, np.tile(.00112 * (1 - .75 * ST ** 1.5), (N, 1)) * rng.uniform(.8, 1.2, (N, 1)), cols, s.furm)
@@ -57,6 +58,53 @@ class Girl(Cat):
         P, F_, o = [], [], 0; sv, sf = sph(16, 10); c = A(.50, -.63, .17); N = norm(A(.55, -.80, .15)); a = norm(np.cross(N, A(0, 0, 1.))); b_ = np.cross(a, N)
         for i in range(5): t = i / 5 * 2 * np.pi + .3; d = a * np.cos(t) + b_ * np.sin(t); e = np.cross(N, d); P.append(c + d * .115 + (sv[:, :1] * .095) * d + (sv[:, 2:] * .082) * e + sv[:, 1:2] * -.032 * N + N * .06); F_.append(sf + o); o += len(sv)
         s.add('flower', 'head', s.hatT(np.concatenate(P)), np.concatenate(F_), mat('petal', (.93, .33, .58), rough=.55, sss=.15, sheen=.3)); s.add('core', 'head', s.hatT(c + N * .09 + sv * .055), sf, mat('core', (.98, .72, .12), rough=.6))
+    # ------------------------------------------------------------ 不戴帽子的几种头饰 (头的坐标)
+    def on(s, x, y, z, off=0.):
+        """从头心往 (x,y,z) 方向走到头皮上, 再抬高 off; 返回 (点, 法线)"""
+        d = norm(A(x, y, z - .02)); r = 1.6
+        for _ in range(60): r -= .7 * s.hf((A(0, 0, .02) + d * r)[None])[0]
+        p = A(0, 0, .02) + d * r; n = grad(s.hf, p[None])[0]; return p + n * off, n
+    def frame_(s, n, roll=0.):
+        a = norm(np.cross(A(0, 1., 0), n)); b = np.cross(n, a); c, q = np.cos(roll), np.sin(roll); return np.stack([a * c + b * q, b * c - a * q, n], -1)   # 列: 右, 上, 外
+    def rose(s, r, seed):
+        """一朵层层包起来的小玫瑰 (外 = z), 返回 v, f"""
+        P, F_, o = [], [], 0; g = np.random.default_rng(seed); nu, nv = 11, 8
+        for ring, (n, rad, op, h) in enumerate(((6, 1.0, 1.15, .30), (5, .80, .80, .55), (4, .56, .45, .74), (3, .32, .18, .84))):
+            for i in range(n):
+                t = (i + .5 * ring) / n * 2 * np.pi + g.uniform(-.12, .12); u, v = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, nv), indexing='ij'); wa = (1.25 * 2 * np.pi / n) * .5 * (1 - .10 * v); th = t + u * wa; edge = 1 - .22 * np.abs(u) ** 3; R_ = rad * (.35 + .65 * v ** .6) * (1 + op * .22 * v ** 4) * (.94 + .06 * edge); Z = h * v ** .85 * edge * (1 - .34 * op * v ** 5) + .03 * g.uniform(-1, 1); P.append(np.stack([R_ * np.cos(th), R_ * np.sin(th), Z], -1).reshape(-1, 3) * r); F_.append(gridf(nu, nv, False) + o); o += nu * nv
+        return np.concatenate(P), np.concatenate(F_)
+    def merge(s, L):
+        o = 0; V, F_ = [], []
+        for v, f in L: V.append(v); F_.append(f + o); o += len(v)
+        return np.concatenate(V), np.concatenate(F_)
+    def flowers(s):
+        """花环: 粉 / 奶白 / 蜜桃玫瑰 + 叶子 + 珍珠"""
+        cols = [mat('ro%d' % i, c, rough=.55, sss=.15, sheen=.35, spec=.25) for i, c in enumerate(((.98, .66, .54), (.99, .91, .80), (.93, .30, .44)))]; G = [[], [], []]; leaf, pearl = [], []; sv, sf = sph(16, 10); U = np.linspace(-1, 1, 9); path = lambda a: (.86 * np.sin(a * 1.02), -.70 * np.cos(a * .9) + .02, .70 + .06 * np.cos(a))
+        for i, u in enumerate(U):
+            r = .225 - .070 * abs(u) + (.02 if i % 2 == 0 else -.03); p, n = s.on(*path(u * .92), off=.085); M = s.frame_(norm(n + A(0, -.85, -.12)), i * 1.3); v, f = s.rose(r, 40 + i); G[(1, 0, 2, 0, 1, 2, 0, 2, 1)[i]].append((v @ M.T + p, f))
+        for i, u in enumerate(np.linspace(-1.08, 1.08, 20)):
+            sd = 1 if i % 2 else -1; q = A(*path(u * .92)) + A(0, 0, .15 * sd); p, n = s.on(*q, off=.085); M = s.frame_(norm(n + A(0, -.7, 0)), -.9 * u + (0 if sd > 0 else np.pi)); a, b = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(0, 1, 9), indexing='ij'); w = .065 * np.sin(np.pi * b ** .8); v = np.stack([a * w,   .26 * b - .03, .05 * b - .05 * b ** 2 + .22 * np.abs(a) * w], -1).reshape(-1, 3); leaf.append((v @ M.T + p, gridf(7, 9, False)))
+        for i, u in enumerate(np.linspace(-1.02, 1.02, 16)): sd = 1 if i % 2 else -1; p, n = s.on(*(A(*path(u * .92)) + A(0, 0, .10 * sd)), off=.15); pearl.append((p + sv * .026, sf))
+        for i in range(3): s.add('rose%d' % i, 'head', *s.merge(G[i]), cols[i])
+        s.add('leaf', 'head', *s.merge(leaf), mat('leafm', (.24, .46, .20), rough=.5, sss=.1)); s.add('hpearl', 'head', *s.merge(pearl), mat('pearlh', (.97, .93, .88), rough=.16, coat=.9, spec=.7))
+    def bow(s):
+        """耳朵边的奶白缎面大蝴蝶结, 中间一颗大珍珠, 两根飘带"""
+        p, n = s.on(.40, -.42, .80, off=.10); M = s.frame_(norm(n + A(.05, -.75, -.1)), -.30); L = []; nu, nv = 40, 13
+        for q in (-1, 1):
+            u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(-1, 1, nv), indexing='ij'); an = u * 2 * np.pi; sp_ = np.sin(u * np.pi) ** .75; L.append((np.stack([q * .27 * (1 - np.cos(an)), v * (.06 + .20 * sp_) + .03 * sp_, .085 * np.sin(an) + .05 + .016 * np.sin(v * 8 + 1) * (1 - sp_ * .6)], -1).reshape(-1, 3), gridf(nu, nv, False)))
+            u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(-1, 1, nv), indexing='ij'); L.append((np.stack([q * (.03 + .20 * u + .02 * np.sin(u * 6)) + v * (.04 + .06 * u), -.42 * u + .05 * np.abs(v) * u, .02 + .035 * np.sin(u * 8 + v) - .02 * u], -1).reshape(-1, 3), gridf(nu, nv, False)))
+        v, f = s.merge(L); s.add('hbow', 'head', v @ M.T + p, f, mat('ivory', (.97, .92, .85), rough=.30, spec=.5, sheen=.35, coat=.2)); sv, sf = sph(24, 16); s.add('knot', 'head', (sv * A(.075, .085, .075) + A(0, 0, .07)) @ M.T + p, sf, mat('pearlk', (.98, .94, .90), rough=.12, coat=1, spec=.8))
+    def tiara(s):
+        """玫瑰金小皇冠: 细箍 + 七个尖 + 珍珠和粉宝石"""
+        a = np.linspace(-1, 1, 61); base = np.array([s.on(.60 * np.sin(q * 1.15), -.46 * np.cos(q * .8), .80, off=.115)[0] for q in a]); up = norm(A(0, -.22, 1.)); T = []; pr, gm = [], []; sv, sf = sph(16, 10); hh = lambda q: .10 + .30 * np.exp(-(q / .55) ** 2)
+        T.append((tube(base, .021, 8, up), tubef(61, 8))); T.append((tube(base + up * .055, .013, 8, up), tubef(61, 8))); K_ = np.linspace(-.9, .9, 7)
+        at = lambda q: np.array([np.interp(q, a, base[:, j]) for j in range(3)])
+        for i, q in enumerate(K_):
+            h = hh(q); t = at(q) + up * (h + .05)
+            for sd in (-1, 1): u = np.linspace(0, 1, 18); c = at(q + sd * .15)[None] * (1 - u)[:, None] + t[None] * u[:, None] + up * (.055 * (1 - u) + .06 * np.sin(np.pi * u) * -1)[:, None]; T.append((tube(c, .0135, 8, (0, 1, 0)), tubef(18, 8)))
+            pr.append((t + up * .025 + sv * (.030 + .012 * (i == 3)), sf)); gm.append((at(q) + up * (.055 + h * .36) + A(0, -.012, 0) + sv * A(.034, .022, .046) * (1.35 if i == 3 else 1), sf))
+        for q in np.linspace(-.97, .97, 25): pr.append((at(q) + up * .028 + A(0, -.018, 0) + sv * .0155, sf))
+        s.add('tia', 'head', *s.merge(T), mat('tgold', (.96, .66, .46), rough=.18, spec=.9, coat=.8)); s.add('tpearl', 'head', *s.merge(pr), mat('pearlt', (.98, .94, .90), rough=.12, coat=1, spec=.8)); s.add('tgem', 'head', *s.merge(gm), mat('tgemm', (.98, .36, .56), rough=.06, spec=1, coat=1, emit=.25))
     def satin(s, n, c): return mat(n, c, rough=.32, spec=.5, sheen=.3, coat=.15)
     # ------------------------------------------------------------ 纱裙 (身体坐标, 静止姿势)
     def ray(s, th, z, off):

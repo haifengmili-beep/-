@@ -84,7 +84,7 @@ def main():
     sc = setup(W, H, int(EV('SPP', 5)), 2); sc.cycles.adaptive_threshold = .06; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 30
     if EV('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(EV('TH'))
     sc.cycles_curves.subdivisions = 1; sc.cycles.denoising_quality = 'FAST'; sc.cycles.denoising_prefilter = 'FAST'   # 看不出差别, 快四成
-    world((1, .93, .90), .95); g = Girl(float(EV('HN', .8))); fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.8, .72, .66), rough=.6)); fl.o.is_shadow_catcher = True; L = {}
+    world((1, .93, .90), .95); g = Girl(float(EV('HN', .8)), EV('DECO', 'hat')); fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.8, .72, .66), rough=.6)); fl.o.is_shadow_catcher = True; L = {}
     for v, a in (('front', 0), ('side', .50)): Rz = rot(a); L[v] = [area(tuple(Rz @ A(*p)), (0, 0, q), sz, e, c) for p, q, sz, e, c in (((-1.9, -3.6, 3.0), 1.1, 1.9, 235, (1, .93, .86)), ((2.3, 2.2, 2.7), 1.2, 1.3, 190, (1, .74, .60)), ((-2.3, 2.2, 2.7), 1.2, 1., 125, (1, .86, .80)))]
     for i, t in ts:
         f = f'{out}/c_{i:05d}.png'
