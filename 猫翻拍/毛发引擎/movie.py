@@ -110,7 +110,9 @@ def market(t):
     return st, s, m, dict(zoom=z, cx=cx, cy=cy, pz=1., off=off if off is not None else 0. if st == 'aisle' else None), P
 def lazy(t):
     import phone; return phone.phone(t)
-MOV = dict(phone=(lazy, 15., 'l'), proud=(proud, 14., 'l'), market=(market, 18., 'r'))
+def lazy2(t):
+    import rain; return rain.rain(t)
+MOV = dict(rain=(lazy2, 15., 'l'), phone=(lazy, 15., 'l'), proud=(proud, 14., 'l'), market=(market, 18., 'r'))
 # ---------------------------------------------------------------- 道具
 def group(ds):
     e = bpy.data.objects.new('g', None); bpy.context.scene.collection.objects.link(e)
@@ -135,15 +137,16 @@ def props():
         G['b%d' % b] = group(o)
     return G
 def put(o, p, r=(0, 0, 0), s=1.): o.location = p; o.rotation_euler = r; o.scale = (s,) * 3
-LIGHT = dict(living=((1, .95, .88), .72, (1, .93, .82), 215, (1, .90, .74), 150), airport=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), aisle=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), checkout=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), entrance=((.98, .97, 1), .95, (1, .95, .88), 210, (1, .92, .82), 130))
+LIGHT = dict(street=((.86, .87, 1), .72, (1, .94, .88), 205, (1, .74, .46), 190), school=((1, .93, .84), .78, (1, .92, .80), 205, (1, .80, .54), 170), living=((1, .95, .88), .72, (1, .93, .82), 215, (1, .90, .74), 150), airport=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), aisle=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), checkout=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), entrance=((.98, .97, 1), .95, (1, .95, .88), 210, (1, .92, .82), 130))
 def main():
     name, mode = sys.argv[1:3]; fn, dur, side = MOV[name]; out = sys.argv[-1]; os.makedirs(out, exist_ok=True); W, H, spp = int(os.environ.get('RW', 720)), int(os.environ.get('RH', 1280)), int(os.environ.get('SPP', 14))
     if mode == 'frames': k, n = int(sys.argv[3]), int(sys.argv[4]); ts = [(i, i / FPS) for i in range(k, round(dur * FPS), n)]
     else: ts = [(t, float(t)) for t in sys.argv[3].split(',')]
     sc = setup(W, H, spp, int(os.environ.get('BN', 3))); sc.cycles.adaptive_threshold = float(os.environ.get('AT', .03)); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.compression = 30
     if os.environ.get('TH'): sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ['TH'])
-    mk = 'new' if name == 'phone' else True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
+    mk = 'new' if name in ('phone', 'rain') else True; hn = float(os.environ.get('HN', 1)); son, mom = Cat('son', hn, dress=mk), Cat('mama' if mk else 'mom', hn, dress=mk); G = props() if name == 'market' else {}
     if name == 'phone': import phone; Q = phone.Props(hn)
+    if name == 'rain': import rain; cur = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES')]; Q = rain.Props(son, mom, hn); both = son, mom
     fl = Mesh('floor', [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [(0, 1, 2, 3)], mat('fl', (.7, .66, .60), rough=.6)); fl.o.is_shadow_catcher = True; fl.o.hide_render = name == 'phone'; world((1, 1, 1), 1); key = area((-2.0, -3.4, 3.4), (0, 0, .9), 1.7, 200); rim = area((2.3, 2.2, 2.7), (0, 0, 1.2), 1.3, 120); rim2 = area((-2.3, 2.2, 2.7), (0, 0, 1.2), 1.0, 90)
     shade = G.pop('_shade', None)
     for i, t in ts:
@@ -151,9 +154,11 @@ def main():
         if os.path.exists(f) and os.path.exists(f[:-3] + 'json'): continue
         st, S, M, C, P = fn(t); wc, we, kc, ke, rc, re = LIGHT[st]; b = bpy.context.scene.world.node_tree.nodes['Background']; b.inputs[0].default_value = (*wc, 1); b.inputs[1].default_value = we; key.data.color = kc; key.data.energy = ke * 1.18; rim.data.color = rim2.data.color = rc; rim.data.energy = re; rim2.data.energy = re * .7
         if name == 'phone': Q.place(son, S, P); Q.blanket(S, M)
+        if name == 'rain': son, mom = Q.cats(st, cur)
         son.pose(**S); mom.pose(**M); fs, fm = son.sdf, mom.sdf; keep = ('eye', 'gl', 'nos', 'mo', 'tg'); mom.push(fs, .74, keep=keep); son.push(fm, .30, keep=keep); son.commit(); mom.commit()
         for g in G.values(): put(g, (0, 0, -50))
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
+        if 'umb' in P: Q.place(st, S, M, P)
         if 'hero' in P and t >= 4.17:
             g1, p1, g2 = P['hero']; a = A(.865, .3975, 1.587); h = son.hand[1] + A(.02, lerp(.0, -.05, p1), lerp(-.08, -.20, p1)); q = w3(mom, (0, -.385, .46)); p = lerp(lerp(a, h, g1), q, g2) + A(.02, -.08, 0) * win(t, 4.5, 4.75, 4.9, 5.1); ry = lerp(lerp(-1.5708, -.15, seg(p1, .1, .7)), M['yaw'], g2)
             shade(lerp(.42, 1, seg(t, 4.35, 4.85))); put(G['hero'], p, (-.08 * g1, .06 * sin(t * 9) * g1 * (1 - g2), ry), .96)
@@ -167,5 +172,8 @@ def main():
         bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
         of = C.get('off'); info = dict(t=t, set=st, off=of, plate=st if of is None else 'aisle_gap' if st == 'aisle' and t >= 4.17 else f'{st}_{round(of * 1000):04d}', zoom=z, cx=cx, cy=cy, pz=C['pz'], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(w3(son, (0, -.2, 1.0))), momB=pr(w3(mom, (0, -.26, .50))), foot=pr((0, min(S['pos'][1], M['pos'][1]) if name == 'market' else 0, 0)))
+        if 'umb' in P:
+            def prv(a): q = np.c_[a, np.ones(len(a))] @ mi.T; return np.stack([.5 + (q[:, 0] / -q[:, 2] / (2 * T) - cx) * z * H / W, .5 - (q[:, 1] / -q[:, 2] / (2 * T) - cy) * z], -1)
+            info['rain'] = Q.drops(t, prv, (son, 1) if P['side'] == 'son' else (mom, -1))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()

@@ -13,6 +13,15 @@ const say = (t, s, a, b, x, y, sz = 50, c) => { if (t >= a && t < b) bubble(s, x
 const tag = ([x, y], n, k = 1) => { ctx.save(); ctx.font = `900 ${50 * k}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#3a2350'; ctx.lineWidth = 14 * k; ctx.strokeText(n, x * W, y * H); ctx.fillStyle = '#ffe23a'; ctx.fillText(n, x * W, y * H); ctx.restore(); };
 function hearts(t, [x, y], n, a, b, w = 190, dx = 0) { if (t < a || t > b) return; for (let i = 0; i < n; i++) { const p = (t * 0.5 + i * 0.37) % 1, z = 74 * Math.sin(Math.PI * p) ** 0.5 * (1 + 0.25 * Math.sin(i * 5)); if (z < 6) continue; ctx.save(); ctx.globalAlpha = Math.min(1, 2.2 * (1 - p)); ctx.translate(x * W + dx + w * Math.sin(i * 2.4 + 0.6) + 24 * Math.sin(t * 3 + i), y * H + 60 - p * 300); ctx.rotate(0.25 * Math.sin(t * 2 + i * 2)); ctx.font = `${z}px "Noto Color Emoji"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(120,20,50,.35)'; ctx.shadowBlur = 14; ctx.fillText(['💗', '💕', '❤️'][i % 3], 0, 0); ctx.restore(); } }
 function drops(t, [x, y]) { for (let i = 0; i < 4; i++) { const p = (t * 1.3 + i * 0.25) % 1, q = i % 2 ? 1 : -1; ctx.save(); ctx.globalAlpha = 1 - p; ctx.translate(x * W + q * (150 + 70 * p + i * 14), y * H + 70 - 60 * p + 110 * p * p); ctx.rotate(q * 0.6); ctx.scale(1 - 0.4 * p, 1 - 0.4 * p); const g = ctx.createRadialGradient(-5, 2, 1, 0, 6, 22); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#bfe6fb'); g.addColorStop(1, '#6db8e6'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(17, 0, 13, 12); ctx.arc(0, 12, 13, 0, Math.PI); ctx.quadraticCurveTo(-17, 0, 0, -26); ctx.fill(); ctx.restore(); } }
+const S_R = [['#5b1024', 0.42], ['#ffffff', 0.34], ['#d8303f', 0.20]];
+function rainy(R, layer) {   // layer 1: 猫后面的雨  0: 猫前面的雨
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [x1, y1, x0, y0, k] of R.seg) { const front = k === 0 || k === 3; if (front === !!layer) continue; if (k === 3 || k === 4) { ctx.strokeStyle = 'rgba(236,246,255,.85)'; ctx.lineWidth = 4.4; } else { const g = ctx.createLinearGradient(x0 * W, y0 * H, x1 * W, y1 * H); g.addColorStop(0, 'rgba(225,238,255,0)'); g.addColorStop(1, `rgba(238,246,255,${[0.78, 0.68, 0.42][k]})`); ctx.strokeStyle = g; ctx.lineWidth = [4.6, 3.4, 2][k]; } ctx.beginPath(); ctx.moveTo(x0 * W, y0 * H); ctx.lineTo(x1 * W, y1 * H); ctx.stroke(); }
+  for (const [x, y, w, f, k] of R.ring) { if ((k === 0) === !!layer) continue; ctx.strokeStyle = `rgba(240,248,255,${0.62 * (1 - f)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x * W, y * H, w * W, w * W * 0.24, 0, 0, 7); ctx.stroke(); if (f < 0.35) { ctx.strokeStyle = 'rgba(245,250,255,.7)'; ctx.beginPath(); ctx.moveTo(x * W, y * H); ctx.lineTo(x * W, y * H - 26 * Math.sin(Math.PI * f / 0.35)); ctx.stroke(); } }
+  if (!layer) for (const [x, y, f, id] of R.spl) { ctx.fillStyle = `rgba(244,250,255,${0.95 * (1 - f)})`; for (let i = 0; i < 4; i++) { const a = -Math.PI * (0.18 + 0.21 * i) + 0.3 * Math.sin(id * 3 + i), d = 8 + 40 * f * (0.7 + 0.3 * Math.sin(id + i * 2)); ctx.beginPath(); ctx.arc(x * W + Math.cos(a) * d, y * H + Math.sin(a) * d + 26 * f * f, 4.2 * (1 - 0.5 * f), 0, 7); ctx.fill(); } }
+  ctx.restore();
+}
+const fade = (t, a, b, f) => { if (t < a || t >= b) return; ctx.save(); ctx.globalAlpha = 1 - seg(t, b - 0.25, b); f(t - a); ctx.restore(); };
 const P = '#d13f6c', I = '#4a3a5e', PK = [['#5a1230', 0.44], ['#ffffff', 0.36], ['#e0366b', 0.22]], OVER = {
   phone(t, d) {
     if (t < 5.2) { ctx.save(); ctx.globalAlpha = 1 - seg(t, 4.9, 5.2); title('儿子一接电话', 540, 175, 108, t + 0.5, t, -0.02); title('我立马假装看报纸', 540, 315, 96, t + 0.5, t, 0.015); ctx.restore(); }
@@ -42,14 +51,30 @@ const P = '#d13f6c', I = '#4a3a5e', PK = [['#5a1230', 0.44], ['#ffffff', 0.36], 
     say(t, '好重啊……', 9.3, 10.85, 270, 640, 54, P); say(t, '给我！', 10.95, 12.1, 860, 300, 64, I); say(t, '哼，就知道叫我来当苦力', 13.4, 14.9, 600, 300, 54, I);
     if (t >= 15.05) lines(['被他识破了', '我的小心思'], 268, 372, 90, t - 15.05, t, YE);
   } };
+OVER.rain = (t, d) => {
+  if (t < 5.2) {
+    fade(t, -1, 2.0, a => { title('下雨了', 540, 130, 112, a, t, -0.02); title('儿子来接我', 540, 262, 112, a, t, 0.012); });
+    if (t < 5.0) { tag([d.sonB[0], d.sonB[1] + 0.035], '儿子', 0.95); tag([d.momB[0], d.momB[1] + 0.075], '妈妈', 0.95); }
+    say(t, '哎，你肩膀都湿了！', 2.15, 3.6, 420, 215, 66, P); say(t, '没湿。', 3.65, 5.2, 800, 215, 78, I);
+  } else if (t < 9.2) {
+    fade(t, 5.2, 9.2, a => lines(['那年放学'], 200, 80, 78, a, t, YE, '#fff', -0.04));
+    say(t, '妈妈，你肩膀湿了', 6.0, 7.45, 650, 1690, 66, I); say(t, '没湿，妈妈不冷', 7.5, 9.2, 430, 1690, 72, P);
+    if (t > 8.45) hearts(t, [d.sonTop[0] - 0.04, d.sonTop[1]], 4, 8.45, 9.2, 60, 0);
+  } else {
+    fade(t, 9.45, 12.8, a => { lines(['小时候 我把伞往他那边斜'], 540, 1560, 82, a, t, S_R, '#fff', -0.012); lines(['长大了 他把伞往我这边斜'], 540, 1690, 82, a - 1.15, t, S_R, '#fff', 0.008); });
+    say(t, '……看路。', 11.75, 12.85, 800, 150, 68, I); say(t, '一人一半！', 12.95, 15.1, 400, 1600, 96, P);
+    hearts(t, [d.momTop[0] - 0.12, d.momTop[1]], 5, 13.4, 15.1, 70, 0);
+  }
+};
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
 window.comp = async (movie, name, cover) => {
   const d = await (await fetch(`/c/${name}.json`)).json(), cat = await load(`/c/${name}.png`), pk = d.plate ?? d.set, pl = pk === d.set ? cache[pk] ??= await load(`/p/${pk}.png`) : await load(`/p/${pk}.png`), q = 1 / (d.zoom * d.pz * OV), w = pl.width * q, h = pl.height * q;
   ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
-  const fy = d.foot[1] * H; if (d.set !== 'entrance' && d.set !== 'living') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); ctx.restore(); }
-  ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none';
+  if (movie === 'rain') { ctx.filter = 'none'; rainy(d.rain, 1); }
+  const fy = d.foot[1] * H; if (d.set !== 'entrance' && d.set !== 'living') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); if (movie === 'rain') { const c2 = cache._r ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), x2 = c2.getContext('2d'); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-over'; x2.clearRect(0, 0, W, H); x2.setTransform(1, 0, 0, -1, 0, 2 * fy + 14); x2.drawImage(cat, 0, 0, W, H); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'destination-in'; const g = x2.createLinearGradient(0, fy, 0, fy + 420); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.16, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); x2.fillStyle = g; x2.fillRect(0, 0, W, H); ctx.filter = 'blur(6px)'; ctx.drawImage(c2, 0, 0); } else { ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); } ctx.restore(); }
+  ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none'; if (movie === 'rain') { rainy(d.rain, 0); if (d.set === 'school') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.20)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
   const g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, H * 0.68); g.addColorStop(0, 'rgba(40,20,30,0)'); g.addColorStop(1, 'rgba(40,20,30,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
+  if (cover === 'rain') { lines(['没湿'], 760, 330, 150, 1, 0, S_R, '#fff', 0.03); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
   return cv.toDataURL('image/jpeg', 0.95);
 };
 document.fonts.load('900 50px Title', '喵').then(() => { window.READY = true; });

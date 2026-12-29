@@ -212,7 +212,7 @@ SETS = dict(airport=airport, aisle=aisle, checkout=checkout, entrance=entrance)
 def track(movie, st, k, n, W, H, spp, out):
     """会走的镜头: 按每帧走过的距离逐帧渲背景 (相机跟着往后退), 已有的跳过"""
     import movie as M, math; from cams import CAM
-    fn, dur, _ = M.MOV[movie]; L = sorted({round(c['off'] * 1000) for i in range(0, round(dur * M.FPS), int(os.environ.get('EVERY', 1))) for q, _, _, c, _ in (fn(i / M.FPS),) if q == st and c.get('off') is not None}); l, a, f = CAM[st]; sc = setup(W, H, spp, 4); sc.cycles.adaptive_threshold = .05; sc.render.threads_mode = 'FIXED'; sc.render.threads = 1; sc.render.use_persistent_data = True; SETS[st](); f = 2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * 1.06))
+    fn, dur, _ = M.MOV[movie]; L = sorted({round(c['off'] * 1000) for i in range(0, round(dur * M.FPS), int(os.environ.get('EVERY', 1))) for q, _, _, c, _ in (fn(i / M.FPS),) if q == st and c.get('off') is not None}); l, a, f = CAM[st]; sc = setup(W, H, spp, 4); sc.cycles.adaptive_threshold = .05; sc.render.threads_mode = 'FIXED'; sc.render.threads = 1; sc.render.use_persistent_data = True; (SETS if st in SETS else __import__('sets').SETS)[st](); f = 2 * math.degrees(math.atan(math.tan(math.radians(f / 2)) * 1.06))
     for o in L[k::n] + (['gap'] if st == 'aisle' and k == 0 else []):
         p = f'{out}/{st}_{o if o == "gap" else "%04d" % o}.png'
         if os.path.exists(p): continue
@@ -220,4 +220,4 @@ def track(movie, st, k, n, W, H, spp, out):
         d = o / 1000; camera((l[0], l[1] + d, l[2]), (a[0], a[1] + d, a[2]), f); render(p[:-4] + '_tmp.png'); os.replace(p[:-4] + '_tmp.png', p)
 if __name__ == '__main__' and sys.argv[1] == 'track': track(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:9]), sys.argv[9])
 elif __name__ == '__main__':
-    n, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; cam = eval(sys.argv[6]); s = setup(W, H, spp, 5); s.cycles.adaptive_threshold = .02; n == 'living' and __import__('phone'); SETS[n]() if n in SETS else __import__('sets').SETS[n](); camera(*cam); render(out)
+    n, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; cam = eval(sys.argv[6]); s = setup(W, H, spp, 5); s.cycles.adaptive_threshold = .02; n == 'living' and __import__('phone'); n in ('street', 'school') and __import__('rain'); SETS[n]() if n in SETS else __import__('sets').SETS[n](); camera(*cam); render(out)

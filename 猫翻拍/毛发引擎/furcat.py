@@ -68,7 +68,7 @@ def locp(w, pos, yaw=0, lean=0):
     return tuple(((A(*w) - A(*pos)) @ rot(yaw)) @ rot(0, 0, lean))
 class Cat:
     def __init__(s, kind, n=1., dress=False):
-        s.tee = None
+        s.tee = None; s.sc = 1.
         s.kind = kind; s.k = k = dict(KIND[kind]); s.son = kind == 'son'; furm = furmat('fur_' + kind); skin = mat('skin_' + kind, rough=.9, attr=True, spec=.1)
         w, bs, dk = [A(*k[i]) for i in ('white', 'base', 'dark')]; E, R = k['eye'], k['ex']; s.ec = [A(-R, -.745, k['ez']), A(R, -.745, k['ez'])]
         # ---- 头
@@ -251,7 +251,10 @@ class Cat:
         for q in s.V: s.V[q] = world(s.V[q])
         Rw = Rb @ Rl; hc2 = world(hc[None])[0]; Rh2 = Rw @ Rh; bc = world(body(A([0, 0, hz + (nz - hz) * .3], [0, .01, hz + (nz - hz) * .74]) if False else body(np.array([[0, 0, hz + (nz - hz) * .3], [0, .01, hz + (nz - hz) * .74]]))))
         def sdf(p): return smin(ell((p - hc2) @ Rh2, (0, -.05 * hs, -.05 * hs), A(1.12, .95, .86) * hs), smin(ell((p - bc[0]) @ Rw, (0, 0, 0), A(k['belly'], k['belly'] * .92, (nz - hz) * .5) + (0 if s.Cs is None else .05 if s.son else .03)), ell((p - bc[1]) @ Rw, (0, 0, 0), A(k['chest'], k['chest'] * .88, (nz - hz) * .42)), .1), .05)
-        s.sdf = sdf; s.hc2 = hc2; return s
+        s.sdf = sdf; s.hc2 = hc2
+        if s.sc != 1:   # 整只等比缩小 (小时候的儿子)
+            k_ = s.sc; o = pos.copy(); f_ = lambda p: o + (np.asarray(p) - o) * k_; s.H, s.W2 = f_(s.H), f_(s.W2); s.V = {q: f_(v) for q, v in s.V.items()}; s.hand = [f_(h) for h in s.hand]; w0, h0 = s.world, s.head; s.world = lambda p: f_(w0(p)); s.head = lambda p: f_(h0(p)); s.sdf = lambda p: sdf(o + (p - o) / k_) * k_
+        return s
     def push(s, f, share, soft=.05, fur=.022, keep=()):
         """被另一只猫 (距离场 f) 顶住: 陷进去的部分推出来, 边上的肉鼓起来 -> 脸挤扁, 不穿插"""
         def go(p):
