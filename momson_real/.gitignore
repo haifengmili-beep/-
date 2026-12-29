@@ -1,0 +1,4 @@
+output/frames*/
+output/_*
+node_modules/
+__pycache__/
