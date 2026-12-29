@@ -10,3 +10,5 @@
 - 场景：马卡龙色车站，两个机位
 - 代码在 `猫翻拍/毛发引擎/`：`singer.py` 猫和衣服、口腔；`sing.py` 口型时间线、动作、镜头、车站；`sing_comp.py` 歌词和花瓣；`./sing.sh` 一键出片
 - 换歌：截出音频，看人声频谱逐字标 `sing.py` 里的 `KEY`（口型）和 `sing_comp.py` 里的 `LY`（歌词变色）；录屏里的歌词变色比人声慢约 0.3 秒，以人声为准
+
+封面: `猫翻拍/毛发引擎/sing_cover.py` 先 `RW=1080 RH=1920 SPP=12 python sing_cover.py pose out/cover`, 再 `python sing_cover.py comp out/cover <输出目录>`。
