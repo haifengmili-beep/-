@@ -8,17 +8,17 @@ PZ = dict(son=-.12, mom=.15); SX = .22
 def rbox(p, c, h, r): q = np.abs(p - A(*c)) - (A(*h) - r); return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
 def solid(f, lo, hi, h, m, name='sofa'): v, t = grid(f, lo, hi, h); return Mesh(name, v, t, m)
 # ---------------------------------------------------------------- 动作
-T_LOOK, T_HIDE, T_SAY, T_FLIP = 9.35, 10.75, 12.0, 13.15
+T_LOOK, T_HIDE, T_SAY, T_FLIP = 9.35, 9.72, 12.0, 13.15
 def phone(t):
     P = dict(phone=1); talkon = 1 - seg(t, 9.15, 9.35); q = sin(t * 6)
     # 妈妈: 先装模作样 -> 斜眼 -> 屁股挪两下 -> 耳朵贴过去 -> 被发现 -> 缩回去举报纸挡脸 -> 把报纸转正
-    h1, h2 = seg(t, 3.35, 3.7), seg(t, 4.35, 4.7); hop = sin(pi * np.clip((t - 3.35) / .35, 0, 1)) + sin(pi * np.clip((t - 4.35) / .35, 0, 1)); near = seg(t, 5.0, 5.9); hide = seg(t, T_HIDE, T_HIDE + .22); inn = 1 - hide; peek = win(t, .75, .95, 2.0, 2.15) + seg(t, 2.35, 2.55)
-    x = -.475 + .045 * h1 + .045 * h2 + .02 * near; x = lerp(x, -.485, hide); ear = near * inn; shock = win(t, 6.35, 6.6, T_HIDE + .02, T_HIDE + .14); frz = win(t, T_LOOK + .35, T_LOOK + .5, T_HIDE - .1, T_HIDE)
+    h1, h2 = seg(t, 3.35, 3.7), seg(t, 4.35, 4.7); hop = sin(pi * np.clip((t - 3.35) / .35, 0, 1)) + sin(pi * np.clip((t - 4.35) / .35, 0, 1)); near = seg(t, 5.0, 5.9); hide = seg(t, T_HIDE, T_HIDE + .17); inn = 1 - hide; peek = win(t, .75, .95, 2.0, 2.15) + seg(t, 2.35, 2.55)
+    x = -.475 + .045 * h1 + .045 * h2 + .02 * near; x = lerp(x, -.485, hide); ear = near * inn; shock = win(t, 6.35, 6.6, T_HIDE + .02, T_HIDE + .14); frz = seg(t, T_LOOK + .1, T_LOOK + .25)
     m = dict(t=t, pos=(x, 0, PZ['mom'] + .035 * hop), lean=.05 * (h1 + h2) * .5 * inn + .055 * ear, squash=.05 * hop * 0 + .03 * win(t, 3.66, 3.74, 3.8, 3.95) + .03 * win(t, 4.66, 4.74, 4.8, 4.95), smile=.5, hy=.05 * peek * inn + .16 * ear, ht=.05 * (h1 + h2) * inn + .17 * ear + .012 * q * ear * (1 - frz), hp=.10 * (1 - peek) * inn - .02 * ear, hoff=(.035 * ear, -.01 * ear, 0), look=(.92 * peek * inn, -.50 * (1 - peek) * inn + .10 * ear), noblink=shock > .1)
     lid = mixp((.78, -.55), (.66, -.50), peek * (1 - near)); m['lid'] = mixp(mixp(lid, (.80, -.62), near), (1.10, -.90), shock); m['mouth'] = .42 * shock * (.85 + .15 * sin(t * 3)); m['smile'] = lerp(.5, -.3, near * inn); m['ears'] = -.18 * ear
     if hide > 0:
         look2 = win(t, T_FLIP - .55, T_FLIP - .4, T_FLIP + .45, T_FLIP + .6); dn = seg(t, T_FLIP + .5, T_FLIP + .8); wd = win(t, T_SAY + .35, T_SAY + .5, T_FLIP + .6, T_FLIP + .8)
-        m['lid'] = mixp(m['lid'], mixp((.80, -.56), (1.08, -.88), wd), hide); g = win(t, 11.35, 11.5, 11.85, 12.0) + win(t, T_SAY + .1, T_SAY + .2, T_FLIP - .5, T_FLIP - .4); m['look'] = (lerp(m['look'][0], .85 * g - .55 * win(t, 11., 11.1, 11.3, 11.4), hide), lerp(m['look'][1], -.95 * look2 + .3 * win(t, 11., 11.1, 11.3, 11.4), hide)); m['hp'] = lerp(m['hp'], .10 * look2, hide); m['smile'] = 1; m['ears'] = .35 * hide * (1 - dn); m['noblink'] = t > T_SAY + .3 and t < T_FLIP + .8
+        m['lid'] = mixp(m['lid'], mixp((.80, -.56), (1.08, -.88), wd), hide); g = win(t, 10.25, 10.35, 10.75, 10.87) + win(t, 11.35, 11.5, 11.85, 12.0) + win(t, T_SAY + .1, T_SAY + .2, T_FLIP - .5, T_FLIP - .4); m['look'] = (lerp(m['look'][0], .85 * g - .55 * win(t, 11., 11.1, 11.3, 11.4), hide), lerp(m['look'][1], -.95 * look2 + .3 * win(t, 11., 11.1, 11.3, 11.4), hide)); m['hp'] = lerp(m['hp'], .10 * look2, hide); m['smile'] = 1; m['ears'] = .35 * hide * (1 - dn); m['noblink'] = t > T_SAY + .3 and t < T_FLIP + .8
         m['ht'] += .05 * sin(t * 7) * dn; m['mouth'] = max(.0, .55 * talk(t)) * win(t, T_FLIP + .8, T_FLIP + .9, 14.75, 14.9)
         if t > T_FLIP + .85: m['eyes'] = 'happy'
     else: dn = 0
