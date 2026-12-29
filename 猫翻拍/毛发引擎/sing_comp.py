@@ -10,8 +10,9 @@ def lyric(im, t):
         fs = 150 if len(ws) == 2 else 132 if len(ws) == 4 else 112; gap = fs * (1.55 if len(ws) == 2 else 1.18); f = F(fs); y0 = 1630; x0 = W / 2 - gap * (len(ws) - 1) / 2; fade = min(1, (b - t) / .18)
         lay = Image.new('RGBA', (W, 460), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
         for i, (c, s, e) in enumerate(ws):
-            age = t - a - .05 * i + (.5 if a == 0 else 0); k = np.clip(age / .28, 0, 1) - 1; k = max(.01, 1 + 2.7 * k ** 3 + 1.7 * k * k); on = t >= s; pop = .13 * np.exp(-max(0, t - s) * 6) if on else 0; ff = F(max(8, int(fs * k * (1 + pop)))); x = x0 + i * gap; y = 230 + 5 * sin(t * 2.4 + i * .8) - 60 * pop
-            d.text((x, y + 6), c, font=ff, anchor='mm', fill=(74, 24, 58, 255), stroke_width=int(fs * .13), stroke_fill=(74, 24, 58, 255)); d.text((x, y), c, font=ff, anchor='mm', fill=(255, 255, 255, 255), stroke_width=int(fs * .085), stroke_fill=(214, 62, 118, 255) if on else (120, 60, 110, 255)); u = np.clip((t - s) / (min(e, s + 1.1) - s), 0, 1)
+            if t - a - .05 * i + (.5 if a == 0 else 0) < .06: continue   # 还没弹出来的字不画, 免得露出小圆点
+            age = t - a - .05 * i + (.5 if a == 0 else 0); k = np.clip(age / .28, 0, 1) - 1; k = 1 + 2.7 * k ** 3 + 1.7 * k * k; on = t >= s; pop = .13 * np.exp(-max(0, t - s) * 6) if on else 0; ff = F(max(8, int(fs * k * (1 + pop)))); x = x0 + i * gap; y = 230 + 5 * sin(t * 2.4 + i * .8) - 60 * pop
+            d.text((x, y + 6), c, font=ff, anchor='mm', fill=(74, 24, 58, 255), stroke_width=int(fs * .13 * min(1, k)), stroke_fill=(74, 24, 58, 255)); d.text((x, y), c, font=ff, anchor='mm', fill=(255, 255, 255, 255), stroke_width=int(fs * .085 * min(1, k)), stroke_fill=(214, 62, 118, 255) if on else (120, 60, 110, 255)); u = np.clip((t - s) / (min(e, s + 1.1) - s), 0, 1)
             if u > 0: q = Image.new('RGBA', lay.size, (0, 0, 0, 0)); ImageDraw.Draw(q).text((x, y), c, font=ff, anchor='mm', fill=(255, 226, 92, 255)); bx = [int(x - fs * .56), 0, int(x - fs * .56 + fs * 1.12 * u), 460]; bx[2] = max(bx[2], bx[0] + 1); lay.alpha_composite(q.crop(bx), (max(0, bx[0]), 0))
         if fade < 1: lay.putalpha(lay.getchannel('A').point(lambda v: int(v * fade)))
         im.alpha_composite(lay, (0, y0 - 230))
