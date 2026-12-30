@@ -15,3 +15,5 @@
 - 换歌：截出音频，看人声频谱逐字标 `sing.py` 里的 `KEY`（口型）和 `sing_comp.py` 里的 `LY`（歌词变色）；录屏里的歌词变色比人声慢约 0.3 秒，以人声为准
 
 封面: `猫翻拍/毛发引擎/sing_cover.py` 先 `RW=1080 RH=1920 SPP=12 python sing_cover.py pose out/cover`, 再 `python sing_cover.py comp out/cover <输出目录>`。
+
+母女同框封面: `sing_cover2.py`, 依次 `girl` / `mom` / `comp` (清晰度参数同上, 用法见文件开头)。
