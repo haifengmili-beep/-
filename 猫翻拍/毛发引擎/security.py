@@ -7,6 +7,7 @@ from phone import rbox, solid
 from PIL import ImageFont
 A1, A2, A3, A4, A5, END = 2.6, 5.0, 8.6, 10.8, 13.6, 20.; SH = .5   # X 光机多停半秒, 后面整体顺延
 TZ = .60; T1, T2 = A(-.30, -.60, TZ), A(.36, -.60, TZ)      # 桌面高, 两个托盘的位置
+WY, WOFF = 3.3, 3.9      # 走路镜头: 起点离画面中心多远, 用机场大厅的哪一段
 def jump(t, a, h=.05, d=.35): return h * max(0, sin(pi * np.clip((t - a) / d, 0, 1)))
 # ---------------------------------------------------------------- 动作
 def security(t): return shotA(t) if t < A2 else shotC(t) if t < A3 else shotD(t) if t < A4 + SH else shotE(t - SH) if t < A5 + SH else shotF(t - SH)
@@ -14,14 +15,15 @@ def shotA(t):
     """0-2.6 被拦下来; 2.6-5 吨吨吨喝光"""
     c = t >= A1; q = sin(t * 5); lv = 1 - .97 * np.clip((t - 2.95) / 1.25, 0, 1); sip = seg(t, 2.35, 2.75) * (1 - seg(t, 4.2, 4.45)); full = seg(t, 3.0, 4.3); gulp = sin(t * 24) * sip * (t > 2.95)
     see = win(t, .45, .65, 1.25, 1.45); dn = win(t, 1.3, 1.5, 2.1, 2.3); sh = win(t, .45, .6, 2.1, 2.3)
-    mp = (-.30, -.04, jump(t, .45, .035)); cup = mixp((0, -.375, .52), (0, -.345, .735 + .006 * gulp), sip); cup = mixp(cup, (.0, -.40, .56), seg(t, 4.2, 4.45))
+    mp = (-.30, -.04, jump(t, .45, .035)); sq = .050 * full + .010 * gulp; cup = mixp((0, -.375, .52), (0, -.455 - .02 * sin(pi * sip), 1.003 - 1.15 * sq - .27), sip); cup = mixp(cup, (.0, -.40, .56), seg(t, 4.2, 4.45))
     m = dict(t=t, pos=mp, smile=lerp(1, -.7, sh) if not c else 1, hy=.30 * see, hp=-.10 * see + .16 * dn - .05 * sip, look=(.75 * see, .25 * see - .8 * dn), mouth=.75 * see + .35 * dn, lid=mixp((.74, -.62), (1.1, -.85), sh), squash=.050 * full + .010 * gulp, noblink=t < 4.2, hands=[(cup[0] + e * .078, cup[1] - .005, cup[2] + .05) for e in (-1, 1)], ht=.03 * q * (1 - sip))
+    if sip > .97: m['suck'] = True; m['mouth'] = 0
     if sip > .6: m['lid'] = (.82 + .06 * gulp, -.70); m['look'] = (0, -.7)
     bp = win(t, 4.45, 4.55, 4.75, 4.9)
     if t > 4.35: m['eyes'] = 'happy'; m['mouth'] = .8 * bp; m['hoff'] = (0, 0, .015 * bp); m['hp'] = -.12 * bp
     gl = win(t, 1.0, 1.25, 2.2, 2.4) + win(t, 3.0, 3.2, 9, 9.1)
     s = dict(t=t, pos=(.36, .06, 0), smile=-1, lid=(.40, -.5), hands=[(-.30, -.08, .76), (.41, .07, .905)], look=(.7 * win(t, .3, .5, .95, 1.15) - .85 * gl, -.5 * gl), hy=.18 * win(t, .3, .5, .95, 1.15) - .20 * gl, hp=.05 * gl); rollup(s, t, 4.0, 4.7, 9, 9.1, -1)
-    st = seg(t, .15, .5) * (1 - seg(t, 2.45, 2.75)); P = dict(cup=(cup, lv), pack=1, bag=1, case=(.77, .10), arm=((lerp(1.25, .02, st), -.50, .74 + .012 * sin(t * 6)), (1.25, -.42, 1.02)) if st > 0 else None)
+    st = seg(t, .15, .5) * (1 - seg(t, 2.45, 2.75)); P = dict(cup=(cup, lv, sip), pack=1, bag=1, case=(.77, .10), arm=((lerp(1.25, .02, st), -.50, .74 + .012 * sin(t * 6)), (1.25, -.42, 1.02)) if st > 0 else None)
     z = 1.0 + .03 * seg(t, 0, 2.6) + .30 * seg(t, 2.45, 3.0) + .015 * max(0, t - 3); k = seg(t, 2.45, 3.0)
     return 'security', s, m, dict(zoom=z, cx=-.045 * k, cy=.012 * k, pz=1.), P
 def shotC(t):
@@ -51,13 +53,13 @@ def shotE(t):
     u = np.clip((t - 10.8) / .95, 0, 1); w = A(-.20 + .10 * sin(u * 9) + .10 * u, -.50, lerp(.80, .56, smooth(0, 1, u))); w = A(*mixp(w, (-.12 + .008 * sin(t * 50) * (t < 12.2), -.50, .56), b)); w = A(*mixp(w, (-1.25, -.50, .62), seg(t, 12.4, 12.85)))
     return 'security', s, m, dict(zoom=1.12 + .08 * b + .01 * (t - A4), cx=-.004, cy=-.01 - .01 * b, pz=1.), dict(pack=1, wand=(w, b * (1 - seg(t, 12.3, 12.4)) * (sin(t * 26) > -.3)))
 def shotF(t):
-    """13.6-20 牵着手往前走"""
-    V = .46; d = V * (t - A5); bs, ss = bobs(d, .30, .012); bm, sm = bobs(d + .06, .21, .013); q = sin(t * 5.2); tk, ts = win(t, 13.9, 14.05, 15.2, 15.35), win(t, 15.55, 15.65, 16.2, 16.3); sp, mp = (.27, .02, bs), (-.36, -.03, bm); hold = A(-.075 + .004 * q, -.14 + .035 * ss, .665 + .4 * bm); joy = seg(t, 17.6, 17.8); g = win(t, 16.9, 17.3, 19.0, 19.4)
-    m = dict(t=t, pos=mp, lean=.014 * sm, feet=gait(d + .06, .21, .05), smile=1, hy=.34, hp=-.22, ht=.02 * q + .06 * joy, look=(.6, .6), mouth=.7 * tk * talk(t) + .45 * win(t, 18.2, 18.4, 25, 26), lid=(.86, -.70), hands=[(-.27, -.12 - .05 * sm, .46), locp(hold + A(-.012, -.02, -.02), mp, 0, .014 * sm)])
+    """13.6-20 牵着手往前走: 镜头不动, 两只猫从大厅远处一步步走近 (镜头跟着退会像原地踏步)"""
+    V, LS, LM = .62, .36, .27; d = V * (t - A5); Y = WY - d; bs, ss = bobs(d, LS, .016); bm, sm = bobs(d + .06, LM, .016); q = sin(t * 5.2); tk, ts = win(t, 13.9, 14.05, 15.2, 15.35), win(t, 15.55, 15.65, 16.2, 16.3); sp, mp = (.27, .02, bs), (-.36, -.03, bm); hold = A(-.075 + .004 * q, -.14 + .035 * ss, .665 + .4 * bm); joy = seg(t, 17.6, 17.8); g = win(t, 16.9, 17.3, 19.0, 19.4)
+    m = dict(t=t, pos=mp, lean=.014 * sm, feet=gait(d + .06, LM, .065), smile=1, hy=.34, hp=-.22, ht=.02 * q + .06 * joy, look=(.6, .6), mouth=.7 * tk * talk(t) + .45 * win(t, 18.2, 18.4, 25, 26), lid=(.86, -.70), hands=[(-.27, -.12 - .05 * sm, .46), locp(hold + A(-.012, -.02, -.02), mp, 0, .014 * sm)])
     if joy > .5: m['eyes'] = 'happy'
-    s = dict(t=t, pos=sp, lean=.010 * ss, feet=gait(d, .30, .07), smile=lerp(-1, .35, seg(t, 17.2, 17.7)), lid=mixp((.38, -.5), (.44, -.42), g), look=(-.8 * (tk + g) + .5 * ts, -.55 * (tk + g) + .3 * ts), hy=-.20 * (tk * .7 + g) + .14 * ts, hp=.06 * g, mouth=.5 * ts * talk(t), hands=[locp(hold + A(.02, .02, .035), sp, 0, .010 * ss), (.47, .08, .905)])
-    z = 1.0 + .010 * (t - A5) + .12 * seg(t, 16.4, 18.0); k = seg(t, 16.4, 18.0)
-    return 'airport', s, m, dict(zoom=z, cx=0., cy=.045 * k, pz=1., off=START['airport'] - d), dict(pack=1, bag=1, case=(.74, .12), sw=sm)
+    s = dict(t=t, pos=sp, lean=.010 * ss, feet=gait(d, LS, .085), smile=lerp(-1, .35, seg(t, 17.2, 17.7)), lid=mixp((.38, -.5), (.44, -.42), g), look=(-.8 * (tk + g) + .5 * ts, -.55 * (tk + g) + .3 * ts), hy=-.20 * (tk * .7 + g) + .14 * ts, hp=.06 * g, mouth=.5 * ts * talk(t), hands=[locp(hold + A(.02, .02, .035), sp, 0, .010 * ss), (.47, .08, .905)])
+    for D in (s, m): D['pos'] = (D['pos'][0], D['pos'][1] + Y, D['pos'][2])
+    return 'walk', s, m, dict(zoom=1. + .004 * (t - A5), cx=0., cy=0., pz=1.), dict(pack=1, bag=1, case=(.74, .12 + Y), sw=sm)
 # ---------------------------------------------------------------- 道具
 def ribbon(c, n, w, th):
     """扁带子: 中心线 c, 外法线 n"""
@@ -140,7 +142,7 @@ class Props:
         for (v, m_), b_, c_ in zip(s.ps, s.bk, s.bc): m_.set(son.world(son.body(v)) if w else v + far); b_.location = son.world(son.body(c_[None]))[0] if w else far
         if w: s.show('packg', Tr(w3(son, (0, .265, .78)), yw(S) @ rot(pi)))
         if 'case' in P: x, y = P['case']; s.show('case', Tr((x, y, 0), rot(.0)))
-        if 'cup' in P: c, lv = P['cup']; s.show('cup', Tr(mom.world(np.array([c]))[0], yw(M) @ rot(0, .10))); s.tea.scale = (1, 1, max(.012, .148 * lv))
+        if 'cup' in P: c, lv, u = P['cup']; r = yw(M) @ rot(0, lerp(.10, -.40, u)); c = mom.world(np.array([c]))[0]; c = mixp(c, mom.suckp + A(0, -.006, .004) - r @ A(0, -.016, .29), u ** 3); s.show('cup', Tr(c, r)); s.tea.scale = (1, 1, max(.012, .148 * lv))
         def aim(k, h, e): a = norm(A(*e) - A(*h)); b = norm(np.cross(A(0, 0, 1), a)); s.show(k, Tr(h, np.stack([a, b, np.cross(a, b)], -1)))
         if P.get('arm'): aim('arm', *P['arm'])
         if 'wand' in P: h, on = P['wand']; h = h + A(-.12, 0, 0); s.show('wand', Tr(h, rot(0, 0, -.10))); aim('arm2', h + A(-.05, 0, .005), h + A(-.9, .10, -.22)); next(n for n in s.led.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = 9 * on
@@ -167,4 +169,12 @@ def hall():
         xs = (-1.05, -.35, .35, 1.05)
         for x in xs: obj(lathe([(0, .02), (.13, .02), (.14, 0)], me, 24), (x, y, 0)); obj(lathe([(.025, 0), (.025, .88), (.036, .89), (.036, .96), (0, .97)], me, 20), (x, y, 0))
         for a, b in ((-1.05, -.35), (.35, 1.05)): box(bl, ((a + b) / 2, y, .90), (b - a, .006, .055))
+def walkhall():
+    sets.airport()
+    for o in list(bpy.data.objects):
+        x, y, z = o.location
+        if .8 < x < 1.6 and 2.5 < y < 3.45 and z < 1.1: bpy.data.objects.remove(o)   # 挡路的行李箱
+        elif x < -1 and 1.8 < y < 2: bpy.data.objects.remove(o)   # 左前方的绿植会和猫前后穿帮
+        elif o.type == 'MESH': o.location.y -= WOFF
 for n_ in ('security', 'belt', 'xray'): sets.SETS[n_] = hall
+sets.SETS['walk'] = walkhall

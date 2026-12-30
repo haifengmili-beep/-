@@ -197,7 +197,7 @@ class Cat:
     def front(s, x, z):
         i = np.clip((x + .3) / .6 * 30, 0, 29.999); j = np.clip((z + .62) / .47 * 24, 0, 23.999); a, b = i.astype(int), j.astype(int); u, v = i - a, j - b; f = s.fy; return (f[b, a] * (1 - u) + f[b, a + 1] * u) * (1 - v) + (f[b + 1, a] * (1 - u) + f[b + 1, a + 1] * u) * v
     # ------------------------------------------------------------ 摆姿势
-    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0):
+    def pose(s, t=0, pos=(0, 0, 0), yaw=0, lean=0, squash=0, hy=0, hp=0, ht=0, hoff=(0, 0, 0), hands=(None, None), feet=((0, 0), (0, 0)), lid=None, eyes=None, look=(0, 0), mouth=0, smile=0, ears=0, tail=0, noblink=False, twist=(0, 0), tip=0, suck=False):
         """hands: 每只手的目标点 (身体坐标系, x 右 y 前(-) z 上) 或 None=自然下垂; lid=(上眼皮角, 下眼皮角); eyes: 'happy'|'shut'; look: 眼珠 (右, 上)"""
         k = s.k; rz = .115 * tip; pos = A(*pos) + A(0, 0, rz); s.P = dict(pos=pos, yaw=yaw, lean=lean, squash=squash); hz, nz = k['hip'], k['neck']; br = .006 * np.sin(t * 2.4 + (0 if s.son else 1.3)); ph = 0 if s.son else 1.7
         Rb = rot(yaw, 0, 0); Rl = rot(0, 0, lean); sq = squash
@@ -210,6 +210,7 @@ class Cat:
         s.world, s.body = world, body; Rh = rot(hy, hp, ht); hc = A(twist[0], twist[1] - .02, k['head'] * (1 - sq) + br) + A(*hoff); hs = k['hs']
         head = lambda p: ((p @ Rh.T) * hs * A(1 + sq * .3, 1, 1 - sq * .3) + hc); s.head = lambda p: world(head(np.asarray(p, 'f8')))
         P = [head(s.Hs)]; s.V = {}; op = np.clip(mouth, 0, 1.3)
+        if suck: bad = (s.mreg[:, 0] / .075) ** 2 + ((s.mreg[:, 2] + .385) / .075) ** 2 < 1; bad &= s.mreg[:, 1] < -.6; h = s.Hs.copy(); h[bad] = h[bad][:, :1]; P[0] = head(h)
         if op > .03: bad = (s.mreg[:, 0] / (.145)) ** 2 + ((s.mreg[:, 2] + .37 + .09 * op) / (.03 + .115 * op)) ** 2 < 1; bad &= s.mreg[:, 1] < -.6; h = s.Hs.copy(); h[bad] = h[bad][:, :1]; P[0] = head(h)
         for e in (0, 1):
             q = -1 if e == 0 else 1; tw = .10 * max(0, np.sin(t * 1.3 + e * 2 + ph)) ** 12 * np.sin(t * 40); R = rot(q * (.28 + .5 * ears), .04 - .45 * ears * .4, q * (.34 + .035 * np.sin(t * 2.1 + e + ph) + .55 * ears + tw)); f = lambda p: p @ R.T * 1.02 + A(q * .55, .02, .62 - .06 * ears); P.append(head(f(s.Es))); s.V['ear%d' % e] = head(f(s.earv))
@@ -246,6 +247,8 @@ class Cat:
         else: X = x * .135; Z = m0 - .015 + smile * .075 * ax ** 1.8
         s.V['mline'] = head(tube(np.stack([X, s.front(X, Z) - .030, Z], -1), .0125, 6)); z = np.linspace(-.215, m0, 5); s.V['mstem'] = head(tube(np.stack([z * 0, s.front(z * 0, z) - .028, z], -1), .010, 6, (1, 0, 0)))
         zc = -.36 - .085 * op; yc = s.front(np.zeros(1), np.array([zc]))[0]; s.V['mo'] = head(s.sp * A(.125, .05, .012 + .10 * op) * (1 if op > .03 else 0) + A(0, yc + (.0 if op > .03 else .15), zc)); s.V['tg'] = head(s.sp * A(.082, .04, .05 * op) * (1 if op > .03 else 0) + A(0, yc - (.028 if op > .03 else -.15), zc - .055 * op)); s.V['nose'] = head(s.nosev)
+        yk = s.front(np.zeros(1), np.array([-.385]))[0]; s.suckp = world(head(A([0, yk, -.385])))[0]   # 含吸管的小圆嘴: 一圈嘴唇 (下面留口给吸管) + 黑洞
+        if suck: w_ = np.linspace(-2.72, 2.72, 31); X = .058 * np.sin(w_); Z = -.385 + .054 * np.cos(w_); s.V['mline'] = head(tube(np.stack([X, s.front(X, Z) - .030, Z], -1), .0135, 6)); s.V['mo'] = head(s.sp * A(.054, .028, .050) + A(0, yk + .008, -.385))
         s.H = np.concatenate(P); s.W2 = head(s.W); s.wP = None
         s.H = world(s.H); s.W2 = world(s.W2)
         for q in s.V: s.V[q] = world(s.V[q])
