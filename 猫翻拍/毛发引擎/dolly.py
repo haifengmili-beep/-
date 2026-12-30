@@ -2,7 +2,7 @@
 python dolly.py keys|warp <片名> <场景> <k> <n> <输出目录>"""
 import sys, os, math, numpy as np
 from PIL import Image
-STEP = 4; W, H = 720, 1280; mode, movie, st = sys.argv[1:4]; k, n = int(sys.argv[4]), int(sys.argv[5]); out = sys.argv[6]; KD = f'{out}/keys_{st}'; os.makedirs(KD, exist_ok=True)
+STEP = 4; KB = float(os.environ.get('KB', .48)); W, H = 720, 1280; mode, movie, st = sys.argv[1:4]; k, n = int(sys.argv[4]), int(sys.argv[5]); out = sys.argv[6]; KD = f'{out}/keys_{st}'; os.makedirs(KD, exist_ok=True)
 import movie as M
 from cams import CAM
 fn, dur, _ = M.MOV[movie]; L = sorted({round(c['off'] * 1000) for i in range(round(dur * M.FPS)) for q, _, _, c, _ in (fn(i / M.FPS),) if q == st and c.get('off') is not None}); KEY = sorted(set(L[::STEP]) | {L[-1]}); l, a, f = CAM[st]; T = math.tan(math.radians(f / 2)) * 1.06; F = H / 2 / T; pitch = math.atan2(a[2] - l[2], math.hypot(a[1] - l[1], a[0] - l[0])); yaw = math.atan2(a[0] - l[0], a[1] - l[1])
@@ -39,4 +39,6 @@ else:
     for o in L[k::n]:
         p = f'{out}/{st}_{o:04d}.png'
         if os.path.exists(p): continue
-        i = max(0, np.searchsorted(KEY, o, 'right') - 1); a0 = KEY[i]; b0 = KEY[min(i + 1, len(KEY) - 1)]; I0, w0 = warp(a0, o); u = (o - a0) / max(1, b0 - a0); I1, w1 = warp(b0, o); w0, w1 = w0 * (1 - u) + 1e-6, w1 * u; r = (I0 * w0[..., None] + I1 * w1[..., None]) / (w0 + w1)[..., None]; Image.fromarray(np.clip(r + .5, 0, 255).astype('u1')).save(p[:-4] + '_t.png'); os.replace(p[:-4] + '_t.png', p)
+        i = max(0, np.searchsorted(KEY, o, 'right') - 1); a0 = KEY[i]; b0 = KEY[min(i + 1, len(KEY) - 1)]; I0, w0 = warp(a0, o); u = (o - a0) / max(1, b0 - a0); I1, w1 = warp(b0, o); w0, w1 = w0 * (1 - u) + 1e-6, w1 * u; r = (I0 * w0[..., None] + I1 * w1[..., None]) / (w0 + w1)[..., None]
+        if o in KEY: q = np.pad(r, ((1, 1), (1, 1), (0, 0)), 'edge'); q = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; q = (q[:, :-2] + 2 * q[:, 1:-1] + q[:, 2:]) / 4; r = r * (1 - KB) + q * KB   # 关键帧没重采样过, 比补帧锐, 柔一点免得每 4 帧闪一下
+        Image.fromarray(np.clip(r + .5, 0, 255).astype('u1')).save(p[:-4] + '_t.png'); os.replace(p[:-4] + '_t.png', p)
