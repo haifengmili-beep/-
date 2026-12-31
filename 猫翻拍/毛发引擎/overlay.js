@@ -91,34 +91,43 @@ OVER.security = (t, d) => {
   }
 };
 OVER.sea = (t, d) => {
-  if (t < 3) {
-    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('才发现 她老了', 540, 286, 112, t + 1, t, 0.012);
-    tag([d.sonB[0], d.sonB[1] + 0.115], '儿子', 0.95); if (t < 1.3) tag([d.momTop[0], d.momTop[1] - 0.045], '妈妈', 0.95);
-    say(t, '妈，累不累？', 0.2, 1.32, 700, 436, 60, I); say(t, '不累！一点都不累！', 1.35, 3, 440, 1765, 78, P); drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7);
-  } else if (t < 7.2) {   // 拧瓶盖: 不说话, 只看动作
-    if (t > 3.3 && t < 5.2) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.9);
-    if (t >= 5.88 && t < 6.6) lines(['啵！'], 225, 500, 180, t - 5.88, t, S_R, '#fff', -0.08);
-  } else if (t < 11) {
-    lines(['小时候 拧不开瓶盖'], 540, 170, 106, t - 7.3, t, S_R, '#fff', -0.01); lines(['就找妈妈'], 540, 320, 118, t - 8.75, t, S_R, '#fff', 0.008);
-    if (t >= 9.68 && t < 10.3) lines(['啵！'], 170, 560, 120, t - 9.68, t, YE, '#fff', -0.08);
-    if (t < 8.4) drops(t, [d.sonTop[0], d.sonTop[1] + 0.02], 1.4); hearts(t, [d.sonTop[0], d.sonTop[1]], 4, 10.3, 11, 80, 0);
-  } else {
-    say(t, '你先喝～', 11.25, 12.25, 270, 700, 72, P);
-    if (t >= 12.3) lines(['现在 妈妈拧不开了'], 540, 128, 106, t - 12.3, t, S_R, '#fff', -0.01); if (t >= 13.15) lines(['换我来'], 540, 276, 130, t - 13.15, t, S_R, '#fff', 0.008);
-    hearts(t, [d.momTop[0], d.momTop[1]], 5, 12.8, 15.1, 90, -60);
+  const cap = (s, a, x = 540, y = 190, z = 128) => lines([s], x, y, z, t - a, t, S_R, '#fff', -0.012);
+  if (t < 2.2) {
+    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('就像带个小孩', 540, 286, 118, t + 1, t, 0.012);
+    say(t, '累不累？', 0.2, 1.2, 730, 436, 60, I); if (t < 1.3) tag([d.momTop[0], d.momTop[1] - 0.045], '妈妈', 0.95); say(t, '不累！', 1.3, 2.2, 215, d.momTop[1] * H - 105, 72, P);
+    drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7); cap('包 我来拿', 0.45, 540, 1755, 120);
+  } else if (t < 5.3) {
+    cap('瓶盖 我来拧', 3.8, 540, 175, 118); if (t < 3.95) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.9);
+    if (t >= 4.63 && t < 5.3) lines(['啵！'], 205, 560, 170, t - 4.63, t, YE, '#fff', -0.08);
+  } else if (t < 6.8) {
+    const u = t - 5.3; cap('风扇 我来举', 5.55);
+    if (u < 0.45) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.7); else drops(t, [d.sonTop[0], d.sonTop[1] + 0.03], 1.5);
+    if (u > 0.4) { ctx.save(); ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const p = (t * 1.9 + i * 0.2) % 1, x = d.momTop[0] * W + 235 - 190 * p, y = d.momTop[1] * H + 130 + i * 44; ctx.strokeStyle = `rgba(255,255,255,${0.95 * Math.sin(Math.PI * p)})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - 30, y - 16, x - 55, y + 16, x - 90, y - 4); ctx.stroke(); } ctx.restore(); }
+  } else if (t < 8.3) {
+    const u = t - 6.8; cap('照片 我来拍', 7.0);
+    const x0 = d.momTop[0] * W - 235, x1 = d.momTop[0] * W + 235, y0 = d.momTop[1] * H - 120, y1 = y0 + 960, L = 80; ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(30,40,80,.5)'; ctx.shadowBlur = 8; for (const [x, y, a, b] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x + a * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b * L); ctx.stroke(); } ctx.restore();
+    for (const f of [0.62, 1.24]) if (u >= f && u < f + 0.55) { if (u < f + 0.14) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - (u - f) / 0.14)})`; ctx.fillRect(0, 0, W, H); } lines(['咔嚓！'], 235, 1740, 104, u - f, t, YE, '#fff', -0.07); }
+  } else if (t < 13) {
+    const u = t - 8.3; say(t, '妈？！', 9.28, 10.0, 760, 205, 92, I); cap('人多 我来捞', 10.12, 540, 175, 124);
+    if (u >= 2.95 && u < 3.9) lines(['又没了！'], 540, 330, 96, u - 2.95, t, YE, '#fff', -0.05);
   }
 };
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
+// 路人猫: 跟背景用同一个取景窗口, 每只绕着脚底轻轻晃、一颠一颠
+async function crowd(d, pl, w, h, L) {
+  for (const n of L.split(' ')) { const im = cache['cw' + n] ??= await load(`/p/cw_${n}.png`), f = cache['cj' + n] ??= await (await fetch(`/p/cw_${n}.json`)).json(), r = +n[1], front = n[0] === 'f', a = d.t * (3.1 + r * 0.43) + r * 2.1, k = W / w, x0 = pl.width * (0.5 + d.cx * H / W / OV) - w / 2, y0 = pl.height * (0.5 - d.cy / OV) - h / 2;
+    ctx.save(); ctx.filter = `brightness(1.05) saturate(1.06) blur(${front ? 1.2 : r > 3 ? 3.5 : 1.6}px)`; ctx.scale(k, k); ctx.translate(-x0 + f[0] * pl.width, -y0 + f[1] * pl.height); ctx.rotate(0.016 * Math.sin(a)); ctx.scale(1, 1 + 0.008 * Math.sin(a * 2)); ctx.drawImage(im, -f[0] * pl.width, -f[1] * pl.height, pl.width, pl.height); ctx.restore(); }
+}
 window.comp = async (movie, name, cover) => {
   const d = await (await fetch(`/c/${name}.json`)).json(), cat = await load(`/c/${name}.png`), pk = d.plate ?? d.set, pl = pk === d.set ? cache[pk] ??= await load(`/p/${pk}.png`) : await load(`/p/${pk}.png`), q = 1 / (d.zoom * d.pz * OV), w = pl.width * q, h = pl.height * q;
-  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : d.set === 'seapast' ? 'sepia(.42) brightness(1.14) saturate(1.1)' : movie === 'sea' ? 'brightness(1.08) saturate(1.14)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
+  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : movie === 'sea' ? 'brightness(1.08) saturate(1.14)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
   if (movie === 'rain') { ctx.filter = 'none'; rainy(d.rain, 1); }
   const fy = d.foot[1] * H; if (!['entrance', 'living', 'belt', 'xray'].includes(d.set) && movie !== 'sea') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); if (movie === 'rain') { const c2 = cache._r ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), x2 = c2.getContext('2d'); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-over'; x2.clearRect(0, 0, W, H); x2.setTransform(1, 0, 0, -1, 0, 2 * fy + 14); x2.drawImage(cat, 0, 0, W, H); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'destination-in'; const g = x2.createLinearGradient(0, fy, 0, fy + 420); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.16, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); x2.fillStyle = g; x2.fillRect(0, 0, W, H); ctx.filter = 'blur(6px)'; ctx.drawImage(c2, 0, 0); } else { ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); } ctx.restore(); }
-  ctx.filter = d.set === 'seapast' ? 'sepia(.24) brightness(1.06) saturate(1.08)' : 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none'; if (movie === 'rain') { rainy(d.rain, 0); if (d.set === 'school') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.20)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
+  if (d.crowd) await crowd(d, pl, w, h, 'b8 b7 b6 b5 b4 b2 b1 b3 b0');
+  ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); if (d.crowd) await crowd(d, pl, w, h, 'f1 f0'); ctx.filter = 'none'; if (movie === 'rain') { rainy(d.rain, 0); if (d.set === 'school') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.20)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
   const g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, H * 0.68); g.addColorStop(0, 'rgba(40,20,30,0)'); g.addColorStop(1, 'rgba(40,20,30,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (d.set === 'seapast' && !cover) { const g = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.30, W / 2, H * 0.52, H * 0.62); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(1, 'rgba(255,240,205,.78)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }   // 回忆: 边上泛白
   if (cover === 'rain') { { const o = Object.assign(document.createElement('canvas'), { width: ctx.canvas.width, height: ctx.canvas.height }), x = o.getContext('2d'); x.filter = 'blur(26px)'; x.drawImage(ctx.canvas, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, o.height * 0.235); g.addColorStop(0, '#000'); g.addColorStop(0.9, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, o.width, o.height); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0); ctx.restore(); }   // 校牌虚掉, 让出标题
-    lines(['伞往你那边斜'], 540, 335, 152, 1, 0, S_R, '#fff', -0.02); } else if (cover === 'security') { title('第一次坐飞机', 540, 1225, 142, 1, 0, -0.02); title('儿子带我过安检', 540, 1375, 122, 1, 0, 0.012); } else if (cover === 'sea') { title('才发现 妈妈老了', 540, 1125, 130, 1, 0, -0.015); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
+    lines(['伞往你那边斜'], 540, 335, 152, 1, 0, S_R, '#fff', -0.02); } else if (cover === 'security') { title('第一次坐飞机', 540, 1225, 142, 1, 0, -0.02); title('儿子带我过安检', 540, 1375, 122, 1, 0, 0.012); } else if (cover === 'sea') { title('带妈妈去旅游', 540, 1050, 124, 1, 0, -0.015); title('就像带个小孩', 540, 1200, 134, 1, 0, 0.01); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
   return cv.toDataURL('image/jpeg', 0.95);
 };
 document.fonts.load('900 50px Title', '喵').then(() => { window.READY = true; });

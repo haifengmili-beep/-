@@ -1,20 +1,35 @@
-"""08 带妈妈去旅游 (15 秒): 累不累? 不累! -> 妈妈怎么都拧不开瓶盖, 儿子啵一下就开了 (不说话, 全靠动作)
--> 回忆: 小时候拧不开就举起来找妈妈 -> 现在换我来。妈妈在左, 儿子在右。"""
+"""08 带妈妈去旅游, 就像带个小孩 (15 秒): 儿子照顾妈妈的一个个小画面, 基本不说话。
+包 我来拿 -> 瓶盖 我来拧 -> 风扇 我来举 -> 照片 我来拍 -> 人多: 妈妈老往人群里钻, 儿子一次次揪着帽子拽出来 -> 夕阳下牵紧她的手。妈妈在左, 儿子在右。"""
 from movie import *
 import sets, security
 from sets import box, lathe, quad, signimg, tile, tmat, R
 from phone import rbox, solid
-B1, B2, B3, END = 3.0, 7.2, 11., 15.
-MS, RZ, KS = .84, .88, .68      # 妈妈整体缩小; 儿子胳膊自然垂下时手的高度
+CUTS = ((0, 0.), (2.2, 3.45), (5.3, 0.), (6.8, 0.), (8.3, 0.), (13.0, 0.))   # 每段 (成片里的起点, 内部时间的起点)
+MS, RZ = .84, .88      # 妈妈整体缩小; 儿子胳膊自然垂下时手的高度
 def restyle():
     """用户 2026-12-31: 儿子高一点、帅一点, 妈妈小一点"""
     import furcat
     furcat.KIND['son'].update(leg=.74, hip=.75, neck=1.45, hs=.315, hx=.93, head=1.725, belly=.190, chest=.172, arm=.56, armr=.056, legr=.080, legx=.098, sh=.158, eye=.195, ex=.40, slant=.21, iris=((.38, .72, .95), (.05, .22, .48)), base=(.60, .63, .69), dark=(.15, .165, .205))
     furcat.KIND['mama'].update(base=(.96, .88, .77), dark=(.74, .55, .39), white=(1., .97, .92), iris=((.42, .22, .07), (.12, .05, .015)))   # 毛色也换: 儿子银灰虎斑蓝眼睛, 妈妈奶茶奶油白
     furcat.JK.update(hood=True, casual=True, body=(.90, .93, .95), rib=(.06, .30, .56), line=(.96, .45, .36))   # 现在穿母子帽衫 (hood); hood=False 就是花衬衫 + 条纹 T 恤
-    k = furcat.KIND['son']; furcat.KIND['kid'] = dict(furcat.KIND['mom'], base=k['base'], dark=k['dark'], white=k['white'], iris=k['iris'], eye=.27, fl=1.1); furcat.KNIT['kid'] = furcat.HOOD['kid'] = furcat.HOOD['son']
 def ml_(w, pos, yaw=0, lean=0): return tuple(A(*locp(w, pos, yaw, lean)) / MS)   # 世界坐标 -> 缩小版妈妈的手
-def sea(t): return walkA(t) if t < B1 else bottleB(t) if t < B2 else pastC(t) if t < B3 else duskD(t)
+def sea(t):
+    k = max(i for i, (a, _) in enumerate(CUTS) if t >= a - 1e-6); return (walkA, bottleB, fanF, photoG, crowdC, handD)[k](t - CUTS[k][0] + CUTS[k][1])
+def fanF(t):
+    """妈妈热得直喘, 儿子举着小风扇给她吹, 自己满头汗"""
+    on = seg(t, .15, .45); q = sin(t * 5); mp, sp = (-.27, -.03, 0), (.32, -.06, 0); fan = A(.085, -.38, .91 + .008 * sin(t * 6)); w0 = A(.42, -.30, .80); f = A(*mixp(w0, fan, on)); sl = -.05 * on; pant = abs(sin(t * 9)) * (1 - on)
+    m = dict(t=t, pos=mp, lean=.05 * on + .012 * q, hands=[(-.13, -.35, .62 + .012 * q), (.12, -.35, .62 - .012 * q)], hy=.30 * on, hp=lerp(.08, -.14, on), ht=.06 * q * on, hoff=(.02 * on, 0, -.02 * pant), mouth=lerp(.35 + .4 * pant, .40 + .1 * q, on), smile=lerp(-.4, 1, on), lid=(.60, -.45), look=(.4, .1), ears=.25 * on + .08 * sin(t * 31) * on, noblink=True)
+    if t > .42: m['eyes'] = 'happy'
+    s = dict(t=t, pos=sp, lean=sl, hands=[locp(f + A(.0, .0, -.135), sp, 0, sl), (.31, -.08, RZ)], smile=lerp(-1, .15, seg(t, .9, 1.3)), lid=(.42, -.5), look=(-.85, -.5), hy=-.26, hp=.08, ht=-.03 * on)
+    return 'seafan', s, m, dict(zoom=1.17 + .035 * t, cx=-.008, cy=.006, pz=1.), dict(fan=(f, t))
+def photoG(t):
+    """儿子举手机给妈妈拍照, 妈妈换了两个姿势"""
+    p2 = seg(t, .92, 1.12); hop = jump(t, .90, .07, .28); q = sin(t * 5); mp, sp = (-.33, .02, hop), (.36, -.02, 0); yw = -.62
+    a_ = [(-.150, -.33, .845), (.150, -.33, .845)]; b_ = [(-.40, -.10, 1.06 + .02 * q), (.36, -.12, 1.10 - .02 * q)]
+    m = dict(t=t, pos=mp, yaw=.16, lean=.03 * q, hands=[mixp(a_[i], b_[i], p2) for i in (0, 1)], smile=1, hy=.12, ht=lerp(.16, -.12, p2) + .02 * q, hp=-.05, lid=(.92, -.72), look=(.35, .2), mouth=.75 * p2 + .1, feet=((0, 0, 0), (0, 0, 0)))
+    if t > 1.12 or t < .85: m['eyes'] = 'happy'
+    ph = A(-.02, -.43, 1.235); s = dict(t=t, pos=sp, yaw=yw, lean=0, squash=.03 + .02 * win(t, .2, .4, .8, .95), hands=[(ph[0] - .125, ph[1] + .02, ph[2] - .02), (ph[0] + .125, ph[1] + .02, ph[2] - .02)], smile=lerp(-.6, .5, seg(t, .9, 1.3)), lid=(.46, -.45), look=(-.45, -.35), hy=.06, hp=.10)
+    return 'seaphoto', s, m, dict(zoom=1.14 + .03 * t, cx=-.004, cy=.008, pz=1.), dict(phone=(ph, yw))
 def walkA(t):
     """0-3.3 儿子大包小包走在前面, 妈妈喘着气跟在后面, 嘴上说不累"""
     V, LS, LM = .52, .33, .22; d = V * t; Y = 1.75 - d; bs, ss = bobs(d, LS, .015); bm, sm = bobs(d * .97 + .05, LM, .018); a, b = win(t, .25, .4, 1.1, 1.25), win(t, 1.3, 1.45, 2.75, 2.95); pant = abs(sin(t * 8))
@@ -24,45 +39,43 @@ def walkA(t):
     return 'seawalk', s, m, dict(zoom=1.04 + .012 * t, cx=0, cy=0, pz=1.), dict(pack=1, case=(.75, Y + .12), load=1)
 def bottleB(t):
     """3-7.4 妈妈怎么拧都拧不开, 嘴上说不用帮 -> 儿子拿过来, 啵一下就开了 -> "那是妈先拧松的!" """
-    a = 1 - seg(t, 3.95, 4.2); hv = abs(sin((t - 3.0) * pi / .48)) ** .7; ef = seg(t, 3.0, 3.1) * (1 - seg(t, 5.05, 5.2)); e2 = seg(t, 4.0, 4.25) * (1 - seg(t, 5.0, 5.2)); sh = sin(t * 52) * ef * (.35 + .65 * hv); tw = sin((t - 3.0) * pi / .48) * ef; gv = seg(t, 5.05, 5.3); bk = seg(t, 6.2, 6.55); wow = win(t, 5.88, 5.96, 6.3, 6.5);
-    mp = (-.32, -.05, jump(t, 5.9, .04, .28)); sp = (.30, -.09, 0); sl = -.13 * win(t, 5.0, 5.25, 5.4, 5.65) - .09 * win(t, 6.15, 6.35, 6.5, 6.75); sq = .035 * ef + .055 * e2 * hv; mln = .05 * tw * (1 + .8 * e2)
+    a = 1 - seg(t, 3.95, 4.2); hv = abs(sin((t - 3.0) * pi / .48)) ** .7; ef = seg(t, 3.0, 3.1) * (1 - seg(t, 5.05, 5.2)); e2 = seg(t, 4.0, 4.25) * (1 - seg(t, 5.0, 5.2)); sh = sin(t * 52) * ef * (.35 + .65 * hv); tw = sin((t - 3.0) * pi / .48) * ef; gv = seg(t, 5.05, 5.3); bk = seg(t, 6.1, 6.40); wow = win(t, 5.88, 5.96, 6.3, 6.5);
+    mp = (-.32, -.05, jump(t, 5.9, .04, .28)); sp = (.30, -.09, 0); sl = -.13 * win(t, 5.0, 5.25, 5.4, 5.65) - .09 * win(t, 6.05, 6.25, 6.42, 6.7); sq = .035 * ef + .055 * e2 * hv; mln = .05 * tw * (1 + .8 * e2)
     # 瓶子 (世界坐标 + 倾斜): 妈妈手里 -> 儿子胸前 -> 还给妈妈
     b0 = A(.0 + .010 * sh, -.43, lerp(.44, .36, e2) + .10 * gv); r0 = .22 * tw + .10 * sh; w0 = A(*mp) + b0 * MS; w1 = A(*sp) + A(-.05, -.36, .98); w2 = A(*mp) + A(0, -.43, .44) * MS; k1 = seg(t, 5.3, 5.68); wb = A(*mixp(mixp(w0, w1, k1), w2, bk)); wb = wb + A(0, -.05, 0) * sin(pi * k1); fl = win(t, 5.80, 5.88, 5.98, 6.15); rb = r0 * (1 - k1) + .16 * k1 * (1 - bk) - .10 * fl
     up = lambda h: wb + rot(0, 0, rb) @ A(0, 0, h)
     idle = [(-.25, -.16, .46), (.25, -.16, .46)]; hug = [locp(up(.085), mp, 0, mln), locp(up(.265), mp, 0, mln)]; hug = [tuple(A(*h) / MS) for h in hug]; hug[0] = (hug[0][0] - .075, hug[0][1] + .02, hug[0][2]); hug[1] = (hug[1][0] + .035 + .05 * tw, hug[1][1] - .015 * tw, hug[1][2] + .02)
-    hb = [(hug[0][0] - .0, hug[0][1], hug[0][2]), (.085, hug[0][1], hug[0][2] + .02)]; rel = seg(t, 5.28, 5.42); ch = [(-.13, -.34, .66), (.13, -.34, .66)]; mh = [mixp(mixp(hug[i], ch[i], rel), hb[i], seg(t, 6.38, 6.55)) for i in (0, 1)]
+    hb = [(hug[0][0] - .0, hug[0][1], hug[0][2]), (.085, hug[0][1], hug[0][2] + .02)]; rel = seg(t, 5.28, 5.42); ch = [(-.13, -.34, .66), (.13, -.34, .66)]; mh = [mixp(mixp(hug[i], ch[i], rel), hb[i], seg(t, 6.24, 6.42)) for i in (0, 1)]
     m = dict(t=t, pos=mp, lean=mln, squash=sq, twist=(0, -.05 * e2), feet=((0, 0, -.05 * e2), (0, 0, .05 * e2)), hoff=(.012 * sh, -.02 * e2, .010 * sh), hands=mh, ears=.75 * ef * (.4 + .6 * hv), smile=lerp(-1, 1, seg(t, 6.35, 6.6)), hp=.16 * ef + .06 * e2 - .10 * seg(t, 5.3, 5.5), hy=.05 * tw + .28 * seg(t, 5.25, 5.5), ht=.09 * tw, mouth=.30 * ef * hv * a + .62 * e2 * hv + .95 * wow, lid=mixp(mixp((.62, -.30), (.95, -.75), seg(t, 5.2, 5.4)), (1.15, -.9), wow), look=(.75 * seg(t, 5.2, 5.4), -.8 * ef + .35 * seg(t, 5.3, 5.5)), noblink=True)
     if 3.5 < t < 3.72 or 4.18 < t < 5.0: m['eyes'] = 'shut'
-    if t > 6.72: m['eyes'] = 'happy'
+    if t > 6.36: m['eyes'] = 'happy'
     # 儿子
     gb = seg(t, 4.95, 5.22); L_, R_ = (-.31, -.08, RZ), (.31, -.08, RZ); hl = locp(up(.20) + A(.075, .02, .0), sp, 0, sl); hl2 = locp(up(.10) + A(-.075, .01, 0), sp, 0, sl); hr = locp(up(.29) + A(.055 - .10 * fl, -.01, .02 + .07 * fl), sp, 0, sl); off = seg(t, 5.98, 6.2)
-    s = dict(t=t, pos=sp, lean=sl, squash=.05 * win(t, 5.0, 5.25, 5.4, 5.65), smile=-1, lid=(.40, -.5), look=(-.85 + .5 * win(t, 5.6, 5.75, 6.1, 6.25), -.6), hy=-.24 + .14 * win(t, 5.6, 5.75, 6.1, 6.25), hp=.07, hands=[mixp(mixp(L_, mixp(hl, hl2, seg(t, 5.45, 5.7)), gb), L_, seg(t, 6.55, 6.85)), mixp(mixp(R_, hr, seg(t, 5.5, 5.75)), R_, off)]); rollup(s, t, 6.6, 7.1, 9, 9.1, -1)
+    s = dict(t=t, pos=sp, lean=sl, squash=.05 * win(t, 5.0, 5.25, 5.4, 5.65), smile=-1, lid=(.40, -.5), look=(-.85 + .5 * win(t, 5.6, 5.75, 6.1, 6.25), -.6), hy=-.24 + .14 * win(t, 5.6, 5.75, 6.1, 6.25), hp=.07, hands=[mixp(mixp(L_, mixp(hl, hl2, seg(t, 5.45, 5.7)), gb), L_, seg(t, 6.42, 6.7)), mixp(mixp(R_, hr, seg(t, 5.5, 5.75)), R_, off)]); rollup(s, t, 6.6, 7.1, 9, 9.1, -1)
     return 'seadrink', s, m, dict(zoom=1.18 + .10 * seg(t, 3.1, 4.4) - .09 * seg(t, 4.7, 6.0), cx=-.022 + .012 * seg(t, 4.7, 6.0), cy=.012, pz=1.), dict(bottle=(wb, rb, seg(t, 5.86, 5.9), t))
-def pastC(t):
-    """7.2-11 回忆: 小小的儿子拧不开, 踮脚举给妈妈; 妈妈轻轻一拧就开了"""
-    ef = 1 - seg(t, 8.35, 8.5); hv = abs(sin((t - 7.2) * pi / .42)) ** .7; tw = sin((t - 7.2) * pi / .42) * ef; sh = sin(t * 52) * ef * (.3 + .7 * hv); up_ = seg(t, 8.5, 8.85); tk = seg(t, 9.0, 9.25); k1 = seg(t, 9.25, 9.55); fl = win(t, 9.62, 9.70, 9.80, 9.95); bk = seg(t, 9.98, 10.3); got = seg(t, 10.2, 10.35); joy = t > 10.3
-    kp = (.25, -.14, jump(t, 10.38, .05, .28) + jump(t, 10.70, .04, .26)); mp = (-.23, .03, 0); kl = .06 * tw; ml = .10 * win(t, 8.85, 9.15, 9.3, 9.5) + .09 * win(t, 9.95, 10.2, 10.4, 10.7)
-    b0 = A(.012 * sh, -.46, .20); b1 = A(-.10, -.44, .52); w0 = A(*kp) + A(*mixp(b0, b1, up_)) * KS; w1 = A(*mp) + A(.03, -.39, .60); w2 = A(*kp) + A(0, -.46, .20) * KS; wb = A(*mixp(mixp(w0, w1, k1), w2, bk)); rb = (.24 * tw + .10 * sh) * (1 - k1) - .20 * up_ * (1 - k1) - .10 * fl
-    up = lambda h: wb + rot(0, 0, rb) @ A(0, 0, h); kl_ = lambda w: tuple(A(*locp(w, kp, 0, kl)) / KS)
-    lo_ = kl_(up(.08) + A(-.050, .02, 0)); hi_ = kl_(up(.255) + A(.02 + .035 * tw, -.01, .012)); lo2, hi2 = kl_(up(.07) + A(-.055, .02, 0)), kl_(up(.07) + A(.055, .02, 0)); ch = [(-.15, -.33, .44), (.15, -.33, .44)]; rel = seg(t, 9.22, 9.34)
-    kh = [mixp(mixp(mixp((lo_, hi_)[i], (lo2, hi2)[i], up_), ch[i], rel), (lo2, hi2)[i], got) for i in (0, 1)]
-    s = dict(t=t, pos=kp, lean=kl, squash=.05 * ef * hv - .02 * up_, tip=.8 * win(t, 8.55, 8.8, 9.15, 9.4), hands=kh, ears=.7 * ef * (.4 + .6 * hv), smile=lerp(-1, 1, seg(t, 9.62, 9.75)), hoff=(.012 * sh, 0, .01 * sh), hp=.14 * ef - .20 * up_ * (1 - got), hy=-.34 * up_ * (1 - got), ht=.10 * tw, look=(-.7 * up_ * (1 - got), -.8 * ef + .65 * up_ * (1 - got)), lid=(.95, -.72), mouth=.55 * ef * hv + .5 * win(t, 8.55, 8.7, 9.0, 9.2) + .9 * win(t, 9.66, 9.74, 10.2, 10.4) + .6 * seg(t, 10.3, 10.4), noblink=True)
-    if 7.55 < t < 8.35: s['eyes'] = 'shut'
-    if joy: s['eyes'] = 'happy'
-    R0, L0 = (.27, -.14, .42), (-.27, -.14, .42); gr = locp(up(.13) + A(-.02, .0, .02), mp, 0, ml); sd = locp(up(.09) + A(-.075, .01, 0), mp, 0, ml); tp = locp(up(.27) + A(.05 - .09 * fl, -.01, .02 + .05 * fl), mp, 0, ml); lh = seg(t, 9.3, 9.5)
-    gR = locp(up(.12) + A(.065, .01, 0), mp, 0, ml); rr = mixp(R0, gr, seg(t, 8.8, 9.05)); rr = mixp(rr, tp, seg(t, 9.42, 9.58)); rr = mixp(rr, (.30, -.20, .52), seg(t, 9.85, 10.05)); ll = mixp(L0, sd, lh); ll = mixp(ll, L0, seg(t, 10.32, 10.6))
-    m = dict(t=t, pos=mp, lean=ml, hands=[ll, rr], smile=1, lid=(.80, -.66), hy=.30 - .26 * k1 * (1 - bk), hp=.16, ht=.05 + .02 * sin(t * 3), look=(.6 * (1 - k1 * (1 - bk)), -.75), mouth=.35 * win(t, 9.66, 9.8, 10.5, 10.7))
-    if t > 10.35 or 7.9 < t < 8.35: m['eyes'] = 'happy'
-    return 'seapast', s, m, dict(zoom=1.06 + .035 * (t - B2), cx=0, cy=-.004, pz=1.), dict(bottle=(wb, rb, seg(t, 9.66, 9.70), t))
-def duskD(t):
-    """11-15 夕阳: 妈妈把开好的饮料先举给儿子, 儿子推回去, 摸摸她的头"""
-    of = seg(t, 11.15, 11.5) * (1 - seg(t, 12.0, 12.4)); pt = seg(t, 12.3, 12.7); pat = pt * max(0, sin((t - 12.6) * 6.6)); joy = t > 12.55; q = sin(t * 2.6); mp, sp = (-.30, -.04, 0), (.25, .0, 0); hug = seg(t, 13.1, 13.6); mln = .10 * hug + .012 * q; tkw = win(t, 11.3, 11.42, 11.9, 12.05)
-    c = A(0, -.44, .46) + of * A(.16, -.02, .36); wb = A(*mp) + rot(0, 0, mln) @ (c * MS); rb = .10 * of; hd = [ml_(wb + A(x, .02, .085), mp, 0, mln) for x in (-.066, .066)]
-    m = dict(t=t, pos=mp, lean=mln, hands=hd, squash=.03 * pat, smile=1, hy=.26 * (1 - .3 * pt), hp=-.16 * of + .06 * pat, ht=.12 * hug + .03 * q, hoff=(0, 0, -.012 * pat), look=(.75, .65 * of), lid=(.88, -.70), mouth=.6 * tkw * talk(t) + .45 * seg(t, 12.6, 12.8), ears=.35 * pt)
-    if joy: m['eyes'] = 'happy'
-    top = A(*mp) + A(.03 + .05 * hug, -.05, 1.205 - .03 * pat); push_ = win(t, 11.85, 12.05, 12.15, 12.4); lh = mixp(mixp((-.31, -.08, RZ), locp(wb + A(.085, .02, .12), sp), push_), locp(top, sp), pt)
-    s = dict(t=t, pos=sp, lean=-.05 * pt + .008 * q, hands=[lh, (.31, -.08, RZ)], smile=lerp(-1, .6, seg(t, 12.7, 13.4)), lid=mixp((.40, -.5), (.46, -.42), pt), look=(-.85, -.55), hy=-.24, hp=.08, ht=-.05 * pt)
-    return 'seadusk', s, m, dict(zoom=1.04 + .014 * (t - B3), cx=-.004, cy=.026, pz=1.), dict(bottle=(wb, rb, 1., t), nocap=1)
+def crowdC(t):
+    """0-4.7 人多: 妈妈个子小, 一转眼就钻进人堆里东看西看; 儿子揪着她帽衫的帽子拽出来; 又钻进去, 又拽出来, 这回不松手了"""
+    R0, P1, P2 = A(.0, -.06, 0), A(-.43, .16, 0), A(-.60, .42, 0)
+    g1, b1, g2, b2 = seg(t, .22, .80), seg(t, 1.82, 2.16), seg(t, 2.42, 2.88), seg(t, 3.52, 3.90); run = win(t, .22, .30, .72, .85) + win(t, 2.42, 2.48, 2.8, 2.9); in1, in2 = win(t, .8, .95, 1.7, 1.8), win(t, 2.85, 2.95, 3.4, 3.5); drag = win(t, 1.80, 1.88, 2.08, 2.25) + win(t, 3.50, 3.58, 3.82, 4.0); hold = seg(t, 3.9, 4.05)
+    mp = R0 + (P1 - R0) * g1 * (1 - b1) + (P2 - R0) * g2 * (1 - b2); hop = (.035 * abs(sin(t * 11)) * run + (.05 * in1 + .11 * in2) * abs(sin(t * 8.5)) + .03 * abs(sin(pi * b1)) + .03 * abs(sin(pi * b2))); mp = A(mp[0], mp[1], hop)
+    scan = sin((t - .85) * 7.2) * in1 + sin((t - 2.75) * 8.5) * in2; st = sin(t * 24); mln = -.10 * run + .20 * drag - .12 * hold + .02 * st * hold
+    ft = tuple((.06 * q * st * (run + .8 * hold), .045 * max(0, q * st) * (run + .8 * hold), 0) for q in (1, -1)); want = max(drag, hold)
+    m = dict(t=t, pos=tuple(mp), lean=mln, feet=ft, hands=[mixp((-.27, -.13, .44), (-.42, -.20, .72 + .04 * st), max(run, want)), mixp((.27, -.13, .44), (.05, -.38, .70 - .04 * st), max(run, want))], hy=-.42 * (1 - g1) * seg(t, .02, .15) - .30 * run + .62 * scan - .40 * hold - .25 * win(t, 2.2, 2.3, 2.5, 2.6), ht=.08 * scan + .10 * drag, hp=-.10 * (in1 + in2), look=(-.75 * (1 - in1 - in2) + .8 * scan, .15), smile=1 - 1.3 * drag, mouth=.55 * (in1 + in2) + .75 * drag + .35 * run, lid=(1.08, -.84), ears=.5 * drag, noblink=True)
+    # 儿子: 发现人没了 -> 迈一步, 伸手揪住帽子 -> 拽回来
+    e1, e2 = win(t, 1.40, 1.72, 1.84, 2.16), win(t, 3.12, 3.44, 3.54, 3.90); reach = max(win(t, 1.36, 1.70, 2.18, 2.38), seg(t, 3.08, 3.42)); see1 = win(t, .92, 1.06, 2.2, 2.4); see2 = seg(t, 2.92, 3.04); o = win(t, .98, 1.08, 1.45, 1.7)
+    sp = A(.47, -.02, 0) + A(-.30, .03, 0) * e1 + A(-.42, .10, 0) * e2; sl = -.10 * e1 - .13 * e2; stp = sin(t * 19) * (win(t, 1.40, 1.45, 1.68, 1.72) + win(t, 1.84, 1.88, 2.10, 2.16) + win(t, 3.12, 3.16, 3.40, 3.44) + win(t, 3.54, 3.58, 3.84, 3.9))
+    hd = mp + rot(0, 0, mln) @ (A(.115, .03, .80) * MS); see = max(see1, see2)
+    s = dict(t=t, pos=tuple(sp), lean=sl, feet=((0, .05 * max(0, stp), 0), (0, .05 * max(0, -stp), 0)), hands=[mixp((-.31, -.08, RZ), locp(hd, sp, 0, sl), reach), (.31, -.08, RZ)], smile=-1, lid=mixp((.40, -.5), (1.0, -.8), o), look=(lerp(.7, -.9, see), lerp(.2, -.55, see)), hy=lerp(.34, -.34, see), hp=lerp(-.04, .10, see), mouth=.6 * o, ears=.5 * o, noblink=.9 < t < 1.8)
+    if 2.24 < t < 2.86: s['eyes'] = 'shut'   # 松一口气, 妈妈又溜了
+    rollup(s, t, 4.02, 4.45, 9, 9.1, -1)
+    return 'seacrowd', s, m, dict(zoom=1.03 + .010 * t + .05 * seg(t, 3.9, 4.4), cx=-.010 * seg(t, 3.9, 4.4), cy=-.01, pz=1.), dict(crowd=1)
+def handD(t):
+    """夕阳: 儿子牵紧妈妈的手往前走, 妈妈一路还在东张西望"""
+    V, LS, LM = .50, .32, .21; d = V * t; Y = .95 - d; bs, ss = bobs(d, LS, .015); bm, sm = bobs(d + .05, LM, .020); q = sin(t * 3.4); sw = .05 * sin(t * 5.2); sp, mp = (.29, Y, bs), (-.33, Y + .02, bm); h = A(-.035, Y - .21 + sw, .765 + .3 * abs(sw)); nod = seg(t, .9, 1.3)
+    m = dict(t=t, pos=mp, lean=.035 * sm, feet=gait(d + .05, LM, .05), smile=1, mouth=.45 + .1 * q, hy=lerp(-.42, .30, nod), ht=.06 * q, hp=lerp(-.06, -.16, nod), look=(lerp(-.7, .6, nod), .55 * nod), lid=(.95, -.74), hands=[(-.29, -.13 - .06 * sm, .45), ml_(h + A(-.01, 0, -.015), mp, 0, .035 * sm)])
+    if t > 1.35: m['eyes'] = 'happy'
+    s = dict(t=t, pos=sp, lean=.008 * ss, feet=gait(d, LS, .08), smile=lerp(-1, .55, seg(t, 1.1, 1.6)), lid=(.44, -.45), noblink=t < .8, look=(-.85 * seg(t, .3, .5), -.55 * seg(t, .3, .5)), hy=-.24 * seg(t, .3, .55), hp=.07, hands=[locp(h, sp, 0, .008 * ss), (.31, -.08 + .05 * ss, RZ)])
+    return 'seadusk', s, m, dict(zoom=1.05 + .012 * t, cx=0, cy=.012, pz=1.), dict()
 jump = security.jump
 # ---------------------------------------------------------------- 道具
 class Props(security.Props):
@@ -72,6 +85,15 @@ class Props(security.Props):
         cl = mat('bcl', (.97, .96, .92), rough=.05, spec=.7, alpha=.22); ju = mat('juice', (1., .46, .04), rough=.2, coat=.5); cp = mat('bcap', (.10, .62, .52), rough=.35, coat=.4); wl = Image.new('RGB', (1000, 260), (255, 250, 236)); d = ImageDraw.Draw(wl); d.rectangle([0, 0, 1000, 26], fill=(250, 130, 20)); d.rectangle([0, 234, 1000, 260], fill=(250, 130, 20)); [d.text((x, 130), '橘子汁', font=sets.F(120), fill=(236, 96, 16), anchor='mm') for x in (0, 500, 1000)]
         B_ = [obj(lathe([(0, .004), (.050, .004), (.057, .014), (.057, .150), (.050, .180), (.027, .215), (.025, .246)], cl, 36)), obj(lathe([(0, .009), (.047, .009), (.053, .018), (.053, .148), (.046, .176), (.030, .198), (0, .198)], ju, 36)), obj(lathe([(.0580, .045), (.0580, .125)], ju, 36, label=(tmat(wl, rough=.5), .045, .125)))]; s.hid['bottle'] = group(B_)
         a = np.linspace(0, 2 * pi, 41); s.hid['bcap'] = group([obj(lathe([(0, .034), (.027, .034), (.031, .030), (.032, .0), (.028, 0)], cp, 36))] + [obj(sets.boxd(cp), (.032 * np.cos(q), .032 * sin(q), .015), q, (.004, .003, .026)) for q in a[:-1:2]])
+        # 手持小风扇 + 手机
+        wf, bf_, dk = mat('fanw', (1., .70, .08), rough=.3, coat=.5), mat('fanb', (.36, .74, .90), rough=.35, coat=.4), mat('phk', (.03, .035, .05), rough=.2, coat=.8); w = np.linspace(0, 2 * pi, 41); ring = lambda R_, y, th: Mesh('ring', tube(np.stack([R_ * np.cos(w), 0 * w + y, R_ * sin(w)], -1), th, 8), tubef(41, 8), wf); L = [ring(.092, 0, .010), ring(.060, -.018, .0028), ring(.030, -.020, .0028), ring(.060, .018, .0028)]
+        for q in np.arange(10) / 10 * 2 * pi: L += [Mesh('sp', tube(np.array([[u * np.cos(q), y * (1 - (u / .092) ** 4), u * sin(q)] for u in np.linspace(.012, .092, 6)]), .0024, 6, (0, 0, 1)), tubef(6, 6), wf) for y in (-.022, .022)]
+        L += [solid(lambda p: rbox(p, (0, 0, -.175), (.019, .017, .080), .016), (-.04, -.04, -.27), (.04, .04, -.08), .004, bf_), obj(lathe([(0, .026), (.016, .022), (.020, 0), (.016, -.022), (0, -.026)], bf_, 20), (0, 0, 0), 0, 1, pi / 2)]; s.hid['fan'] = group([getattr(o, 'o', o) for o in L]); V, Fc = [], []
+        for i in range(3):
+            for j, u in enumerate(np.linspace(.015, .080, 7)):
+                for v in (-1, 1): an = i * 2 * pi / 3 + v * .42 * (.5 + u / .09); V.append((u * np.cos(an), v * .008, u * sin(an)))
+                if j: k = len(V); Fc.append((k - 4, k - 3, k - 1, k - 2))
+        s.hid['blade'] = group([Mesh('blade', V, Fc, bf_).o]); s.hid['phone'] = group([box(dk, (0, 0, 0), (.185, .014, .092), .006), box(mat('phc', (.98, .56, .60), rough=.35, coat=.4), (0, -.006, 0), (.180, .010, .087), .006), box(dk, (-.062, -.014, .018), (.036, .010, .040), .004)])
         # 草帽 (妈妈头的局部坐标)
         def lat(prof, n=64): a = np.arange(n) / n * 2 * pi; P_ = np.array(prof); v = np.stack([np.outer(P_[:, 0], sin(a)), -np.outer(P_[:, 0], np.cos(a)), np.repeat(P_[:, 1:], n, 1)], -1).reshape(-1, 3); return v, tubef(len(P_), n)
         cr = [(.02, 1.17), (.20, 1.165), (.36, 1.13), (.45, 1.05), (.49, .92), (.51, .78), (.52, .70)]; br = [(.52 + .46 * u, .70 - .05 * u + .05 * u * u) for u in np.linspace(.06, 1, 12)]; v, f_ = lat(cr + br + [(.985, .675)] + [(.52 + .46 * u, .665 - .05 * u + .05 * u * u) for u in np.linspace(1, .06, 6)]); rr = np.hypot(v[:, 0], v[:, 1]); an = np.arctan2(v[:, 0], v[:, 1]); wv = .5 + .5 * sin(rr * 95 + v[:, 2] * 60) * np.sign(sin(an * 32)); Rt = rot(0, -.20); s.hv = [v @ Rt.T + A(0, .10, .0)]; s.hm = [Mesh('hat', v, f_, mat('straw_', rough=.8, attr=True), A(.93, .72, .40) * (.78 + .30 * wv)[:, None])]
@@ -82,21 +104,13 @@ class Props(security.Props):
             Rq = Rg @ rot(q * .30); c = C + A(q * .29, .055, 0); sup = lambda a, k: np.sign(a) * abs(a) ** k
             s.gv.append((np.stack([sup(sp_[:, 0], .8) * .235, sp_[:, 1] * .05, sup(sp_[:, 2], .8) * .165 - .02 * np.abs(sp_[:, 0])], -1)) @ Rq.T + c); s.gm.append(Mesh('lens', s.gv[-1], sf_, ln)); rim = np.stack([sup(np.cos(w), .8) * .240, 0 * w, sup(sin(w), .8) * .170], -1) @ Rq.T + c; s.gv.append(tube(rim, .022, 8)); s.gm.append(Mesh('rim', s.gv[-1], tubef(33, 8), fr)); u = np.linspace(0, 1, 10)[:, None]; arm = c + Rq @ A(q * .235, 0, .06) + A(q * .42, .75, -.02) * u + A(q * .10, 0, 0) * sin(pi * u); s.gv.append(tube(arm, .020, 8)); s.gm.append(Mesh('tmp', s.gv[-1], tubef(10, 8), fr))
         s.gv.append(tube(np.array([C + Rg @ A(x, -.02 - .03 * (1 - (x / .09) ** 2), .05) for x in np.linspace(-.09, .09, 7)]), .022, 8)); s.gm.append(Mesh('brg', s.gv[-1], tubef(7, 8), fr))
-        s.kid = Cat('kid', n, dress='new'); s.kid.sc = KS; s.big = son
-    def cast(s, st):
-        """回忆里换成小时候的儿子, 妈妈那时候也高一些"""
-        p = st == 'seapast'; s.mom.sc = 1. if p else MS; s.son = s.kid if p else s.big
-        for c, on in ((s.kid, p), (s.big, not p)):
-            for v in vars(c).values():
-                for o in v if isinstance(v, list) else (v,):
-                    if isinstance(o, (Mesh, Hair)): o.o.hide_render = not on
-        for o in s.gm: o.o.hide_render = p
-        return s.son, s.mom
     def place(s, st, S, M, P, t):
         super().place(st, S, M, P, t); Tr = lambda p, r=np.eye(3): np.block([[np.asarray(r), A(*p)[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]]); mom, son = s.mom, s.son
         [m_.set(mom.head(v)) for m_, v in zip(s.hm, s.hv)]; [m_.set(son.head(v)) for m_, v in zip(s.gm, s.gv)]
         if 'bottle' in P:
-            wb, rb, op, tt = P['bottle']; r = rot(0, 0, rb); s.show('bottle', Tr(wb, r)); cap = wb + r @ A(0, 0, .230); who = mom if st == 'seapast' else son; far = 'nocap' in P; s.show('bcap', None if far else Tr(cap, r) if op < .5 else Tr(who.hand[1] + A(-.035, -.05, .035), rot(.3, .5, .3)))
+            wb, rb, op, tt = P['bottle']; r = rot(0, 0, rb); s.show('bottle', Tr(wb, r)); cap = wb + r @ A(0, 0, .230); s.show('bcap', Tr(cap, r) if op < .5 else Tr(son.hand[1] + A(-.035, -.05, .035), rot(.3, .5, .3)))
+        if 'fan' in P: f, tt = P['fan']; r = rot(-.95) @ rot(0, .10); s.show('fan', Tr(f, r)); s.show('blade', Tr(f, r @ rot(0, 0, tt * 41)))
+        if 'phone' in P: ph, yw = P['phone']; Rb = rot(yw); s.show('phone', Tr(A(*S['pos']) + Rb @ A(*ph), Rb * 1.3))
         if 'load' in P:   # 妈妈的小挎包也在儿子手里
             h = son.hand[0]; sw = .05 * sin(t * 9); b = h + A(sw * .6, -.02, -.34); s.show('bag', Tr(b, rot(-.35, 0, sw))); r0, r1 = b + rot(-.35) @ A(-.094, 0, .112), b + rot(-.35) @ A(.094, 0, .112); top = h + A(0, -.01, -.025); c = security.spline([r0, mixp(r0, top, .55), top, mixp(r1, top, .55), r1], 60); s.lps.set(security.ribbon(c, np.tile(A(0, -1., .1), (60, 1)), .016, .006))
 # ---------------------------------------------------------------- 海边栈道
@@ -169,5 +183,5 @@ def shore(dusk=False):
     obj(lathe([(.85, 7), (.85, 7.15), (0, 7.15)], w_, 28), (lx, ly, 0)); obj(lathe([(.42, 7.1), (.42, 8.0)], mat('lhl', (1, .9, .6), emit=7 if dusk else 2), 24), (lx, ly, 0)); obj(lathe([(.62, 8.0), (.3, 8.45), (0, 8.7)], rc, 24), (lx, ly, 0))
     for x, y, s_ in ((-3.6, 40, 1.), (-15, 52, 1.2), (-6.5, 30, .7), (3., 58, 1.2)): obj(lathe([(0, -.15), (.5, -.1), (.62, .28), (0, .28)], w_, 20), (x, y, -.8), 0, (1.7 * s_, .6 * s_, s_)); box(pm, (x, y, .9 * s_), (.05, .05, 3.6 * s_)); Mesh('sail', [A(x + .1, y, -.2), A(x + 1.05 * s_, y, -.1), A(x + .1, y, 2.6 * s_)], [(0, 1, 2)], w_); Mesh('sail', [A(x - .1, y, -.2), A(x - .7 * s_, y, -.1), A(x - .1, y, 2.2 * s_)], [(0, 1, 2)], FL[1])
     for x, y, z, s_ in ((-1.0, 16, 4.2, .5), (-2.2, 18, 4.8, .42), (.5, 21, 5.6, .5), (-3.2, 15, 3.6, .4)): Mesh('gull', [A(x, y, z), A(x - .5 * s_, y, z + .30 * s_), A(x - 1.1 * s_, y, z + .1 * s_), A(x - .5 * s_, y, z + .17 * s_), A(x + .5 * s_, y, z + .30 * s_), A(x + 1.1 * s_, y, z + .1 * s_), A(x + .5 * s_, y, z + .17 * s_), A(x, y, z - .12 * s_)], [(0, 1, 2), (0, 2, 3), (0, 3, 7), (0, 5, 4), (0, 6, 5), (0, 7, 6)], w_)
-for n_ in ('seawalk', 'seadrink', 'seapast'): sets.SETS[n_] = shore
+for n_ in ('seawalk', 'seadrink', 'seafan', 'seaphoto', 'seacrowd'): sets.SETS[n_] = shore
 sets.SETS['seadusk'] = lambda: shore(True)
