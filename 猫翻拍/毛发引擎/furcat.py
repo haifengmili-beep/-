@@ -62,7 +62,8 @@ KIND = {
  'son': dict(leg=.60, hip=.60, neck=1.27, hs=.345, head=1.56, belly=.215, chest=.165, arm=.50, armr=.060, legr=.088, legx=.105, sh=.150, eye=.20, ex=.40, ez=.02, slant=.17, iris=((.62, .34, .05), (.28, .11, .01)), base=(.150, .098, .072), dark=(.030, .019, .015), white=(.97, .94, .89), n=(100000, 100000, 20000, 12000), fl=1.),
  'mom': dict(leg=.17, hip=.20, neck=.62, hs=.330, head=.885, belly=.262, chest=.205, arm=.30, armr=.062, legr=.092, legx=.125, sh=.185, eye=.25, ex=.42, ez=-.02, slant=-.02, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.2),
  'mama': dict(leg=.30, hip=.33, neck=.845, hs=.283, head=1.085, belly=.222, chest=.178, arm=.49, armr=.056, legr=.088, legx=.112, sh=.165, eye=.205, ex=.40, ez=.0, slant=.0, iris=((.36, .17, .04), (.09, .035, .01)), base=(.97, .67, .37), dark=(.86, .40, .12), white=(.99, .95, .88), n=(95000, 80000, 17000, 12000), fl=1.15)}
-KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36)); PINK = (1.0, .56, .64); JK = dict(body=(.035, .16, .52), arm=(.92, .86, .74), rib=(.035, .16, .52), line=(.92, .86, .74), casual=False)   # casual=True: 儿子敞开的短袖花衬衫 + 白 T, 妈妈条纹 T 恤
+KNIT = dict(mama=(.045, .20, .17), son=(.30, .32, .36)); PINK = (1.0, .56, .64); JK = dict(body=(.035, .16, .52), arm=(.92, .86, .74), rib=(.035, .16, .52), line=(.92, .86, .74), casual=False, hood=False)   # casual=True: 儿子敞开的短袖花衬衫 + 白 T, 妈妈条纹 T 恤
+HOOD = dict(son=(.045, .24, .60), mama=(1.0, .40, .40))   # hood=True: 母子帽衫 (帽子 + 抽绳 + 口袋 + 胸口小鱼)
 STRIPE = ((.96, .95, .90), (.22, .62, .54))   # dress='new': 妈妈粉开衫, 儿子蓝白棒球外套
 def locp(w, pos, yaw=0, lean=0):
     """世界坐标里的点 -> hands 用的身体坐标"""
@@ -125,15 +126,15 @@ class Cat:
         # ---- 衣服: 妈妈 = 针织开衫 + 珍珠项链, 儿子 = 灰卫衣 (口袋 + 帽子 + 抽绳)
         s.Cs = None; kn = np.zeros((0, 3))
         if dress:
-            zl, zt = (hz - .02, nz + .01) if s.son else (hz - .045, nz - .035); so = .050 if s.son else .036; sl = .84 if s.son else .74; cas = JK['casual']; sl = (.50 if s.son else .52) if cas else sl
+            zl, zt = (hz - .02, nz + .01) if s.son else (hz - .045, nz - .035); so = .050 if s.son else .036; sl = .84 if s.son else .74; hood = JK['hood']; cas = JK['casual'] and not hood; zl, zt = (zl, nz + .01) if hood else (zl, zt); so = .046 if hood else so; sl = .82 if hood else sl; sl = (.50 if s.son else .52) if cas else sl
             def torso(p): return smin(ell(p, (0, 0, hz + th * .30), (b, b * .92, th * .50)), ell(p, (0, .01, hz + th * .74), (c, c * .88, th * .42)), .12)
-            jk = s.son and dress == 'new'; so = .044 if jk else so
+            jk = s.son and dress == 'new' and not hood; so = .044 if jk else so
             def cf(p):
                 if jk: return jacket(p)
                 z = p[..., 2]; w = .020 + .095 * smooth(hz + th * .45, zt, z) + .03 * smooth(hz + .06, zl, z); d = torso(p) - so
-                if s.son:
+                if s.son or hood:
                     x, y = p[..., 0], p[..., 1]; pk = np.maximum(np.maximum(np.abs(x) - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085), y + .05); d = d - .024 * smooth(.010, -.004, pk)
-                    d = np.maximum(d, np.maximum(zl - z, z - zt)); u = np.stack([x / 1.12, y - .01, z], -1); rr = np.hypot(u[..., 0], u[..., 1]); hz_ = nz - .045 + .05 * smooth(-.15, .12, y); return smin(d, np.hypot(rr - .150, (z - hz_) * .8) - .043 - .022 * smooth(0, .14, y), .02)
+                    d = np.maximum(d, np.maximum(zl - z, z - zt)); u = np.stack([x / 1.12, y - .01, z], -1); rr = np.hypot(u[..., 0], u[..., 1]); hz_ = nz - .045 + .05 * smooth(-.15, .12, y); return smin(d, np.hypot(rr - (.168 if hood else .150), (z - hz_ + (.022 if hood else 0)) * .8) - (.054 if hood else .043) - .022 * smooth(0, .14, y), .02)
                 d = np.maximum(d, np.maximum(zl - z, z - zt))
                 if cas: return d
                 return np.maximum(d, -np.maximum(np.abs(p[..., 0]) - w, p[..., 1] + .04))
@@ -155,17 +156,18 @@ class Cat:
                 if arm_: lo = -al * sl; rib = z < lo + .062; u = (z - lo) / .062; base = A(*JK['arm'])
                 else: hem = z < zl + .058; col_ = z > nz - .068 + .03 * smooth(-.15, .12, p[:, 1]); rib = hem | (col_ & (np.hypot(p[:, 0] / 1.10, p[:, 1] - .01) < .195)); u = np.where(hem, (z - zl) / .058, (z - nz + .068) / .075); base = A(*JK['body'])
                 st = ((u > .24) & (u < .42)) | ((u > .60) & (u < .78)); q = np.where(st[:, None], cream, blue) * (.90 + .10 * np.sin(a * (16 if arm_ else 60)))[:, None]; return np.where(rib[:, None], q, base * (.97 + .03 * wob(p, 30, 4))[:, None])
-            def sf(p): return np.maximum(cap(p, (0, 0, .015), (0, 0, -al * sl), ar * 1.12 + (.030 if s.son else .020), ar + (.026 if s.son else .017)), -al * sl - p[..., 2])
+            def sf(p): return np.maximum(cap(p, (0, 0, .015), (0, 0, -al * sl), ar * 1.12 + (.030 if s.son or hood else .020), ar + (.026 if s.son or hood else .017)), -al * sl - p[..., 2])
             kc = A(*(PINK if dress == 'new' and not s.son else KNIT[kind])); tone = lambda a, z, lo, n: kc * (.78 + .22 * np.sin(a * n) * np.where(z < lo, 1, .55) + .12 * np.sin(z * 170) * (z > lo))[:, None] * np.where(z < lo, .82, 1)[:, None]
             if cas and not s.son: tone = lambda a, z, lo, n: np.where((np.sin(z * 2 * np.pi / .072) > .15)[:, None], A(*STRIPE[1]), A(*STRIPE[0])) * (.95 + .05 * np.sin(z * 900))[:, None]
-            cv, ct = grid(cf, (-.36, -.36, zl - .04), (.36, .36, nz + .10), .0075 if jk else .011); sv, stt = grid(sf, (-.12, -.12, -al), (.12, .12, .12), .0095); knm = mat('knit', rough=.95, attr=True, spec=.08, sheen=.4)
+            if hood: hc_ = A(*HOOD[kind]); tone = lambda a, z, lo, n: hc_ * np.where(z < lo, .80 + .14 * np.sin(a * n * 1.6), 1.)[:, None]   # 光面卫衣布, 只有下摆和袖口是罗纹
+            cv, ct = grid(cf, (-.36, -.36, zl - .04), (.36, .36, nz + .10), .0075 if jk else .009 if hood else .011); sv, stt = grid(sf, (-.12, -.12, -al), (.12, .12, .12), .0095); knm = mat('knit', rough=.95, attr=True, spec=.08, sheen=.4)
             def cc_(p):
                 if jk: return jcol(p)
                 q = tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], zl + .05, 44)
-                if s.son: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
+                if s.son or hood: x, z = np.abs(p[:, 0]), p[:, 2]; e = np.maximum(x - (.135 - .05 * smooth(zl + .10, zl + .24, z)), np.abs(z - zl - .15) - .085); q = q * (1 - .55 * (np.abs(e) < .007) * (p[:, 1] < -.05))[:, None]
                 return q
             sc_ = lambda p: jcol(p, True) if jk else tone(np.arctan2(p[:, 0], -p[:, 1]), p[:, 2], -al * sl + .045, 14); s.clv, s.slv = cv, sv; s.cl = Mesh('cardi', cv, ct, knm, cc_(cv)); s.sl = [Mesh('sleeve', sv, stt, knm, sc_(sv)) for _ in (0, 1)]
-            p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .006 if jk or cas else .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .006 if jk or cas else .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * (1.05 if jk or cas else 1.25)
+            p = scatter(cv, ct, int(26000 * n)); q = scatter(sv, stt, int(8000 * n)); s.Cs = strands(p, grad(cf, p), np.tile(A(0, 0, -1.), (len(p), 1)), np.full(len(p), .006 if jk or cas or hood else .012), mess=.35, clump=40); s.Ss = strands(q, grad(sf, q, .002), np.tile(A(0, 0, -1.), (len(q), 1)), np.full(len(q), .006 if jk or cas or hood else .011), mess=.35, clump=40); kn = np.r_[cc_(p), sc_(q), sc_(q)] * (1.05 if jk or cas or hood else 1.25)
             hide = (np.minimum(cf(s.Bs[:, 0]), teef(s.Bs[:, 0])) if jk else cf(s.Bs[:, 0])) < .004; s.Bs = s.Bs[~hide]; s.Bc = s.Bc[~hide]; ks = [a[:, 0, 2] < -al * sl + .004 for a in s.As]; s.As = [a[k_] for a, k_ in zip(s.As, ks)]; s.Ac = s.Ac[ks[0]]
             def surf(x, z, f):
                 p = np.array([x, -.5, z], 'f8')
@@ -178,12 +180,17 @@ class Cat:
                 # 胸口的圆徽章: 奶白底, 红色字母 M
                 from sets import tmat; from PIL import Image, ImageDraw, ImageFont; import os; im = Image.new('RGB', (400, 400), (250, 242, 220)); d_ = ImageDraw.Draw(im); d_.ellipse([22, 22, 378, 378], outline=(214, 52, 52), width=20); d_.text((200, 196), 'M', font=ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'Heavy.otf'), 260), fill=(214, 52, 52), anchor='mm')
                 th_, rr_ = np.meshgrid(np.arange(32) / 32 * 2 * np.pi, np.linspace(0, 1, 7)); ux, uz = (rr_ * np.cos(th_)).ravel(), (rr_ * np.sin(th_)).ravel(); s.prv = np.array([surf(.152 + .048 * a_, zt - .185 + .048 * b_, cf) + A(0, -.0085, 0) for a_, b_ in zip(ux, uz)]); i_ = np.arange(32 * 6).reshape(6, 32); j_ = np.roll(i_, -1, 1); F_ = np.stack([i_, j_, j_ + 32, i_ + 32], -1).reshape(-1, 4); s.pr = Mesh('patch', s.prv, F_, tmat(im, rough=.8, spec=.1)); uv_ = s.pr.d.uv_layers.new(); ix_ = np.zeros(len(s.pr.d.loops), 'i'); s.pr.d.loops.foreach_get('vertex_index', ix_); uv_.data.foreach_set('uv', np.c_[(ux + 1) / 2, (uz + 1) / 2][ix_].ravel())
+            elif hood:
+                s.btv = np.concatenate([tube(np.array([surf(q * (.050 + .010 * np.sin(u * 3)), nz - .10 - (.12 if s.son else .085) * u, cf) + A(0, -.006, 0) for u in np.linspace(0, 1, 12)]), .0068, 6, (1, 0, 0)) for q in (-1, 1)]); tf_ = tubef(12, 6); s.bt = Mesh('cord', s.btv, np.r_[tf_, tf_ + 72], mat('cord', (.97, .95, .90), rough=.7))
+                # 胸口印花: 直接印在布上的奶白小鱼 (透明底)
+                from sets import tmat; from PIL import Image, ImageDraw; im = Image.new('RGBA', (600, 600), (255, 250, 238, 0)); d_ = ImageDraw.Draw(im); c_ = (255, 250, 238, 255); no_ = (255, 250, 238, 0); d_.ellipse([60, 170, 440, 430], fill=c_); d_.polygon([(400, 300), (560, 180), (525, 300), (560, 420)], fill=c_); d_.polygon([(210, 190), (330, 90), (340, 200)], fill=c_); d_.ellipse([128, 255, 168, 295], fill=no_); d_.arc([110, 180, 260, 420], -65, 65, fill=no_, width=13); [d_.arc([250 + 62 * k, 250, 310 + 62 * k, 350], -80, 80, fill=no_, width=11) for k in range(2)]
+                R_ = .105 if s.son else .092; zc_ = zl + (.375 if s.son else .315); th_, rr_ = np.meshgrid(np.arange(32) / 32 * 2 * np.pi, np.linspace(0, 1, 9)); ux, uz = (rr_ * np.cos(th_)).ravel(), (rr_ * np.sin(th_)).ravel(); s.prv = np.array([surf(R_ * a_, zc_ + R_ * b_, cf) + A(0, -.0085, 0) for a_, b_ in zip(ux, uz)]); i_ = np.arange(32 * 8).reshape(8, 32); j_ = np.roll(i_, -1, 1); F_ = np.stack([i_, j_, j_ + 32, i_ + 32], -1).reshape(-1, 4); s.pr = Mesh('patch', s.prv, F_, tmat(im, rough=.85, spec=.1)); nt_ = s.pr.d.materials[0].node_tree; nt_.links.new(next(n for n in nt_.nodes if n.type == 'TEX_IMAGE').outputs['Alpha'], next(n for n in nt_.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Alpha']); uv_ = s.pr.d.uv_layers.new(); ix_ = np.zeros(len(s.pr.d.loops), 'i'); s.pr.d.loops.foreach_get('vertex_index', ix_); uv_.data.foreach_set('uv', np.c_[(ux + 1) / 2, (uz + 1) / 2][ix_].ravel())
             elif s.son:
                 s.btv = np.concatenate([tube(np.array([surf(q * (.045 + .012 * np.sin(u * 3)), nz - .06 - .17 * u, cf) + A(0, -.006, 0) for u in np.linspace(0, 1, 12)]), .0062, 6, (1, 0, 0)) for q in (-1, 1)]); tf_ = tubef(12, 6); s.bt = Mesh('cord', s.btv, np.r_[tf_, tf_ + 72], mat('cord', (.86, .87, .88), rough=.7)); s.prv = bs_ * 0 + A(0, 0, hz); s.pr = Mesh('pearl', s.prv, bf_, knm)
             else: bt_ = []; [bt_.append(surf(.034, z, lambda p: torso(p) - so) + bs_ * A(.013, .007, .013)) for z in np.linspace(zl + .05, hz + th * .52, 4)]; s.btv = np.concatenate(bt_); s.bt = Mesh('btn', s.btv, np.concatenate([bf_ + i * len(bs_) for i in range(4)]), mat('btn', (.93, .86, .70), rough=.25, coat=.6))
             pv = []
-            for a_ in () if s.son else np.linspace(-1.35, 1.35, 19): pv.append(surf(.118 * np.sin(a_), nz - .035 - .072 * np.cos(a_), lambda p: torso(p) - .020) + A(0, -.006, 0) + bs_ * .0122)
-            if not s.son: s.prv = np.concatenate(pv); s.pr = Mesh('pearl', s.prv, np.concatenate([bf_ + i * len(bs_) for i in range(19)]), mat('pearl', (.96, .92, .86), rough=.18, coat=.8, spec=.7))
+            for a_ in () if s.son or hood else np.linspace(-1.35, 1.35, 19): pv.append(surf(.118 * np.sin(a_), nz - .035 - .072 * np.cos(a_), lambda p: torso(p) - .020) + A(0, -.006, 0) + bs_ * .0122)
+            if not s.son and not hood: s.prv = np.concatenate(pv); s.pr = Mesh('pearl', s.prv, np.concatenate([bf_ + i * len(bs_) for i in range(19)]), mat('pearl', (.96, .92, .86), rough=.18, coat=.8, spec=.7))
             if cas:   # 徽章 / 扣子 / 项链藏进身体里
                 s.prv = s.prv * 0 + A(0, 0, hz + th * .4)
                 if not s.son: s.btv = s.btv * 0 + A(0, 0, hz + th * .4)
@@ -219,8 +226,9 @@ class Cat:
         Rb = rot(yaw, 0, 0); Rl = rot(0, 0, lean); sq = squash
         def body(p):
             q = p.copy(); z = p[..., 2]; w = smooth(hz + .04, max(hz * .25, .02), z); r = p[..., 0] > 0
-            for i, m in ((0, ~r), (1, r)): q[..., 1] += w * m * feet[i][0]; q[..., 2] += w * m * feet[i][1]; q[..., 0] += w * m * (feet[i][2] if len(feet[i]) > 2 else 0)
-            if knee[0] or knee[1]: kb = np.sin(np.pi * np.clip(z / (hz * .88), 0, 1)) ** 1.6; q[..., 0] += kb * knee[0] * np.tanh(p[..., 0] / .06); q[..., 1] -= kb * knee[1]   # 弯膝盖
+            if len(feet[0]) > 2 and hz: x0 = p[:, :1, 0] if p.ndim == 3 else p[..., 0]; r = .5 + .5 * np.tanh(x0 / .03)   # 两脚分开时按毛根算左右, 免得跨过中线的毛被拉成长丝
+            for i, m in ((0, 1. - r), (1, 1. * r)): q[..., 1] += w * m * feet[i][0]; q[..., 2] += w * m * feet[i][1]; q[..., 0] += w * m * (feet[i][2] if len(feet[i]) > 2 else 0)
+            if knee[0] or knee[1]: kb = np.sin(np.pi * np.clip(z / (hz * .88), 0, 1)) ** 1.6; q[..., 0] += kb * knee[0] * np.tanh((p[:, :1, 0] if p.ndim == 3 else p[..., 0]) / .06); q[..., 1] -= kb * knee[1]   # 弯膝盖
             if rz: q[..., 2] -= rz * smooth(hz * .55, .05, z) * smooth(.045, -.10, p[..., 1])
             up = smooth(hz, nz, z); q[..., 0] = q[..., 0] * (1 + br * up + sq * .5) + twist[0] * up ** 2; q[..., 1] = q[..., 1] * (1 + br * 2 * up + sq * .5) + twist[1] * up ** 2; q[..., 2] = q[..., 2] * (1 - sq); return q
         def world(p): return (p @ Rl.T) @ Rb.T + A(*pos)

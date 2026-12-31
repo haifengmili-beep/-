@@ -11,7 +11,7 @@ def restyle():
     import furcat
     furcat.KIND['son'].update(leg=.74, hip=.75, neck=1.45, hs=.315, hx=.93, head=1.725, belly=.190, chest=.172, arm=.56, armr=.056, legr=.080, legx=.098, sh=.158, eye=.195, ex=.40, slant=.21, iris=((.38, .72, .95), (.05, .22, .48)), base=(.60, .63, .69), dark=(.15, .165, .205))
     furcat.KIND['mama'].update(base=(.96, .88, .77), dark=(.74, .55, .39), white=(1., .97, .92), iris=((.42, .22, .07), (.12, .05, .015)))   # 毛色也换: 儿子银灰虎斑蓝眼睛, 妈妈奶茶奶油白
-    furcat.JK.update(casual=True, body=(.90, .93, .95), rib=(.06, .30, .56), line=(.96, .45, .36))   # 休闲装: 白底蓝叶花衬衫 / 条纹 T 恤
+    furcat.JK.update(hood=True, casual=True, body=(.90, .93, .95), rib=(.06, .30, .56), line=(.96, .45, .36))   # 现在穿母子帽衫 (hood); hood=False 就是花衬衫 + 条纹 T 恤
 def ml_(w, pos, yaw=0, lean=0): return tuple(A(*locp(w, pos, yaw, lean)) / MS)   # 世界坐标 -> 缩小版妈妈的手
 def sea(t): return walkA(t) if t < B1 else drinkB(t) if t < B2 else squatC(t) if t < B3 else carryD(t)
 def walkA(t):
@@ -24,7 +24,7 @@ def walkA(t):
 def drinkB(t):
     """3.3-7 递椰子: 不渴不渴! 眼睛却一直瞟 -> 一口气吸光 -> 儿子翻白眼"""
     of = seg(t, 3.35, 3.75); no = win(t, 4.05, 4.25, 5.15, 5.35); pk = win(t, 4.75, 4.85, 5.2, 5.35); sip = seg(t, 5.3, 5.62) * (1 - seg(t, 6.45, 6.65)); gu = sin(t * 24) * sip * (t > 5.6); full = seg(t, 5.6, 6.4); sq = .035 * full + .008 * gu; mp = (-.31, -.05, jump(t, 6.62, .03)); sp = (.31, -.09, 0)
-    off = A(.30, -.44, .86 + .012 * sin(t * 5)); cup = A(*mixp(mixp((.55, -.40, .84), off, of), (0, -.47 - .02 * sin(pi * sip), 1.003 - 1.15 * sq - .27), seg(t, 5.3, 5.62))); cup = A(*mixp(cup, (0, -.42, .57), seg(t, 6.45, 6.65))); take = seg(t, 5.22, 5.42); w1 = sin(t * 17) * no
+    off = A(.36, -.44, .79 + .012 * sin(t * 5)); cup = A(*mixp(mixp((.55, -.40, .84), off, of), (0, -.47 - .02 * sin(pi * sip), 1.003 - 1.15 * sq - .27), seg(t, 5.3, 5.62))); cup = A(*mixp(cup, (0, -.42, .57), seg(t, 6.45, 6.65))); take = seg(t, 5.22, 5.42); w1 = sin(t * 17) * no
     wave = [(-.17 + .05 * w1, -.35, .70), (.08 + .05 * w1, -.37, .74)]; idle = [(-.25, -.14, .43), (.22, -.20, .46)]
     m = dict(t=t, pos=mp, squash=sq, hands=[mixp(mixp(idle[i], wave[i], no), (cup[0] + (i * 2 - 1) * .088, cup[1] - .005, cup[2] + .075), take) for i in (0, 1)], hy=.24 * (1 - no) * (1 - sip) - .20 * no + .10 * pk, hp=-.05 - .03 * sip + .05 * no, ht=.05 * w1 * (1 - sip), look=(.7 * (1 - no) * (1 - take) - .5 * no * (1 - pk) + 1.35 * pk * no, -.35 * (1 - take) * (1 - no) - .5 * pk + (-.7) * sip), lid=(.86, -.7), smile=1, mouth=.8 * no * talk(t) * (1 - pk), noblink=t < 6.45)
     if sip > .97: m['suck'] = True; m['mouth'] = 0
@@ -36,8 +36,8 @@ def drinkB(t):
     return 'seadrink', s, m, dict(zoom=1.10 + .010 * (t - B1) + .10 * k, cx=-.010 - .012 * k, cy=.004, pz=1.), dict(coco=(cup, sip))
 def squatC(t):
     """7-9.8 儿子放下行李蹲下: 上来. 妈妈摆手说走得动, 两条腿直打颤"""
-    dn = seg(t, 7.12, 7.6); q = win(t, 7.5, 7.65, 8.3, 8.45); no = win(t, 8.35, 8.55, 9.55, 9.75); bz = -.40 * dn - .02 * jump(t, 7.55, 1, .3); sh = seg(t, 8.3, 8.6) * sin(t * 46) * .016; w1 = sin(t * 17) * no; pat = win(t, 7.75, 7.85, 8.3, 8.45) * abs(sin(t * 13))
-    s = dict(t=t, pos=(.23, -.32, bz), knee=(.10 * dn, .17 * dn), feet=((.02 * dn, -bz, -.06 * dn), (.02 * dn, -bz, .06 * dn)), twist=(0, -.12 * dn), smile=-1, lid=(.42, -.5), look=(-.95 * dn, .45 * dn), hy=-.34 * dn, hp=-.06 * dn, ht=-.05 * dn, mouth=.55 * q * talk(t), hands=[mixp((-.31, -.08, RZ), (-.38, .10 + .02 * pat, .93 + .05 * pat), dn), mixp((.31, -.08, RZ), (.38, .10, .93), dn)]); rollup(s, t, 8.95, 9.45, 10, 10.1, -1)
+    dn = seg(t, 7.12, 7.6); q = win(t, 7.5, 7.65, 8.3, 8.45); no = win(t, 8.35, 8.55, 9.55, 9.75); bz = -.30 * dn - .02 * jump(t, 7.55, 1, .3); sh = seg(t, 8.3, 8.6) * sin(t * 46) * .016; w1 = sin(t * 17) * no; pat = win(t, 7.75, 7.85, 8.3, 8.45) * abs(sin(t * 13))
+    s = dict(t=t, pos=(.23, -.32, bz), knee=(.07 * dn, .24 * dn), feet=((.02 * dn, -bz, -.06 * dn), (.02 * dn, -bz, .06 * dn)), twist=(0, -.12 * dn), smile=-1, lid=(.42, -.5), look=(-.95 * dn, .45 * dn), hy=-.34 * dn, hp=-.06 * dn, ht=-.05 * dn, mouth=.55 * q * talk(t), hands=[mixp((-.31, -.08, RZ), (-.38, .10 + .02 * pat, .93 + .05 * pat), dn), mixp((.31, -.08, RZ), (.38, .10, .93), dn)]); rollup(s, t, 8.95, 9.45, 10, 10.1, -1)
     m = dict(t=t, pos=(-.35, .10, .004 * abs(sin(t * 46)) * no), lean=.02 * w1, feet=((0, 0, sh), (0, 0, -sh)), smile=lerp(.5, 1, no), mouth=.5 * win(t, 7.55, 7.7, 8.1, 8.3) + .85 * no * talk(t), lid=mixp((1.0, -.78), (.80, -.66), no), hy=.22, hp=.10 * (1 - no) - .03, ht=.06 * w1, look=(.75, -.6 * (1 - no) - .1), noblink=t < 9, hands=[mixp((-.27, -.13, .44), (-.20 + .06 * w1, -.35, .72), no), mixp((.27, -.13, .44), (.09 + .06 * w1, -.37, .76), no)])
     return 'seasquat', s, m, dict(zoom=1.06 + .012 * (t - B2) + .05 * seg(t, 8.2, 8.7), cx=0, cy=-.005, pz=1.), dict(packat2=(.70, .10), case=(.68, .55))
 def carryD(t):
@@ -78,7 +78,7 @@ class Props(security.Props):
             h = son.hand[0]; sw = .05 * sin(t * 9); b = h + A(sw * .6, -.02, -.34); s.show('bag', Tr(b, rot(-.35, 0, sw))); r0, r1 = b + rot(-.35) @ A(-.094, 0, .112), b + rot(-.35) @ A(.094, 0, .112); top = h + A(0, -.01, -.025); c = security.spline([r0, mixp(r0, top, .55), top, mixp(r1, top, .55), r1], 60); s.lps.set(security.ribbon(c, np.tile(A(0, -1., .1), (60, 1)), .016, .006))
 # ---------------------------------------------------------------- 海边栈道
 def skyimg(dusk):
-    W, H = 2400, 1500; r = np.random.default_rng(5); y = np.linspace(0, 1, H)[:, None, None]; st = [(0, (74, 92, 176)), (.35, (168, 120, 190)), (.62, (255, 150, 130)), (.85, (255, 196, 110)), (1, (255, 226, 150))] if dusk else [(0, (14, 92, 206)), (.45, (44, 140, 232)), (.8, (104, 184, 244)), (1, (164, 214, 246))]
+    W, H = 2400, 1500; r = np.random.default_rng(5); y = np.linspace(0, 1, H)[:, None, None]; st = [(0, (74, 92, 176)), (.35, (168, 120, 190)), (.62, (250, 138, 128)), (.85, (252, 168, 112)), (1, (255, 196, 128))] if dusk else [(0, (14, 92, 206)), (.45, (44, 140, 232)), (.8, (104, 184, 244)), (1, (164, 214, 246))]
     im = np.concatenate([np.interp(y, [a for a, _ in st], [c[i] for _, c in st]) for i in range(3)], -1); im = np.repeat(im, W, 1); X, Y = np.meshgrid(np.arange(W), np.arange(H)); n = np.zeros((H, W))
     for k, a in ((5, 1.), (11, .55), (24, .3), (55, .16), (120, .08)): n += a * (np.asarray(Image.fromarray((r.random((k, k * 2)) * 255).astype('u1')).resize((W, H), Image.BICUBIC)).astype('f4') / 255 - .5)
     cl = np.zeros((H, W))
@@ -86,7 +86,7 @@ def skyimg(dusk):
         cx, cy, sz = r.uniform(0, W), r.uniform(.42, .93) * H, r.uniform(90, 210); 
         for j in range(9): u = r.uniform(-1, 1); rr = sz * (.55 - .3 * abs(u)) * r.uniform(.7, 1.1); dx, dy = X - cx - u * sz * 1.25, (Y - cy + rr * .35) * 1.5; cl = np.maximum(cl, 1 - (dx * dx + dy * dy) / rr ** 2)
     a = np.clip((cl + n * .75 - .18) / .45, 0, 1)[..., None]; a = a * a * (3 - 2 * a); sh = np.clip(.5 + n[..., None] * .9 + .25, 0, 1); c = (A(255, 176, 150) * (1 - sh) + A(255, 236, 200) * sh) if dusk else (A(206, 224, 242) * (1 - sh) + A(255, 255, 255) * sh); im = im * (1 - a * .88) + c * a * .88
-    if dusk: d = np.hypot(X - W * .455, Y - H * .885); im += np.exp(-(d / 330) ** 1.3)[..., None] * A(90, 70, 30); s_ = np.clip((62 - d) / 5, 0, 1)[..., None]; im = im * (1 - s_) + A(255, 250, 214) * s_
+    if dusk: d = np.hypot(X - W * .455, Y - H * .885); im += np.exp(-(d / 330) ** 1.3)[..., None] * A(60, 62, 40); s_ = np.clip((62 - d) / 5, 0, 1)[..., None]; im = im * (1 - s_) + A(255, 250, 214) * s_
     return Image.fromarray(np.clip(im, 0, 255).astype('u1'))
 def palm(x, y, s=1., seed=0, bend=.5):
     r = np.random.default_rng(seed); tk = mat('ptk', (.44, .30, .19), rough=.85); u = np.linspace(0, 1, 40); c = np.stack([x + bend * s * u ** 2, y + 0 * u, 3.3 * s * u - .5], -1); rad = s * (.115 - .05 * u + .012 * np.abs(sin(u * 60))); Mesh('ptr', tube(c, rad, 12), tubef(40, 12), tk); T = c[-1]
@@ -113,7 +113,7 @@ def stall(x, y, name, ic, c, rz=0.):
     for o in os: o.matrix_world = Mx @ o.matrix_basis
 def shore(dusk=False):
     lam = bpy.data.lights.new('sun', 'SUN'); lam.energy = 2.4 if dusk else 3.4; lam.angle = .03; lam.color = (1, .62, .34) if dusk else (1, .95, .86); so = bpy.data.objects.new('sun', lam); bpy.context.scene.collection.objects.link(so); from mathutils import Vector; so.rotation_euler = (Vector((.30, -1., -.42)) if dusk else Vector((.55, .55, -1.))).to_track_quat('-Z', 'Y').to_euler(); world((.98, .74, .70) if dusk else (.74, .88, 1), .62 if dusk else .80)
-    quad([(-62, 72, -3), (62, 72, -3), (62, 72, 60), (-62, 72, 60)], tmat(skyimg(dusk), emit=1.0 if dusk else .95, rough=1, spec=0))
+    quad([(-62, 72, -3), (62, 72, -3), (62, 72, 60), (-62, 72, 60)], tmat(skyimg(dusk), emit=.80 if dusk else .95, rough=1, spec=0))
     # 海: 细碎波纹
     m = mat('sea', (.10, .20, .34) if dusk else (.02, .34, .47), rough=.16, spec=.6); N, L = m.node_tree.nodes, m.node_tree.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.55, 1.5, 1); no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 2.2; no.inputs['Detail'].default_value = 5; bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = .12; L.new(tc.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], no.inputs[0]); L.new(no.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); quad([(-62, -12, -.9), (62, -12, -.9), (62, 72, -.9), (-62, 72, -.9)], m)
     # 沙滩在右边, 浪花边
