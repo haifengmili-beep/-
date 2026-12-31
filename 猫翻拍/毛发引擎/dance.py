@@ -1,11 +1,11 @@
-"""07 跨年全家舞 (20 秒): 说好整整齐齐, 妈妈越跳越抢镜 -> 屁股把儿子爸爸顶开 -> 转圈踢腿 -> 冲到镜头前把俩人全挡住
--> 发现挡了别人, 退到最后面 -> 儿子和爸爸把她拉回最中间, 戴上小皇冠。  从左到右: 儿子(蓝兔子) 妈妈(粉色小鱼) 爸爸(小蜜蜂)
+"""07 跨年全家舞 (20.8 秒): 动作和节拍照原片走 —— 快步踢腿定格两遍, 双爪举脸边踢腿, 展翅仰头, 叉腰猫步走到镜头前;
+妈妈在中间越跳越抢镜, 儿子翻白眼, 最后皇冠落到妈妈头上。  从左到右: 儿子(蓝兔子) 妈妈(粉色小鱼) 爸爸(小蜜蜂)
 python dance.py frames <k> <n> <输出目录> | still <t,t,..> <输出目录> | set <宽> <高> <采样> <输出.png>"""
 import sys, os, json
 from furcat import *; import furcat
 from sets import tmat, box, lathe, quad, obj, plant, tile, F, R, boxd, Image, ImageDraw, ImageFilter
 from phone import rbox, solid
-sin, cos, pi = np.sin, np.cos, np.pi; FPS, DUR, BT = 24, 20., .5
+sin, cos, pi = np.sin, np.cos, np.pi; FPS, DUR, BT = 24, 20.8, .5
 def seg(t, a, b): return float(smooth(a, b, t))
 def win(t, a, b, c, d): return seg(t, a, b) * (1 - seg(t, c, d))
 def lerp(a, b, k): return a + (b - a) * k
@@ -113,66 +113,89 @@ W1 = P_(HI, PAW, x=.12, fl=(.05, .12, .10), fr=(.05, 0, 0), lean=.08, ht=.16, hy
 SHY = P_((-.10, .62, -.32), (-.10, .62, -.32), fl=(-.05, 0, 0), fr=(-.05, 0, 0), z=-.05, hp=.20, tw=0)
 STAG = P_((.80, .2, .45), (.75, .3, .30), fl=(.55, 0, 0), fr=(.02, 0, .28), x=-.14, lean=-.20, hy=.35, ht=.14); STAGR = mir(STAG)  # 被顶得踉跄
 CROSS = P_((-.30, .50, -.28), (-.34, .46, -.40), fl=(.08, 0, 0), fr=(.08, 0, 0))
-UNI = [(i, (A1, A2)[i % 2]) for i in range(4)] + [(4, B1), (5, B2), (6, B1), (7, B2)]
-T_BL, T_BR, T_GO, T_STOP = 5.0, 6.0, 10.5, 13.0
+# ---- 原片的整套动作 (秒 = 原片时间, 0 秒是原片第一帧; 原曲 96.4 拍/分, 第一拍在 .061 秒)
+BEAT, OFF = .6222, .061
+V_ = (.40, .40, .44); LO = (.80, .12, -.42)
+STAND = P_(DN, DN, fl=(.06, 0, 0), fr=(.06, 0, 0))
+KR = P_((-.16, .62, -.02), (.12, .66, .04), fl=(-.05, 0, 0), fr=(.82, .25, .20, -.5), x=-.14, lean=-.13, yaw=.26, hp=.10, hy=.12)          # 右脚往旁边踢, 两手甩到右边
+KB = P_((.10, .60, -.22), (-.05, .62, -.30), fl=(-.02, -.45, .42, .7), fr=(0, 0, 0), x=.05, lean=.04, yaw=.36, hp=.26, hy=.10)               # 低头, 左脚往后勾
+KF = P_((.02, .72, .06), (.30, .40, -.45), fl=(0, 0, 0), fr=(-.05, .35, .34, .1), x=-.04, yaw=-.12, hp=.28)                                 # 低头, 右膝抬起
+KT = P_((.55, .35, -.20), (.10, .55, -.25), fl=(.10, -.10, .30, .5), fr=(0, 0, 0), x=.03, yaw=.42, hp=.08, hy=.22)
+FRZ = P_((.88, .12, -.36), (.02, .55, -.42), fl=(.66, .16, .0, -.42), fr=(.10, 0, 0), x=.08, z=-.03, lean=.05, ht=-.03)                       # 定格: 左脚跟点地, 左手摊开
+VV = P_(V_, V_, fl=(.14, 0, 0), fr=(.14, 0, 0)); VBR = P_(V_, V_, fl=(0, 0, 0), fr=(.55, -.55, .22, .8), x=-.18, lean=-.12, yaw=-.16, ht=.12, hp=-.04)   # 双爪举脸边 + 右脚后踢
+VKL = P_(V_, V_, fl=(.02, -.30, .50, .7), fr=(0, 0, 0), x=.08, lean=.05, ht=-.10); VW = P_(V_, V_, fl=(.40, 0, 0), fr=(.34, 0, 0), z=-.10, ht=.06)
+VTL = P_(V_, V_, fl=(.80, .10, .02, -.35), fr=(-.02, 0, 0), x=.12, lean=.12, ht=-.08, hp=-.08, hy=.10); VUL = P_(V_, V_, fl=(.30, -.35, .52, .7), fr=(0, 0, 0), x=.04, lean=.08, ht=.04, hp=-.08, hy=.10)
+VTR = mir(VTL); VTR[18] = .22; VUR = P_(V_, V_, fl=(0, 0, 0), fr=(.06, -.30, .50, .7), x=-.05, lean=-.05, hp=-.16, hy=.26)
+SHD = P_((.20, .40, -.05), (.12, .56, .66), fl=(0, 0, 0), fr=(.10, -.35, .42, .7), x=-.05, yaw=-.30, hy=-.12, hp=-.02); SHB = P_((.18, .46, .12), (.12, .56, .62), fl=(.02, 0, 0), fr=(.52, -.70, .20, .9), x=-.20, lean=-.14, yaw=-.34, hy=.02)   # 一手搭额头, 弓步后踢
+RUP = P_((.42, .12, -.66), (.42, .25, .80), fl=(.62, .05, 0, -.2), fr=(0, 0, 0), x=.10, lean=.06, ht=.10, hp=-.06); RUK = P_((.35, .20, -.55), (.12, .50, .78), fl=(0, -.10, .45, .6), fr=(0, 0, 0), ht=.06, hp=-.04)
+PTR = P_((.10, .55, .16), (.98, .18, .10), fl=(0, 0, 0), fr=(.08, .30, .36, .1), x=-.08, hy=.26, hp=.04, yaw=.10); PTL = P_((.66, .30, .22), (.70, .15, -.45), fl=(.10, 0, .16, .4), fr=(.12, 0, 0), x=-.06, lean=.05, ht=-.10)
+AIR0 = P_(LO, (.84, .20, -.05), fl=(.06, 0, 0), fr=(-.02, .12, .10), x=-.02, hp=-.24, hy=.22); AIR = P_(LO, LO, fl=(0, 0, 0), fr=(.05, -.25, .46, .7), x=-.05, hp=-.34, hy=.20, ht=.05)   # 双臂摊开, 仰头
+WU = P_((.92, .10, .20), (.86, .10, .52), fl=(0, 0, 0), fr=(.12, -.28, .50, .7), x=-.08, lean=-.08, hp=-.24, hy=.36, ht=-.06); WT = P_((.80, .12, .46), (.62, .16, .80), fl=(-.02, 0, 0), fr=(.76, .10, .02, -.30), x=-.12, lean=-.12, hp=-.26, hy=.40, ht=-.10)   # 展翅
+DOWN = P_((.92, .12, -.10), (.90, .12, .12), fl=(0, 0, 0), fr=(.12, -.35, .40, .7), x=-.05)
+HP = (.10, .14, -.60); CW = P_((.66, .30, -.52), HP, fl=(-.02, .10, 0), fr=(.04, 0, 0), x=.07, lean=.04, ht=-.04); CW2 = P_((.52, .42, -.50), HP, fl=(.04, 0, 0), fr=(-.04, .12, 0), x=-.09, lean=-.05, ht=.05)   # 叉腰走猫步
+CHP = P_((.06, .80, .22), HP, fl=(0, 0, 0), fr=(0, .12, .10), hp=.02, ht=-.05); FLK = P_((.46, .62, .58), HP, fl=(0, 0, 0), fr=(0, .20, .22, .1), hp=-.12, ht=-.08, yaw=.10)
+def bowed(p, k): return np.r_[p, k]
+BOWP = P_((.30, .40, -.74), HP, fl=(0, .18, .20, .1), fr=(.05, 0, 0), z=-.06, hp=.62)
+SWA = P_((.42, .30, .68), (-.05, .55, -.35), fl=(.05, 0, 0), fr=(.10, .25, .26, .1), x=.10, lean=.06, ht=-.10, hp=.05); SWB = P_((.05, .55, -.30), (.55, .30, .20), fl=(.45, .15, .22, -.2), fr=(0, 0, 0), x=-.10, lean=-.10, ht=.12, yaw=.18, hp=.06); SWC = P_((.30, .50, -.20), (.45, .25, -.35), fl=(.06, 0, 0), fr=(.55, -.10, .16, .4), x=-.05, lean=.06, yaw=-.22)
+HOA = P_((.78, .25, .30), (.62, .18, -.22), fl=(.06, 0, 0), fr=(.12, 0, .12, .4), x=.13, lean=.08, ht=-.12); HOB = mir(HOA); HOC = P_((.86, .2, .12), (.86, .2, .12), fl=(.12, 0, 0), fr=(.12, 0, 0), z=.10, hp=-.10)
+WAV = P_((.25, .35, .82), (.20, .50, -.10), fl=(.05, 0, 0), fr=(.10, .32, .34, .1), x=.10, lean=.07, hp=.34); BOX1 = P_((.30, .60, .25), (.20, .45, -.15), fl=(.10, .12, .14, .1), fr=(.06, 0, 0), x=-.06, ht=.06); BOX2 = mir(BOX1); PNT = P_((1.0, .15, .02), (.30, .30, -.45), fl=(.10, 0, 0), fr=(.10, 0, 0), x=-.04, ht=-.05)
+def run(t, keys):
+    """keys: [(到位时刻, 用时, 造型)] 依次叠上去; 换脚会抬起来再落下"""
+    o = keys[0][2].copy(); prev = o
+    for ta, d, p in keys[1:]:
+        if t <= ta - d: break
+        u = np.clip((t - ta + d) / d, 0, 1); e = 1 - (1 - u) ** 2.2 if d < .3 else smooth(0, 1, u); o = o + (p - o) * e; lift = sin(pi * u)
+        for j in (6, 10): o[j + 2] += min(.16, .28 * np.linalg.norm(p[j:j + 2] - prev[j:j + 2])) * lift * (max(p[j + 2], prev[j + 2]) < .15)
+        prev = p
+    return o
+MK = [(0, 0, STAND), (.66, .28, KR), (1.04, .20, KT), (1.22, .18, KB), (1.42, .18, KF), (1.62, .22, FRZ), (3.40, .20, KR), (3.62, .20, KR * .85), (3.82, .20, KB), (4.05, .20, KT), (4.30, .22, FRZ),
+      (5.55, .24, VV), (5.82, .24, VBR), (6.20, .24, VKL), (6.45, .22, VW), (6.75, .22, VKL), (6.95, .18, VV), (7.10, .16, VKL), (7.42, .24, SHD), (7.74, .24, SHB), (7.98, .20, VUR), (8.32, .24, VW), (8.55, .22, RUP), (8.74, .18, RUK), (8.98, .24, SHB), (9.28, .24, SHD), (9.46, .18, PTL), (9.62, .18, PTR), (9.82, .20, RUP), (10.0, .18, SHD), (10.22, .22, SHB), (10.48, .20, VV),
+      (10.72, .22, VTL), (11.06, .26, VUL), (11.42, .26, VTL), (11.72, .24, VUL), (12.06, .26, VTL), (12.38, .26, VUL), (12.66, .24, AIR0), (13.0, .28, AIR), (13.30, .24, VTR), (13.64, .26, VUR), (13.94, .24, VTR), (14.22, .26, WU), (14.60, .28, WT), (14.92, .26, WU), (15.24, .26, WT), (15.46, .20, DOWN),
+      (15.66, .20, CW), (15.86, .18, CHP), (16.0, .14, FLK), (16.20, .20, CW2), (16.50, .28, CW), (16.86, .26, BOWP), (17.14, .24, FLK), (17.40, .24, CW), (17.72, .30, CW2), (18.02, .28, CW), (18.30, .26, CHP), (18.52, .20, CW2), (18.95, .34, CW), (19.32, .28, BOWP), (19.62, .26, FLK), (19.88, .24, CW), (20.22, .30, CW2), (20.55, .30, CW)]
+def bow(t): return .15 * (win(t, 16.60, 16.86, 16.90, 17.12) + 1.15 * win(t, 19.04, 19.30, 19.36, 19.60)) + .05 * (win(t, .75, .95, 1.36, 1.6) + win(t, 3.55, 3.75, 3.9, 4.15))
+def side_keys(q):
+    dl = .0 if q < 0 else .035; K_ = [(0, 0, STAND), (.70, .26, SWB), (.95, .22, SWC), (1.22, .22, SWA), (1.42, .18, SWB), (1.66, .22, STAND), (3.42, .22, SWA), (3.66, .22, SWC), (3.92, .22, SWB), (4.12, .18, SWC), (4.34, .22, STAND)]
+    n = 0; t = OFF + 9 * BEAT
+    while t < 10.2: K_.append((t, .26, (HOA, HOB)[n % 2])); K_.append((t + BEAT / 2, .22, HOC)); t += BEAT; n += 1
+    while t < 15.9: K_.append((t, .36, (HOA, HOB)[n % 2] * .55 + STAND * .45)); t += BEAT; n += 1
+    K_ += [(16.0, .24, STAND), (16.60, .24, WAV), (16.86, .22, mir(WAV)), (17.10, .22, STAND), (18.20, .22, BOX1), (18.42, .20, BOX2), (18.64, .20, BOX1), (18.86, .20, STAND), (19.32, .26, WAV), (19.58, .22, mir(WAV)), (19.86, .24, PNT), (20.24, .26, STAND)]
+    return [(a + dl * (a > 0), d, p) for a, d, p in K_]
+SK = dict(son=side_keys(-1), dad=side_keys(1))
 def dance(t):
     if t >= 100: return cover()
-    b = t / BT; pd = lambda keys: play(b - .36, keys); wob_ = sin(t * 3)
-    # ================ 妈妈
-    M = UNI + [(8, A1), (9, C1_), (9.6, BR * 1.), (10, BL), (11, D0), (11.6, BL * .8), (12, BR), (13, D0), (14, SPIN), (16, SPIN), (16.5, STAR), (17, ARA), (18.4, ARA), (19, K1), (20, K2), (21, STAR), (22, W1), (23, W2), (24, W1), (25, CUTE), (25.6, CUT2), (26.2, CUTE), (27, IDLE), (28.2, SHY), (31.2, SHY), (32.2, IDLE), (33, CUTE), (34.5, CUTE), (35, C1_), (36, A1), (37, A2), (38, A1), (39, STAR), (40.5, STAR)]
-    go = seg(t, T_GO, 12.35); bk = seg(t, 14.0, 15.1); fw = seg(t, 15.95, 16.75); y = -3.92 * go; y = lerp(y, .52, bk); y = lerp(y, -.42, fw); rush = win(t, T_GO - .1, T_GO + .1, 12.2, 12.4) + win(t, 14.0, 14.1, 15.0, 15.15) + win(t, 15.95, 16.05, 16.65, 16.8); o = pd(M)
-    if rush > 0:   # 走路时脚一步步倒
-        ph = (y / .27) * pi
-        for i, j in ((0, 6), (1, 10)): o[j + 1] = lerp(o[j + 1], .34 * sin(ph + i * pi), rush); o[j + 2] = lerp(o[j + 2], .24 * max(0, cos(ph + i * pi)), rush)
-    sp = 2 * pi * (seg(t, 6.85, 7.35) * .5 + seg(t, 7.35, 7.85) * .5) * 1. ; sp = 2 * pi * float(np.clip((t - 6.85) / 1.05, 0, 1)) ** 1.0 if t < 7.9 else 0.
-    if 6.85 < t < 7.9: u = (t - 6.85) / 1.05; sp = 2 * pi * (u - sin(2 * pi * u) / (2 * pi) * .6)
-    shy = seg(t, 13.35, 13.9) * (1 - seg(t, 15.7, 16.1)); m = apply('mama', o, t, b, (0, y, 0), yaw=sp, amp=1.0, bounce=.026 * (1 - .9 * win(t, 13.0, 13.1, 17.1, 17.4)))
-    m.update(lid=(.98, -.68), smile=1, mouth=.55 + .25 * sin(t * 9) if (t < 13.0 or t > 17.3) else 0., look=(.25 * sin(pi * b * .5), .15), tail=.35 * sin(pi * b))
-    if (3.0 < t < 4.0) or (8.55 < t < 9.2) or t > 18.4: m['eyes'] = 'happy'
-    if 4.0 < t < 5.05: m['look'] = (-.9, 0); m['lid'] = (.60, -.55)          # 坏笑, 先瞄准儿子
-    if 5.35 < t < 6.05: m['look'] = (.9, 0); m['lid'] = (.60, -.55)
-    if 12.3 < t < 13.0: m['lid'] = (1.05, -.80); m['look'] = (0, .1); m['mouth'] = .95
-    if 13.0 <= t < 17.2:
-        see = win(t, 13.05, 13.25, 13.85, 14.05); gl = win(t, 15.35, 15.6, 16.2, 16.5); m['hy'] += .62 * see; m['look'] = (.9 * see + .0 * gl, -.65 * shy * (1 - see) + .3 * gl); m['smile'] = lerp(lerp(1, -.6, seg(t, 13.1, 13.4)), 1, seg(t, 16.3, 16.8)); m['mouth'] = .45 * win(t, 13.1, 13.2, 13.6, 13.8) + .6 * win(t, 16.75, 16.85, 17.3, 17.4); m['ears'] = .75 * shy; m['slant'] = -.02 - .34 * shy; m['lid'] = (lerp(1.0, .74, shy), -.62); m['hp'] += .10 * shy * (1 - gl); m['tail'] = 0
-        if t > 16.6: m['lid'] = (1.02, -.80); m['look'] = (0, .75 * win(t, 16.6, 16.7, 17.0, 17.2))
+    b = (t - OFF) / BEAT; hold = win(t, 1.60, 1.72, 3.15, 3.30) + win(t, 4.30, 4.42, 5.25, 5.40); mv = 1 - hold
+    # ================ 妈妈: 15.7 秒起一步步走到镜头前
+    y = -.62 * seg(t, 15.75, 16.55) - .42 * seg(t, 17.2, 17.9) - .55 * seg(t, 18.0, 18.75) - 1.55 * seg(t, 19.36, 19.95); vy = win(t, 15.8, 15.95, 16.4, 16.55) + win(t, 17.25, 17.4, 17.75, 17.9) + win(t, 18.05, 18.2, 18.6, 18.75) + win(t, 19.36, 19.45, 19.85, 19.95)
+    x = .05 * win(t, 9.4, 10.6, 15.0, 16.); o = run(t - .04, MK); o[20] += .03 * sin(pi * b) * hold; ph = (y / .30) * pi
+    for i, j in ((0, 6), (1, 10)): o[j + 1] = lerp(o[j + 1], .32 * sin(ph + i * pi), vy); o[j + 2] = lerp(o[j + 2], .22 * max(0, cos(ph + i * pi)), vy)
+    m = apply('mama', o, t, b, (x, y, 0), bounce=.030 * mv + .008 * hold); m['twist'] = (0, -bow(t)); m['hoff'] = (0, -.10 * bow(t), -.35 * bow(t))
+    m.update(lid=(.98, -.68), smile=1, look=(.0, .05), tail=.35 * sin(pi * b), mouth=.55 * hold + mv * (.45 + .25 * sin(t * 9)))
+    if 7.5 < t < 8.2 or 11.0 < t < 11.9 or 13.05 < t < 13.6 or 14.4 < t < 15.0: m['eyes'] = 'happy'
+    if 15.6 < t < 18.9: m['lid'] = (.66, -.55)                          # 走猫步的小得意
+    if t > 19.75: m['mouth'] = .65; m['lid'] = (1.0, -.72)
+    if 16.66 < t < 17.02 or 19.12 < t < 19.50: m["eyes"] = "happy"
+    if t > 20.3: m['eyes'] = 'happy'
+    m['noblink'] = hold > .5 or t > 19.3
     # ================ 儿子 / 爸爸
     side = {}
     for who, q in (('son', -1), ('dad', 1)):
-        tb = T_BL if q < 0 else T_BR; sg, sgr = (STAG, STAGR) if q < 0 else (STAGR, STAG); lead = (lambda z: z) if q < 0 else mir; b_hit = tb / BT
-        Ks = [(i, p) for i, p in UNI] + [(8, A1), (9, A2)] + ([(10, A1), (10.55, sg), (11.5, sg), (12.5, IDLE)] if q < 0 else [(10, A1), (11, A2), (12, A1), (12.55, sg), (13.5, sg), (14, IDLE)]) + [(15, A2 * .6), (16, A1 * .6), (17, A2 * .6), (18, A1 * .6), (19, IDLE), (22, IDLE), (23, CROSS), (27, CROSS), (30, IDLE)]
-        rch = P_((.25, -.45, -.10), (.55, -.45, -.10)) if 0 else None; inn = P_(DN, (.72, -.20, -.30), fl=(.15, 0, 0), fr=(.05, 0, 0), yaw=.0, hy=.30, lean=-.02); inn = inn if q < 0 else mir(inn); up_ = P_(DN, (.70, .35, .62), fl=(.10, 0, 0), fr=(.1, 0, 0), hy=.22, ht=.05); up_ = up_ if q < 0 else mir(up_)
-        Ks += [(31, inn), (33, inn), (33.6, up_ if q < 0 else P_(PAW, PAW, hy=-.2)), (34.6, up_ if q < 0 else P_(PAW, PAW, hy=-.2)), (35, D0), (36, A1), (37, A2), (38, A1), (39, STAR), (40.5, STAR)]
-        x0 = .67 if q < 0 else .64; out = .035 * seg(t, tb + .04, tb + .30) * (1 - seg(t, 13.9, 14.8)); peek = win(t, 11.6, 12.1, 13.6, 14.2); near = win(t, 14.3, 15.0, 15.45, 15.95); fin = seg(t, 17.2, 17.6)
-        px = q * (x0 + out - .02 * peek - .14 * near + .04 * fin); py = .12 + .05 * peek - .02 * fin + .17 * win(t, 7.0, 7.5, 13.9, 14.6); kn_ = o * 0
-        op = pd(Ks); am = (.80 if q < 0 else .95) if t < 14 else 1.; d = apply(who, op, t, b, (px, py, 0), amp=am, bounce=.024 * (1 - .8 * win(t, 9.3, 9.8, 17.1, 17.4)))
-        d['lean'] += q * .13 * peek; d['ht'] += q * .10 * peek; d['smile'] = -1 if q < 0 else .4; d['mouth'] = 0.; d['look'] = (0, 0)
-        if q < 0: d['lid'] = (.42, -.50)
-        else: d['lid'] = (.80, -.62)
-        hit = win(t, tb + .02, tb + .10, tb + .75, tb + 1.0); d['mouth'] = .9 * hit; d['ears'] = .5 * hit
-        if hit > .2: d['lid'] = (1.08, -.88)
-        st = win(t, 7.0 if q < 0 else 7.2, 7.4, 10.4, 10.7); d['look'] = (-q * .85 * st - q * .8 * hit, .02); d['hy'] += -q * .22 * st * (1 - .5 * abs(sin(pi * b / 2)))
-        if t > 9.4 and t < 11.5 and q > 0: d['mouth'] = .45 * win(t, 9.4, 9.6, 10.6, 10.9)
-        if peek > .3: d['look'] = (-q * .15, .1) if t < 13.0 else (-q * .7, .0)
-        if q < 0:                    # 儿子翻白眼
-            r = win(t, 8.3, 8.7, 9.6, 9.8) + win(t, 12.45, 12.75, 13.15, 13.3); lk = d['look']; d['look'] = (lerp(lk[0], .25, r), lerp(lk[1], 1.25, r)); d['lid'] = (d['lid'][0] + .20 * r, -.45); d['noblink'] = r > .02; d['hp'] -= .07 * r
-        else: d['noblink'] = 12.0 < t < 13.0
-        if 13.3 < t < 17.2: k = seg(t, 14.7, 15.1); d['look'] = (-q * .8 * k, .1 - .1 * k); d['lid'] = (lerp(d['lid'][0], .66, k), -.55); d['smile'] = lerp(d['smile'], -.25 if q < 0 else .9, seg(t, 15.3, 15.7)); d['mouth'] = .5 * win(t, 15.3, 15.4, 15.8, 16.0) * (q < 0) * abs(sin(t * 10))
-        if t > 17.2: d['smile'] = .55 if q < 0 else 1.; d['mouth'] = (.0 if q < 0 else .6); d['look'] = (-q * .6 * win(t, 17.2, 17.3, 17.8, 18.), 0); d['lid'] = (.60 if q < 0 else .85, -.55)
-        if q > 0 and t > 18.4: d['eyes'] = 'happy'
-        d['tail'] = -.1 * q + .2 * sin(pi * b); side[who] = d
-    # ================ 皇冠: 从儿子手里到妈妈头上
-    crown = None
-    if t > 16.35: crown = float(np.clip((t - 16.72) / .30, 0, 1)) + seg(t, 16.35, 16.4) * 1e-6
-    # ================ 镜头
-    z = .985 + .006 * t; cx, cz = .015, 1.04
-    if t > 4: k = win(t, 4.0, 4.7, 6.6, 7.2); z = lerp(z, 1.05, k)
-    k = win(t, 7.0, 8.2, 10.3, 11.2); z += .05 * k; k = seg(t, 10.9, 12.3); z = lerp(z, 1.04, k); cz = lerp(cz, 1.10, k); k = seg(t, 14.0, 15.2); z = lerp(z, 1.14, k); cz = lerp(cz, 1.0, k); z += .012 * max(0, t - 15.2) + .06 * seg(t, 15.9, 17.0) - .20 * seg(t, 17.1, 18.6)
-    shk = .004 * (win(t, tb_(T_BL), T_BL + .05, T_BL + .1, T_BL + .35) + win(t, tb_(T_BR), T_BR + .05, T_BR + .1, T_BR + .35)) * sin(t * 60)
-    fl = {w: (-.55 * sin(pi * (b - .35)) * (1 if w == 'son' else .8), .35 * sin(2 * pi * (b - .2)) * .5) for w in ('son', 'dad')}
-    return side['son'], m, side['dad'], dict(zoom=z, cx=cx / 3.785 + shk + .003 * sin(t * 1.9), cy=(cz - 1.12) / 3.785 + shk * .6 + .002 * sin(t * 2.3)), dict(crown=crown, flop=fl)
-def tb_(a): return a - .02
+        op = run(t - .04, SK[who]); wide = seg(t, 5.3, 6.2); px = q * ((.67 if q < 0 else .64) + .035 * wide); py = .12 + .14 * wide; d = apply(who, op, t, b, (px, py, 0), amp=.85 if q < 0 else 1., bounce=.030 * mv + .006 * hold); d['hp'] += .0
+        d.update(smile=-1 if q < 0 else .5, mouth=.35 * hold if q > 0 else .22 * hold, lid=(.42, -.50) if q < 0 else (.82, -.62), look=(0, 0), tail=-.1 * q + .2 * sin(pi * b))
+        st = win(t, 5.9, 6.3, 7.4, 7.7) + win(t, 9.6, 10.2, 16.1, 16.4) + win(t, 17.1, 17.3, 18.0, 18.2) + win(t, 19.9, 20.1, 30, 31); d['look'] = (-q * .85 * st, .10 * st); d['hy'] += -q * .20 * st
+        if q < 0: r = win(t, 11.0, 11.35, 12.4, 12.6) + win(t, 17.3, 17.55, 18.0, 18.15); d['look'] = (lerp(d['look'][0], .25, r), lerp(d['look'][1], 1.25, r)); d['lid'] = (.42 + .20 * r, -.47); d['hp'] -= .07 * r; d['noblink'] = r > .02
+        elif 7.0 < t < 8.0 or 14.0 < t < 14.9: d['eyes'] = 'happy'
+        if t > 19.9: k = seg(t, 20.0, 20.3); d['smile'] = lerp(d['smile'], .5 if q < 0 else 1., k); d['mouth'] = .5 * k * (q > 0)
+        side[who] = d
+    crown = float(np.clip((t - 19.92) / .26, 0, 1)) if t > 19.90 else None      # 皇冠从天上落到妈妈头上
+    # ================ 镜头: 慢慢推近, 妈妈往前走时跟着她
+    z = .985 + .006 * t + .04 * seg(t, 5.3, 7.0) - .06 * seg(t, 18.8, 20.); cz = 1.04 - .04 * seg(t, 16, 20)
+    fl = {w: (-.55 * sin(pi * (b - .35)) * (1 if w == 'son' else .8) * (mv * .85 + .15), .18 * sin(2 * pi * (b - .2)) * mv) for w in ('son', 'dad')}
+    return side['son'], m, side['dad'], dict(zoom=z, cx=.012 / 3.785 + .003 * sin(t * 1.9), cy=(cz - 1.12) / 3.785 + .002 * sin(t * 2.3)), dict(crown=crown, flop=fl)
+def posed():
+    """封面: 三只一起张开手, 妈妈戴皇冠站中间"""
+    s, m, d, c, P = dance(20.7); k = [apply(w, STAR, 19.7, 0., p) for w, p in (('son', (-.68, .12, 0)), ('mama', (0, -.72, 0)), ('dad', (.66, .12, 0)))]; m = dict(k[1], smile=1, noblink=True); d = dict(k[2], smile=1, mouth=.6, lid=(.85, -.55), noblink=True); s = dict(k[0], noblink=True); return s, m, d, c, dict(P, crown=1.)
 def cover():
-    s, m, d, c, P = dance(19.7); m['pos'] = (m['pos'][0], -.75, m['pos'][2]); d.update(eyes=None, look=(-.8, .05)); m.update(mouth=.8, eyes=None, lid=(1.02, -.78), look=(0, .05)); s.update(look=(.85, -.05), lid=(.40, -.45), smile=-1, hy=.06); return s, m, d, dict(c, zoom=.99, cy=(1.10 - 1.12) / 3.785, cx=0), P
+    s, m, d, c, P = posed(); m.update(mouth=.8, lid=(1.02, -.78), look=(0, .05)); d['look'] = (-.8, .05); s.update(look=(.85, -.05), lid=(.40, -.45), smile=-1, hy=.06); return s, m, d, dict(c, zoom=.99, cy=(1.10 - 1.12) / 3.785, cx=0), P
 # ================================================================ 场景: 跨年夜的客厅
 WIN = (-1.72, .52, .34, 2.62); NM = 3
 def city():
@@ -253,9 +276,9 @@ def main():
         for w in HD: HD[w].set(*P['flop'][w])
         k = P['crown']
         if k is None: crown.location = (0, 0, -50)
-        else: h1 = mom.head([[0, .02, .86]])[0]; u = mom.head([[0, .02, 1.86]])[0] - h1; h0 = son.hand[1] + A(.02, -.03, .045); p = lerp(h0, h1, smooth(0, 1, k)) + A(0, 0, .16 * sin(pi * k)); u = norm(lerp(A(0, 0, 1.), norm(u), k)); crown.location = p; crown.rotation_euler = (-np.arcsin(np.clip(u[1], -1, 1)), np.arctan2(u[0], u[2]), 0)
+        else: h1 = mom.head([[0, .02, .86]])[0]; u = mom.head([[0, .02, 1.86]])[0] - h1; h0 = h1 + A(.03, 0, .75); p = lerp(h0, h1, k * k); u = norm(lerp(A(0, 0, 1.), norm(u), k)); crown.location = p; crown.rotation_euler = (-np.arcsin(np.clip(u[1], -1, 1)), np.arctan2(u[0], u[2]), 0)
         z, cx, cy = C['zoom'], C['cx'], C['cy']; loc, at, fov = CAMP; camera(loc, at, fov); cd = sc.camera.data; T = np.tan(np.radians(fov / 2)); cd.angle = 2 * np.arctan(T / z); cd.shift_x = cx * z; cd.shift_y = cy * z; bpy.context.view_layer.update(); mi = np.array(sc.camera.matrix_world.inverted())
         def pr(p): q = mi @ np.r_[p, 1]; return [float(.5 + (q[0] / -q[2] / (2 * T) - cx) * z * H / W), float(.5 - (q[1] / -q[2] / (2 * T) - cy) * z)]
-        a, b, z0, z1 = WIN; info = dict(t=t if t < 100 else 18.6, set='party', zoom=z, cx=cx, cy=cy, pz=1., foot=pr((0, 0, 0)), panes=[[pr((lerp(a, b, j / NM) + .035, 2.55, z0 + .04)), pr((lerp(a, b, (j + 1) / NM) - .035, 2.55, z1 - .04))] for j in range(NM)], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(son.world(np.array([[0, -.2, .60]]))[0]), momB=pr(mom.world(np.array([[0, -.2, .52]]))[0]), dadB=pr(dad.world(np.array([[0, -.25, .56]]))[0]), dadTop=pr(dad.head([[0, 0, 1.05]])[0]))
+        a, b, z0, z1 = WIN; info = dict(t=t if t < 100 else 18.62, set='party', zoom=z, cx=cx, cy=cy, pz=1., foot=pr((0, 0, 0)), panes=[[pr((lerp(a, b, j / NM) + .035, 2.55, z0 + .04)), pr((lerp(a, b, (j + 1) / NM) - .035, 2.55, z1 - .04))] for j in range(NM)], sonTop=pr(son.head([[0, 0, 1.05]])[0]), momTop=pr(mom.head([[0, 0, 1.05]])[0]), sonB=pr(son.world(np.array([[0, -.2, .60]]))[0]), momB=pr(mom.world(np.array([[0, -.2, .52]]))[0]), dadB=pr(dad.world(np.array([[0, -.25, .56]]))[0]), dadTop=pr(dad.head([[0, 0, 1.05]])[0]))
         render(f); json.dump(info, open(f[:-3] + 'json', 'w'))
 if __name__ == '__main__': main()

@@ -120,7 +120,7 @@ OVER.nag = (t, d) => {
 const FWC = ['255,205,90', '255,120,140', '130,215,255', '190,150,255', '150,240,170', '255,170,90'], frac = x => x - Math.floor(x), rnd = i => frac(Math.sin(i * 127.1 + 3.7) * 43758.5453);
 function fireworks(t, d) {   // 只在窗玻璃里放烟花
   const p = d.panes, x0 = p[0][0][0] * W, x1 = p[p.length - 1][1][0] * W, y0 = p[0][1][1] * H, y1 = p[0][0][1] * H; ctx.save(); ctx.beginPath(); for (const [a, b] of p) ctx.rect(a[0] * W, b[1] * H, (b[0] - a[0]) * W, (a[1] - b[1]) * H); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-  const big = t > 17.2 ? 1.35 : 1, gap = t > 17.2 ? 0.34 : 0.72;
+  const big = t > 17.2 ? 1.35 : 1;
   for (let i = -3; i < 40; i++) {
     const T0 = i < 24 ? i * 0.72 : 17.28 + (i - 24) * 0.34, a = t - T0; if (a < -0.45 || a > 1.5) continue; const x = lerp(x0, x1, 0.08 + 0.84 * rnd(i)), y = lerp(y0, y1, 0.10 + 0.42 * rnd(i + 50)), c = FWC[(i + 6) % 6], R = (140 + 70 * rnd(i + 9)) * big;
     if (a < 0) { const k = 1 + a / 0.45, yy = lerp(y1, y, 1 - (1 - k) ** 2), g = ctx.createLinearGradient(0, yy, 0, yy + 70); g.addColorStop(0, `rgba(${c},.95)`); g.addColorStop(1, `rgba(${c},0)`); ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x, yy + 70); ctx.stroke(); continue; }
@@ -132,21 +132,17 @@ function fireworks(t, d) {   // 只在窗玻璃里放烟花
 function confetti(t, a0) { const a = t - a0; if (a < 0) return; const C = ['#ffd23f', '#ff6f91', '#5cc8ff', '#a78bfa', '#7be08a', '#ffffff']; for (let i = 0; i < 80; i++) { const d0 = rnd(i) * 1.3, b = a - d0; if (b < 0) continue; const y = -40 + b * (430 + 260 * rnd(i + 7)); if (y > H + 40) continue; const x = W * rnd(i + 90) + 46 * Math.sin(b * 2.6 + i), z = 13 + 11 * rnd(i + 33); ctx.save(); ctx.translate(x, y); ctx.rotate(b * 3 * (rnd(i + 4) - 0.5) * 2 + i); ctx.scale(1, Math.cos(b * 7 + i)); ctx.fillStyle = C[i % 6]; ctx.fillRect(-z / 2, -z * 0.8, z, z * 1.6); ctx.restore(); } }
 function crownIcon(x, y, z, age, t) { if (age < 0) return; const k = back(age / 0.35, 2.4); ctx.save(); ctx.translate(x, y + 6 * Math.sin(t * 4)); ctx.rotate(0.06 * Math.sin(t * 3)); ctx.scale(k, k); ctx.font = `${z}px "Noto Color Emoji"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👑', 0, 0); ctx.restore(); }
 function comment(s, y, a, b, t, i) { if (t < a || t > b) return; ctx.save(); ctx.globalAlpha = Math.min(seg(t, a, a + 0.3), 1 - seg(t, b - 0.3, b)); ctx.font = `900 50px ${F}`; const x = [500, 90][i % 2] - (t - a) * 60; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(70,30,80,.95)'; ctx.lineWidth = 12; ctx.strokeText(s, x, y); ctx.fillStyle = ['#fff', '#ffe45c'][i % 2]; ctx.fillText(s, x, y); ctx.restore(); }
-OVER.dance = (t, d) => {
-  fade(t, -1, 4.15, a => { title('跨年全家舞', 540, 165, 138, a, t, -0.02); title('说好了 动作要整齐！', 540, 325, 92, a, t, 0.012); });
-  if (t < 2.6) fade(t, -1, 2.6, () => { tag([d.sonB[0], d.sonB[1]], '儿子', 1.05); tag([d.momB[0], d.momB[1]], '妈妈', 1.05); tag([d.dadB[0], d.dadB[1]], '爸爸', 1.05); });
-  say(t, '让一让～', 4.25, 5.35, 560, 330, 78, P); say(t, '妈？！', 5.05, 6.2, 215, 470, 76, I);
-  say(t, '你也让让～', 5.45, 6.35, 600, 330, 78, P); say(t, '哎哟！', 6.05, 7.0, 850, 470, 76, '#3d4a2a');
-  fade(t, 7.0, 10.45, a => { lines(['妈妈开始', '自由发挥了'], 540, 160, 132, a, t, YE, '#fff', -0.025); });
-  say(t, '说好的整齐呢……', 8.35, 10.3, 330, 1690, 66, I); comment('中间这位是谁请来的😂', 470, 8.9, 11.0, t, 0);
-  if (t >= 10.75 && t < 13.05) fade(t, 10.75, 13.05, a => { lines(['看我！'], 300, 190, 170, a, t, S_R, '#fff', -0.07); lines(['看我！'], 780, 340, 180, a - 0.75, t, S_R, '#fff', 0.05); });
-  say(t, '妈……挡镜头了', 12.05, 13.1, 370, 1700, 78, I);
-  say(t, '……挡着你们啦？', 13.3, 14.35, 540, 300, 78, P); say(t, '妈站后面就行', 14.5, 15.75, 540, 330, 76, P);
-  if (t >= 15.35) say(t, '妈，过来。', 15.75, 16.6, 270, 330, 84, I);
-  if (t >= 16.3) { fade(t, 16.45, 18.45, a => { lines(['妈妈让了我们一辈子'], 540, 1625, 98, a, t, S_R, '#fff', -0.01); lines(['今年 换她站C位'], 540, 1770, 116, a - 0.75, t, S_R, '#fff', 0.008); }); }
-  if (t >= 18.5) { lines(['新的一年 妈妈站C位'], 540, 1690, 112, t - 18.5, t, S_R, '#fff', -0.012); }
-  if (t > 16.95 && t < 18.4) hearts(t, [d.momTop[0], d.momTop[1] - 0.065], 5, 17.0, 18.4, 170, 0);
-  confetti(t, 17.05);
+OVER.dance = (t, d) => {   // 时间跟原片的动作走
+  fade(t, -1, 5.35, a => { title('跨年全家舞', 540, 165, 138, a, t, -0.02); title('说好了 动作要整齐！', 540, 325, 92, a, t, 0.012); });
+  if (t < 3.3) fade(t, -1, 3.3, () => { tag([d.sonB[0], d.sonB[1]], '儿子', 1.05); tag([d.momB[0], d.momB[1]], '妈妈', 1.05); tag([d.dadB[0], d.dadB[1]], '爸爸', 1.05); });
+  fade(t, 5.55, 10.5, a => { lines(['妈妈开始', '自由发挥了'], 540, 160, 132, a, t, YE, '#fff', -0.025); });
+  say(t, '说好的整齐呢……', 7.3, 10.2, 330, 1690, 66, I); comment('中间这位是谁请来的😂', 470, 8.4, 11.2, t, 0);
+  say(t, '妈，往边上点……', 10.9, 13.0, 330, 260, 70, I);
+  fade(t, 13.3, 15.75, a => { lines(['看我！'], 300, 190, 170, a, t, S_R, '#fff', -0.07); lines(['看我！'], 780, 340, 180, a - 0.75, t, S_R, '#fff', 0.05); });
+  fade(t, 15.95, 18.9, a => { lines(['这个C位'], 540, 160, 124, a, t, YE, '#fff', -0.02); lines(['妈妈站定了'], 540, 305, 132, a - 0.5, t, YE, '#fff', 0.01); });
+  say(t, '妈……挡镜头了', 17.2, 18.9, 330, 1740, 72, I);
+  if (t >= 19.0) { lines(['妈妈让了我们一辈子'], 540, 170, 100, t - 19.0, t, S_R, '#fff', -0.01); lines(['今年 换她站C位'], 540, 320, 122, t - 19.65, t, S_R, '#fff', 0.008); }
+  confetti(t, 19.7);
 };
 function tear(t, [x, y], a) { if (a <= 0) return; const p = clamp((t - 12.0) / 0.9), X = x * W - 118, Y = y * H + 40 + 95 * p * p; ctx.save(); ctx.globalAlpha = a; ctx.translate(X, Y); const g = ctx.createRadialGradient(-5, 2, 1, 0, 6, 24); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#cfeaff'); g.addColorStop(1, '#86c4ee'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(16, 0, 13, 12); ctx.arc(0, 12, 13, 0, Math.PI); ctx.quadraticCurveTo(-16, 0, 0, -24); ctx.fill(); ctx.restore(); }
 const win = (t, a, b, c, d) => seg(t, a, b) * (1 - seg(t, c, d));
