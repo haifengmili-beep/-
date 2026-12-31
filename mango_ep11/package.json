@@ -1,0 +1,6 @@
+{
+  "name": "mango-ep11",
+  "private": true,
+  "description": "猫咪芒果视频 第十一集 — three.js 3D 版",
+  "dependencies": { "three": "0.165.0" }
+}
