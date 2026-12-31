@@ -307,7 +307,7 @@ function setup(name, lt, dur, gt, B, K) {
     }
     case 'cover': case 'cover34': {
       const F = [{ x: 0.3, y: 0.4, c: 0, s: 1.35, age: 0.42 }, { x: 0.74, y: 0.3, c: 1, s: 1.3, age: 0.5 }, { x: 0.53, y: 0.62, c: 2, s: 0.85, age: 0.35 }], v = name === 'cover34'; night({ fw: F }); room.sofa.position.set(v ? -4.9 : 4.7, 0, -0.9); room.bed.visible = room.shelf.visible = room.plant.visible = false; room.lamp.visible = room.pics.visible = false; room.win.position.x = v ? 0 : 1.7; room.win.scale.setScalar(v ? 1.05 : 1.2);
-      place(dog, v ? 0.1 : 2.1, 0.9, v ? -0.1 : -0.3, v ? 1.75 : 1.85); dog.update(gt, { ...SCARED, lie: 1, pitch: -0.18, headYaw: -0.05, tilt: 0.05, look: -0.4 }); crouch(dog, 0.7); if (v) { cam0 = [0, 2.9, 11.4]; tgt0 = [0, 2.75, 0]; } else { cam0 = [0.3, 2.6, 8.6]; tgt0 = [0.3, 2.0, 0]; }
+      place(dog, v ? 0.1 : 2.1, 0.9, v ? -0.1 : -0.3, v ? 1.75 : 1.85); dog.update(gt, { ...SCARED, lie: 1, pitch: -0.18, headYaw: -0.05, tilt: 0.05, look: -0.4 }); crouch(dog, 0.7); if (v) { cam0 = [0.1, 2.0, 11.4]; tgt0 = [0.1, 1.85, 0]; } else { cam0 = [0.3, 2.6, 8.6]; tgt0 = [0.3, 2.0, 0]; }
       if (!v) L(() => { txt('狗狗为什么', 80, 330, 170, '#ffe14a', '#4d2238', 42, 'left'); txt('怕烟花？', 80, 540, 210, '#ffffff', '#e0447c', 48, 'left'); }); break;
     }
   }
@@ -334,7 +334,8 @@ window.renderAt = (gt) => {
 window.renderCover = (v34) => {
   const S = { name: v34 ? 'cover34' : 'cover', t0: 0, t1: 6, beats: [0], caps: [0] };
   if (!v34) { drawShot(0, 3.03, S); return out.toDataURL('image/jpeg', 0.96); }
-  const w = 1080, h = 1440; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; out.width = w; out.height = h; drawShot(0, 3.03, S);   // 3:4 封面: 标题整句居中, 主页裁切不会切字
-  txt('狗狗为什么', w / 2, 560, 170, '#ffe14a', '#4d2238', 42); txt('怕烟花？', w / 2, 770, 210, '#ffffff', '#e0447c', 48); return out.toDataURL('image/jpeg', 0.96);
+  const w = 1080, h = 1440; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; out.width = w; out.height = h; drawShot(0, 3.03, S);   // 3:4 封面: 标题和整张狗脸都在中间 605×806 (x 237–843, y 317–1123) 里, 主页裁切和 4:3 横版裁切都不会切到
+  const bold = (t, x, y, fs, c, o, lw) => { txt(t, x, y, fs, c, o, lw); txt(t, x, y, fs, c, c, 6); };
+  bold('狗狗为什么', w / 2, 392, 110, '#ffe14a', '#4d2238', 32); bold('怕烟花？', w / 2 + 14, 530, 138, '#ffffff', '#e0447c', 34); return out.toDataURL('image/jpeg', 0.96);
 };
 window.READY = true;
