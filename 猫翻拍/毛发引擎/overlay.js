@@ -91,34 +91,34 @@ OVER.security = (t, d) => {
   }
 };
 OVER.sea = (t, d) => {
-  if (t < 3.3) {
-    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('她嘴里没一句真话', 540, 286, 108, t + 1, t, 0.012);
+  if (t < 3) {
+    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('才发现 她老了', 540, 286, 112, t + 1, t, 0.012);
     tag([d.sonB[0], d.sonB[1] + 0.115], '儿子', 0.95); if (t < 1.3) tag([d.momTop[0], d.momTop[1] - 0.045], '妈妈', 0.95);
-    say(t, '妈，累不累？', 0.2, 1.32, 700, 436, 60, I); say(t, '不累！一点都不累！', 1.35, 3.3, 440, 1765, 78, P); drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7);
-  } else if (t < 7) {
-    say(t, '渴不渴？', 3.4, 4.1, 250, 330, 76, I); say(t, '不渴！', 4.12, 4.62, 215, 690, 84, P); say(t, '景区的太贵了！', 4.62, 5.4, 268, 690, 60, P);
-    if (t >= 5.62 && t < 6.62) lines(['吨', '吨', '吨'].slice(0, 1 + Math.floor((t - 5.62) / 0.26)), 130, 480, 112, t - 5.62, t, YE, '#fff', -0.05);
-    say(t, '……还行吧～', 6.55, 7, 250, 700, 72, P); if (t > 5.9) say(t, '呵。', 6.0, 7, 380, 330, 66, I);
-  } else if (t < 9.8) {
-    say(t, '上来，我背你。', 7.45, 8.35, 640, 330, 76, I); say(t, '不用！妈走得动！', 8.4, 9.8, 400, 330, 76, P);
-    if (t > 8.55) lines(['抖抖抖'], 262, 1800, 88, t - 8.55, t, YE, '#fff', -0.06);
+    say(t, '妈，累不累？', 0.2, 1.32, 700, 436, 60, I); say(t, '不累！一点都不累！', 1.35, 3, 440, 1765, 78, P); drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7);
+  } else if (t < 7.2) {   // 拧瓶盖: 不说话, 只看动作
+    if (t > 3.3 && t < 5.2) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.9);
+    if (t >= 5.88 && t < 6.6) lines(['啵！'], 225, 500, 180, t - 5.88, t, S_R, '#fff', -0.08);
+  } else if (t < 11) {
+    lines(['小时候 拧不开瓶盖'], 540, 170, 106, t - 7.3, t, S_R, '#fff', -0.01); lines(['就找妈妈'], 540, 320, 118, t - 8.75, t, S_R, '#fff', 0.008);
+    if (t >= 9.68 && t < 10.3) lines(['啵！'], 170, 560, 120, t - 9.68, t, YE, '#fff', -0.08);
+    if (t < 8.4) drops(t, [d.sonTop[0], d.sonTop[1] + 0.02], 1.4); hearts(t, [d.sonTop[0], d.sonTop[1]], 4, 10.3, 11, 80, 0);
   } else {
-    say(t, '妈重不重？', 10.1, 11.55, 340, 300, 78, P); say(t, '……不重。', 11.65, 12.75, 720, 300, 82, I);
-    if (t > 11.5 && t < 12.9) drops(t, [d.sonTop[0], d.sonTop[1] + 0.03], 1.6);
-    if (t >= 12.8) { lines(['妈妈说了一辈子反话'], 540, 150, 94, t - 12.8, t, S_R, '#fff', -0.01); lines(['今天 换我来说'], 540, 296, 112, t - 13.6, t, S_R, '#fff', 0.008); }
-    hearts(t, [d.momTop[0], d.momTop[1]], 5, 12.9, 15.1, 90, -40);
+    say(t, '你先喝～', 11.25, 12.25, 270, 700, 72, P);
+    if (t >= 12.3) lines(['现在 妈妈拧不开了'], 540, 128, 106, t - 12.3, t, S_R, '#fff', -0.01); if (t >= 13.15) lines(['换我来'], 540, 276, 130, t - 13.15, t, S_R, '#fff', 0.008);
+    hearts(t, [d.momTop[0], d.momTop[1]], 5, 12.8, 15.1, 90, -60);
   }
 };
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
 window.comp = async (movie, name, cover) => {
   const d = await (await fetch(`/c/${name}.json`)).json(), cat = await load(`/c/${name}.png`), pk = d.plate ?? d.set, pl = pk === d.set ? cache[pk] ??= await load(`/p/${pk}.png`) : await load(`/p/${pk}.png`), q = 1 / (d.zoom * d.pz * OV), w = pl.width * q, h = pl.height * q;
-  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : movie === 'sea' ? 'brightness(1.08) saturate(1.14)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
+  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : d.set === 'seapast' ? 'sepia(.42) brightness(1.14) saturate(1.1)' : movie === 'sea' ? 'brightness(1.08) saturate(1.14)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
   if (movie === 'rain') { ctx.filter = 'none'; rainy(d.rain, 1); }
   const fy = d.foot[1] * H; if (!['entrance', 'living', 'belt', 'xray'].includes(d.set) && movie !== 'sea') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); if (movie === 'rain') { const c2 = cache._r ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), x2 = c2.getContext('2d'); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-over'; x2.clearRect(0, 0, W, H); x2.setTransform(1, 0, 0, -1, 0, 2 * fy + 14); x2.drawImage(cat, 0, 0, W, H); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'destination-in'; const g = x2.createLinearGradient(0, fy, 0, fy + 420); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.16, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); x2.fillStyle = g; x2.fillRect(0, 0, W, H); ctx.filter = 'blur(6px)'; ctx.drawImage(c2, 0, 0); } else { ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); } ctx.restore(); }
-  ctx.filter = 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none'; if (movie === 'rain') { rainy(d.rain, 0); if (d.set === 'school') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.20)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
+  ctx.filter = d.set === 'seapast' ? 'sepia(.24) brightness(1.06) saturate(1.08)' : 'brightness(1.05) saturate(1.06)'; ctx.drawImage(cat, 0, 0, W, H); ctx.filter = 'none'; if (movie === 'rain') { rainy(d.rain, 0); if (d.set === 'school') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,110,.20)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
   const g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, H * 0.68); g.addColorStop(0, 'rgba(40,20,30,0)'); g.addColorStop(1, 'rgba(40,20,30,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (d.set === 'seapast' && !cover) { const g = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.30, W / 2, H * 0.52, H * 0.62); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(1, 'rgba(255,240,205,.78)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }   // 回忆: 边上泛白
   if (cover === 'rain') { { const o = Object.assign(document.createElement('canvas'), { width: ctx.canvas.width, height: ctx.canvas.height }), x = o.getContext('2d'); x.filter = 'blur(26px)'; x.drawImage(ctx.canvas, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, o.height * 0.235); g.addColorStop(0, '#000'); g.addColorStop(0.9, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, o.width, o.height); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(o, 0, 0); ctx.restore(); }   // 校牌虚掉, 让出标题
-    lines(['伞往你那边斜'], 540, 335, 152, 1, 0, S_R, '#fff', -0.02); } else if (cover === 'security') { title('第一次坐飞机', 540, 1225, 142, 1, 0, -0.02); title('儿子带我过安检', 540, 1375, 122, 1, 0, 0.012); } else if (cover === 'sea') { title('她嘴里没一句真话', 540, 1125, 124, 1, 0, -0.015); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
+    lines(['伞往你那边斜'], 540, 335, 152, 1, 0, S_R, '#fff', -0.02); } else if (cover === 'security') { title('第一次坐飞机', 540, 1225, 142, 1, 0, -0.02); title('儿子带我过安检', 540, 1375, 122, 1, 0, 0.012); } else if (cover === 'sea') { title('才发现 妈妈老了', 540, 1125, 130, 1, 0, -0.015); } else if (cover === 'phone') { lines(['儿子接电话'], 410, 392, 112, 1, 0, YE, '#fff', -0.02); lines(['妈妈假装看报纸'], 410, 512, 104, 1, 0, YE, '#fff', 0.015); } else if (cover === 'proud') { title('高傲的儿子', 400, 345, 128, 1, 0, -0.03); title('掉价的妈', 800, 500, 118, 1, 0, 0.02); } else if (cover) lines(['带儿子来', '是对的'], 285, 345, 122, 1, 0, OR, '#fff', -0.03); else OVER[movie](d.t, d);
   return cv.toDataURL('image/jpeg', 0.95);
 };
 document.fonts.load('900 50px Title', '喵').then(() => { window.READY = true; });

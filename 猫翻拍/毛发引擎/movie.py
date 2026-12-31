@@ -143,7 +143,7 @@ def props():
 def put(o, p, r=(0, 0, 0), s=1.): o.location = p; o.rotation_euler = r; o.scale = (s,) * 3
 _AP = ((1, .97, .95), .85, (1, .95, .88), 210, (1, .86, .70), 190)
 _SEA = ((.90, .96, 1), .86, (1, .95, .86), 225, (1, .92, .76), 210)
-LIGHT = dict(seawalk=_SEA, seadrink=_SEA, seasquat=_SEA, seadusk=((1, .84, .78), .74, (1, .86, .72), 190, (1, .62, .32), 330), security=_AP, belt=_AP, xray=_AP, street=((.86, .87, 1), .72, (1, .94, .88), 205, (1, .74, .46), 190), school=((1, .93, .84), .78, (1, .92, .80), 205, (1, .80, .54), 170), living=((1, .95, .88), .72, (1, .93, .82), 215, (1, .90, .74), 150), airport=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), walk=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), aisle=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), checkout=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), entrance=((.98, .97, 1), .95, (1, .95, .88), 210, (1, .92, .82), 130))
+LIGHT = dict(seawalk=_SEA, seadrink=_SEA, seapast=((1, .93, .82), .86, (1, .92, .78), 225, (1, .84, .60), 230), seadusk=((1, .84, .78), .74, (1, .86, .72), 190, (1, .62, .32), 330), security=_AP, belt=_AP, xray=_AP, street=((.86, .87, 1), .72, (1, .94, .88), 205, (1, .74, .46), 190), school=((1, .93, .84), .78, (1, .92, .80), 205, (1, .80, .54), 170), living=((1, .95, .88), .72, (1, .93, .82), 215, (1, .90, .74), 150), airport=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), walk=((1, .97, .95), .85, (1, .95, .88), 210, (.80, .90, 1), 170), aisle=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), checkout=((1, .97, .93), .95, (1, .96, .90), 190, (1, .93, .84), 120), entrance=((.98, .97, 1), .95, (1, .95, .88), 210, (1, .92, .82), 130))
 def main():
     name, mode = sys.argv[1:3]; fn, dur, side = MOV[name]; out = sys.argv[-1]; os.makedirs(out, exist_ok=True); W, H, spp = int(os.environ.get('RW', 720)), int(os.environ.get('RH', 1280)), int(os.environ.get('SPP', 14))
     if mode == 'frames': k, n = int(sys.argv[3]), int(sys.argv[4]); ts = [(i, i / FPS) for i in range(k, round(dur * FPS), n)]
@@ -162,10 +162,11 @@ def main():
         f = f'{out}/c_{i:05d}.png' if mode == 'frames' else f'{out}/c_{i}.png'
         if os.path.exists(f) and os.path.exists(f[:-3] + 'json'): continue
         st, S, M, C, P = fn(t); wc, we, kc, ke, rc, re = LIGHT[st]; b = bpy.context.scene.world.node_tree.nodes['Background']; b.inputs[0].default_value = (*wc, 1); b.inputs[1].default_value = we; key.data.color = kc; key.data.energy = ke * 1.18; rim.data.color = rim2.data.color = rc; rim.data.energy = re; rim2.data.energy = re * .7
-        yo = S['pos'][1] if st in ('walk', 'seawalk', 'seadusk') else 0
+        yo = S['pos'][1] if st in ('walk', 'seawalk') else 0
         for o, y0 in LY: o.location.y = y0 + yo   # 灯跟着走
         if name == 'phone': Q.place(son, S, P); Q.blanket(S, M)
         if name == 'rain': son, mom = Q.cats(st, cur)
+        if name == 'sea': son, mom = Q.cast(st)
         son.pose(**S); mom.pose(**M); fs, fm = son.sdf, mom.sdf; keep = ('eye', 'gl', 'nos', 'mo', 'tg'); mom.push(fs, .74, keep=keep); son.push(fm, .30, keep=keep); son.commit(); mom.commit()
         for g in G.values(): put(g, (0, 0, -50))
         w3 = lambda c, p: c.world(np.array([p], 'f8'))[0]
