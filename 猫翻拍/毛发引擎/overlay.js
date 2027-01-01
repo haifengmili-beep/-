@@ -90,29 +90,24 @@ OVER.security = (t, d) => {
     hearts(e, [d.momTop[0], d.momTop[1]], 5, 17.8, 21, 90, -40);
   }
 };
-// 中间三段 (拧瓶盖/风扇/拍照): 时间比最早那版晚 10 帧
-function mid(t, d) {
-  const cap = (s, a, x = 540, y = 190, z = 128) => lines([s], x, y, z, t - a, t, S_R, '#fff', -0.012);
-  if (t < 5.3) {
+OVER.sea = (T, d) => {   // t = "老时间" (见 sea_time.py), d.sh = 第几段
+  const t = d.ot, cap = (s, a, x = 540, y = 190, z = 128) => lines([s], x, y, z, t - a, t, S_R, '#fff', -0.012);
+  if (d.sh === 0) {
+    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('就像带个小孩', 540, 286, 118, t + 1, t, 0.012);
+    if (t < 2.2) tag([d.momTop[0], d.momTop[1] - 0.045], '妈妈', 0.95); if (t < 3.0) drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7);
+    say(t, '累不累？', 1.1, 2.6, 250, 560, 84, I); cap('包 我来背', 3.6, 540, 1785, 116); say(t, '不累！', 5.35, 6.6, 215, d.momTop[1] * H - 105, 80, P);
+  } else if (d.sh === 1) {
     cap('瓶盖 我来拧', 3.8, 540, 175, 118); if (t < 3.95) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.9);
-    if (t >= 4.63 && t < 5.3) lines(['啵！'], 205, 560, 170, t - 4.63, t, YE, '#fff', -0.08);
-  } else if (t < 6.8) {
+    if (t >= 4.63 && t < 5.25) lines(['啵！'], 205, 560, 170, t - 4.63, t, YE, '#fff', -0.08);
+  } else if (d.sh === 2) {
     const u = t - 5.3; cap('风扇 我来举', 5.55);
     if (u < 0.45) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.7); else drops(t, [d.sonTop[0], d.sonTop[1] + 0.03], 1.5);
     if (u > 0.4) { ctx.save(); ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const p = (t * 1.9 + i * 0.2) % 1, x = d.momTop[0] * W + 235 - 190 * p, y = d.momTop[1] * H + 130 + i * 44; ctx.strokeStyle = `rgba(255,255,255,${0.95 * Math.sin(Math.PI * p)})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - 30, y - 16, x - 55, y + 16, x - 90, y - 4); ctx.stroke(); } ctx.restore(); }
-  } else if (t < 8.3) {
+  } else if (d.sh === 3) {
     const u = t - 6.8; cap('照片 我来拍', 7.0);
     const x0 = d.momTop[0] * W - 235, x1 = d.momTop[0] * W + 235, y0 = d.momTop[1] * H - 120, y1 = y0 + 960, L = 80; ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(30,40,80,.5)'; ctx.shadowBlur = 8; for (const [x, y, a, b] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x + a * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b * L); ctx.stroke(); } ctx.restore();
     for (const f of [0.62, 1.24]) if (u >= f && u < f + 0.55) { if (u < f + 0.14) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - (u - f) / 0.14)})`; ctx.fillRect(0, 0, W, H); } lines(['咔嚓！'], 235, 1740, 104, u - f, t, YE, '#fff', -0.07); }
-  }
-}
-OVER.sea = (t, d) => {
-  const cap = (s, a, x = 540, y = 190, z = 128) => lines([s], x, y, z, t - a, t, S_R, '#fff', -0.012);
-  if (t < 2.85) {
-    title('带妈妈去旅游', 540, 140, 122, t + 1, t, -0.02); title('就像带个小孩', 540, 286, 118, t + 1, t, 0.012);
-    say(t, '累不累？', 0.12, 1.0, 730, 436, 60, I); if (t < 0.95) tag([d.momTop[0], d.momTop[1] - 0.045], '妈妈', 0.95); say(t, '不累！', 1.8, 2.85, 215, d.momTop[1] * H - 105, 72, P);
-    if (t < 1.05) drops(t, [d.momTop[0], d.momTop[1] + 0.02], 1.7); cap('包 我来背', 1.2, 540, 1755, 120);
-  } else if (t < 8.3 + 10 / 24) { mid(t - 10 / 24, d); } else if (t < 13) {
+  } else if (d.sh === 4) {
     const u = t - 8.3; say(t, '妈？！', 8.48, 9.1, 800, 330, 92, I); say(t, '妈——？', 9.88, 10.38, 760, 330, 92, I); cap('人多 我来捞', 11.62, 540, 175, 124);
     if (u >= 2.16 && u < 2.75) lines(['！'], d.sonTop[0] * W + 10, d.sonTop[1] * H - 95, 170, u - 2.16, t, YE, '#fff', 0.08);
   }
@@ -120,8 +115,8 @@ OVER.sea = (t, d) => {
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
 // 路人猫: 跟背景用同一个取景窗口, 每只绕着脚底轻轻晃、一颠一颠
 async function crowd(d, pl, w, h, L) {
-  for (const n of L.split(' ')) { const im = cache['cw' + n] ??= await load(`/p/cw_${n}.png`), f = cache['cj' + n] ??= await (await fetch(`/p/cw_${n}.json`)).json(), r = +n[1], front = n[0] === 'f', a = d.t * (3.1 + r * 0.43) + r * 2.1, k = W / w, x0 = pl.width * (0.5 + d.cx * H / W / OV) - w / 2, y0 = pl.height * (0.5 - d.cy / OV) - h / 2;
-    const u = front ? Math.min(1, Math.max(0, (d.t - 11.54 - r * 0.02) / 0.34)) : 0, e = u * u * (3 - 2 * u), dx = -[0.14, 0.19][r] * e * pl.width, lean = -0.12 * Math.sin(Math.PI * u);   // 儿子往外拽时前排被挤开
+  for (const n of L.split(' ')) { const im = cache['cw' + n] ??= await load(`/p/cw_${n}.png`), f = cache['cj' + n] ??= await (await fetch(`/p/cw_${n}.json`)).json(), r = +n[1], front = n[0] === 'f', a = d.ot * (3.1 + r * 0.43) + r * 2.1, k = W / w, x0 = pl.width * (0.5 + d.cx * H / W / OV) - w / 2, y0 = pl.height * (0.5 - d.cy / OV) - h / 2;
+    const u = front ? Math.min(1, Math.max(0, (d.ot - 11.54 - r * 0.02) / 0.34)) : 0, e = u * u * (3 - 2 * u), dx = -[0.14, 0.19][r] * e * pl.width, lean = -0.12 * Math.sin(Math.PI * u);   // 儿子往外拽时前排被挤开
     ctx.save(); ctx.filter = `brightness(1.05) saturate(1.06) blur(${front ? 1.2 : r > 4 ? 3.5 : 1.6}px)`; ctx.scale(k, k); ctx.translate(-x0 + f[0] * pl.width + (front ? dx : 0), -y0 + f[1] * pl.height); ctx.rotate(0.016 * Math.sin(a) + lean); ctx.scale(1, 1 + 0.008 * Math.sin(a * 2)); ctx.drawImage(im, -f[0] * pl.width, -f[1] * pl.height, pl.width, pl.height); ctx.restore(); }
 }
 window.comp = async (movie, name, cover) => {

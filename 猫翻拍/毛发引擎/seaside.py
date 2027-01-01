@@ -5,8 +5,7 @@ import sets, security, furcat
 cap = furcat.cap
 from sets import box, lathe, quad, signimg, tile, tmat, R
 from phone import rbox, solid
-SH = 10 / 24   # 第一段比原来长 10 帧以上, 中间三段整体往后挪
-CUTS = ((0, 0.), (2.85, 4.10 - SH), (5.3 + SH, 0.), (6.8 + SH, 0.), (8.3 + SH, SH), (13.0, 0.))   # 每段 (成片里的起点, 内部时间的起点)
+import sea_time
 MS, RZ = .84, .88      # 妈妈整体缩小; 儿子胳膊自然垂下时手的高度
 def restyle():
     """用户 2026-12-31: 儿子高一点、帅一点, 妈妈小一点"""
@@ -16,7 +15,8 @@ def restyle():
     furcat.JK.update(hood=True, casual=True, body=(.90, .93, .95), rib=(.06, .30, .56), line=(.96, .45, .36))   # 现在穿母子帽衫 (hood); hood=False 就是花衬衫 + 条纹 T 恤
 def ml_(w, pos, yaw=0, lean=0): return tuple(A(*locp(w, pos, yaw, lean)) / MS)   # 世界坐标 -> 缩小版妈妈的手
 def sea(t):
-    k = max(i for i, (a, _) in enumerate(CUTS) if t >= a - 1e-6); return (walkA, bottleB, fanF, photoG, crowdC, handD)[k](t - CUTS[k][0] + CUTS[k][1])
+    k, u = sea_time.TL[min(len(sea_time.TL) - 1, int(round(t * 24)))]; return (walkA, bottleB, fanF, photoG, crowdC, handD)[k](u / 24)
+def clock(t): k, u = sea_time.TL[min(len(sea_time.TL) - 1, int(round(t * 24)))]; return k, (u + sea_time.OFF[k]) / 24   # (第几段, 老时间)
 def fanF(t):
     """妈妈热得直喘, 儿子举着小风扇给她吹, 自己满头汗"""
     on = seg(t, .15, .45); q = sin(t * 5); mp, sp = (-.27, -.03, 0), (.32, -.06, 0); fan = A(.115, -.40, 1.04 + .008 * sin(t * 6)); w0 = A(.38, -.46, .96); f = A(*mixp(w0, fan, on)); sl = -.05 * on; pant = abs(sin(t * 9)) * (1 - on)
@@ -33,20 +33,21 @@ def photoG(t):
     ph = A(-.02, -.43, 1.235); s = dict(t=t, pos=sp, yaw=yw, lean=0, squash=.03 + .02 * win(t, .2, .4, .8, .95), hands=[(ph[0] - .125, ph[1] + .02, ph[2] - .02), (ph[0] + .125, ph[1] + .02, ph[2] - .02)], smile=lerp(-.6, .5, seg(t, .9, 1.3)), lid=(.46, -.45), look=(-.45, -.35), hy=.06, hp=.10)
     return 'seaphoto', s, m, dict(zoom=1.07 + .03 * t, cx=.024, cy=.008, pz=1.), dict(phone=(ph, yw), pack=1, case=(.60, .42), hang=1)
 def walkA(t):
-    """0-2.85 沉甸甸的双肩包压在妈妈背上, 走得直喘 -> 儿子看她累, 拎起包从她头顶甩到自己背上 -> 妈妈一身轻, 嘴上说不累"""
-    V, LS, LM = .52, .33, .22; d = V * t; Y = 1.60 - d; bs, ss = bobs(d, LS, .015); bm, sm = bobs(d * .97 + .05, LM, .018); off = seg(t, .98, 1.12); hv = 1 - off; pant = abs(sin(t * 8)) * hv; yes = win(t, 1.75, 1.95, 3, 3.1)
-    mp = A(-.37, Y + .10, bm - .01 - .012 * hv + .07 * win(t, 1.06, 1.16, 1.2, 1.32)); my = lerp(.60, .05, seg(t, 1.0, 1.5)); mln = (.045 + .03 * hv) * sm; a = win(t, .12, .28, .70, .85)
-    m = dict(t=t, pos=tuple(mp), yaw=my, lean=mln, feet=gait(d * .97 + .05, LM, .05), twist=(0, -.10 * hv), hoff=(0, -.05 * hv, -.045 * hv - .035 * pant), smile=lerp(-.6, 1, off), mouth=lerp(.35 + .3 * pant, max(.5 * win(t, 1.05, 1.15, 1.4, 1.6), .85 * talk(t) * yes), off), lid=mixp((.42 + .1 * pant, -.40), (.98, -.78), off), look=(.55 * off, .75 * win(t, 1.1, 1.2, 1.6, 1.75) + .5 * yes - .35 * hv), hy=lerp(-.22, .26, off), hp=lerp(.20, -.14, off), ht=.05 * sm, noblink=True,
-             hands=[mixp((-.13, -.27, .56), mixp((-.29, -.16 - .05 * sm, .40), (-.10, -.36, .66 + .02 * sin(t * 16)), yes), off), mixp((.13, -.27, .56), (.28, -.16 + .05 * sm, .40), off)])   # 累的时候两手揪着背带
-    sl = .010 * ss - .13 * win(t, .62, .88, .98, 1.2) + .05 * win(t, 1.2, 1.32, 1.5, 1.7); land = win(t, 1.52, 1.60, 1.64, 1.85); sp = A(.30, Y, bs)
-    # 包: 提手的位置 妈妈背后 -> 头顶 -> 儿子肩后; 手一直拎着提手, 甩上肩以后拽一下背带再放下
-    k1, k2 = seg(t, .94, 1.28), seg(t, 1.30, 1.62); SC = lerp(1.6, 1., max(.35 * k1, k2)); Rm = rot(my, 0, 0) @ rot(0, 0, mln); g0 = mp + Rm @ (A(0, .29, .21) * MS) + Rm @ A(0, 0, .425 * SC) - A(0, 0, .01 * abs(sin(t * 8))); g1 = A(-.24, Y + .16, 1.56); g2 = sp + rot(0, 0, sl) @ A(0, .265, 1.205); g = A(*mixp(mixp(g0, g1, k1), g2, k2)) + A(0, 0, .05) * sin(pi * k2)
-    hold, tug = win(t, .66, .90, 1.44, 1.56), win(t, 1.46, 1.62, 1.86, 2.15); hnd = mixp(mixp((-.31, -.13 + .03 * ss, .90), (-.17, -.24, 1.10 - .03 * land), tug), locp(g + A(.02, -.02, .03), sp, 0, sl), hold); b = win(t, 1.8, 1.95, 2.2, 2.3)
-    s = dict(t=t, pos=tuple(sp - A(0, 0, .0)), lean=sl, squash=.035 * land, feet=gait(d, LS, .08), smile=-1, lid=(.40, -.5), look=(-.85 * max(a, b, seg(t, .6, .8) * (1 - seg(t, 1.3, 1.5))), -.4 * max(a, b)), hy=-.24 * max(a, b, win(t, .6, .8, 1.4, 1.6)), mouth=.5 * a * talk(t), hands=[hnd, (.43, .08, .91)], noblink=t < 1.9); rollup(s, t, 2.25, 2.65, 4, 4.1, -1)
-    P = dict(case=(.75, Y + .12), hang=1)
-    if t >= 1.60: P['pack'] = 1
-    else: P['mpack'] = (g, SC, lerp(lerp(.60 + pi, 2 * pi - .30, k1), pi, k2), lerp(mln, 0, k1) + .22 * sin(pi * k1) - .30 * sin(pi * k2), t < .98)
-    return 'seawalk', s, m, dict(zoom=1.04 + .012 * t, cx=0, cy=0, pz=1.), P
+    """0-6.5 沉甸甸的双肩包压在妈妈背上, 走不动停下来喘 -> 儿子也停下, 问累不累 -> 慢慢把包从她背上拎起来 (举在两人中间看得清清楚楚) -> 侧过身背到自己背上 -> 转回来, 妈妈一身轻, 嘴上说不累"""
+    LS, LM = .33, .22; d, am = run(t, .52, .75, .65); Y = .84 - d; bs, ss = bobs(d, LS, .015 * am); bm, sm = bobs(d * .97 + .05, LM, .018 * am); ss *= am; sm *= am
+    off = seg(t, 2.95, 3.25); hv = 1 - off; pant = abs(sin(t * 5.5)) * hv; yes = win(t, 5.3, 5.55, 9, 9.1); up_ = win(t, 3.1, 3.5, 4.5, 5.0)
+    mp = A(-.37, Y + .10, max(0, bm - .018 * am) + .06 * win(t, 3.30, 3.42, 3.46, 3.60) + .05 * win(t, 5.30, 5.42, 5.46, 5.60)); my = lerp(.60, .10, seg(t, 3.0, 3.8)); mln = (.045 + .03 * hv) * sm; a = win(t, 1.05, 1.35, 2.3, 2.6)
+    m = dict(t=t, pos=tuple(mp), yaw=my, lean=mln, feet=gait(d * .97 + .05, LM, .05, am), twist=(0, -.10 * hv), hoff=(0, -.05 * hv, -.045 * hv - .035 * pant), smile=lerp(-.6, 1, off), mouth=lerp(.35 + .3 * pant, max(.5 * win(t, 3.3, 3.45, 4.0, 4.3), .85 * talk(t) * yes * (t < 6.1), .3 * yes), off), lid=mixp((.42 + .1 * pant, -.40), (.98, -.78), off), look=(.55 * off, .75 * up_ + .5 * yes - .35 * hv), hy=lerp(-.22, .30, off), hp=lerp(.20, -.10 - .08 * up_, off), ht=.05 * sm + .04 * sin(t * 2.3) * off, noblink=t < 3.6,
+             hands=[mixp((-.13, -.27, .56), mixp((-.29, -.16 - .05 * sm, .40), (-.10, -.36, .66 + .02 * sin(t * 13)), yes), off), mixp((.13, -.27, .56), (.28, -.16 + .05 * sm, .40), off)])   # 累的时候两手揪着背带
+    yw = .95 * win(t, 3.85, 4.40, 5.00, 5.45); sl = .010 * ss - .13 * win(t, 2.15, 2.60, 2.9, 3.35) + .04 * win(t, 3.2, 3.5, 3.9, 4.3); land = win(t, 4.42, 4.52, 4.56, 4.85) + .5 * win(t, 4.85, 4.92, 4.95, 5.1); sp = A(.30, Y, bs)
+    # 包: 提手的位置 妈妈背后 -> 举高 (停一下) -> 儿子背后; 两手揪背带颠一颠, 再转回来
+    k1, k2 = seg(t, 2.75, 3.45), seg(t, 3.80, 4.45); SC = lerp(1.6, 1.15, max(.35 * k1, k2)); Rm = rot(my, 0, 0) @ rot(0, 0, mln); g0 = mp + Rm @ (A(0, .29, .21) * MS) + Rm @ A(0, 0, .425 * SC) - A(0, 0, .01 * abs(sin(t * 5.5))); g1 = A(-.24, Y + .10, 1.58 + .012 * sin(t * 7) * k1); g2 = sp + rot(yw, 0, 0) @ rot(0, 0, sl) @ A(0, .275, .78 + .425 * 1.15); g = A(*mixp(mixp(g0, g1, k1), g2, k2)) + A(0, 0, .05) * sin(pi * k2)
+    hold, tug = win(t, 2.2, 2.65, 4.0, 4.3), win(t, 4.1, 4.45, 5.0, 5.35); str_ = lambda q: (q * .15, -.25, 1.08 - .035 * land); hnd = mixp(mixp((-.31, -.13 + .03 * ss, .90), str_(-1), tug), locp(g + A(.02, -.02, .03), sp, yw, sl), hold); b = win(t, 5.25, 5.45, 5.75, 5.9); lk = max(a, b, seg(t, 2.1, 2.3) * (1 - seg(t, 3.7, 3.9)))
+    s = dict(t=t, pos=tuple(sp), yaw=yw, lean=sl, squash=.035 * land, feet=gait(d, LS, .08, am), smile=-1, lid=(.40, -.5), look=(-.85 * lk, -.4 * max(a, b)), hy=-.24 * lk - .35 * yw, mouth=.5 * a * talk(t), hands=[hnd, mixp((.43, .08, .91), str_(1), win(t, 3.95, 4.4, 4.95, 5.4))], noblink=t < 1.0); rollup(s, t, 5.85, 6.25, 9, 9.1, -1)
+    P = dict(case=(.75, Y + .12), hang=1, psc=lerp(1.15, 1., seg(t, 5.0, 5.4)))
+    if t >= 4.42: P['pack'] = 1
+    else: P['mpack'] = (g, SC, lerp(lerp(.60 + pi, 2 * pi - .30, k1), pi + .95, k2), lerp(mln, 0, k1) + .16 * sin(pi * k1) - .22 * sin(pi * k2), t < 2.85)
+    return 'seawalk', s, m, dict(zoom=1.05 + .006 * t, cx=0, cy=0, pz=1.), P
 def bottleB(t):
     """3-7.4 妈妈怎么拧都拧不开, 嘴上说不用帮 -> 儿子拿过来, 啵一下就开了 -> "那是妈先拧松的!" """
     a = 1 - seg(t, 3.95, 4.2); hv = abs(sin((t - 3.0) * pi / .48)) ** .7; ef = seg(t, 3.0, 3.1) * (1 - seg(t, 5.05, 5.2)); e2 = seg(t, 4.0, 4.25) * (1 - seg(t, 5.0, 5.2)); sh = sin(t * 52) * ef * (.35 + .65 * hv); tw = sin((t - 3.0) * pi / .48) * ef; gv = seg(t, 5.05, 5.3); bk = seg(t, 6.1, 6.40); wow = win(t, 5.88, 5.96, 6.3, 6.5);
@@ -130,6 +131,7 @@ class Props(security.Props):
         if 'hang' in P:   # 妈妈的小挎包挂在箱子拉杆上
             h = A(P['case'][0], P['case'][1] + .05, .925); sw = .02 * sin(t * 2); b = h + A(sw, -.20, -.33); s.show('bag', Tr(b, rot(0, 0, sw))); r0, r1 = b + A(-.094, 0, .112), b + A(.094, 0, .112); top = h + A(0, -.01, .015); c = security.spline([r0, mixp(r0, top, .55), top, mixp(r1, top, .55), r1], 60); s.lps.set(security.ribbon(c, np.tile(A(0, -1., .1), (60, 1)), .016, .006))
         on = 'mpack' in P and P['mpack'][4]; [m_.set(mom.world(mom.body(v)) if on else v + A(0, 0, -50)) for v, m_ in s.pm]   # 双肩包在妈妈背上: 背带 + 大包
+        if 'psc' in P and 'pack' in P: r = rot(S.get('yaw', 0)) @ rot(0, 0, S.get('lean', 0)); s.show('packg', Tr(son.world(son.body(np.array([[0, .275, .78]])))[0], r @ rot(pi) * P['psc']))   # 刚背上时大一点, 看得清
         if 'mpack' in P: g, k_, yw_, ti, _ = P['mpack']; r = rot(yw_) @ rot(0, 0, 0); r = rot(0, 0, ti) @ r; s.show('packg', Tr(g - r @ A(0, 0, .425 * k_), r * k_))
 # ---------------------------------------------------------------- 海边栈道
 def skyimg(dusk):
