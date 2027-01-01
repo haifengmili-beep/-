@@ -1,0 +1,241 @@
+{
+ "cps": 6.3,
+ "pause": 0.3,
+ "tail": 1.4,
+ "beats": [
+  {
+   "shot": "boop",
+   "zh": "你正躺着*刷手机*",
+   "en": "You're lying there on your phone",
+   "hold": 0.5
+  },
+  {
+   "shot": "boop",
+   "zh": "一个*又冰又湿*的东西|“啵”地贴上你的脸",
+   "en": "Something cold and wet|goes boop on your face",
+   "hold": 0.7
+  },
+  {
+   "shot": "boop",
+   "zh": "是*狗鼻子*！|它为什么*总是湿的*？",
+   "en": "It's a dog's nose!|Why is it always wet?",
+   "hold": 0.7
+  },
+  {
+   "shot": "gland",
+   "zh": "狗鼻子里有*腺体*|会一直分泌|一层*很薄的液体*",
+   "en": "There are glands inside|that keep making|a very thin liquid",
+   "hold": 0.5
+  },
+  {
+   "shot": "gland",
+   "zh": "鼻尖就总是*湿湿的*",
+   "en": "so the tip stays moist",
+   "hold": 0.6
+  },
+  {
+   "shot": "lick",
+   "zh": "它还会时不时|*舔一下鼻子*",
+   "en": "Every now and then|it licks its nose",
+   "hold": 0.3
+  },
+  {
+   "shot": "lick",
+   "zh": "补点水|顺便*把灰擦掉*",
+   "en": "to add moisture|and wipe off dust",
+   "hold": 0.6
+  },
+  {
+   "shot": "stick",
+   "zh": "*很多兽医认为*|湿鼻子更好闻味道",
+   "en": "Many vets believe|a wet nose smells better",
+   "hold": 0.4
+  },
+  {
+   "shot": "stick",
+   "zh": "就像湿抹布|比干抹布*更粘灰*",
+   "en": "Just as a damp cloth|picks up more dust",
+   "hold": 0.6
+  },
+  {
+   "shot": "stick",
+   "zh": "湿鼻尖更容易*粘住*|空气里的*气味分子*",
+   "en": "a wet nose tip catches|more scent molecules",
+   "hold": 0.6
+  },
+  {
+   "shot": "vno",
+   "zh": "舔鼻子时|粘住的气味|还会被*送进嘴里*",
+   "en": "When it licks its nose|the trapped scent|goes into its mouth",
+   "hold": 0.3
+  },
+  {
+   "shot": "vno",
+   "zh": "上颚有个地方叫*犁鼻器*|能帮它再“*读*”一遍",
+   "en": "An organ in the palate|“reads” the scent again",
+   "hold": 0.8
+  },
+  {
+   "shot": "heat",
+   "zh": "天热时|鼻子上的*水分蒸发*|也能帮它*散一点热*",
+   "en": "On hot days|water evaporating off the nose|helps it cool a little",
+   "hold": 0.3
+  },
+  {
+   "shot": "heat",
+   "zh": "不过狗降温|主要还是*靠喘气*",
+   "en": "But dogs cool down|mainly by panting",
+   "hold": 0.7
+  },
+  {
+   "shot": "lab",
+   "zh": "2020年|还有个*有趣的研究*",
+   "en": "In 2020|there was a fun study",
+   "hold": 0.3
+  },
+  {
+   "shot": "lab",
+   "zh": "*三只狗*|在*1.6米*外",
+   "en": "Three dogs|from 1.6 metres away",
+   "hold": 0.4
+  },
+  {
+   "shot": "lab",
+   "zh": "从两块板子里|找出*微微发热*的那一块",
+   "en": "had to pick, out of two panels|the slightly warm one",
+   "hold": 0.9
+  },
+  {
+   "shot": "score",
+   "zh": "选对的次数|明显*比瞎猜多*",
+   "en": "They were right|clearly more often than chance",
+   "hold": 0.9
+  },
+  {
+   "shot": "tip",
+   "zh": "研究人员*推测*|冰凉的鼻尖|可能*对热特别敏感*",
+   "en": "The researchers suspect|the cold nose tip|may be very heat-sensitive",
+   "hold": 0.3
+  },
+  {
+   "shot": "tip",
+   "zh": "不过|这还需要*更多研究*",
+   "en": "But this still needs|more research",
+   "hold": 0.5
+  },
+  {
+   "shot": "wake",
+   "zh": "那鼻子干了|就是*生病了*吗？",
+   "en": "So is a dry nose|a sign of illness?",
+   "hold": 0.6
+  },
+  {
+   "shot": "wake",
+   "zh": "*不一定*！",
+   "en": "Not necessarily!",
+   "hold": 0.8
+  },
+  {
+   "shot": "wake",
+   "zh": "狗睡觉时不舔鼻子|刚睡醒*鼻子干很正常*",
+   "en": "Dogs don't lick while asleep|so waking up dry is normal",
+   "hold": 0.4
+  },
+  {
+   "shot": "wake",
+   "zh": "醒来*十来分钟*|就又湿了",
+   "en": "About ten minutes later|it's moist again",
+   "hold": 0.9
+  },
+  {
+   "shot": "sun",
+   "zh": "*晒太阳*",
+   "en": "Sunbathing",
+   "hold": 0.9
+  },
+  {
+   "shot": "wind",
+   "zh": "*吹了风*",
+   "en": "wind",
+   "hold": 0.9
+  },
+  {
+   "shot": "heater",
+   "zh": "趴在*暖气边*",
+   "en": "lying by a heater",
+   "hold": 0.7
+  },
+  {
+   "shot": "old",
+   "zh": "*年纪大了*",
+   "en": "getting old",
+   "hold": 0.8
+  },
+  {
+   "shot": "flat",
+   "zh": "或者*短鼻子*舔不到",
+   "en": "or a short nose it can't reach",
+   "hold": 0.5
+  },
+  {
+   "shot": "flat",
+   "zh": "鼻子都可能*偏干*",
+   "en": "can all make a nose drier",
+   "hold": 0.6
+  },
+  {
+   "shot": "touch",
+   "zh": "反过来|*生病的狗*|鼻子也可能是湿的",
+   "en": "On the other hand|a sick dog's nose|can be wet too",
+   "hold": 0.3
+  },
+  {
+   "shot": "touch",
+   "zh": "所以*别光摸鼻子*",
+   "en": "so don't judge by nose alone",
+   "hold": 0.7
+  },
+  {
+   "shot": "vet",
+   "zh": "要留意的是|鼻子*干裂、结痂*|*破皮出血*",
+   "en": "Watch out for|cracks, crusts|or bleeding on the nose",
+   "hold": 0.4
+  },
+  {
+   "shot": "vet",
+   "zh": "鼻涕*变黄、变绿*|*变稠*或者*带血*",
+   "en": "snot that turns yellow or green|thick or bloody",
+   "hold": 0.4
+  },
+  {
+   "shot": "vet",
+   "zh": "或者鼻子干|还*没精神、不吃饭*|吐、拉肚子",
+   "en": "or a dry nose plus|low energy, no appetite|vomiting or diarrhoea",
+   "hold": 0.4
+  },
+  {
+   "shot": "vet",
+   "zh": "遇到这些|*尽快联系兽医*",
+   "en": "If you see these|call your vet soon",
+   "hold": 0.9
+  },
+  {
+   "shot": "end",
+   "zh": "记住|鼻子湿|是它在*认真工作*",
+   "en": "Remember|a wet nose|is hard at work",
+   "hold": 0.5
+  },
+  {
+   "shot": "end",
+   "zh": "鼻子干|先看*精神*好不好",
+   "en": "Dry nose?|Check its energy first",
+   "hold": 0.6
+  },
+  {
+   "shot": "end",
+   "zh": "关注我|*一起读懂狗狗*",
+   "en": "Follow me|to understand dogs together",
+   "hold": 1.0
+  }
+ ]
+}
