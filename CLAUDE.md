@@ -5,6 +5,15 @@
 旧的 2D 方块版仅作参考：`tail_voxel/render.py`、`whisker_voxel/render.py`、`holding_voxel/render.py`；
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
+## 狗狗科普视频（以后默认，与下面的猫视频规则冲突时以这里为准）
+- 参考实现：`dog_nose_3d/`（竖屏 1080×1920，最新；更早的 `dog_bury_3d/` 在分支 `claude/jolly-franklin-ko88xy`）。新视频复制整个文件夹，改 `script.json`（字幕稿）和 `web/scene.js`（分镜）。
+- 横屏 1920×1080 的参考实现：`dog_bite_3d/`（在分支 `claude/wizardly-wright-pwjvj4`；脚本写明横屏时复制这个；`./sheet.sh 输出.jpg 秒 秒 …` 并行出预览拼图）。
+- **狗一律用方块狗**（`web/blockdog.js`，和《狗狗会吃醋吗？》同一只：橘色柴犬、红项圈金铃铛），越萌越好。
+- **主人一律用《愧疚脸》那个**（`web/people.js`）：圆脸毛绒双马尾女生，紫色星星卫衣、米色短裤。
+- 不配旁白、不加音效，只有配乐 + 大字幕（中文 + 小英文）；不要弹幕和 HUD。
+- 第 0 帧就是清晰的满色画面，不要白色标题卡开场。右上角保留“动画演绎，仅供科普参考”。
+- 封面出 9:16 和 3:4 两张，标题和狗脸都要落在 3:4 图正中 1080×810 的范围内。
+
 ## 3D 风格与制作流程
 - three.js（`web/scene.js` 场景 + `web/lib.js` 角色）在无头 Chromium 里逐帧渲染（`render.js`，
   `window.renderAt(t)` 决定性出一帧），再用 ffmpeg 合成；`build.sh` 一键：配乐 → 4 进程并行渲染 → 编码。
@@ -44,4 +53,8 @@
 
 ## 交付
 - 视频放在各自文件夹的 `output/`（或 `out/`）下，提交并推送到当前开发分支，把 mp4 发给用户。
+- **每个作品都要附作品描述**（猫、狗等所有视频都一样），不用等用户提醒：交付时在回复里给出可直接复制的
+  标题 + 作品描述 + 短版 + 5 个左右话题，并存成 `output/作品描述.txt` 一起提交。
+  写法：开头一句钩子 → 两三行要点（可带少量 emoji）→ 一句引导评论的提问 → 科普类加“动画演绎，仅供科普参考” → 话题。
+  说法要和视频一致，保留“大概”“可能”；脚本文档里有标题和话题就用文档的。提醒勾选“内容由 AI 生成”。参考 `dog_nose_3d/output/作品描述.txt`。
 - 渲染帧（`output/frames/`）和 `node_modules/` 不提交。
