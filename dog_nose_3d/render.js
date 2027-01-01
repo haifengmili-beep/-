@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 用无头 Chromium 逐帧渲染 web/scene.js (three.js 3D 场景 + 2D 字幕层).
 //   node render.js preview 3.0 10.5 ...   -> output/_preview_<t>.jpg
-//   node render.js cover                 -> output/cover.jpg (鼻子怼镜头) + cover_b.jpg (贴脸版)
+//   node render.js cover                 -> output/cover.jpg (16:9) + cover_3x4.jpg (3:4)
 //   node render.js frames <start> <end> <step> -> output/frames/f_00000.jpg (帧号区间)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -21,7 +21,7 @@ function serve() {
   const [mode, ...args] = process.argv.slice(2);
   const srv = await serve();
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('GPU stall')) console.log('[page]', m.text()); });
   page.on('pageerror', e => console.log('[pageerror]', e.message));
   await page.goto(`http://localhost:${srv.address().port}/web/index.html`);
@@ -31,7 +31,7 @@ function serve() {
     const url = await page.evaluate(t => window.renderAt(t), t);
     fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
   };
-  if (mode === 'cover') { for (const [n, f] of [['coverA', 'cover'], ['coverB', 'cover_b']]) { const u = await page.evaluate(n => window.renderCover(n), n); fs.writeFileSync(path.join(ROOT, 'output', f + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); } }
+  if (mode === 'cover') { for (const [n, f] of [[0, 'cover'], [1, 'cover_3x4']]) { const u = await page.evaluate(n => window.renderCover(n), n); fs.writeFileSync(path.join(ROOT, 'output', f + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); } }
   else if (mode === 'preview') {
     for (const a of args) { const t0 = Date.now(); await save(+a, path.join(ROOT, 'output', `_preview_${a}.jpg`)); console.log(a, Date.now() - t0, 'ms'); }
   } else {

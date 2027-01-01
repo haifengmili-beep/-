@@ -6,13 +6,13 @@
 原片脚本在分支 `claude/sharp-brahmagupta-ebnd8w` 的 `cat_video/render.py`。
 
 ## 狗狗科普视频（以后默认，与下面的猫视频规则冲突时以这里为准）
-- 参考实现：`dog_nose_3d/`（竖屏 1080×1920，最新；更早的 `dog_bury_3d/` 在分支 `claude/jolly-franklin-ko88xy`）。新视频复制整个文件夹，改 `script.json`（字幕稿）和 `web/scene.js`（分镜）。
-- 横屏 1920×1080 的参考实现：`dog_bite_3d/`（在分支 `claude/wizardly-wright-pwjvj4`；脚本写明横屏时复制这个；`./sheet.sh 输出.jpg 秒 秒 …` 并行出预览拼图）。
+- **默认横屏 1920×1080**（2027-01-01 做《鼻子为什么总是湿的》时，脚本写着“竖屏”，用户仍要横屏）。参考实现：`dog_nose_3d/`（最新）。新视频复制整个文件夹，改 `script.json`（字幕稿）和 `web/scene.js`（分镜）；标题在左、主体在右、字幕在底部，`./sheet.sh 输出.jpg 秒 秒 …` 并行出预览拼图。
+- 更早的横屏参考：`dog_bite_3d/`（分支 `claude/wizardly-wright-pwjvj4`）；用户明确要竖屏时参考 `dog_bury_3d/`（分支 `claude/jolly-franklin-ko88xy`）。
 - **狗一律用方块狗**（`web/blockdog.js`，和《狗狗会吃醋吗？》同一只：橘色柴犬、红项圈金铃铛），越萌越好。
 - **主人一律用《愧疚脸》那个**（`web/people.js`）：圆脸毛绒双马尾女生，紫色星星卫衣、米色短裤。
 - 不配旁白、不加音效，只有配乐 + 大字幕（中文 + 小英文）；不要弹幕和 HUD。
 - 第 0 帧就是清晰的满色画面，不要白色标题卡开场。右上角保留“动画演绎，仅供科普参考”。
-- 封面出 9:16 和 3:4 两张，标题和狗脸都要落在 3:4 图正中 1080×810 的范围内。
+- 封面出 16:9（竖屏时 9:16）和 3:4 两张，标题和狗脸都要落在 3:4 图正中 1080×810 的范围内。
 
 ## 3D 风格与制作流程
 - three.js（`web/scene.js` 场景 + `web/lib.js` 角色）在无头 Chromium 里逐帧渲染（`render.js`，
