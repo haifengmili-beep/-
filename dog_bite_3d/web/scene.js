@@ -212,7 +212,7 @@ function setup(name, lt, dur, gt, sh) {
     }
   }
 }
-function shoot(name, lt, dur, gt, sh, i, w = W, h = H, c0) { labels = []; const c = setup(name, lt, dur, gt, sh) || c0; aim(c, lt, gt, i, w, h); sparkle.material.uniforms.uTime.value = petals.material.uniforms.uTime.value = gt; return render(w, h); }
+function shoot(name, lt, dur, gt, sh, i, w = W, h = H, c0) { labels = []; const c1 = setup(name, lt, dur, gt, sh), c = c0 || c1; aim(c, lt, gt, i, w, h); sparkle.material.uniforms.uTime.value = petals.material.uniforms.uTime.value = gt; return render(w, h); }
 function who(lt, gt, sh) {   // 地球 -> 医院 -> 医生 (纯示意图)
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff3dc'); g.addColorStop(1, '#ffe2cf'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); for (let q = 0; q < 30; q++) dot((q * 263) % W, ((q * 397 - gt * 26) % 1140 + 1140) % 1140 - 30, 16 + (q % 4) * 9, ['#ffd9c0', '#ffe9b0', '#d9ecff', '#dff3da'][q % 4]);
   const B1 = sh.beats[1], B2 = sh.beats[2], a = lt - B1, gl = back(clamp(a / 0.45)), hx = lerp(960, 1320, seg(lt, B1 - 0.3, B1 + 0.2)); title(lt < B2 - 0.05 ? ['*尽快就医*'] : ['交给医生，*别拖*'], lt < B2 - 0.05 ? lt - 0.05 : lt - B2, { size: 132 });
@@ -226,11 +226,12 @@ window.renderAt = gt => {
   if (gt > TL.dur - 0.7) { ctx.fillStyle = `rgba(255,255,255,${clamp((gt - TL.dur + 0.7) / 0.7)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.94);
 };
-// 封面: 0 = 16:9, 1 = 3:4 (标题和狗脸都收在正中 56% x 56% 里, 抖音主页会再裁一次)
+// 封面 (用户选的画面: 睡得正香, 主人伸手去摸). 0 = 16:9, 1 = 3:4 (标题和两张脸都收在正中 56% x 56% 里, 抖音主页会再裁一次)
 window.renderCover = n => {
-  const w = n ? 1620 : W, h = n ? 2160 : H, sh = { beats: [0], caps: [0] }; out.width = w; out.height = h; const im = shoot('cover', 5, 9, 1.0, sh, 0, w, h, n ? cam(0, 4.7, { py: 790, el: 0.1 }) : cam(0, 5.7, { py: 925, el: 0.1 })); ctx.drawImage(im, 0, 0);
+  const w = n ? 1620 : W, h = n ? 2160 : H, sh = SHOTS.find(s => s.name === 'startle'), gt = 32.75; out.width = w; out.height = h; const im = shoot('startle', gt - sh.t0, sh.t1 - sh.t0, gt, sh, 0, w, h, n ? cam(0.55, 5.9, { py: 800 }) : cam(0.45, 7.6, { py: 950 })); labels = []; ctx.drawImage(im, 0, 0);
   const T = (s, x, y, z, max) => { rich(s, x, y, z, max, '#ffffff', z * 0.4, '#fff', '#fff'); rich(s, x, y, z, max, INK, z * 0.24, '#ffffff', Y); };
-  if (n) { T('它为什么*咬我？*', w / 2, 590, 150, 860); T('咬之前，它提醒过你', w / 2, 1960, 104, 1300); } else { T('它为什么*咬我？*', w / 2, 112, 140, 1500); pill('咬之前，它其实提醒过你', w / 2, 1020, 54, PK, '#fff', 9); }
+  const [zx, zy] = n ? [1080, 1090] : [1335, 500]; for (let i = 0; i < 3; i++) txt('Z', zx + i * 34, zy - i * 62, 54 + i * 16, '#fff', INK, 15);
+  if (n) { T('狗狗为什么', w / 2, 575, 146, 860); T('*突然咬你？*', w / 2, 750, 156, 860); } else { T('狗狗为什么', w / 2, 112, 122, 760); T('*突然咬你？*', w / 2, 256, 130, 760); }
   return out.toDataURL('image/jpeg', 0.93);
 };
 window.READY = true;
