@@ -48,14 +48,14 @@ def whoosh(t, d=.5, v=.2): k = tt(d); add(sfx, lp(rng.standard_normal(len(k)), 1
 def ding(t, v=.05): [add(sfx, box(m, 1.6), t + i * .05, v) for i, m in enumerate((89, 93, 96, 101))]
 x = np.arange(N + 2 * SR) / SR; w = lp(rng.standard_normal(N + 2 * SR), 9) - lp(rng.standard_normal(N + 2 * SR), 60) * .5; sfx += w * (.035 + .075 * np.sin(np.pi * x / 4.1) ** 4)   # 海浪一阵一阵
 def gull(t, v): [meow(t + i * .22, 1500, 1750, 1250, .18, v) for i in range(3)]
-[step(i * .33 / .52 + .15, .07) for i in range(4)]; pop(.2); meow(.3, 300, 340, 260, .3, .04); pop(1.3); meow(1.35, 680, 900, 760, .35, .04)
+[step(i * .33 / .52 + .15, .07) for i in range(5)]; pop(.12); meow(.2, 300, 340, 260, .3, .04); whoosh(.95, .4, .2); whoosh(1.3, .35, .22); pop(1.2); thump(1.6, .32); pop(1.8); meow(1.85, 680, 900, 760, .35, .04)   # 拎包 -> 甩上背
 def creak(t, d, f, v): k = tt(d); add(sfx, np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + .25 * np.sin(np.pi * k / d))) / SR)) * (.5 + .5 * np.sin(2 * np.pi * 31 * k)) * np.sin(np.pi * k / d), t, v)
 def cork(t, v): k = tt(.12); add(sfx, np.sin(2 * np.pi * np.cumsum(260 + 900 * k / .12) / SR) * np.exp(-k * 34), t, v); k = tt(.7); add(sfx, lp(rng.standard_normal(len(k)), 2) * np.exp(-k * 7), t + .06, v * .1)
 def shutter(t): [add(sfx, rng.standard_normal(int(.03 * SR)) * np.exp(-tt(.03) * 160), t + o, .22) for o in (0, .07)]; beep(t - .12, 1900, .05, .02)
 def jog(t, n, v=.05): [step(t + i * .085, v) for i in range(n)]
-whoosh(2.05, .35, .12); [creak(2.25 + i * .48, .36, 170 + 28 * i, .022 + .005 * i) for i in range(3)]; meow(2.75, 480, 760, 920, .8, .05); whoosh(3.8, .4, .14); cork(4.62, .5); ding(4.75, .05); meow(4.78, 700, 980, 860, .3, .04)   # 拧瓶盖
-whoosh(5.15, .3, .12); k = tt(1.3); add(sfx, (np.sin(2 * np.pi * 190 * k) * .25 + lp(rng.standard_normal(len(k)), 8)) * np.minimum(1, k / .2) * np.minimum(1, (1.3 - k) / .1), 5.45, .06); meow(5.8, 760, 940, 700, .6, .035)   # 风扇
-whoosh(6.65, .3, .12); shutter(7.42); shutter(8.04); meow(7.75, 760, 1080, 900, .3, .04)   # 拍照
+whoosh(2.747, .35, .12); [creak(2.90 + i * .48, .36, 170 + 28 * i, .022 + .005 * i) for i in range(3)]; meow(3.167, 480, 760, 920, .8, .05); whoosh(4.217, .4, .14); cork(5.037, .5); ding(5.167, .05); meow(5.197, 700, 980, 860, .3, .04)   # 拧瓶盖
+whoosh(5.567, .3, .12); k = tt(1.3); add(sfx, (np.sin(2 * np.pi * 190 * k) * .25 + lp(rng.standard_normal(len(k)), 8)) * np.minimum(1, k / .2) * np.minimum(1, (1.3 - k) / .1), 5.867, .06); meow(6.217, 760, 940, 700, .6, .035)   # 风扇
+whoosh(7.067, .3, .12); shutter(7.837); shutter(8.457); meow(8.167, 760, 1080, 900, .3, .04)   # 拍照
 x = tt(4.8); [add(sfx, lp(rng.standard_normal(len(x)), 14) * (.6 + .4 * np.sin(2 * np.pi * f * x + p)) * np.minimum(1, x / .15) * np.minimum(1, (4.8 - x) / .2), 8.25, .05) for f, p in ((1.7, 0), (2.9, 2))]; [meow(8.35 + i * .37, f, f * 1.2, f * .9, .22, .008) for i, f in enumerate((420, 610, 350, 700, 480, 390, 640, 530, 360, 690, 450, 580))]   # 人群嘈杂
 pop(8.48); meow(8.52, 320, 540, 430, .42, .065); [step(9.05 + i * .15, .06) for i in range(2)]; meow(9.5, 760, 1000, 860, .25, .03); pop(9.88); meow(9.92, 330, 560, 400, .5, .065); meow(10.2, 820, 1040, 900, .22, .025)   # 到处找, 妈妈在人堆里冒头
 beep(10.46, 1180, .07, .05); beep(10.54, 1570, .12, .05); [step(10.76 + i * .14, .08) for i in range(4)]; whoosh(11.3, .3, .14); whoosh(11.58, .45, .22); meow(11.62, 960, 640, 500, .4, .05); pop(11.62); thump(12.06, .22); jog(12.12, 9, .035); meow(12.35, 300, 270, 220, .45, .045)   # 看见了 -> 走过去 -> 拽出来
