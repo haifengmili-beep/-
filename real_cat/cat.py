@@ -131,7 +131,7 @@ def ears():
 EARM = mat('ear', .55, .3, sss=.5)
 # ---------- 眼睛: 里面是虹膜, 外面一层透明角膜
 def eyes():
-    im = bpy.data.materials.new('iris'); im = mat('iris', .35, .3, coat=1.); nr, na = 90, 180; th = np.linspace(0, 1.62, nr); ph = np.arange(na) / na * 2 * np.pi; T, PH = [a.ravel() for a in np.meshgrid(th, ph, indexing='ij')]
+    im = bpy.data.materials.new('iris'); im = mat('iris', .35, .2, coat=.38); nr, na = 90, 180; th = np.linspace(0, 1.62, nr); ph = np.arange(na) / na * 2 * np.pi; T, PH = [a.ravel() for a in np.meshgrid(th, ph, indexing='ij')]
     i = np.arange((nr - 1) * na).reshape(nr - 1, na); F = np.stack([i, np.roll(i, -1, 1), np.roll(i, -1, 1) + na, i + na], -1).reshape(-1, 4)
     look = HR.T @ norm(CAMP - HP)
     for k in (0, 1):

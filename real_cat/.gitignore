@@ -1,0 +1,4 @@
+out/
+output/frames/
+__pycache__/
+tex/room8k.hdr
