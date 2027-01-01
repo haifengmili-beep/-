@@ -100,14 +100,10 @@ OVER.sea = (T, d) => {   // t = "老时间" (见 sea_time.py), d.sh = 第几段
     cap('瓶盖 我来拧', 3.8, 540, 175, 118); if (t < 3.95) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.9);
     if (t >= 4.63 && t < 5.25) lines(['啵！'], 205, 560, 170, t - 4.63, t, YE, '#fff', -0.08);
   } else if (d.sh === 2) {
-    const u = t - 5.3; cap('风扇 我来举', 5.55);
-    if (u < 0.45) drops(t, [d.momTop[0], d.momTop[1] + 0.03], 1.7); else drops(t, [d.sonTop[0], d.sonTop[1] + 0.03], 1.5);
-    if (u > 0.4) { ctx.save(); ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const p = (t * 1.9 + i * 0.2) % 1, x = d.momTop[0] * W + 235 - 190 * p, y = d.momTop[1] * H + 130 + i * 44; ctx.strokeStyle = `rgba(255,255,255,${0.95 * Math.sin(Math.PI * p)})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - 30, y - 16, x - 55, y + 16, x - 90, y - 4); ctx.stroke(); } ctx.restore(); }
-  } else if (d.sh === 3) {
     const u = t - 6.8; cap('照片 我来拍', 7.0);
     const x0 = d.momTop[0] * W - 235, x1 = d.momTop[0] * W + 235, y0 = d.momTop[1] * H - 120, y1 = y0 + 960, L = 80; ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(30,40,80,.5)'; ctx.shadowBlur = 8; for (const [x, y, a, b] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x + a * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b * L); ctx.stroke(); } ctx.restore();
     for (const f of [0.62, 1.24]) if (u >= f && u < f + 0.55) { if (u < f + 0.14) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - (u - f) / 0.14)})`; ctx.fillRect(0, 0, W, H); } lines(['咔嚓！'], 235, 1740, 104, u - f, t, YE, '#fff', -0.07); }
-  } else if (d.sh === 4) {
+  } else if (d.sh === 3) {
     const u = t - 8.3; say(t, '妈？！', 8.48, 9.1, 800, 330, 92, I); say(t, '妈——？', 9.88, 10.38, 760, 330, 92, I); cap('人多 我来捞', 11.62, 540, 175, 124);
     if (u >= 2.16 && u < 2.75) lines(['！'], d.sonTop[0] * W + 10, d.sonTop[1] * H - 95, 170, u - 2.16, t, YE, '#fff', 0.08);
   }
@@ -115,13 +111,24 @@ OVER.sea = (T, d) => {   // t = "老时间" (见 sea_time.py), d.sh = 第几段
 const cache = {}, load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error(u)); i.src = u; });
 // 路人猫: 跟背景用同一个取景窗口, 每只绕着脚底轻轻晃、一颠一颠
 async function crowd(d, pl, w, h, L) {
-  for (const n of L.split(' ')) { const im = cache['cw' + n] ??= await load(`/p/cw_${n}.png`), f = cache['cj' + n] ??= await (await fetch(`/p/cw_${n}.json`)).json(), r = +n[1], front = n[0] === 'f', a = d.ot * (3.1 + r * 0.43) + r * 2.1, k = W / w, x0 = pl.width * (0.5 + d.cx * H / W / OV) - w / 2, y0 = pl.height * (0.5 - d.cy / OV) - h / 2;
+  for (const n of L.split(' ')) { const im = cache['cw' + n] ??= softShadow(await load(`/p/cw_${n}.png`)), f = cache['cj' + n] ??= await (await fetch(`/p/cw_${n}.json`)).json(), r = +n[1], front = n[0] === 'f', a = d.ot * (3.1 + r * 0.43) + r * 2.1, k = W / w, x0 = pl.width * (0.5 + d.cx * H / W / OV) - w / 2, y0 = pl.height * (0.5 - d.cy / OV) - h / 2;
     const u = front ? Math.min(1, Math.max(0, (d.ot - 11.54 - r * 0.02) / 0.34)) : 0, e = u * u * (3 - 2 * u), dx = -[0.14, 0.19][r] * e * pl.width, lean = -0.12 * Math.sin(Math.PI * u);   // 儿子往外拽时前排被挤开
     ctx.save(); ctx.filter = `brightness(1.05) saturate(1.06) blur(${front ? 1.2 : r > 4 ? 3.5 : 1.6}px)`; ctx.scale(k, k); ctx.translate(-x0 + f[0] * pl.width + (front ? dx : 0), -y0 + f[1] * pl.height); ctx.rotate(0.016 * Math.sin(a) + lean); ctx.scale(1, 1 + 0.008 * Math.sin(a * 2)); ctx.drawImage(im, -f[0] * pl.width, -f[1] * pl.height, pl.width, pl.height); ctx.restore(); }
 }
+// 渲出来的地面影子压在真沙滩上太黑: 只把影子 (纯黑半透明的像素) 减淡
+function softShadow(im) { const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }), x = c.getContext('2d', { willReadFrequently: true }), y0 = Math.round(im.height * 0.55); x.drawImage(im, 0, 0); const q = x.getImageData(0, y0, im.width, im.height - y0), p = q.data; for (let i = 0; i < p.length; i += 4) { const a = p[i + 3]; if (a && p[i] + p[i + 1] + p[i + 2] < 24) { const u = a / 255; p[i] = 46; p[i + 1] = 30; p[i + 2] = 26; p[i + 3] = 255 * u * (0.50 + 0.34 * u); } } x.putImageData(q, 0, y0); return c; }
+// 真实照片背景 (realbg.py): 海面一行一行地起伏, 近处浪大远处浪小; 云慢慢飘
+const SEA = { seadrink: [0.472, 0.72], seaphoto: [0.484, 0.77], seadusk: [0.50, 0.82] }, SKY = { seawalk: 0.24, seacrowd: 0.23, seadusk: 0.44 };
+async function livePhoto(d, pk, pl, w, h) {
+  const X = pl.width, Y = pl.height, t = d.t, win = [X * (0.5 + d.cx * H / W / OV) - w / 2, Y * (0.5 - d.cy / OV) - h / 2, w, h, 0, 0, W, H], c = cache._l ??= Object.assign(document.createElement('canvas'), { width: X, height: Y }), x = c.getContext('2d'), s = SEA[pk], k = SKY[pk]; ctx.drawImage(pl, ...win);
+  if (s) { const m = cache[pk + '_sea'] ??= await load(`/p/${pk}_sea.png`), a = s[0] * Y, b = s[1] * Y; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, X, Y);
+    for (let y = a; y < b; y += 3) { const p = (y - a) / (b - a), A = 1 + 9 * p, q = 46 * Math.log(1 + 9 * p) / 4.2; x.drawImage(pl, 0, y + A * (Math.sin(q - t * 2.3) + 0.4 * Math.sin(q * 2.3 - t * 3.1)), X, 4, A * 0.9 * Math.sin(q * 0.6 + t * 1.3), y, X, 4); }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); ctx.drawImage(c, ...win); }
+  if (k) { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, X, Y); x.drawImage(pl, 5 * d.ot % 40, 0); x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, (k - 0.05) * Y, 0, k * Y); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, X, Y); ctx.drawImage(c, ...win); }
+}
 window.comp = async (movie, name, cover) => {
-  const d = await (await fetch(`/c/${name}.json`)).json(), cat = await load(`/c/${name}.png`), pk = d.plate ?? d.set, pl = pk === d.set ? cache[pk] ??= await load(`/p/${pk}.png`) : await load(`/p/${pk}.png`), q = 1 / (d.zoom * d.pz * OV), w = pl.width * q, h = pl.height * q;
-  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : movie === 'sea' ? 'brightness(1.08) saturate(1.14)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H);
+  const d = await (await fetch(`/c/${name}.json`)).json(), cat = movie === 'sea' ? softShadow(await load(`/c/${name}.png`)) : await load(`/c/${name}.png`), pk = d.plate ?? d.set, pl = pk === d.set ? cache[pk] ??= await load(`/p/${pk}.png`) : await load(`/p/${pk}.png`), q = 1 / (d.zoom * d.pz * OV), w = pl.width * q, h = pl.height * q;
+  ctx.imageSmoothingQuality = 'high'; ctx.filter = 'none'; if (movie === 'sea') await livePhoto(d, pk, pl, w, h); else { ctx.filter = d.set === 'entrance' ? 'brightness(1.06) saturate(1.08)' : 'brightness(1.16) saturate(1.12)'; ctx.drawImage(pl, pl.width * (0.5 + d.cx * H / W / OV) - w / 2, pl.height * (0.5 - d.cy / OV) - h * 0.5, w, h, 0, 0, W, H); }
   if (movie === 'rain') { ctx.filter = 'none'; rainy(d.rain, 1); }
   const fy = d.foot[1] * H; if (!['entrance', 'living', 'belt', 'xray'].includes(d.set) && movie !== 'sea') { ctx.save(); ctx.beginPath(); ctx.rect(0, fy - 6, W, H); ctx.clip(); if (movie === 'rain') { const c2 = cache._r ??= Object.assign(document.createElement('canvas'), { width: W, height: H }), x2 = c2.getContext('2d'); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'source-over'; x2.clearRect(0, 0, W, H); x2.setTransform(1, 0, 0, -1, 0, 2 * fy + 14); x2.drawImage(cat, 0, 0, W, H); x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = 'destination-in'; const g = x2.createLinearGradient(0, fy, 0, fy + 420); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.16, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); x2.fillStyle = g; x2.fillRect(0, 0, W, H); ctx.filter = 'blur(6px)'; ctx.drawImage(c2, 0, 0); } else { ctx.globalAlpha = 0.17; ctx.filter = 'blur(7px)'; ctx.translate(0, 2 * fy + 14); ctx.scale(1, -1); ctx.drawImage(cat, 0, 0, W, H); } ctx.restore(); }
   if (d.crowd) await crowd(d, pl, w, h, 'b9 b7 b6 b5 b8 b2 b1 b3 b0 b4');

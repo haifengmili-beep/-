@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 import numpy as np
 SR, TOTAL, BT = 44100, sea_time.DUR, .5
 N = int(TOTAL * SR); music, sfx = np.zeros(N + 2 * SR), np.zeros(N + 2 * SR)
-rng = np.random.default_rng(8); K = sea_time.START[5]
+rng = np.random.default_rng(8); K = sea_time.START[4]
 tt = lambda d: np.arange(int(d * SR)) / SR
 mtof = lambda m: 440 * 2 ** ((m - 69) / 12)
 def add(b, s, t0, v=1.0):
@@ -19,8 +19,8 @@ def strings(m, d):
 def lp(x, n): c = np.cumsum(np.insert(x, 0, 0)); return np.r_[(c[n:] - c[:-n]) / n, np.zeros(n - 1)]
 
 def pluck(m, d=.5): t, f = tt(d), mtof(m); return sum(np.sin(2 * np.pi * f * n * t) * np.exp(-t * (7 + 4 * n)) / n ** 1.1 for n in range(1, 7)) * np.minimum(1, t / .002)
-# ---- 海边段: G 大调尤克里里扫弦, 约 129 BPM (12 小节, 正好到夕阳)
-B = K / 48; ORD = (0, 1, 2, 3, 4, 1, 2, 3, 4, 5, 2, 6); CH = [(43, 67, 71, 74), (40, 64, 67, 71), (48, 64, 67, 72), (50, 66, 69, 74), (43, 67, 71, 74), (48, 64, 67, 72), (50, 66, 69, 74)]
+# ---- 海边段: G 大调尤克里里扫弦, 约 126 BPM (10 小节, 正好到夕阳)
+B = K / 40; ORD = (0, 1, 2, 3, 4, 1, 2, 5, 2, 6); CH = [(43, 67, 71, 74), (40, 64, 67, 71), (48, 64, 67, 72), (50, 66, 69, 74), (43, 67, 71, 74), (48, 64, 67, 72), (50, 66, 69, 74)]
 MEL = [[83, 0, 86, 83, 79, 0, 81, 83], [79, 0, 76, 0, 79, 83, 86, 0], [88, 0, 86, 84, 0, 79, 84, 0], [81, 0, 86, 0, 90, 86, 81, 0], [83, 0, 86, 83, 79, 0, 81, 83], [84, 86, 88, 0, 84, 86, 88, 0], [90, 0, 86, 0, 81, 0, 0, 0]]
 for k, o_ in enumerate(ORD):
     ch = CH[o_]
@@ -56,11 +56,10 @@ def cork(t, v): k = tt(.12); add(sfx, np.sin(2 * np.pi * np.cumsum(260 + 900 * k
 def shutter(t): [add(sfx, rng.standard_normal(int(.03 * SR)) * np.exp(-tt(.03) * 160), t + o, .22) for o in (0, .07)]; beep(t - .12, 1900, .05, .02)
 def jog(t, n, v=.05): [step(t + i * .085, v) for i in range(n)]
 whoosh(at(1, 2.330), .35, .12); [creak(sea_time.START[1] + .05 + i * .48, .36, 170 + 28 * i, .022 + .005 * i) for i in range(4)]; meow(at(1, 2.750), 480, 760, 920, .8, .05); whoosh(at(1, 3.800), .4, .14); cork(at(1, 4.620), .5); ding(at(1, 4.750), .05); meow(at(1, 4.780), 700, 980, 860, .3, .04)   # 拧瓶盖
-whoosh(at(2, 5.150), .3, .12); k = tt(2.1); add(sfx, (np.sin(2 * np.pi * 190 * k) * .25 + lp(rng.standard_normal(len(k)), 8)) * np.minimum(1, k / .2) * np.minimum(1, (2.1 - k) / .1), at(2, 5.45), .06); meow(at(2, 5.800), 760, 940, 700, .6, .035)   # 风扇
-whoosh(at(3, 6.650), .3, .12); shutter(at(3, 7.420)); shutter(at(3, 8.040)); meow(at(3, 7.750), 760, 1080, 900, .3, .04)   # 拍照
-x = tt(sea_time.START[5] - sea_time.START[4] + .05); [add(sfx, lp(rng.standard_normal(len(x)), 14) * (.6 + .4 * np.sin(2 * np.pi * f * x + p)) * np.minimum(1, x / .15) * np.minimum(1, (x[-1] - x) / .2), sea_time.START[4] - .03, .05) for f, p in ((1.7, 0), (2.9, 2))]; [meow(sea_time.START[4] + .1 + i * .5, f, f * 1.2, f * .9, .22, .008) for i, f in enumerate((420, 610, 350, 700, 480, 390, 640, 530, 360, 690, 450, 580))]   # 人群嘈杂
-pop(at(4, 8.48)); meow(at(4, 8.52), 320, 540, 430, .42, .065); [step(at(4, 9.05 + i * .15), .06) for i in range(2)]; meow(at(4, 9.5), 760, 1000, 860, .25, .03); pop(at(4, 9.88)); meow(at(4, 9.92), 330, 560, 400, .5, .065); meow(at(4, 10.2), 820, 1040, 900, .22, .025)   # 到处找, 妈妈在人堆里冒头
-beep(at(4, 10.46), 1180, .07, .05); beep(at(4, 10.54), 1570, .12, .05); [step(at(4, 10.76 + i * .14), .08) for i in range(4)]; whoosh(at(4, 11.3), .3, .14); whoosh(at(4, 11.58), .45, .22); meow(at(4, 11.62), 960, 640, 500, .4, .05); pop(at(4, 11.62)); thump(at(4, 12.06), .22); jog(at(4, 12.12), 9, .035); meow(at(4, 12.35), 300, 270, 220, .45, .045)   # 看见了 -> 走过去 -> 拽出来
+whoosh(at(2, 6.650), .3, .12); shutter(at(2, 7.420)); shutter(at(2, 8.040)); meow(at(2, 7.750), 760, 1080, 900, .3, .04)   # 拍照
+x = tt(sea_time.START[4] - sea_time.START[3] + .05); [add(sfx, lp(rng.standard_normal(len(x)), 14) * (.6 + .4 * np.sin(2 * np.pi * f * x + p)) * np.minimum(1, x / .15) * np.minimum(1, (x[-1] - x) / .2), sea_time.START[3] - .03, .05) for f, p in ((1.7, 0), (2.9, 2))]; [meow(sea_time.START[3] + .1 + i * .5, f, f * 1.2, f * .9, .22, .008) for i, f in enumerate((420, 610, 350, 700, 480, 390, 640, 530, 360, 690, 450, 580))]   # 人群嘈杂
+pop(at(3, 8.48)); meow(at(3, 8.52), 320, 540, 430, .42, .065); [step(at(3, 9.05 + i * .15), .06) for i in range(2)]; meow(at(3, 9.5), 760, 1000, 860, .25, .03); pop(at(3, 9.88)); meow(at(3, 9.92), 330, 560, 400, .5, .065); meow(at(3, 10.2), 820, 1040, 900, .22, .025)   # 到处找, 妈妈在人堆里冒头
+beep(at(3, 10.46), 1180, .07, .05); beep(at(3, 10.54), 1570, .12, .05); [step(at(3, 10.76 + i * .14), .08) for i in range(4)]; whoosh(at(3, 11.3), .3, .14); whoosh(at(3, 11.58), .45, .22); meow(at(3, 11.62), 960, 640, 500, .4, .05); pop(at(3, 11.62)); thump(at(3, 12.06), .22); jog(at(3, 12.12), 9, .035); meow(at(3, 12.35), 300, 270, 220, .45, .045)   # 看见了 -> 走过去 -> 拽出来
 ding(K, .05); [step(K + .1 + i * .32, .07) for i in range(9)]; meow(K + 1., 700, 900, 780, .4, .035)
 mix = (music * 1.0 + sfx)[:N]; f = int(.8 * SR); mix[-f:] *= np.linspace(1, 0, f) ** .8; mix = np.tanh(mix * 1.25); mix *= .8 / np.abs(mix).max()
 os.makedirs('output', exist_ok=True)

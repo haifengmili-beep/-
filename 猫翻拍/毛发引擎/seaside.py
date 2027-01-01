@@ -15,15 +15,8 @@ def restyle():
     furcat.JK.update(hood=True, casual=True, body=(.90, .93, .95), rib=(.06, .30, .56), line=(.96, .45, .36))   # 现在穿母子帽衫 (hood); hood=False 就是花衬衫 + 条纹 T 恤
 def ml_(w, pos, yaw=0, lean=0): return tuple(A(*locp(w, pos, yaw, lean)) / MS)   # 世界坐标 -> 缩小版妈妈的手
 def sea(t):
-    k, u = sea_time.TL[min(len(sea_time.TL) - 1, int(round(t * 24)))]; return (walkA, bottleB, fanF, photoG, crowdC, handD)[k](u / 24)
+    k, u = sea_time.TL[min(len(sea_time.TL) - 1, int(round(t * 24)))]; return (walkA, bottleB, photoG, crowdC, handD)[k](u / 24)
 def clock(t): k, u = sea_time.TL[min(len(sea_time.TL) - 1, int(round(t * 24)))]; return k, (u + sea_time.OFF[k]) / 24   # (第几段, 老时间)
-def fanF(t):
-    """妈妈热得直喘, 儿子举着小风扇给她吹, 自己满头汗"""
-    on = seg(t, .15, .45); q = sin(t * 5); mp, sp = (-.27, -.03, 0), (.32, -.06, 0); fan = A(.115, -.40, 1.04 + .008 * sin(t * 6)); w0 = A(.38, -.46, .96); f = A(*mixp(w0, fan, on)); sl = -.05 * on; pant = abs(sin(t * 9)) * (1 - on)
-    m = dict(t=t, pos=mp, lean=.05 * on + .012 * q, hands=[(-.13, -.35, .62 + .012 * q), (.12, -.35, .62 - .012 * q)], hy=.30 * on, hp=lerp(.08, -.14, on), ht=.06 * q * on, hoff=(.02 * on, 0, -.02 * pant), mouth=lerp(.35 + .4 * pant, .40 + .1 * q, on), smile=lerp(-.4, 1, on), lid=(.60, -.45), look=(.4, .1), ears=.25 * on + .08 * sin(t * 31) * on, noblink=True)
-    if t > .42: m['eyes'] = 'happy'
-    s = dict(t=t, pos=sp, lean=sl, hands=[locp(f + rot(-.62) @ rot(0, .06, -.10) @ A(0, .0, -.30), sp, 0, sl), (.31, -.08, RZ)], smile=lerp(-1, .15, seg(t, .9, 1.3)), lid=(.42, -.5), look=(-.85, -.5), hy=-.26, hp=.08, ht=-.03 * on)
-    return 'seafan', s, m, dict(zoom=1.09 + .03 * t, cx=.028, cy=.006, pz=1.), dict(fan=(f, t), pack=1, case=(.62, .42), hang=1)
 def photoG(t):
     """儿子举手机给妈妈拍照, 妈妈换了两个姿势"""
     p2 = seg(t, .92, 1.12); hop = jump(t, .90, .07, .28); q = sin(t * 5); mp, sp = (-.33, .02, hop), (.36, -.02, 0); yw = -.62
