@@ -119,8 +119,36 @@ class Props(security.Props):
             Rq = Rg @ rot(q * .30); c = C + A(q * .29, .055, 0); sup = lambda a, k: np.sign(a) * abs(a) ** k
             s.gv.append((np.stack([sup(sp_[:, 0], .8) * .235, sp_[:, 1] * .05, sup(sp_[:, 2], .8) * .165 - .02 * np.abs(sp_[:, 0])], -1)) @ Rq.T + c); s.gm.append(Mesh('lens', s.gv[-1], sf_, ln)); rim = np.stack([sup(np.cos(w), .8) * .240, 0 * w, sup(sin(w), .8) * .170], -1) @ Rq.T + c; s.gv.append(tube(rim, .022, 8)); s.gm.append(Mesh('rim', s.gv[-1], tubef(33, 8), fr)); u = np.linspace(0, 1, 10)[:, None]; arm = c + Rq @ A(q * .235, 0, .06) + A(q * .42, .75, -.02) * u + A(q * .10, 0, 0) * sin(pi * u); s.gv.append(tube(arm, .020, 8)); s.gm.append(Mesh('tmp', s.gv[-1], tubef(10, 8), fr))
         s.gv.append(tube(np.array([C + Rg @ A(x, -.02 - .03 * (1 - (x / .09) ** 2), .05) for x in np.linspace(-.09, .09, 7)]), .022, 8)); s.gm.append(Mesh('brg', s.gv[-1], tubef(7, 8), fr))
-        f = security.torso(mom, .048 + .008); hit = security.hit; s.pm = []   # 妈妈身上的背带
-        for q in (-1, 1): c = security.spline([A(q * .085, .17, .76), hit(f, (q * .088, .03, 1.2), (0, 0, -1))] + [hit(f, (q * lerp(.090, .130, u), -.6, lerp(.765, .50, u)), (0, 1, 0)) for u in np.linspace(0, 1, 7)] + [hit(f, (q * .6, .02, .44), (-q, 0, 0))], 44); v = security.ribbon(c, grad(f, c), .046, .014); s.pm.append((v, Mesh('pm', v, tubef(44, 10), s.ps[0][1].o.data.materials[0])))
+        # 双肩包: 芥末黄, 肩带宽一点, 贴着帽衫最外面从肩膀一直到腰 (用户 2027-01: 背上以后要看得到肩带)
+        for m_ in bpy.data.materials:
+            if m_.name in ('cv', 'cv2'): next(n_ for n_ in m_.node_tree.nodes if n_.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*((1., .50, .05) if m_.name == 'cv' else (.95, .36, .02)), 1)
+        from mathutils.bvhtree import BVHTree
+        def straps(cat, x0, x1, zs, zl, zc, w_):
+            """肩带中心线: 从背后 zs 高, 翻过肩膀, 沿胸口到 zl, 再往腋下后面收"""
+            sc_, cat.sc = cat.sc, 1.; cat.pose(t=0); cat.sc = sc_; T_ = []; out = []
+            for k_, fc in (('cl', cat.cl), ('sl0', cat.sl[0]), ('sl1', cat.sl[1])): T_.append(BVHTree.FromPolygons([tuple(p) for p in cat.V[k_]], [tuple(p.vertices) for p in fc.d.polygons]))
+            def cast(o, d): h = [(b.ray_cast(tuple(o), tuple(d))) for b in T_]; h = [q_ for q_ in h if q_[0] is not None]; return min(h, key=lambda q_: q_[3]) if h else None
+            for q in (-1, 1):
+                P_ = []
+                for a in np.linspace(-.55, pi * .5, 15):   # 绕着 (x, 0, zc) 从背后到正前方
+                    d = A(0, np.cos(a), sin(a)) if a < pi / 2 else A(0, 0, 1); d = A(0, np.cos(a + .0), sin(a)); h = cast(A(q * x0, 0, zc) + d * 1.2, -d)
+                    if h: P_.append(A(*h[0]) + d * .030)
+                for a in np.linspace(pi * .5, pi, 9)[1:]:
+                    d = A(0, np.cos(a), sin(a)); h = cast(A(q * x0, 0, zc) + d * 1.2, -d)
+                    if h: P_.append(A(*h[0]) + d * .030)
+                for u in np.linspace(.08, 1, 8):
+                    h = T_[0].ray_cast((q * lerp(x0, x1, u), -1.2, lerp(zc, zl, u)), (0, 1, 0))
+                    if h[0] is not None: P_.append(A(*h[0]) + A(0, -.028, 0))
+                for a in np.linspace(.75, 2.1, 7):   # 从胸前绕过腋下到背后
+                    d = A(q * sin(a), -np.cos(a), 0); o = A(0, 0, zl - .03 * (a - .6)); h = T_[0].ray_cast(tuple(o + d * 1.2), tuple(-d))
+                    if h[0] is not None and abs(h[0][0]) > x1: P_.append(A(*h[0]) + d * .028)
+                P_ = np.array(P_)
+                for _ in range(3): P_[1:-1] = (P_[:-2] + 2 * P_[1:-1] + P_[2:]) / 4
+                L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]; c = np.stack([np.interp(np.linspace(0, L_[-1], 44), L_, P_[:, i]) for i in range(3)], -1); nn = norm(c - A(q * x0 * .6, .0, 0) * A(1, 1, 0) - A(0, 0, 1) * np.minimum(c[:, 2], zc)[:, None]); out.append((security.ribbon(c, nn, w_, .020), c))
+            return out
+        st_ = straps(son, .135, .155, 1.0, .86, 1.20, .070); s.ps = [(v, m_) for (v, _), (_, m_) in zip(st_, s.ps)]; s.bc = [c[int(np.argmin(np.abs(c[:, 2] - .98) + (c[:, 1] > 0)))] + A(0, -.012, 0) for _, c in st_]
+        for o_ in s.bk: o_.scale = tuple(A(*o_.scale) * 1.45)
+        s.pm = [(v, Mesh('pm', v, tubef(44, 10), s.ps[0][1].o.data.materials[0])) for v, _ in straps(mom, .100, .130, .66, .50, .66, .056)]   # 妈妈身上的背带
     def place(s, st, S, M, P, t):
         super().place(st, S, M, P, t); Tr = lambda p, r=np.eye(3): np.block([[np.asarray(r), A(*p)[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]]); mom, son = s.mom, s.son
         [m_.set(mom.head(v)) for m_, v in zip(s.hm, s.hv)]; [m_.set(son.head(v)) for m_, v in zip(s.gm, s.gv)]

@@ -116,7 +116,7 @@ def lazy3(t):
     import security; return security.security(t)
 def lazy4(t):
     import seaside; return seaside.sea(t)
-MOV = dict(sea=(lazy4, 609 / 24, 'l'), security=(lazy3, 20.5, 'l'), rain=(lazy2, 15., 'l'), phone=(lazy, 15., 'l'), proud=(proud, 14., 'l'), market=(market, 18., 'r'))
+MOV = dict(sea=(lazy4, __import__('sea_time').DUR, 'l'), security=(lazy3, 20.5, 'l'), rain=(lazy2, 15., 'l'), phone=(lazy, 15., 'l'), proud=(proud, 14., 'l'), market=(market, 18., 'r'))
 # ---------------------------------------------------------------- 道具
 def group(ds):
     e = bpy.data.objects.new('g', None); bpy.context.scene.collection.objects.link(e)
