@@ -24,7 +24,10 @@ def cat(f):
         rm = lambda q, v: cv2.remap(q, X - .5 * v[..., 0], Y - .5 * v[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); I = np.clip((rm(a, F) + rm(b, G)) / 2, 0, 255); I[..., :3] = np.clip(I[..., :3] / np.maximum(I[..., 3:] / 255, 1e-3), 0, 255)
     bx = box(f / FPS); h, w = I.shape[:2]; gx, gy = (np.arange(w) + .5) / w, 1 - (np.arange(h) + .5) / h; e1 = lambda v, p, q: (ss(p, p + .07, v) if p > 0 else 1) * (1 - ss(q - .07, q, v) if q < 1 else 1); ft = (e1(gx, bx[0], bx[1]) * np.ones(w))[None] * (e1(gy, bx[2], 2) * np.ones(h))[:, None]   # 影子边缘化开
     sh = (I[..., :3].max(-1) < 12) & (I[..., 3] < 235); I = I.copy(); I[..., 3] = np.where(sh, I[..., 3] * ft, I[..., 3])
-    pr = np.dstack([I[..., :3] * I[..., 3:] / 255, I[..., 3:]]).clip(0, 255).astype('u1'); pr = np.asarray(Image.fromarray(pr, 'RGBA' if False else None).resize((W, H), Image.LANCZOS)).astype('f4'); return pr[..., :3] / 255, pr[..., 3:] / 255
+    import cv2   # 预乘后再放大 (PIL 会对 RGBA 重复预乘, 边缘冒白点)
+    pr = cv2.resize(np.dstack([I[..., :3] * I[..., 3:] / 255, I[..., 3:]]) / 255, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1); a = pr[..., 3:]; c = np.minimum(pr[..., :3], a)
+    if shot(f / FPS) == 'A': c = c * np.array([.76, .82, .9], 'f4')   # 远景猫压暗偏蓝, 融进夜色
+    return c, a
 def breath(t, a, R, k):
     """嘴边的哈气"""
     o = np.zeros((H, W), 'f4')
