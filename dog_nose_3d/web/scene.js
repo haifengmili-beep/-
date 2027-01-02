@@ -163,7 +163,7 @@ function setup(name, lt, dur, gt, sh) {
     }
     case 'cover': {   // 封面: 湿鼻子怼到镜头前
       living(gt, { sx: 0, lx: 2.3, wx: 0.1 }); warm(); dog.place(0, 0, 0, 1.0); dog.update(1.0, { sit: 1, pitch: -0.1, yaw: 0, tilt: 0.05, look: 0, lookY: -0.5, eyes: 'wide', brow: 'up', wet: 1 }); dog.muz.scale.set(1.3, 1.3, 1.6); noseGlint(dog.pt('nose').add(V(0.17, 0.1, 0)), 0.62, 60);
-      return W > H ? raw(0, 5.3, { z: 0.3, py: 985, sx: 1390, el: 0.1 }) : raw(0, 3.6, { z: 0.3, py: 1275, el: 0.1 });
+      return W > H ? raw(0, 5.3, { z: 0.3, py: 985, sx: 1390, el: 0.1 }) : raw(0, 3.4, { z: 0.3, py: 1085, sx: 822, el: 0.1 });
     }
   }
 }
@@ -213,9 +213,9 @@ window.renderAt = gt => {
   if (gt > TL.dur - 0.7) { ctx.fillStyle = `rgba(255,255,255,${clamp((gt - TL.dur + 0.7) / 0.7)})`; ctx.fillRect(0, 0, W, H); }
   return out.toDataURL('image/jpeg', 0.94);
 };
-// 封面: 0 = 16:9, 1 = 3:4 (1080x1440, 标题和狗脸在正中 1080x810 内)
+// 封面: 0 = 16:9, 1 = 3:4 (1080x1440, 标题和整只狗都在正中 1080x810 内, 抖音会裁成这一块)
 window.renderCover = n => { [W, H] = n ? [1080, 1440] : [1920, 1080]; out.width = W; out.height = H; ctx.drawImage(shoot('cover', 5, 9, 1.0, { beats: [0], caps: [0] }, 0), 0, 0); labels.forEach(f => f()); dog.muz.scale.set(1, 1, 1);
-  if (n) { rich('狗鼻子为什么', W / 2, 388, 112, 800, INK, 34, '#ffffff', Y); rich('总是*湿的*？', W / 2, 518, 134, 800, INK, 38, '#ffffff', Y); rich('干了就是*生病*？', W / 2, 1372, 80, 820, INK, 26, '#ffffff', Y); }
+  if (n) { rich('狗鼻子', 48, 430, 158, 560, INK, 42, '#ffffff', Y, true); rich('为什么总是', 48, 585, 112, 560, INK, 32, '#ffffff', Y, true); rich('*湿的*？', 48, 760, 190, 560, INK, 48, '#ffffff', Y, true); pill('干了就是生病？', 300, 960, 64, PK, '#fff', 9, -0.03); }
   else { rich('狗鼻子为什么', 80, 330, 142, 900, INK, 40, '#ffffff', Y, true); rich('总是*湿的*？', 80, 515, 172, 900, INK, 46, '#ffffff', Y, true); pill('干了就是生病？', 410, 740, 84, PK, '#fff', 9, -0.03); }
   const u = out.toDataURL('image/jpeg', 0.95); [W, H] = [1920, 1080]; out.width = W; out.height = H; return u; };
 window.READY = true;
