@@ -96,8 +96,8 @@ window.renderAt = t => { const [s] = pose(t + 1e-4); draw(s, t); return snap(); 
 window.still = n => {   // 相框照片 / 头像 / 封面摆拍
   const b = { ma: null, son: null, kit: null, props: ['table'], mph: false, sph: null, mood: 'noon', bg: 'morning', tint: [1, 1, 1], patch: false, front: 0, f0: 20 };
   if (n === 'kitten') { b.kit = { eyes: 'happy', mouth: .7, tilt: .12, arms: [0, 2.3] }; b.cam = [0, 1, 5, 0, .78, 19]; }
-  else if (n === 'av_mom') { b.ma = { tilt: .1, mouth: .3 }; b.cam = [0, 1.5, 6, 0, 1.45, 29]; } else if (n === 'av_son') { b.son = { tilt: -.1 }; b.bg = 'city'; b.cam = [0, 1.5, 6, 0, 1.45, 29]; }
-  else { b.ma = { sad: 1, cry: 1, big: .9, browUp: 1, tilt: .1, mouth: .14, earBack: .7, arms: [1.35, 1.35], pitch: -.02 }; b.mood = 'night'; b.bg = 'night'; b.cam = [0, 1.7, 6, 0, 1.17, 23]; }
+  else if (n === 'av_mom') { b.ma = { tilt: .1, mouth: .3 }; b.cam = [0, 1.5, 6, 0, 1.45, 29]; b.f0 = 30; } else if (n === 'av_son') { b.son = { tilt: -.1 }; b.bg = 'city'; b.cam = [0, 1.5, 6, 0, 1.45, 29]; }
+  else { b.ma = { sad: 1, cry: 1, big: .9, browUp: 1, tilt: .1, mouth: .14, earBack: .7, arms: [1.35, 1.35], pitch: -.02 }; b.mood = 'night'; b.bg = 'night'; b.cam = [-.12, 1.7, 6, -.10, 1.20, 24.5]; b.f0 = 26; }
   draw(b, 1.05); return snap();
 };
 R.compile(scene, cam); window.READY = true;
