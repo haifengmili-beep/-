@@ -1,0 +1,235 @@
+{
+ "cps": 6.7,
+ "pause": 0.3,
+ "tail": 1.3,
+ "beats": [
+  {
+   "shot": "hook",
+   "zh": "电视里一只狗|“*汪*”了一声",
+   "en": "A dog on TV|goes “woof!”",
+   "hold": 0.3
+  },
+  {
+   "shot": "hook",
+   "zh": "你家狗噌地跳起来|跑到*电视后面*去找",
+   "en": "Your dog jumps up|and searches behind the TV",
+   "hold": 1.3
+  },
+  {
+   "shot": "hook",
+   "zh": "它到底*看懂了没有*？",
+   "en": "Does it really understand?",
+   "hold": 0.9
+  },
+  {
+   "shot": "color",
+   "zh": "先说它*看到了什么*",
+   "en": "First, what does it see?",
+   "hold": 0.4
+  },
+  {
+   "shot": "color",
+   "zh": "狗眼里管颜色的细胞|只有*两种*，人有*三种*",
+   "en": "Dogs have only two kinds of colour cells|humans have three",
+   "hold": 0.5
+  },
+  {
+   "shot": "color",
+   "zh": "所以电视在它眼里|主要是*蓝和黄*|红绿分不太清",
+   "en": "So on TV it sees|mostly blue and yellow|red and green look alike",
+   "hold": 0.8
+  },
+  {
+   "shot": "old",
+   "zh": "以前的大屁股电视|每秒闪*五六十次*|人基本看不出来",
+   "en": "Old box TVs flickered|50 to 60 times a second|people barely noticed",
+   "hold": 0.3
+  },
+  {
+   "shot": "old",
+   "zh": "可狗能看出|每秒*七八十次*的闪烁",
+   "en": "But dogs can notice flicker|at 70 to 80 times a second",
+   "hold": 0.4
+  },
+  {
+   "shot": "old",
+   "zh": "*兽医推测*|老电视在它眼里|很可能是*一闪一闪*的",
+   "en": "Vets suspect|that to a dog, an old TV|was probably flickering",
+   "hold": 0.8
+  },
+  {
+   "shot": "new",
+   "zh": "现在的电视刷新快得多|画面*顺多了*",
+   "en": "Modern TVs refresh much faster|so the picture looks smoother",
+   "hold": 0.4
+  },
+  {
+   "shot": "new",
+   "zh": "不过狗的视力比人模糊|离远了会*更糊*",
+   "en": "But dogs see less sharply than us|farther away is even blurrier",
+   "hold": 1.0
+  },
+  {
+   "shot": "study",
+   "zh": "2013年法国一项研究|让*9只狗*在屏幕上看照片",
+   "en": "In a 2013 French study|9 dogs looked at photos on a screen",
+   "hold": 0.4
+  },
+  {
+   "shot": "study",
+   "zh": "有各种品种的狗|也有人和|约*40种*别的动物",
+   "en": "Dogs of many breeds|plus humans and|about 40 other animals",
+   "hold": 0.5
+  },
+  {
+   "shot": "study",
+   "zh": "*9只狗*|都能把狗*认出来*",
+   "en": "All nine dogs|could pick out the dogs",
+   "hold": 1.0
+  },
+  {
+   "shot": "fav",
+   "zh": "2024年美国一项调查|问了*1200多位*主人",
+   "en": "A 2024 US survey|asked over 1,200 owners",
+   "hold": 0.3
+  },
+  {
+   "shot": "fav",
+   "zh": "*86%*说自家狗会看屏幕",
+   "en": "86% said their dog watches screens",
+   "hold": 0.6
+  },
+  {
+   "shot": "fav",
+   "zh": "最爱看动物|*头号是狗*",
+   "en": "Animals are the favourite|dogs most of all",
+   "hold": 0.6
+  },
+  {
+   "shot": "fav",
+   "zh": "*快八成*会凑到屏幕前",
+   "en": "Nearly 80% walk up to the screen",
+   "hold": 0.7
+  },
+  {
+   "shot": "type",
+   "zh": "2025年另一项调查发现|*性格*也有关",
+   "en": "A 2025 survey found|personality matters too",
+   "hold": 0.4
+  },
+  {
+   "shot": "type",
+   "zh": "*兴奋*的狗|会追着画面跑",
+   "en": "Excitable dogs|chase what's on screen",
+   "hold": 0.6
+  },
+  {
+   "shot": "type",
+   "zh": "*胆小*的狗|更在意*车声和门铃*",
+   "en": "Timid dogs care more|about cars and doorbells",
+   "hold": 0.9
+  },
+  {
+   "shot": "secs",
+   "zh": "不过大多数狗|看一会儿就走|常常*不到三秒*",
+   "en": "But most dogs|soon wander off|often within three seconds",
+   "hold": 0.8
+  },
+  {
+   "shot": "secs",
+   "zh": "很多时候|吸引它的是*声音*",
+   "en": "Often|it's the sound that draws them",
+   "hold": 0.5
+  },
+  {
+   "shot": "secs",
+   "zh": "狗叫、门铃|*吱吱响*的玩具",
+   "en": "Barking, doorbells|squeaky toys",
+   "hold": 0.9
+  },
+  {
+   "shot": "story",
+   "zh": "那它看得懂*剧情*吗？",
+   "en": "So can it follow the story?",
+   "hold": 0.7
+  },
+  {
+   "shot": "story",
+   "zh": "说实话|*科学家也不知道*",
+   "en": "Honestly|scientists don't know either",
+   "hold": 0.8
+  },
+  {
+   "shot": "story",
+   "zh": "它能认出狗|但没有证据说|它明白*这是个故事*",
+   "en": "It can recognise dogs|but there's no evidence|it knows this is a story",
+   "hold": 0.7
+  },
+  {
+   "shot": "sofa",
+   "zh": "偶尔陪它看看*没问题*",
+   "en": "Watching together now and then is fine",
+   "hold": 0.4
+  },
+  {
+   "shot": "sofa",
+   "zh": "但电视*代替不了*|遛弯、玩耍和陪伴",
+   "en": "But TV can't replace|walks, play and company",
+   "hold": 0.6
+  },
+  {
+   "shot": "calm",
+   "zh": "要是它一听到|门铃、狗叫就*紧张*",
+   "en": "If doorbells or barking|make it nervous",
+   "hold": 0.3
+  },
+  {
+   "shot": "calm",
+   "zh": "换个画面|或者*关掉就好*",
+   "en": "just change the channel|or switch it off",
+   "hold": 0.8
+  },
+  {
+   "shot": "sum",
+   "zh": "记住：*颜色少*",
+   "en": "Remember: fewer colours",
+   "hold": 0.45
+  },
+  {
+   "shot": "sum",
+   "zh": "*老电视会闪*",
+   "en": "old TVs flicker",
+   "hold": 0.45
+  },
+  {
+   "shot": "sum",
+   "zh": "*最爱看狗*",
+   "en": "dogs are the favourite",
+   "hold": 0.45
+  },
+  {
+   "shot": "sum",
+   "zh": "*看几秒就跑*",
+   "en": "and off it goes in seconds",
+   "hold": 0.45
+  },
+  {
+   "shot": "out",
+   "zh": "关掉电视|带它出门",
+   "en": "Turn off the TV|and take it outside",
+   "hold": 0.5
+  },
+  {
+   "shot": "walk",
+   "zh": "才是*最好看的节目*",
+   "en": "That's the best show of all",
+   "hold": 0.6
+  },
+  {
+   "shot": "walk",
+   "zh": "关注我|*一起读懂狗狗*",
+   "en": "Follow me|to understand dogs together",
+   "hold": 1.0
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+// 《狗狗也能看懂电视吗？》的道具: 平板电视、老式大屁股电视 + 复古小屋、实验室显示器、电视节目里的小鸟/小车/门铃/玩具、动物方块头、牵引绳. 无品牌无文字
+import * as THREE from 'three';
+import { std, mesh, box, canvasTex, rng, clamp, lerp } from './lib.js';
+import { bx, cyl, sph, G, glow } from './props.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), INK = '#2b1c1c';
+export const SW = 3.1, SH = SW * 9 / 16, SY = 0.72 + 0.1 + SH / 2;   // 屏幕宽高, 屏幕中心高
+export function makeTV(tex) {
+  const on = new THREE.MeshBasicMaterial({ map: tex }), off = std('#14121c', { roughness: 0.25 }), scr = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), on); scr.position.set(0, SY, 0.063);
+  const cab = G(bx(3.7, 0.5, 0.86, '#c98a56', 0, 0.4, 0, 0.07), bx(3.8, 0.08, 0.94, '#dba06a', 0, 0.68, 0, 0.03), ...[-1, 1].flatMap(k => [bx(1.68, 0.36, 0.05, '#e3b07c', k * 0.88, 0.4, 0.42, 0.04), sph(0.05, '#fff1dc', k * 0.2, 0.4, 0.47), bx(0.14, 0.18, 0.5, '#a8704a', k * 1.55, 0.08, 0, 0.04)]));
+  const g = G(cab, bx(SW + 0.14, SH + 0.14, 0.1, '#23202c', 0, SY, 0, 0.045), bx(1.0, 0.06, 0.36, '#23202c', 0, 0.745, 0, 0.03), bx(1.9, 1.0, 0.1, '#3a3646', 0, SY - 0.1, -0.08, 0.04), scr);
+  g.userData.on = v => { scr.material = v ? on : off; }; return g;
+}
+export function makeCRT(tex) {   // 大屁股电视: 鼓起的圆角屏幕, 两个旋钮, 一根天线
+  const am = canvasTex(256, 200, c => { c.fillStyle = '#000'; c.fillRect(0, 0, 256, 200); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(3, 3, 250, 194, 42); c.fill(); }, false);
+  const geo = new THREE.PlaneGeometry(1.72, 1.34, 24, 20), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.86, y = p.getY(i) / 0.67; p.setZ(i, 0.11 * (1 - 0.5 * x * x - 0.5 * y * y)); }
+  const vuv = uv.array.slice(), m = new THREE.MeshBasicMaterial({ map: tex, alphaMap: am, alphaTest: 0.5 }); tex.repeat.set(1, 1); const scr = new THREE.Mesh(geo, m); scr.position.set(-0.24, 1.72, 0.5);
+  const w = '#a8663a', g = G(bx(2.7, 0.56, 1.1, '#8a5230', 0, 0.42, 0, 0.07), bx(2.84, 0.09, 1.2, '#a8663a', 0, 0.74, 0, 0.03), ...[-1, 1].flatMap(k => [bx(1.18, 0.38, 0.05, '#9c6038', k * 0.64, 0.42, 0.55, 0.04), sph(0.055, '#ffd36a', k * 0.14, 0.42, 0.6), bx(0.16, 0.2, 0.6, '#6d3f24', k * 1.1, 0.08, 0, 0.04)]),
+    bx(2.5, 1.74, 0.72, w, 0, 1.72, 0.1, 0.14), bx(1.9, 1.3, 0.6, '#7a4628', 0, 1.7, -0.5, 0.2), bx(1.2, 0.9, 0.4, '#5f3620', 0, 1.7, -0.9, 0.16), bx(1.9, 1.52, 0.06, '#f4e2c0', -0.24, 1.72, 0.46, 0.14), scr);
+  const kn = [2.1, 1.66].map(y => { const k = G(cyl(0.15, 0.16, 0.1, '#ffe6b8'), bx(0.04, 0.05, 0.22, '#8a5230', 0, 0.05, 0, 0.01)); k.rotation.x = Math.PI / 2; k.position.set(0.98, y, 0.5); g.add(k); return k; }); for (let i = 0; i < 4; i++) g.add(bx(0.34, 0.035, 0.03, '#6d3f24', 0.98, 1.34 - i * 0.075, 0.47, 0.01));
+  for (const a of [-0.5]) { const r = G(cyl(0.022, 0.022, 1.15, '#c9ced8', 0, 0.56), sph(0.06, '#ff8a8a', 0, 1.15)); r.position.set(0.1, 2.58, 0); r.rotation.z = a; g.add(r); } g.add(cyl(0.16, 0.2, 0.1, '#5f3620', 0.1, 2.6, 0)); g.userData.kn = kn; return g;
+}
+export function makeDen() {   // 复古小屋: 碎花墙纸 + 花布窗帘 + 拼花地板
+  const g = new THREE.Group(), BZ = -3.0, r = rng(12);
+  const flower = (c, x, y, s, col) => { c.fillStyle = col; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + Math.cos(k * 1.257) * s, y + Math.sin(k * 1.257) * s, s * 0.72, 0, 7); c.fill(); } c.fillStyle = '#ffd45a'; c.beginPath(); c.arc(x, y, s * 0.6, 0, 7); c.fill(); };
+  const wt = canvasTex(256, 256, c => { c.fillStyle = '#f6d9a4'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#f0cd90'; for (const x of [0, 128]) c.fillRect(x, 0, 64, 256); for (const [x, y] of [[32, 60], [160, 60], [96, 188], [224, 188]]) { c.fillStyle = '#8fb86a'; c.beginPath(); c.ellipse(x + 20, y + 22, 13, 6, 0.7, 0, 7); c.fill(); flower(c, x, y, 11, '#e88a6a'); } }); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(13, 5);
+  const wall = mesh(new THREE.PlaneGeometry(26, 9), std('#fff', { map: wt }), false, true); wall.position.set(0, 4.5, BZ); g.add(wall, bx(26, 0.3, 0.1, '#8a5230', 0, 0.15, BZ + 0.05, 0.02));
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { const b = box(5.96, 0.1, 0.56, ['#b9733f', '#ad6836', '#c27c48'][Math.floor(r() * 3)], 0.012); b.position.set(-9 + j * 6 + (i % 2) * 2, -0.05, BZ + i * 0.57); b.castShadow = false; g.add(b); }
+  const ct = canvasTex(128, 256, c => { c.fillStyle = '#7fb6a8'; c.fillRect(0, 0, 128, 256); for (const [x, y] of [[36, 40], [94, 104], [36, 168], [94, 230]]) flower(c, x, y, 12, '#fff3dc'); }), cm = std('#fff', { map: ct }), cur = [];
+  g.add(bx(2.3, 2.2, 0.08, '#fff3dc', 2.9, 3.0, BZ + 0.05, 0.03), bx(2.06, 1.96, 0.08, glow('#ffd9a0', 0.5), 2.9, 3.0, BZ + 0.08, 0.02), bx(0.09, 2.0, 0.1, '#fff3dc', 2.9, 3.0, BZ + 0.11, 0.02), bx(2.06, 0.09, 0.1, '#fff3dc', 2.9, 3.0, BZ + 0.11, 0.02), bx(3.5, 0.1, 0.1, '#8a5230', 2.9, 4.35, BZ + 0.3, 0.03));
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const c = mesh(new THREE.BoxGeometry(0.25, 2.8, 0.12), cm); c.position.set(2.9 + s * (1.5 - k * 0.2), 2.95, BZ + 0.3 + (k % 2) * 0.05); g.add(c); cur.push(c); }
+  const rug = G(cyl(3.0, 3.0, 0.03, '#c9574a', 0, 0.015, 0.6, 64), cyl(2.7, 2.7, 0.035, '#f0c987', 0, 0.02, 0.6, 64), cyl(2.3, 2.3, 0.04, '#d9705c', 0, 0.022, 0.6, 64)); rug.children.forEach(m => { m.castShadow = false; }); g.add(rug);
+  const ck = G(cyl(0.42, 0.42, 0.1, '#8a5230'), cyl(0.35, 0.35, 0.12, '#fff6e2'), sph(0.04, INK, 0, 0.07)), h1 = bx(0.04, 0.02, 0.26, INK, 0, 0.08, -0.1, 0.008); ck.add(h1); ck.rotation.x = Math.PI / 2; ck.position.set(-2.4, 3.5, BZ + 0.1); g.add(ck); const hg = G(h1); ck.add(hg);
+  return { g, rug, update(t) { cur.forEach((c, i) => { c.rotation.z = 0.012 * Math.sin(t * 1.2 + i); }); hg.rotation.y = -t * 0.5; } };
+}
+export function makeMonitor() {   // 白桌子 + 白显示器, 屏幕每帧画在 canvas 上
+  const tex = canvasTex(800, 500, () => {}), scr = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 1.9, 0.063);
+  const g = G(bx(3.1, 0.1, 1.1, '#ffffff', 0, 0.78, 0, 0.04), ...[-1, 1].flatMap(x => [-1, 1].map(z => bx(0.1, 0.76, 0.1, '#dfe5ee', x * 1.4, 0.38, z * 0.42, 0.03))), bx(2.58, 1.68, 0.1, '#f2f5fa', 0, 1.9, 0, 0.05), bx(0.2, 0.34, 0.1, '#dfe5ee', 0, 1.0, -0.06, 0.03), bx(0.8, 0.05, 0.4, '#dfe5ee', 0, 0.85, 0, 0.02), scr); g.userData.c = tex.userData.g; g.userData.tex = tex; return g;
+}
+const eye = (x, y, z, r = 0.05) => [sph(r, INK, x, y, z, 1, 1.15, 0.5), sph(r * 0.38, glow('#ffffff', 1), x - r * 0.3, y + r * 0.4, z + r * 0.42)];
+export function makeBird() {   // 黄色小鸟 (朝 +x)
+  const y = '#ffd42e', g = G(bx(0.62, 0.56, 0.54, y, 0, 0, 0, 0.2), bx(0.3, 0.3, 0.44, '#fff3c0', 0.12, -0.13, 0, 0.13), bx(0.2, 0.1, 0.16, '#ff8a2e', 0.38, 0.02, 0, 0.04), bx(0.26, 0.1, 0.24, '#f2b91c', -0.38, 0.06, 0, 0.04)); for (const k of [-1, 1]) g.add(...[sph(0.06, INK, 0.17, 0.1, k * 0.265, 1, 1.15, 0.5), sph(0.023, glow('#fff', 1), 0.19, 0.125, k * 0.29)], sph(0.05, '#ff9db0', 0.16, -0.03, k * 0.26, 1.2, 0.8, 0.4)); const tuft = bx(0.08, 0.16, 0.08, '#f2b91c', 0, 0.32, 0, 0.03); tuft.rotation.z = 0.4; g.add(tuft);
+  const wg = [-1, 1].map(k => { const w = G(bx(0.34, 0.08, 0.42, '#f2b91c', -0.06, 0, k * 0.2, 0.04)); w.position.set(0, 0.08, k * 0.24); g.add(w); return w; }); g.userData.fly = (t, on = 1) => { wg.forEach((w, i) => { w.rotation.x = (i ? -1 : 1) * (0.15 + on * 0.75 * Math.sin(t * 17)); }); }; return g;
+}
+export function makeBlueCar() { const c = '#3f9bf0', g = G(bx(1.15, 0.34, 0.6, c, 0, 0.3, 0, 0.14), bx(0.7, 0.36, 0.52, c, -0.04, 0.6, 0, 0.15), bx(0.56, 0.22, 0.54, '#dff4ff', -0.04, 0.62, 0, 0.06), bx(0.08, 0.1, 0.42, glow('#ffe27a', 0.5), 0.56, 0.32, 0, 0.03)), w = []; for (const x of [-0.34, 0.34]) for (const z of [-0.29, 0.29]) { const q = G(cyl(0.17, 0.17, 0.12, '#3a3444'), cyl(0.08, 0.08, 0.14, '#ffffff'), bx(0.05, 0.15, 0.1, '#ffd36a', 0, 0, 0, 0.01)); q.rotation.x = Math.PI / 2; const h = G(q); h.position.set(x, 0.17, z); g.add(h); w.push(h); } g.userData.w = w; return g; }
+export function makeBell() {   // 门铃: 浅色墙板 + 圆按钮 + 按它的手指
+  const wall = bx(9, 6, 0.1, '#ffcfa8', 0, 0, -0.16, 0.02), btn = cyl(0.42, 0.42, 0.2, glow('#ff7a66', 0.25)); btn.rotation.x = Math.PI / 2; const plate = bx(1.5, 2.0, 0.16, '#fff8ec', 0, 0, 0, 0.2), ring = mesh(new THREE.TorusGeometry(0.52, 0.06, 12, 40), std('#e8c890')); ring.position.z = 0.1;
+  const f = G(bx(0.34, 1.1, 0.34, '#ffd8bd', 0, -0.5, 0, 0.16), bx(0.8, 0.7, 0.5, '#ffd8bd', 0.1, -1.2, 0, 0.2), bx(0.9, 0.6, 0.62, '#9fd0ee', 0.1, -1.75, 0, 0.14)); f.rotation.set(-0.9, 0, 0.35); const g = G(wall, plate, ring, btn, f, bx(0.5, 0.06, 0.05, '#e8c890', 0, 0.78, 0.09, 0.02), bx(0.5, 0.06, 0.05, '#e8c890', 0, 0.66, 0.09, 0.02)); g.userData.press = k => { btn.position.z = lerp(0.2, 0.12, k); f.position.set(0.02, 0.06, lerp(0.85, 0.55, k)); }; return g;
+}
+export function makeToy() { const c = std('#ffd42e', { roughness: 0.45 }), o = '#ff9a2e'; return G(sph(0.46, c, 0, 0.3, 0, 1.25, 0.85, 1), sph(0.36, c, 0.08, 0.86, 0.05), sph(0.2, c, -0.58, 0.48, 0, 1.1, 0.8, 0.8), sph(0.2, '#f6bd1c', 0.02, 0.34, 0.42, 1.3, 0.75, 0.45), bx(0.3, 0.12, 0.22, o, 0.14, 0.78, 0.4, 0.05), ...eye(-0.07, 0.95, 0.375, 0.06), ...eye(0.27, 0.95, 0.33, 0.06), sph(0.05, '#ff9db0', -0.15, 0.8, 0.34, 1.2, 0.8, 0.4)); }   // 黄色吱吱小鸭
+export const makeTree = () => G(cyl(0.3, 0.38, 2.0, '#a8724e', 0, 1.0), bx(2.3, 1.7, 1.7, '#5fbf5a', 0, 2.5, 0, 0.5), bx(1.5, 1.1, 1.2, '#7ed070', 0.2, 3.5, 0.1, 0.4), sph(0.12, '#ff6f6f', -0.6, 2.4, 0.86), sph(0.12, '#ff6f6f', 0.5, 2.8, 0.86));
+// 动物方块头 (研究用的照片)
+export function makeHead(k) {
+  const g = new THREE.Group(), face = (c, w, h, d = 0.9) => g.add(bx(w, h, d, c, 0, 0, 0, 0.24)), ey = (x, y, z, r = 0.1) => g.add(...eye(-x, y, z, r), ...eye(x, y, z, r)), bl = (x, y, z) => { for (const s of [-1, 1]) g.add(sph(0.09, '#ff9db0', s * x, y, z, 1.3, 0.8, 0.3)); };
+  const cone = (c, x, y, w, h, rz) => { const m = mesh(new THREE.ConeGeometry(w, h, 4), std(c)); m.rotation.set(0, Math.PI / 4, 0); const q = G(m); q.position.set(x, y, 0); q.rotation.z = rz; g.add(q); };
+  if (k === 'cat') { face('#b9bcc8', 1.25, 1.0); for (const s of [-1, 1]) { cone('#9a9dac', s * 0.42, 0.62, 0.27, 0.5, -s * 0.15); for (const y of [-0.12, -0.24]) g.add(bx(0.36, 0.02, 0.02, '#fff', s * 0.56, y, 0.5, 0.006)); } for (const x of [-0.16, 0, 0.16]) g.add(bx(0.08, 0.22, 0.04, '#8a8d9c', x, 0.38, 0.45, 0.02)); ey(0.3, 0.05, 0.46, 0.12); g.add(bx(0.4, 0.2, 0.1, '#ffffff', 0, -0.22, 0.44, 0.06), bx(0.11, 0.08, 0.06, '#ff8fa3', 0, -0.13, 0.5, 0.025)); bl(0.47, -0.16, 0.45); }
+  if (k === 'rabbit') { face('#fff6ee', 1.1, 1.0); for (const s of [-1, 1]) { const e = G(bx(0.28, 0.95, 0.2, '#fff6ee', 0, 0.4, 0, 0.1), bx(0.14, 0.7, 0.05, '#ffb9c6', 0, 0.38, 0.1, 0.02)); e.position.set(s * 0.26, 0.42, 0); e.rotation.z = -s * 0.14; g.add(e); } ey(0.28, 0.05, 0.46, 0.12); g.add(bx(0.1, 0.07, 0.06, '#ff8fa3', 0, -0.13, 0.47, 0.025), bx(0.16, 0.14, 0.04, '#ffffff', 0, -0.28, 0.46, 0.02)); bl(0.42, -0.16, 0.45); }
+  if (k === 'horse') { face('#b9784a', 0.86, 1.05); g.add(bx(0.74, 0.62, 0.4, '#e8c8a4', 0, -0.42, 0.32, 0.18), bx(0.2, 0.62, 0.05, '#fff3e0', 0, 0.16, 0.45, 0.02)); for (const s of [-1, 1]) { g.add(sph(0.06, '#7a4a30', s * 0.17, -0.34, 0.52, 1, 1.2, 0.4)); cone('#b9784a', s * 0.3, 0.68, 0.16, 0.4, -s * 0.15); } for (let i = 0; i < 4; i++) g.add(bx(0.24, 0.26, 0.28, '#5a3424', (i % 2 ? 0.08 : -0.08), 0.64 - i * 0.03, -0.1 + i * 0.16, 0.09)); ey(0.3, 0.12, 0.45, 0.1); }
+  if (k === 'monkey') { face('#8a5638', 1.1, 1.0); g.add(bx(0.9, 0.5, 0.1, '#f2cda6', 0, 0.08, 0.43, 0.2), bx(0.72, 0.46, 0.22, '#f2cda6', 0, -0.24, 0.4, 0.18)); for (const s of [-1, 1]) g.add(sph(0.26, '#8a5638', s * 0.64, 0.05, 0, 1, 1, 0.5), sph(0.16, '#f2cda6', s * 0.66, 0.05, 0.1, 1, 1, 0.3), sph(0.03, '#7a4a30', s * 0.05, -0.13, 0.52)); ey(0.22, 0.12, 0.48, 0.1); const m = mesh(new THREE.TorusGeometry(0.14, 0.018, 8, 20, 2), std('#7a4a30')); m.rotation.z = Math.PI + 0.57; m.position.set(0, -0.2, 0.52); g.add(m); }
+  return g;
+}
+// 门边挂钩 + 红牵引绳
+const tube = (pts, r, c) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), 48, r, 8), std(c));
+export const makeHook = leash => { const g = G(bx(0.9, 0.2, 0.08, '#c98a56', 0, 0, 0, 0.04), ...[-0.25, 0.25].map(x => sph(0.06, '#ffe0a8', x, -0.03, 0.09))); if (leash) g.add(tube([[-0.25, 0.0, 0.1], [-0.42, -0.5, 0.1], [-0.3, -1.0, 0.1], [-0.12, -0.6, 0.1], [-0.25, 0.0, 0.1], [0.02, -0.7, 0.13], [-0.18, -1.25, 0.13], [-0.36, -0.8, 0.13], [-0.25, 0.02, 0.1]], 0.035, '#ee3b46'), bx(0.1, 0.16, 0.06, '#ffcf3f', -0.18, -1.3, 0.13, 0.03)); return g; };
+export function makeLeash() { const m = mesh(new THREE.BufferGeometry(), std('#ee3b46')); m.frustumCulled = false; m.userData.set = (...p) => { m.visible = true; m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, 0.034, 8); }; return m; }
+export const makeRemote = () => G(bx(0.13, 0.42, 0.07, '#3a3646', 0, 0, 0, 0.03), sph(0.03, glow('#ff5a5a', 0.6), 0, 0.15, 0.035), ...[0, 1, 2, 3, 4, 5].map(i => bx(0.03, 0.03, 0.02, '#dfe5ee', -0.03 + (i % 2) * 0.06, 0.06 - Math.floor(i / 2) * 0.07, 0.035, 0.006)));
