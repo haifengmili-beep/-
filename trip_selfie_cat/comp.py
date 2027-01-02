@@ -1,4 +1,4 @@
-"""猫 + 墨尔本实拍海景 + 字幕 -> 成片帧。python comp.py <猫帧目录> <输出目录> <总帧 a:b:步> ; python comp.py cover"""
+"""猫 + 墨尔本实拍海景 + 字幕 -> 成片帧。python comp.py <猫帧目录> <输出目录> <总帧 a:b:步>"""
 import sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import map_coordinates, gaussian_filter
