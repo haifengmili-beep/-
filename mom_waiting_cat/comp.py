@@ -185,7 +185,8 @@ def frame(i, src):
         k = 1 - ease(0, .45, u)
         if k > 0: im = Image.blend(im, Image.new('RGBA', im.size, (255, 240, 214, 255)), float(k) * .9)
     elif n == 'call':
-        clock(im, u + .01, '00:06', '儿子 发来新消息'); msg(im, '妈，我想你了', False, 430, .45, u); msg(im, '周末我回家，陪你吃饺子', False, 575, 1.9, u); paste(im, C_(text, '哎！', 150, (255, 150, 150), (255, 255, 255), 12, 'fun'), 850, 760, pop(u, 3.1, 5.9)); cap(im, u, .6, 2.9, ['这一次，他先开了口'], 'This time, he spoke first', 78, 1620); cap(im, u, 3.9, 9, ['她从来没怪过你', '她只是在等你*应她一声*'], 'She never blamed you. She was just waiting', 78, 1600)
+        o = kf(u, (1.35, 1.), (1.6, 0.)); paste(im, C_(text, '00:06', 128, (255, 255, 255), (34, 22, 48), 8, 'sans'), W / 2, 175, 1, o); paste(im, C_(chip, '儿子 发来新消息', 36), W / 2, 290, 1, o)   # 时间让位, 气泡上移, 不挡脸
+        msg(im, '妈，我想你了', False, kf(u, (1.5, 430), (1.85, 175)), .45, u); msg(im, '周末我回家，陪你吃饺子', False, 320, 1.9, u); paste(im, C_(text, '哎！', 150, (255, 150, 150), (255, 255, 255), 12, 'fun'), 930, 455 + 5 * np.sin(u * 4), pop(u, 3.1, 5.9)); cap(im, u, .6, 2.9, ['这一次，他先开了口'], 'This time, he spoke first', 78, 1620); cap(im, u, 3.9, 9, ['她从来没怪过你', '她只是在等你*应她一声*'], 'She never blamed you. She was just waiting', 78, 1600)
     # 切镜头: 冲一下再回来; 想象段白闪
     if n in ('morning', 'noon', 'dusk', 'night', 'sick', 'rain', 'alone', 'car', 'panic', 'city') and u < .24:
         z = 1 + .05 * (1 - u / .24) ** 2; w, h = W / z, H / z; im = im.crop((int((W - w) / 2), int((H - h) / 2), int((W + w) / 2), int((H + h) / 2))).resize((W, H), Image.BICUBIC)

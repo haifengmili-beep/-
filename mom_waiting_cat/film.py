@@ -61,7 +61,7 @@ def state(t):
         hp = lambda *a: sum(np.sin(np.pi * np.clip((u - x) / .30, 0, 1)) for x in a); H = hp(.25, 1.25, 2.25, 2.75, 3.25, 3.7, 4.1); K = dict(t=t, breath=np.sin(t * 4), pos=(.72, -.95), hop=.16 * H, squash=.04 * (1 - min(1, H)), yaw=-.42 + .06 * np.sin(u * 5), pitch=-.26, roll=-.10 + .06 * np.sin(u * 3), open=.75 * min(1, H) * (u < 4.6), smile=.8, brow=.6, blink=(max(bl(u, .9, 2.), ease(5.2, 5.5, u)),) * 2, ear=ear(6), lean=-.25 * ease(4.7, 5.2, u), gaze=G(-.2, -.1))
         M.update(sad=.8, pos=(-.42, .1), yaw=.30, roll=kf(u, (0, .16), (4.6, .16), (5.2, .24)), pitch=.20, lean=.12 * ease(4.6, 5.2, u), smile=.72, squint=.25, brow=.5, blink=(max(ease(4.9, 5.3, u), ease(2.3, 2.5, u) * (1 - ease(3.0, 3.15, u)), bl(u, 1.2)),) * 2, open=sum(talk(u, a, a + .34) for a in (.72, 1.72, 2.55, 3.05, 3.5, 3.95, 4.35)) * .9, ear=ear(1), gaze=G(.2, .2)); R.update(mom=M, kit=K, mood='memory', props=['table'], mph=None, cam=((.1 + .15 * np.sin(t * .4), -10.5, 3.2), (.06, 0, 2.28), kf(u, (0, 31.5), (D, 27.5)), 0))
     else:                  # 手机亮了: 妈 我想你了 / 哎!
-        r = ease(.15, .4, u); M.update(sad=kf(u, (0, .9), (.4, .5), (2.6, .5)), pitch=kf(u, (0, .18), (.15, .18), (.4, -.02), (1.3, .08)), yaw=.03 * np.sin(u * 2), roll=kf(u, (3., 0), (3.6, .08)), brow=.5 + .5 * r, smile=kf(u, (0, -.35), (1.5, 0), (2.6, 1.)), squint=.25 * ease(2.6, 3.1, u), open=.28 * r * (1 - ease(.9, 1.2, u)) + .55 * (ease(3.1, 3.3, u) - ease(3.8, 4.1, u)), blink=(max(bl(u, 1.1, 2.3), ease(3.15, 3.4, u) * (1 - ease(4., 4.2, u)), ease(4.5, 4.8, u)),) * 2, ear=ear(1, kf(u, (0, .4), (.3, 0))), gaze=G(0, .10)); R.update(mom=M, mood='hope', tears=(max(drop(u, 1.5, 2.), drop(u, 4.2, 2.4)), max(drop(u, 2.2, 2.2), drop(u, 5., 2.))), cam=((0, -9.4, 2.95), (0, 0, 2.42), kf(u, (0, 27), (6., 23.5)), 0))
+        r = ease(.15, .4, u); M.update(sad=kf(u, (0, .9), (.4, .5), (2.6, .5)), pitch=kf(u, (0, .18), (.15, .18), (.4, -.02), (1.3, .08)), yaw=.03 * np.sin(u * 2), roll=kf(u, (3., 0), (3.6, .08)), brow=.5 + .5 * r, smile=kf(u, (0, -.35), (1.5, 0), (2.6, .78)), squint=.25 * ease(2.6, 3.1, u), open=.28 * r * (1 - ease(.9, 1.2, u)) + .24 * (ease(3.15, 3.35, u) - ease(3.8, 4.1, u)), blink=(max(bl(u, 1.1, 2.3), ease(2.85, 3.1, u) * (1 - ease(4.1, 4.35, u)), ease(4.5, 4.8, u)),) * 2, ear=ear(1, kf(u, (0, .4), (.3, 0))), gaze=G(0, .10)); R.update(mom=M, mood='hope', tears=(max(drop(u, 1.5, 2.), drop(u, 4.2, 2.4)), max(drop(u, 2.2, 2.2), drop(u, 5., 2.))), cam=((0, -9.4, 2.95), (0, 0, 2.42), kf(u, (0, 27), (6., 23.5)), 0))
     return R
 def A3(*v): return np.array(v, 'f8')
 def plan():
@@ -69,6 +69,7 @@ def plan():
     for n, d in SHOTS[:-1]:   # 结尾卡片用最后一张虚化, 不另渲
         a, b = round(CUT[n] * FPS), round((CUT[n] + d) * FPS) - 1; q = set(range(a, b, STEP.get(n, 3))) | {b}
         if n == 'panic': q |= set(range(a, a + 62))
+        if n == 'call': q |= set(range(a + 66, a + 120))
         r += sorted(q)
     return r
 if __name__ == '__main__':

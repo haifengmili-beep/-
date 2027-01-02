@@ -12,7 +12,7 @@ elif __name__ == '__main__':
         B = cv2.resize(bg.plate('night'), (W, H)) ** (1 / 2.2); c = comp.load('out/cover', 0); o = (1440 - 1080) // 2
         a = c[..., 3:]; rgb = np.clip(c[..., :3] / np.maximum(a, 1e-3), 0, 1) ** .74; I = np.clip(comp.wet((rgb * a + B * (1 - a)).astype('f4'), np.load('tex/tears_cover.npz')['v'][0], (1., .62)), 0, 1); im = Image.fromarray((I * 255).astype('u1')).convert('RGBA')
         top = (H - h) // 2 if h < H else 0; y0 = 250   # 3:4 取中间, 标题和脸都在中间 1080x810 里
-        im = im.transform(im.size, Image.AFFINE, (1 / 1.0, 0, 0, 0, 1, -60), Image.BICUBIC); g = np.zeros((H, W, 4), 'u1'); g[..., 3] = (np.clip((np.arange(H) - 860) / 420, 0, 1)[:, None] * 165).astype('u1'); g[..., :3] = (18, 10, 30); im.alpha_composite(Image.fromarray(g))
+        im = im.transform(im.size, Image.AFFINE, (1 / 1.065, 0, 540 * (1 - 1 / 1.065), 0, 1 / 1.065, 0), Image.BICUBIC); g = np.zeros((H, W, 4), 'u1'); g[..., 3] = (np.clip((np.arange(H) - 860) / 420, 0, 1)[:, None] * 165).astype('u1'); g[..., :3] = (18, 10, 30); im.alpha_composite(Image.fromarray(g))
         paste(im, C_(text, '你不回消息那天', 118), W / 2, 1120); paste(im, C_(text, '*妈妈有多煎熬*', 138), W / 2, 1275)
         b = C_(bubble, '儿子？回妈一句……', True, 50); paste(im, C_(chip, '17 条未回复', 44, (222, 48, 56, 240)), W / 2, 1420)
         im.crop((0, top, W, top + h)).convert('RGB').save(out, quality=95)
