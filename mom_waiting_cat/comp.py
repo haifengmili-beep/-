@@ -128,17 +128,16 @@ def frame(i, src):
     elif n == 'noon': clock(im, u + .01, '12:40', '没有回复'); msg(im, '早饭一定要吃啊', True, 450, -1, u); msg(im, '中午吃的啥？拍给妈看看', True, 590, .25, u); cap(im, u, .4, 1.7, ['等了一上午'], 'She waited all morning', 76, 1630); cap(im, u, 1.75, 9, ['假装不看手机', '*只忍了一秒*'], "She tried not to look. It lasted one second", 72, 1610)
     elif n == 'dusk': clock(im, u + .01, '17:55', '没有回复'); msg(im, '是不是在忙？', True, 450, .25, u); msg(im, '忙就不用回妈', True, 590, 1.25, u); cap(im, u, .3, 1.85, ['嘴上说“不用回”'], 'She says "no need to reply"', 76, 1630); cap(im, u, 1.95, 9, ['给他留的那碗饺子', '*热了又凉，凉了又热*'], 'His dumplings went cold, again and again', 72, 1610)
     elif n == 'night':
-        clock(im, u + .01, '21:10', '17 条消息，没有一条回复', True); msg(im, '儿子？', True, 450, .15, u); msg(im, '怎么不接电话？', True, 590, 1.15, u); c = int(np.searchsorted([.45, 1.25, 2.0, 2.3, 2.6, 2.9], u, 'right')); paste(im, C_(chip, f'已拨打 {3 + c} 次   无人接听', 42, (214, 52, 60, 235)), W / 2, 715, pop(u, .45)); cap(im, u, .4, 9, ['天黑了，电话也没人接', '*妈妈开始乱想了*'], 'Night fell. Her mind began to wander', 72, 1610)
+        c = int(np.searchsorted([.45, 1.25, 2.0, 2.3, 2.6, 2.9], u, 'right')); clock(im, u + .01, '21:10', f'已拨打 {3 + c} 次，无人接听', True); msg(im, '儿子？', True, 450, .15, u); msg(im, '怎么不接电话？', True, 590, 1.15, u)
+        cap(im, u, .3, 2.1, ['17条消息，9个电话', '*没有一个回应*'], '17 texts, 9 calls. Not one answer', 76, 1610); cap(im, u, 2.2, 9, ['天黑了', '*妈妈开始乱想了*'], 'Night fell. Her mind began to wander', 76, 1610)
     elif n in ('sick', 'rain', 'alone', 'car'):
         j = ('sick', 'rain', 'alone', 'car').index(n); L = (['他是不是*发烧*了', '连口热水都没人倒？'], ['是不是没带伞', '*一个人*淋在雨里？'], ['是不是受了委屈', '躲起来*偷偷哭*？'], ['是不是……', '*路上出事了？！*'])[j]; en = ('Is he sick, with no one to bring him water?', 'Is he out in the rain, all alone?', 'Was he hurt? Is he crying somewhere?', 'Did something happen on the road?!')[j]
         if n != 'car' or u < 1.75: paste(im, C_(chip, f'妈妈的脑子里', 40, (30, 22, 44, 190)), W / 2, 190, 1); cap(im, u, .05, 9, L, en, 84, 1560)
         if n == 'car' and u > 1.84: im = Image.new('RGBA', im.size, (6, 5, 10, 255))
     elif n == 'panic':
-        r = np.random.default_rng(5)
-        for j, s in enumerate(WORRY * 2):
-            a = .05 + j * .075; k = pop(u, a, 2.55 + .01 * j)
-            if k: side = j % 2; ang = j * 2.4; x = W / 2 + (360 + 70 * r.random()) * np.cos(ang + u * .5); y = 560 + (400 + 60 * r.random()) * np.sin(ang + u * .5); y = y if y < 720 or abs(x - W / 2) > 300 else 170 + 220 * r.random(); L = C_(text, s, 50 + 8 * (j % 4), (255, 255, 255) if j % 3 else (255, 120, 110), (60, 10, 24)); hw = L.width / 2 - 20; paste(im, L, np.clip(x, hw, W - hw) + 9 * np.sin(u * 31 + j), y + 9 * np.cos(u * 27 + j), k, .96)
-            else: r.random()
+        SL = [(260, 250), (820, 170), (230, 520), (850, 430), (300, 130), (800, 300), (240, 385), (860, 555), (170, 655), (930, 680), (150, 790), (940, 810), (140, 925), (945, 940)]
+        for j, s in enumerate(WORRY):   # 念头一个个冒出来, 越来越多
+            k = pop(u, .05 + j * .14, 2.5 + .008 * j); x, y = SL[j]; L = C_(text, s, 50 + 6 * (j % 3) if j < 8 else 44, (255, 255, 255) if j % 3 else (255, 120, 110), (60, 10, 24)); hw = L.width / 2 - 20; paste(im, L, np.clip(x, hw, W - hw) + 8 * np.sin(u * 31 + j), y + 8 * np.cos(u * 27 + j), k, .96)
         cap(im, u, .25, 2.5, ['*呸呸呸！*', '*不许瞎想！*'], 'Stop it! Stop thinking that!', 118, 1570); cap(im, u, 2.75, 9, ['他没事的……', '他一定没事的……'], "He's fine... He has to be fine...", 76, 1600)
     elif n == 'city':
         clock(im, u + .01, '23:47', '城市的另一头')
@@ -155,7 +154,7 @@ def frame(i, src):
         if u < 1.15: d = '.' * (1 + int(u * 5) % 3); paste(im, C_(chip, '对方正在输入' + d.ljust(3), 46), W / 2, 190); msg(im, '妈，没事，忙忘了', False, 330, -1, u); cap(im, u, .05, 1.1, ['“正在输入”', '闪了*整整十分钟*'], '"Typing..." blinked for ten minutes', 78, 1610)
         elif u < 2.2: msg(im, '妈，没事，忙忘了', False, 330, -1, u); msg(im, '没事，妈就随便问问', True, 480, 1.2, u)
         else:
-            L = C_(chat_scroll); off = (1 - ease(2.2, 5.3, u)) * (L.height - 560) ; c = L.crop((0, int(off), W, int(off) + 600)); g = np.ones(600); g[:70] = np.linspace(0, 1, 70); g[-70:] = np.linspace(1, 0, 70); al = np.asarray(c.getchannel('A')).astype('f4') * g[:, None] * ease(2.2, 2.45, u); c.putalpha(Image.fromarray(al.astype('u1'))); im.alpha_composite(c, (0, 110))
+            L = C_(chat_scroll); off = (1 - ease(2.2, 5.3, u)) * (L.height - 500); c = L.crop((0, int(off), W, int(off) + 540)); g = np.ones(540); g[:70] = np.linspace(0, 1, 70); g[-70:] = np.linspace(1, 0, 70); al = np.asarray(c.getchannel('A')).astype('f4') * g[:, None] * ease(2.2, 2.45, u); c.putalpha(Image.fromarray(al.astype('u1'))); im.alpha_composite(c, (0, 70))
         cap(im, u, 2.3, 9, ['他往上翻', '全是*妈妈一个人*在说话'], 'He scrolled up. It was only ever her', 76, 1610)
     elif n == 'memory':
         ks = [.25, 1.25, 2.25, 2.75, 3.25, 3.7, 4.1]; ms = [.72, 1.72, 2.55, 3.05, 3.5, 3.95, 4.35]; KP = [(810, 830), (900, 690), (770, 590), (930, 540), (800, 430), (930, 380), (760, 300)]; MP = [(250, 560), (190, 430), (330, 330), (170, 300), (420, 230), (230, 200), (520, 150)]
@@ -171,7 +170,7 @@ def frame(i, src):
     if n in ('morning', 'noon', 'dusk', 'night', 'sick', 'rain', 'alone', 'car', 'panic', 'city') and u < .24:
         z = 1 + .05 * (1 - u / .24) ** 2; w, h = W / z, H / z; im = im.crop((int((W - w) / 2), int((H - h) / 2), int((W + w) / 2), int((H + h) / 2))).resize((W, H), Image.BICUBIC)
         if n in ('sick', 'rain', 'alone', 'car'): im = Image.blend(im, Image.new('RGBA', im.size, (225, 236, 255, 255)), float(.6 * max(0, 1 - u / .14)))
-    if n == 'panic' and u < 2.3: im = im.transform(im.size, Image.AFFINE, (1, 0, 7 * np.sin(u * 47), 0, 1, 7 * np.cos(u * 41)), Image.BILINEAR)
+    if n == 'panic' and u < 2.3: im = im.transform(im.size, Image.AFFINE, (.98, 0, 10.8 + 7 * np.sin(u * 47), 0, .98, 19 + 7 * np.cos(u * 41)), Image.BILINEAR)
     return im
 def notif():
     w, h = 900, 300; L = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0)); D = ImageDraw.Draw(L)
