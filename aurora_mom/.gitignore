@@ -1,0 +1,4 @@
+out/
+__pycache__/
+*.part.png
+output/_*
