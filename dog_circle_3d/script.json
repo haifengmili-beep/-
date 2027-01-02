@@ -1,0 +1,247 @@
+{
+ "cps": 6.7,
+ "pause": 0.3,
+ "tail": 1.3,
+ "beats": [
+  {
+   "shot": "hook",
+   "zh": "遛狗的时候|它突然*原地转圈*",
+   "en": "On a walk|your dog suddenly starts circling",
+   "hold": 0.3
+  },
+  {
+   "shot": "hook",
+   "zh": "一圈、两圈、三圈……",
+   "en": "One lap, two laps, three laps...",
+   "hold": 1.5
+  },
+  {
+   "shot": "hook",
+   "zh": "你都快睡着了|它还*没选好地方*",
+   "en": "You're nearly asleep|and it still hasn't picked a spot",
+   "hold": 1.3
+  },
+  {
+   "shot": "hide",
+   "zh": "这个便便前的|*“神秘仪式”*",
+   "en": "This mysterious ritual|before every poop",
+   "hold": 0.5
+  },
+  {
+   "shot": "hide",
+   "zh": "今天就来*解密*",
+   "en": "Let's solve it today",
+   "hold": 1.3
+  },
+  {
+   "shot": "clear",
+   "zh": "原因一：*清场*",
+   "en": "Reason 1: clearing the ground",
+   "hold": 0.5
+  },
+  {
+   "shot": "clear",
+   "zh": "狗的祖先生活在野外|草又高又密",
+   "en": "Their ancestors lived in the wild|where grass was tall and thick",
+   "hold": 0.5
+  },
+  {
+   "shot": "clear",
+   "zh": "转几圈把草*踩平*|顺便看看地上|有没有石子、虫子",
+   "en": "Circling flattens the grass|and lets them check the ground|for stones and bugs",
+   "hold": 1.1
+  },
+  {
+   "shot": "clear",
+   "zh": "草太高，还容易|*粘到屁股上*",
+   "en": "Tall grass can also|stick to the bottom",
+   "hold": 1.1
+  },
+  {
+   "shot": "guard",
+   "zh": "原因二：*放哨*",
+   "en": "Reason 2: keeping watch",
+   "hold": 0.5
+  },
+  {
+   "shot": "guard",
+   "zh": "便便的时候|是狗*最没防备*的时候",
+   "en": "Pooping is when|a dog is most defenceless",
+   "hold": 0.9
+  },
+  {
+   "shot": "guard",
+   "zh": "转一圈，正好|把*四周看一遍*",
+   "en": "One turn is just right|to look all around",
+   "hold": 0.6
+  },
+  {
+   "shot": "guard",
+   "zh": "再闻闻风里|*有没有危险*",
+   "en": "and to sniff the wind|for danger",
+   "hold": 0.9
+  },
+  {
+   "shot": "sign",
+   "zh": "原因三：*签到*",
+   "en": "Reason 3: signing in",
+   "hold": 0.5
+  },
+  {
+   "shot": "sign",
+   "zh": "狗的爪垫和屁股附近|都能*散发气味*",
+   "en": "Paw pads and the rear area|both give off scent",
+   "hold": 0.8
+  },
+  {
+   "shot": "sign",
+   "zh": "转着圈踩来踩去|可能就是在|给别的狗*留言*",
+   "en": "Stepping round and round|may be a way of|leaving other dogs a message",
+   "hold": 0.5
+  },
+  {
+   "shot": "read",
+   "zh": "*我来过*",
+   "en": "“I was here”",
+   "hold": 2.3
+  },
+  {
+   "shot": "kick",
+   "zh": "有的狗完事|还要往后*蹬两脚*",
+   "en": "Some dogs finish up|with a few backward kicks",
+   "hold": 0.5
+  },
+  {
+   "shot": "kick",
+   "zh": "也可能是在把气味|*散得更开*",
+   "en": "possibly to spread|the scent further",
+   "hold": 0.9
+  },
+  {
+   "shot": "crazy",
+   "zh": "原因四*最离谱*",
+   "en": "Reason 4 is the wildest",
+   "hold": 1.0
+  },
+  {
+   "shot": "study",
+   "zh": "2013年，捷克和德国的|研究人员花了两年",
+   "en": "In 2013, Czech and German|researchers spent two years",
+   "hold": 0.3
+  },
+  {
+   "shot": "study",
+   "zh": "观察了*70只狗*|记下*1893次*便便",
+   "en": "watching 70 dogs|and logging 1,893 poops",
+   "hold": 0.9
+  },
+  {
+   "shot": "north",
+   "zh": "发现*地磁场平稳*的时候",
+   "en": "When Earth's magnetic field was calm",
+   "hold": 0.6
+  },
+  {
+   "shot": "north",
+   "zh": "狗更喜欢让身体|朝着*南北方向*",
+   "en": "dogs preferred to line up|along the north-south axis",
+   "hold": 1.2
+  },
+  {
+   "shot": "mess",
+   "zh": "磁场一乱|这个偏好就*没了*",
+   "en": "When the field was unstable|the preference vanished",
+   "hold": 0.9
+  },
+  {
+   "shot": "mess",
+   "zh": "而磁场平稳的时间|大约只有*两三成*",
+   "en": "And calm periods made up|only about 20 to 30% of the time",
+   "hold": 1.0
+  },
+  {
+   "shot": "doubt",
+   "zh": "不过这只是*一项研究*|也有科学家提出*质疑*",
+   "en": "But this is just one study|and some scientists question it",
+   "hold": 0.5
+  },
+  {
+   "shot": "doubt",
+   "zh": "转圈是不是在找方向|还*只是猜测*",
+   "en": "Whether circling is about direction|is still only a guess",
+   "hold": 0.9
+  },
+  {
+   "shot": "okay",
+   "zh": "偶尔多转几圈|*不用担心*",
+   "en": "A few extra laps now and then|are nothing to worry about",
+   "hold": 0.6
+  },
+  {
+   "shot": "vet",
+   "zh": "但要是转很多圈|还*拉不出*",
+   "en": "But if it circles a lot|and still can't go",
+   "hold": 0.4
+  },
+  {
+   "shot": "vet",
+   "zh": "反复蹲下用力|*一蹲就叫*",
+   "en": "keeps squatting and straining|or cries when it squats",
+   "hold": 0.4
+  },
+  {
+   "shot": "vet",
+   "zh": "便里*有血或虫*|或者*两三天没拉*",
+   "en": "has blood or worms in the stool|or hasn't gone for 2 to 3 days",
+   "hold": 0.5
+  },
+  {
+   "shot": "vet",
+   "zh": "就该*联系兽医*了",
+   "en": "it's time to call the vet",
+   "hold": 1.1
+  },
+  {
+   "shot": "wait",
+   "zh": "所以下次它转圈|*别催它*",
+   "en": "So next time it circles|don't rush it",
+   "hold": 0.7
+  },
+  {
+   "shot": "sum",
+   "zh": "*踩平*",
+   "en": "flattening",
+   "hold": 0.55
+  },
+  {
+   "shot": "sum",
+   "zh": "*放哨*",
+   "en": "keeping watch",
+   "hold": 0.55
+  },
+  {
+   "shot": "sum",
+   "zh": "*签到*",
+   "en": "signing in",
+   "hold": 0.55
+  },
+  {
+   "shot": "sum",
+   "zh": "说不定|还在*对方向*",
+   "en": "and maybe|lining up a direction",
+   "hold": 0.9
+  },
+  {
+   "shot": "walk",
+   "zh": "关注我",
+   "en": "Follow me",
+   "hold": 0.5
+  },
+  {
+   "shot": "walk",
+   "zh": "*一起读懂狗狗*",
+   "en": "to understand dogs together",
+   "hold": 1.6
+  }
+ ]
+}

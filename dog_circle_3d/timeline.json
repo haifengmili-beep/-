@@ -1,0 +1,558 @@
+{
+ "fps": 30,
+ "dur": 106.74,
+ "shots": [
+  [
+   0,
+   "hook",
+   [
+    0.1,
+    2.491,
+    5.485
+   ]
+  ],
+  [
+   9.025,
+   "hide",
+   [
+    0.0,
+    2.293
+   ]
+  ],
+  [
+   13.813,
+   "clear",
+   [
+    0.0,
+    1.547,
+    4.436,
+    8.821
+   ]
+  ],
+  [
+   25.676,
+   "guard",
+   [
+    0.0,
+    1.546,
+    4.836,
+    7.378
+   ]
+  ],
+  [
+   35.746,
+   "sign",
+   [
+    0.0,
+    1.547,
+    4.885
+   ]
+  ],
+  [
+   44.118,
+   "read",
+   [
+    0.0
+   ]
+  ],
+  [
+   47.166,
+   "kick",
+   [
+    0.0,
+    2.591
+   ]
+  ],
+  [
+   52.748,
+   "crazy",
+   [
+    0.0
+   ]
+  ],
+  [
+   54.943,
+   "study",
+   [
+    0.0,
+    3.436
+   ]
+  ],
+  [
+   61.967,
+   "north",
+   [
+    0.0,
+    2.393
+   ]
+  ],
+  [
+   67.8,
+   "mess",
+   [
+    0.0,
+    2.842
+   ]
+  ],
+  [
+   74.181,
+   "doubt",
+   [
+    0.0,
+    3.486
+   ]
+  ],
+  [
+   80.957,
+   "okay",
+   [
+    0.0
+   ]
+  ],
+  [
+   83.349,
+   "vet",
+   [
+    0.0,
+    2.342,
+    4.535,
+    7.275
+   ]
+  ],
+  [
+   93.069,
+   "wait",
+   [
+    0.0
+   ]
+  ],
+  [
+   95.561,
+   "sum",
+   [
+    0.0,
+    1.149,
+    2.297,
+    3.446
+   ]
+  ],
+  [
+   101.401,
+   "walk",
+   [
+    0.0,
+    1.248
+   ]
+  ]
+ ],
+ "caps": [
+  [
+   0.1,
+   0.876,
+   "遛狗的时候",
+   "On a walk"
+  ],
+  [
+   0.876,
+   2.491,
+   "它突然*原地转圈*",
+   "your dog suddenly starts circling"
+  ],
+  [
+   2.491,
+   5.485,
+   "一圈、两圈、三圈……",
+   "One lap, two laps, three laps..."
+  ],
+  [
+   5.485,
+   6.395,
+   "你都快睡着了",
+   "You're nearly asleep"
+  ],
+  [
+   6.395,
+   9.025,
+   "它还*没选好地方*",
+   "and it still hasn't picked a spot"
+  ],
+  [
+   9.025,
+   9.886,
+   "这个便便前的",
+   "This mysterious ritual"
+  ],
+  [
+   9.886,
+   11.318,
+   "*“神秘仪式”*",
+   "before every poop"
+  ],
+  [
+   11.318,
+   13.813,
+   "今天就来*解密*",
+   "Let's solve it today"
+  ],
+  [
+   13.813,
+   15.36,
+   "原因一：*清场*",
+   "Reason 1: clearing the ground"
+  ],
+  [
+   15.36,
+   16.65,
+   "狗的祖先生活在野外",
+   "Their ancestors lived in the wild"
+  ],
+  [
+   16.65,
+   18.249,
+   "草又高又密",
+   "where grass was tall and thick"
+  ],
+  [
+   18.249,
+   19.285,
+   "转几圈把草*踩平*",
+   "Circling flattens the grass"
+  ],
+  [
+   19.285,
+   20.199,
+   "顺便看看地上",
+   "and lets them check the ground"
+  ],
+  [
+   20.199,
+   22.634,
+   "有没有石子、虫子",
+   "for stones and bugs"
+  ],
+  [
+   22.634,
+   23.514,
+   "草太高，还容易",
+   "Tall grass can also"
+  ],
+  [
+   23.514,
+   25.676,
+   "*粘到屁股上*",
+   "stick to the bottom"
+  ],
+  [
+   25.676,
+   27.222,
+   "原因二：*放哨*",
+   "Reason 2: keeping watch"
+  ],
+  [
+   27.222,
+   28.021,
+   "便便的时候",
+   "Pooping is when"
+  ],
+  [
+   28.021,
+   30.512,
+   "是狗*最没防备*的时候",
+   "a dog is most defenceless"
+  ],
+  [
+   30.512,
+   31.274,
+   "转一圈，正好",
+   "One turn is just right"
+  ],
+  [
+   31.274,
+   33.054,
+   "把*四周看一遍*",
+   "to look all around"
+  ],
+  [
+   33.054,
+   33.8,
+   "再闻闻风里",
+   "and to sniff the wind"
+  ],
+  [
+   33.8,
+   35.746,
+   "*有没有危险*",
+   "for danger"
+  ],
+  [
+   35.746,
+   37.293,
+   "原因三：*签到*",
+   "Reason 3: signing in"
+  ],
+  [
+   37.293,
+   38.599,
+   "狗的爪垫和屁股附近",
+   "Paw pads and the rear area"
+  ],
+  [
+   38.599,
+   40.631,
+   "都能*散发气味*",
+   "both give off scent"
+  ],
+  [
+   40.631,
+   41.646,
+   "转着圈踩来踩去",
+   "Stepping round and round"
+  ],
+  [
+   41.646,
+   42.422,
+   "可能就是在",
+   "may be a way of"
+  ],
+  [
+   42.422,
+   44.118,
+   "给别的狗*留言*",
+   "leaving other dogs a message"
+  ],
+  [
+   44.118,
+   47.166,
+   "*我来过*",
+   "“I was here”"
+  ],
+  [
+   47.166,
+   47.942,
+   "有的狗完事",
+   "Some dogs finish up"
+  ],
+  [
+   47.942,
+   49.757,
+   "还要往后*蹬两脚*",
+   "with a few backward kicks"
+  ],
+  [
+   49.757,
+   50.891,
+   "也可能是在把气味",
+   "possibly to spread"
+  ],
+  [
+   50.891,
+   52.748,
+   "*散得更开*",
+   "the scent further"
+  ],
+  [
+   52.748,
+   54.943,
+   "原因四*最离谱*",
+   "Reason 4 is the wildest"
+  ],
+  [
+   54.943,
+   56.555,
+   "2013年，捷克和德国的",
+   "In 2013, Czech and German"
+  ],
+  [
+   56.555,
+   58.379,
+   "研究人员花了两年",
+   "researchers spent two years"
+  ],
+  [
+   58.379,
+   59.447,
+   "观察了*70只狗*",
+   "watching 70 dogs"
+  ],
+  [
+   59.447,
+   61.967,
+   "记下*1893次*便便",
+   "and logging 1,893 poops"
+  ],
+  [
+   61.967,
+   64.36,
+   "发现*地磁场平稳*的时候",
+   "When Earth's magnetic field was calm"
+  ],
+  [
+   64.36,
+   65.39,
+   "狗更喜欢让身体",
+   "dogs preferred to line up"
+  ],
+  [
+   65.39,
+   67.8,
+   "朝着*南北方向*",
+   "along the north-south axis"
+  ],
+  [
+   67.8,
+   68.445,
+   "磁场一乱",
+   "When the field was unstable"
+  ],
+  [
+   68.445,
+   70.642,
+   "这个偏好就*没了*",
+   "the preference vanished"
+  ],
+  [
+   70.642,
+   71.823,
+   "而磁场平稳的时间",
+   "And calm periods made up"
+  ],
+  [
+   71.823,
+   74.181,
+   "大约只有*两三成*",
+   "only about 20 to 30% of the time"
+  ],
+  [
+   74.181,
+   75.524,
+   "不过这只是*一项研究*",
+   "But this is just one study"
+  ],
+  [
+   75.524,
+   77.667,
+   "也有科学家提出*质疑*",
+   "and some scientists question it"
+  ],
+  [
+   77.667,
+   78.958,
+   "转圈是不是在找方向",
+   "Whether circling is about direction"
+  ],
+  [
+   78.958,
+   80.957,
+   "还*只是猜测*",
+   "is still only a guess"
+  ],
+  [
+   80.957,
+   81.818,
+   "偶尔多转几圈",
+   "A few extra laps now and then"
+  ],
+  [
+   81.818,
+   83.349,
+   "*不用担心*",
+   "are nothing to worry about"
+  ],
+  [
+   83.349,
+   84.346,
+   "但要是转很多圈",
+   "But if it circles a lot"
+  ],
+  [
+   84.346,
+   85.691,
+   "还*拉不出*",
+   "and still can't go"
+  ],
+  [
+   85.691,
+   86.552,
+   "反复蹲下用力",
+   "keeps squatting and straining"
+  ],
+  [
+   86.552,
+   87.884,
+   "*一蹲就叫*",
+   "or cries when it squats"
+  ],
+  [
+   87.884,
+   88.793,
+   "便里*有血或虫*",
+   "has blood or worms in the stool"
+  ],
+  [
+   88.793,
+   90.624,
+   "或者*两三天没拉*",
+   "or hasn't gone for 2 to 3 days"
+  ],
+  [
+   90.624,
+   93.069,
+   "就该*联系兽医*了",
+   "it's time to call the vet"
+  ],
+  [
+   93.069,
+   94.045,
+   "所以下次它转圈",
+   "So next time it circles"
+  ],
+  [
+   94.045,
+   95.561,
+   "*别催它*",
+   "don't rush it"
+  ],
+  [
+   95.561,
+   96.71,
+   "*踩平*",
+   "flattening"
+  ],
+  [
+   96.71,
+   97.858,
+   "*放哨*",
+   "keeping watch"
+  ],
+  [
+   97.858,
+   99.007,
+   "*签到*",
+   "signing in"
+  ],
+  [
+   99.007,
+   99.495,
+   "说不定",
+   "and maybe"
+  ],
+  [
+   99.495,
+   101.401,
+   "还在*对方向*",
+   "lining up a direction"
+  ],
+  [
+   101.401,
+   102.649,
+   "关注我",
+   "Follow me"
+  ],
+  [
+   102.649,
+   105.444,
+   "*一起读懂狗狗*",
+   "to understand dogs together"
+  ]
+ ]
+}
