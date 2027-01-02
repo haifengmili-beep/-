@@ -28,6 +28,26 @@ def catframe(src, i):
     if k0 == k1 or i <= k0: return A
     u = (i - k0) / (k1 - k0); g = lambda z: ((z[..., :3] + (1 - z[..., 3:]) * .35).mean(-1) ** .6 * 255).clip(0, 255).astype('u1'); D = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); D.setFinestScale(1); ga, gb = g(A), g(B); f = D.calc(ga, gb, None); r = D.calc(gb, ga, None)
     a, b = warp(A, f, -u), warp(B, r, -(1 - u)); return a * (1 - u) + b * u
+# ---------- 眼泪: 水面高度场 -> 法线 -> 折射 + 暗边 + 高光
+_T = None
+def tears(I, n, i, k):
+    global _T; N = [state(min((i + d) / FPS, CUT[n] + DUR[n] - 1e-3))['tears'] or (0, 0) for d in range(1, 9)]; fade = [next((d / 8 for d, q in enumerate(N) if q[e] < k[e] - 1e-6), 1.) if k else 0 for e in (0, 1)]   # 滴落前淡掉, 不突然消失
+    if not k or max(k) <= .01: return I
+    if _T is None: q = np.load(FD + 'tears.npz'); _T = (q['k'], q['v'])
+    Ks, V = _T; a = round(CUT[n] * FPS); b = round((CUT[n] + DUR[n]) * FPS) - 1; m = (Ks >= a) & (Ks <= b); Ks, V = Ks[m], V[m]; j = min(max(0, np.searchsorted(Ks, i, 'right') - 1), len(Ks) - 1); j1 = min(j + 1, len(Ks) - 1); w = (i - Ks[j]) / max(1, Ks[j1] - Ks[j]); return wet(I, V[j] * (1 - w) + V[j1] * w, k, fade)
+def wet(I, P, k, fade=(1, 1)):
+    for e in (0, 1):
+        v = min(k[e], 1)
+        if v <= .01: continue
+        p, sc = P[e][:, :2], P[e][:, 2].mean(); u = v * 29; q = np.linspace(0, u, 90); C = np.stack([np.interp(q, np.arange(30), p[:, c]) for c in (0, 1)], -1); x0, y0 = np.floor(C.min(0) - sc * .09).astype(int); x1, y1 = np.ceil(C.max(0) + sc * .10).astype(int); x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(W, x1), min(H, y1)
+        Y, X = np.mgrid[y0:y1, x0:x1].astype('f4'); h = np.zeros_like(X); rs = sc * .0125
+        for c, (cx, cy) in enumerate(C):   # 泪痕: 粗细不匀, 上淡下浓
+            r = rs * (.62 + .38 * c / 89 + .16 * np.sin(c * .31 + e * 2) + .10 * np.sin(c * .83)); h = np.maximum(h, np.sqrt(np.maximum(0, 1 - ((X - cx) ** 2 + (Y - cy) ** 2) / r ** 2)) * r * .75)
+        r = sc * .029 * min(1, v * 7); cx, cy = C[-1]; dy = (Y - cy) / r; wd = np.where(dy < 0, np.clip(1 + dy / 2.1, 0, 1) ** .8, 1); dd = ((X - cx) / (r * .80 * np.maximum(wd, .05))) ** 2 + np.where(dy < 0, (dy / 2.1) ** 2, dy ** 2); h = np.maximum(h, np.sqrt(np.maximum(0, 1 - dd)) * r * .9)
+        h = cv2.GaussianBlur(h.astype('f4'), (0, 0), 1.3); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0, scale=1 / 8), cv2.Sobel(h, cv2.CV_32F, 0, 1, scale=1 / 8); nz = 1 / np.sqrt(1 + gx * gx + gy * gy); nx, ny = -gx * nz, -gy * nz; al = np.clip(h / (rs * .35), 0, 1)
+        R = cv2.remap(I, (X - nx * h * 1.3).astype('f4'), (Y - ny * h * 1.3).astype('f4'), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s = lambda lx, ly, pw: np.clip((nx * lx + ny * ly + nz * np.sqrt(1 - lx * lx - ly * ly)), 0, 1) ** pw
+        L = R * (.82 + .18 * nz ** 1.2)[..., None] * np.array([.94, .98, 1.03]) + (.95 * s(-.45, -.50, 46) + .42 * np.clip(ny * .9 + .1 * nx, 0, 1) ** 2.2 + .35 * s(.55, .25, 30))[..., None] * np.array([.92, .97, 1.]); al = (al * (1 - .35 * (1 - np.clip((Y - C[0, 1]) / (sc * .08), 0, 1))) * fade[e])[..., None]; I[y0:y1, x0:x1] = I[y0:y1, x0:x1] * (1 - al) + np.clip(L, 0, 1) * al
+    return I
 GR = dict(hook=(.80, 1.0), night=(.80, 1.), type=(.80, 1.), call=(.80, 1.), panic=(.82, 1.), alone=(.80, .85), sick=(.86, .75), rain=(.80, .85), car=(.92, .85), city=(.80, 1.), read=(.80, 1.))
 BK = dict(hook='night', type='night', panic='night', read='city', call='hope')
 def plate_(k): return bg.plate(k)
@@ -37,7 +57,7 @@ def scene(src, i):
     if n == 'panic': r = ease(2.3, 2.8, u); B = B * (np.array([1.9, .55, .6], 'f4') * (1 - r) + r)
     if n == 'car': e = ease(.35, 2., u) ** 1.7; B = B * (1 + 5 * e)
     B = np.clip(B, 0, 1) ** (1 / 2.2); c = catframe(src, i); c = cv2.resize(c, (W, H), interpolation=cv2.INTER_CUBIC); a = np.clip(c[..., 3:], 0, 1); rgb = np.clip(c[..., :3], 0, 1) / np.maximum(a, 1e-3); rgb = np.clip(rgb, 0, 1); g, s = GR.get(n, (.84, 1.04)); rgb = rgb ** g; m = rgb.mean(-1, keepdims=True); rgb = np.clip(m + (rgb - m) * s * 1.06, 0, 1)
-    sharp = rgb - cv2.GaussianBlur(rgb, (0, 0), 1.6); rgb = np.clip(rgb + .55 * sharp, 0, 1); wr = cv2.GaussianBlur(1 - a[..., 0], (0, 0), 9)[..., None] * a * .18; rgb = rgb * (1 - wr) + np.maximum(rgb, B) * wr; I = rgb * a + B * (1 - a)
+    sharp = rgb - cv2.GaussianBlur(rgb, (0, 0), 1.6); rgb = np.clip(rgb + .55 * sharp, 0, 1); wr = cv2.GaussianBlur(1 - a[..., 0], (0, 0), 9)[..., None] * a * .18; rgb = rgb * (1 - wr) + np.maximum(rgb, B) * wr; I = tears((rgb * a + B * (1 - a)).astype('f4'), n, i, R['tears'])
     if n in ('sick', 'rain', 'alone', 'car'): I = dream(I, n, u, i)
     elif n == 'memory': Y, X = C_(grid); v = np.clip(1.25 - 1.0 * ((X - .5) ** 2 * 1.6 + (Y - .5) ** 2), 0, 1); I = I * (.72 + .28 * v) + np.array([.10, .06, .0]) * (1 - v); I = I + .28 * cv2.GaussianBlur(np.maximum(I - .55, 0), (0, 0), 24) * np.array([1, .85, .6]); motes(I, t)
     else: Y, X = C_(grid); I = I * (1 - .32 * np.clip(((X - .5) ** 2 + (Y - .5) ** 2) * 1.9 - .15, 0, 1))

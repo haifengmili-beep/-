@@ -79,7 +79,7 @@ if __name__ == '__main__':
     X = Set(W, SPP); C = {}; E = {}; cur = None
     def get(k):   # 用到哪只才建哪只, 省内存
         if k not in C:
-            C[k] = c = Cat('mom' if k == 'mom' else 'son', DN * (.6 if k == 'kit' else 1), *((.45, 1.5) if k == 'kit' else ())); E[k] = dict(scarf=Scarf(c, (.72, .05, .09) if k == 'mom' else (.02, .09, .32), k == 'mom'), tears=Tears(c))
+            C[k] = c = Cat('mom' if k == 'mom' else 'son', DN * (.6 if k == 'kit' else 1), *((.45, 1.5) if k == 'kit' else ())); E[k] = dict(scarf=Scarf(c, (.72, .05, .09) if k == 'mom' else (.02, .09, .32), k == 'mom'))
             [X.faces.objects.link(q[1]) for q in c.head]
         return C[k]
     mp, sp = Phone((.93, .42, .50)), Phone((.06, .09, .16))
@@ -90,11 +90,10 @@ if __name__ == '__main__':
         if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 900: continue
         open(lock, 'w').close(); t0 = time.time(); t = f / FPS; R = state(t); X.show(R['props'])
         for k in ('mom', 'son', 'kit'):
-            if R[k]: c = get(k); c.pose(**R[k]); E[k]['scarf'].set(t); E[k]['tears'].set((R['tears'] or (0, 0)) if k != 'kit' else (0, 0))
+            if R[k]: c = get(k); c.pose(**R[k]); E[k]['scarf'].set(t)   # 眼泪不在 3D 里渲, 由 comp.py 画 (位置见 tears.py)
             if k in C:
                 for q in C[k].head + C[k].body: q[1].hide_render = not R[k]
                 for q in E[k]['scarf'].all: q.hide_render = not R[k]
-                if not R[k] or not R['tears']: E[k]['tears'].set((0, 0))
         if R['patch']: X.setpatch(C['son'])
         for p, q in ((mp, R['mph']), (sp, R['sph'])):
             for b in p.all: b.hide_render = not q
