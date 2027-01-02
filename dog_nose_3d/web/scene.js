@@ -162,8 +162,8 @@ function setup(name, lt, dur, gt, sh) {
       L(() => { if (lt > T && lt < T + 0.9) { const [x, y] = proj(n); pill('啵～', x + 40, y - 190, 84, '#ffb3c6', INK, lt - T, -0.06); } if (lt < B1 - 0.05) title(['鼻子湿：', '*在工作*'], lt - 0.05, 245, 146); else if (lt < B2 - 0.05) title(['鼻子干：', '*先看精神*'], lt - B1, 245, 146); else title(['关注我', '*一起读懂狗狗*'], lt - B2, 245, 132); }); return mixc(cam(0.0, 2.9, { sx: 1355, fy: 0.88, z: sz + 0.4, py: 1330, el: 0.07 }), cam(0.0, 3.75, { sx: 1355, fy: 0.88, z: sz + 0.4, py: 1300, el: 0.1 }), seg(lt, B1 - 0.6, dur - 0.8));
     }
     case 'cover': {   // 封面: 湿鼻子怼到镜头前
-      living(gt, { sx: 0, lx: 2.3, wx: 0.1 }); warm(); dog.place(0, 0, 0, 1.0); dog.update(1.0, { sit: 1, pitch: -0.1, yaw: 0, tilt: 0.05, look: 0, lookY: -0.5, eyes: 'wide', brow: 'up', wet: 1 }); dog.muz.scale.set(1.5, 1.5, 2.1); noseGlint(dog.pt('nose').add(V(0.17, 0.13, 0)), 0.62, 90);
-      return W > H ? raw(0, 3.35, { fy: 1.25, z: 0.6, py: 625, sx: 1370, el: 0.1 }) : raw(0, 2.15, { fy: 1.25, z: 0.6, py: 1035, el: 0.1 });
+      living(gt, { sx: 0, lx: 2.3, wx: 0.1 }); warm(); dog.place(0, 0, 0, 1.0); dog.update(1.0, { sit: 1, pitch: -0.1, yaw: 0, tilt: 0.05, look: 0, lookY: -0.5, eyes: 'wide', brow: 'up', wet: 1 }); dog.muz.scale.set(1.3, 1.3, 1.6); noseGlint(dog.pt('nose').add(V(0.17, 0.1, 0)), 0.62, 60);
+      return W > H ? raw(0, 5.3, { z: 0.3, py: 985, sx: 1390, el: 0.1 }) : raw(0, 3.6, { z: 0.3, py: 1275, el: 0.1 });
     }
   }
 }
@@ -215,7 +215,7 @@ window.renderAt = gt => {
 };
 // 封面: 0 = 16:9, 1 = 3:4 (1080x1440, 标题和狗脸在正中 1080x810 内)
 window.renderCover = n => { [W, H] = n ? [1080, 1440] : [1920, 1080]; out.width = W; out.height = H; ctx.drawImage(shoot('cover', 5, 9, 1.0, { beats: [0], caps: [0] }, 0), 0, 0); labels.forEach(f => f()); dog.muz.scale.set(1, 1, 1);
-  if (n) { rich('狗鼻子为什么', W / 2, 388, 112, 800, INK, 34, '#ffffff', Y); rich('总是*湿的*？', W / 2, 518, 134, 800, INK, 38, '#ffffff', Y); rich('干了就是*生病*？', W / 2, 1290, 84, 820, INK, 26, '#ffffff', Y); }
+  if (n) { rich('狗鼻子为什么', W / 2, 388, 112, 800, INK, 34, '#ffffff', Y); rich('总是*湿的*？', W / 2, 518, 134, 800, INK, 38, '#ffffff', Y); rich('干了就是*生病*？', W / 2, 1372, 80, 820, INK, 26, '#ffffff', Y); }
   else { rich('狗鼻子为什么', 80, 330, 142, 900, INK, 40, '#ffffff', Y, true); rich('总是*湿的*？', 80, 515, 172, 900, INK, 46, '#ffffff', Y, true); pill('干了就是生病？', 410, 740, 84, PK, '#fff', 9, -0.03); }
   const u = out.toDataURL('image/jpeg', 0.95); [W, H] = [1920, 1080]; out.width = W; out.height = H; return u; };
 window.READY = true;
