@@ -44,7 +44,7 @@ def state(t):
 def plan():
     """要渲的时间段 -> 帧号"""
     r = []; 
-    for a, b in ((0., CUT['P1']), (CUT['D'], CUT['P2']), (CUT['E'], CUT['F'])): r += range(round(a * FPS), round(b * FPS))
+    for a, b in ((0., CUT['P1']), (CUT['D'], CUT['P2']), (CUT['E'], CUT['F'])): r += [f for f in range(round(CUT['END'] * FPS)) if a <= f / FPS < b]
     return r
 if __name__ == '__main__':
     import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); from set import *
