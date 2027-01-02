@@ -5,8 +5,8 @@ import os, wave
 import numpy as np
 
 SR = 44100
-DURS = [8.6, 10.4, 8.4, 11.4, 10.4, 9.8, 10.6, 11.0, 14.8, 11.0, 17.4, 9.0, 16.6, 6.4]
-NAMES = ['open', 'cafe', 'night', 'bus', 'road', 'koala', 'lunch', 'jump', 'mum', 'leave', 'sunset', 'sleep', 'egg', 'end']
+DURS = [8.6, 10.4, 8.4, 11.4, 10.4, 9.8, 10.6, 11.0, 14.8, 11.0, 17.4, 9.0, 16.6, 5.4, 6.4]
+NAMES = ['open', 'cafe', 'night', 'bus', 'road', 'koala', 'lunch', 'jump', 'mum', 'leave', 'sunset', 'sleep', 'egg', 'real', 'end']
 STARTS = np.concatenate([[0], np.cumsum(DURS)[:-1]]).tolist()
 S = dict(zip(NAMES, STARTS))
 TOTAL = sum(DURS)
@@ -166,6 +166,7 @@ q = S['leave']; waltz(q, q + 3.6, 0.32, 0.09); bass_pulse(q + 3.6, q + 7.5, [45,
 q = S['sunset']; lonely(q, q + 3.0, 0.09, 0, 0.42); warmth(q + 3.0, 7.0, 1.2, 0.42); jingle(q + 9.95, q + 13.05, 150, 'ep', 0.11, 2, 1.0); pizz(q + 13.1, [64, 0, 60, 0, 57, 0, 53, 0, 48, 0], 0.18, 0.18); pads(q + 13.1, [(53, 57, 60)], 1.8, 'ep', 0.05, 0.1); silent(q + 14.9, q + 17.4, 0.36, 0.1, 0)
 q = S['sleep']; waltz(q, q + 4.9, 0.44, 0.09); warmth(q + 4.9, 4.1, 0.85, 0.42)
 q = S['egg']; waltz(q, q + 6.9, 0.34, 0.095); silent(q + 6.9, q + 11.5, 0.4, 0.085, 0); warmth(q + 11.5, 5.1, 1.25, 0.4)
+q = S['real']; warmth(q, 5.5, 1.3, 0.4)
 q = S['end']; jingle(q, q + 6.4, 128, 'ep', 0.11, 0, 0.9)
 def thump(t0, v=0.45):   # 盖章 砰
     k = tt(0.25); add(sfx, np.sin(2 * np.pi * (120 * np.exp(-k * 12)) * k * 4) * np.exp(-k * 14), t0, v); add(sfx, noise(0.06) * np.exp(-tt(0.06) * 60), t0, 0.15)
@@ -298,6 +299,7 @@ q = S['leave']; waves(q, 11.0, 0.03); carhum(q, 7.0, 0.07); say(q + 1.7, 1.1, BO
 q = S['sunset']; waves(q, 17.4, 0.05); app(q + 0.2, 0.08); blip(q + 1.5, False); tick(q + 1.55, 0.4); gullcry(q + 4.2, 2, 0.025); sparkle(q + 6.7); [beep(q + 9.95 + 0.59 * j, 0.24, 0.07, 1180) for j in range(4)]; carhum(q + 9.9, 7.5, 0.06); mew(q + 11.0, 760, 0.35, 0.08); say(q + 11.25, 1.4, CAT * 1.1, 0.21); steam(q + 12.75, 0.4, 0.07); crest(q + 13.05); shout(q + 13.1, 1.0, 0.16); thump(q + 13.1, 0.5); mew(q + 15.0, 420, 0.6, 0.05)
 q = S['sleep']; rumble(q, 9.0, 0.03); snore(q + 0.5, 0.28); snore(q + 3.6, 0.28); snore(q + 6.4, 0.2); purr(q + 1, 7.5, 0.1); sparkle(q + 5.1)
 q = S['egg']; app(q + 0.1); whoosh(q + 2.0, 1.8, 0.12); scribble(q + 3.7, 0.35); sparkle(q + 4.3); pop_(q + 6.95, 0.1); pop_(q + 7.9, 0.1); [tick(q + 8.9 + 0.13 * j, 0.06) for j in range(5)]; pop_(q + 9.6, 0.11); ding(q + 9.6, 0.05); [tick(q + 10.7 + 0.13 * j, 0.06) for j in range(7)]; pop_(q + 11.7, 0.12); heart(q + 11.9, 0.4); scribble(q + 12.1, 0.35); mew(q + 14.2, 560, 0.6, 0.06); purr(q + 14.0, 2.6, 0.14); sparkle(q + 14.4)
+q = S['real']; waves(q, 5.4, 0.12); gullcry(q + 0.6, 3, 0.04); gullcry(q + 3.3, 2, 0.03); sparkle(q + 0.15)
 q = S['end']; waves(q, 6.4, 0.035); gullcry(q + 0.6, 2, 0.03); sparkle(q + 0.5); ding(q + 0.9, 0.07); mew(q + 1.6, 640, 0.5, 0.06)
 
 out = music + sfx

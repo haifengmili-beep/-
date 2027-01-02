@@ -24,6 +24,7 @@ const SCENES = [
   { dur: 17.4, name: 'sunset', cap: [[0.1, '手机没电了。\n终于，没人找我上班。', 'Phone’s dead. Finally, nobody needs me at work.'], [3.0, '', ''], [4.4, '没人喊我举旗。', 'Nobody yelling “flag up”.'], [6.7, '这一片海，\n第一次，全是我的。', 'For once, the whole sea was mine.'], [9.9, '', ''], [15.2, '是回来找旗子的。', 'They came back for the flag.']] },
   { dur: 9.0, name: 'sleep', cap: [[0.2, '问题不大。', 'No worries.'], [2.4, '他们回来找的，\n是旗子。', 'They came back for the flag.'], [5.0, '可那五分钟的海，\n是等我的。', 'But those five minutes of sea were waiting for me.']] },
   { dur: 16.6, name: 'egg', cap: [[0.1, '第二天，\n二房东发了一条动态。', 'Next day, the landlord posted a photo.'], [3.2, '', ''], [13.6, '这一次，\n有人把我算进去了。', 'This time, somebody counted me.']] },
+  { dur: 5.4, name: 'real', cap: [[0.15, '这片海，是真的。', 'This sea is real.'], [2.7, '下次去看海，\n把自己也拍进去。', 'Next time, get yourself in the photo too.']] },
   { dur: 6.4, name: 'end', cap: [[0, '', '']] },
 ];
 const STARTS = []; { let a = 0; for (const s of SCENES) { STARTS.push(a); a += s.dur; } } window.TOTAL = STARTS.at(-1) + SCENES.at(-1).dur;
@@ -175,11 +176,16 @@ function render3D(camTgt, gt) { grade(); bloom.strength = 0.02; gradeU.heat.valu
 for (const r of [mH, mN, mA, steve, koala, ma]) furDense(r.root || r, 1.8);
 window.renderAt = gt => {
   let i = SCENES.length - 1; while (i > 0 && gt < STARTS[i]) i--;
-  const sc = SCENES[i], rt = gt - STARTS[i]; labels = []; const { camPos, camTgt, fov, shake } = setup(sc.name, rt, sc.dur, gt), tg = new THREE.Vector3(...camTgt), pos = new THREE.Vector3(...camPos);
+  const sc = SCENES[i], rt = gt - STARTS[i]; if (sc.name === 'real') return realAt(sc, rt); labels = []; const { camPos, camTgt, fov, shake } = setup(sc.name, rt, sc.dur, gt), tg = new THREE.Vector3(...camTgt), pos = new THREE.Vector3(...camPos);
   if (i > 0) pos.sub(tg).multiplyScalar(1 + 0.1 * (1 - back(rt / 0.45))).add(tg); pos.x += 0.05 * Math.sin(rt * 0.9 + i) + shake * Math.sin(gt * 53); pos.y += 0.03 * Math.sin(rt * 1.3 + i * 2) + shake * Math.cos(gt * 47); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(pos); camera.lookAt(tg); render3D(camTgt, gt); ctx.drawImage(renderer.domElement, 0, 0, W, H); labels.forEach(f => f(rt));
   ctx.textBaseline = 'middle'; drawCaption(sc, rt); if (rt < 0.1 && i > 0) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - rt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
   if (i === SCENES.length - 1 && rt > sc.dur - 0.35) { ctx.fillStyle = `rgba(255,214,224,${clamp((rt - sc.dur + 0.35) / 0.35)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.95);
 };
+// 片尾五秒: 用户自己拍的大洋路 (real/sea.mp4, build.sh 先拆成 output/_real/*.jpg)
+async function realAt(sc, rt) {
+  const im = new Image(); im.src = `/output/_real/${String(Math.min(162, Math.round(rt * 30) + 1)).padStart(3, '0')}.jpg`; await im.decode(); const u = rt < 2.7 ? rt : rt - 2.7, z = 1 + 0.012 * u + (rt < 2.7 ? 0.05 * (1 - smooth(rt / 0.4)) : 0);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.drawImage(im, -W / 2, -H / 2, W, H); ctx.restore(); ctx.textBaseline = 'middle'; drawCaption(sc, rt); if (rt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - rt / 0.1)})`; ctx.fillRect(0, 0, W, H); } return out.toDataURL('image/jpeg', 0.95);
+}
 window.renderCover = () => {
   PROPS.forEach(o => o.visible = false); cN = 0; labels = []; cTint = '#ffffff'; E.bench.rotation.y = 0; camera.up.set(0, 1, 0); sparkle.visible = false; amb.color.set('#ffffff'); amb.intensity = 0.62; lampOn(0, 0, 0, 0); sunAt(0, 0, 0); DAY(); env('', 'sea', 'deck', 'cloudsG'); seaMode('day', 3); mH.sg.rotation.z = 0;
   for (let r_ = 0; r_ < 3; r_++) for (let i = 0; i < 8; i++) tour((i * 4 + r_ * 3 + 1) % 12, r_ % 2 ? 2 : 1, (i - 3.5) * 0.66 + (r_ % 2 ? 0.33 : 0), 0.12 + 0.42 * r_, -0.5 - 0.4 * r_, 0.74, 0.05 * Math.sin(i * 3 + r_));
