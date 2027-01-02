@@ -26,7 +26,7 @@ def pop(t, a, b=99):
     if not a <= t < b: return 0.
     u = (t - a) / .26; s = 1 + 2.2 * (min(u, 1) - 1) ** 3 + 1.2 * (min(u, 1) - 1) ** 2; return max(.01, s) * (1 - ease(b - .12, b, t))
 def paste(im, layer, cx, cy, s=1., rot=0.):
-    if s <= .02: return
+    if s <= .3: return
     if s != 1 or rot: layer = layer.resize((max(1, int(layer.width * s)), max(1, int(layer.height * s))), Image.BICUBIC); layer = layer.rotate(rot, expand=True, resample=Image.BICUBIC) if rot else layer
     im.alpha_composite(layer, (int(cx - layer.width / 2), int(cy - layer.height / 2))) if cx - layer.width / 2 >= 0 and cy - layer.height / 2 >= 0 else im.paste(layer, (int(cx - layer.width / 2), int(cy - layer.height / 2)), layer)
 def textlayer(s, size, fill=(255, 255, 255), stroke=(38, 44, 92), sw=None):
